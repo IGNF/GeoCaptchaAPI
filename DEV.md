@@ -18,6 +18,13 @@ export PATH=~/logiciels/node-$VERSION-$DISTRO/bin:$PATH
 $ . ~/.profile
 
 
+## Proxy pour npm
+
+$ npm config set https-proxy=http://proxy.ign.fr:3128/
+
+
+
+
 ## installation MongoDB
 
 dans le repértoire sources
