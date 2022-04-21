@@ -1,5 +1,7 @@
 "use strict";
 
+const process = require('process');
+require('dotenv').config({ path: '../dev/.env' })
 const https = require('https');
 
 
