@@ -1,28 +1,29 @@
 // recherche des adresses et des images
 // enregistrements dans /data, en attendant les accès S3 et MDB
 
-
+const util = require('util');
 //const fs = require('fs');
 //const readline = require('readline');
-const recherche = require('../gpp/recherche.js');
+
+
+const georaster = require('../gpp/georaster.js');
+
 
 let toponymes = [ "Nantes", "Lamballe", "Maubeuge", "Nancy", "Combs-la-Ville"];
-toponymes.forEach(geocode);
+populate(toponymes);
 
 
-function geocode(value, index, array) {
-    recherche(value, mkcoords);
+function populate(toponymes) {
+    for ( const toponyme of toponymes ) {
+        console.log(`traitement de ${toponyme}`);
+        geo = new georaster.GeoRaster();
+        geo.geocodeETcache(toponyme);
+        
+    }
+    
 }
 
 
-function mkcoords(err, data) {
-    if ( err ) {
-        console.log(err);
-    }
-    else {
-        console.log([ data.features[0].city, data.features[0].geometry.coordinates]);
-    }
-}
 
 /*
 const rl = readline.createInterface({

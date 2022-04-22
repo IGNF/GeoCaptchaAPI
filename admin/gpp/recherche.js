@@ -7,22 +7,22 @@
 
 const querystring = require('querystring');
 const https_requests = require("../tools/https_requests.js");
+
 const hostname = "wxs.ign.fr";
 const path = "/calcul/look4/user/search";
 
 
-function recherche(search, callback) {
+function geocode(searchString, callback) {
     //const search = '73 avenue de Paris Saint-Mandé';
-    const encodedSearch = querystring.escape(search);
+    const encodedSearch = querystring.escape(searchString);
 
     let basePathUrl = path;
         basePathUrl    += '?indices=locating&method=fuzzy';
         basePathUrl    += `&match[fulltext]=${encodedSearch}`;
 
-
     //GET
     let getrecherche = new https_requests.GetHttps(hostname, basePathUrl);
-    getrecherche.get(callback);
+    getrecherche.getJSON(callback);
 }
 
-module.exports = recherche;
+module.exports = { geocode } ;

@@ -3,6 +3,8 @@
 const process = require('process');
 require('dotenv').config({ path: '../dev/.env' })
 const https = require('https');
+const HttpsProxyAgent = require('https-proxy-agent');
+const stream = require('stream');
 
 
 let GetHttps = class {
@@ -12,8 +14,12 @@ let GetHttps = class {
         this._url = `https://${hostname}${path}`;
     }
     
-    get(callback) {
-        https.get(this._url, (res) => {
+    getJSON(callback) {
+        
+        let proxy = process.env.http_proxy;
+        let agent = new HttpsProxyAgent(proxy); 
+         
+        https.get(this._url, { agent: agent}, (res) => {
             
             console.log(this._url);
             
@@ -52,6 +58,49 @@ let GetHttps = class {
                     callback(e, null);
                 }
             });
+        }).on('error', (e) => {
+            console.error(`Got error: ${e.message}`);
+            callback(e, null);
+        });
+    }
+    
+    getImage(callback) {
+        
+        let proxy = process.env.http_proxy;
+        let agent = new HttpsProxyAgent(proxy); 
+         
+        https.get(this._url, { agent: agent}, (res) => {
+            
+            console.log(this._url);
+            
+            const { statusCode } = res;
+            const contentType = res.headers['content-type'];
+    
+            let error;
+            // Any 2xx status code signals a successful response but
+            // here we're only checking for 200.
+            if (statusCode !== 200) {
+                error = new Error('Request Failed.\n' +
+                          `Status Code: ${statusCode}`);
+            }
+            else if (!/^image\/png/.test(contentType)) {
+                error = new Error('Invalid content-type.\n' +
+                          `Expected application/json but received ${contentType}`);
+            }
+            
+            if (error) {
+                console.error(error.message);
+                // Consume response data to free up memory
+                res.resume();
+                callback(error, null);
+            }
+            else {
+                
+                let data = '';
+                res.on('data', (chunk) => { data += chunk; });
+                res.on('end',  () => { callback(null, data); });                                                                         
+            }
+    
         }).on('error', (e) => {
             console.error(`Got error: ${e.message}`);
             callback(e, null);

@@ -28,20 +28,16 @@ long_line_behaviour=1
 long_line_column=72
 
 [files]
-current_page=10
-FILE_NAME_0=195;Markdown;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2FDEV.md;0;4
-FILE_NAME_1=373;YAML;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fdev%2Fmdb.yml;0;4
-FILE_NAME_2=53;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Ftt_mdb.js;0;4
-FILE_NAME_3=78;None;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fdev%2F.env;0;4
-FILE_NAME_4=333;Sh;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fdev%2Fmongo-init%2Fmongo-init.sh;0;4
-FILE_NAME_5=515;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fdev%2Fmongo-init%2Fjs%2Fchallenges-init.js;0;4
-FILE_NAME_6=106;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Fpopulate.js;0;4
-FILE_NAME_7=0;JSON;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fdata%2Fchallenges_sample.json;0;4
-FILE_NAME_8=0;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fdata%2Fchallenges_schema.js;0;4
-FILE_NAME_9=744;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fgpp%2Frecherche.js;0;4
-FILE_NAME_10=135;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Fhttps_requests.js;0;4
-FILE_NAME_11=116;None;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fdev%2Fenv.example;0;4
-FILE_NAME_12=0;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Ftest_mdb.js;0;4
+current_page=0
+FILE_NAME_0=333;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Fpopulate.js;0;4
+FILE_NAME_1=718;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fgpp%2Frecherche.js;0;4
+FILE_NAME_2=15;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Fhttps_requests.js;0;4
+FILE_NAME_3=116;None;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fdev%2Fenv.example;0;4
+FILE_NAME_4=60;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Ftest_mdb.js;0;4
+FILE_NAME_5=850;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fgpp%2Fwmts.js;0;4
+FILE_NAME_6=16182;Markdown;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fgpp%2FGPP.md;0;4
+FILE_NAME_7=740;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fgpp%2Fgeoraster.js;0;4
+FILE_NAME_8=298;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fbackends%2Fmdb.js;0;4
 
 [VTE]
 last_dir=/home/david/sources
