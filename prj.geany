@@ -28,16 +28,7 @@ long_line_behaviour=1
 long_line_column=72
 
 [files]
-current_page=0
-FILE_NAME_0=333;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Fpopulate.js;0;4
-FILE_NAME_1=718;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fgpp%2Frecherche.js;0;4
-FILE_NAME_2=15;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Fhttps_requests.js;0;4
-FILE_NAME_3=116;None;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fdev%2Fenv.example;0;4
-FILE_NAME_4=60;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Ftest_mdb.js;0;4
-FILE_NAME_5=850;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fgpp%2Fwmts.js;0;4
-FILE_NAME_6=16182;Markdown;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fgpp%2FGPP.md;0;4
-FILE_NAME_7=740;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fgpp%2Fgeoraster.js;0;4
-FILE_NAME_8=298;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fbackends%2Fmdb.js;0;4
+current_page=-1
 
 [VTE]
 last_dir=/home/david/sources

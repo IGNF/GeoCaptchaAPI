@@ -66,11 +66,17 @@ $ docker pull mongo mongo-express
 
 $ docker-compose -f mdb.yml up
 
+à ce stade, la base est initialisée avec 5 challenges et UP avec accès via l'URL MDB_URI dans .env
+
+pour vérifier :
+
 $ docker exec -it mongo-srv mongosh "mongodb://ladmin:ToutVaPourLeMieux@127.0.0.1:27017/admin"
 
-pour sortir :
+
+pour sortir quand vous êtes fatigués :
 
 admin> exit
+
 
 
 ## installation npm
@@ -81,3 +87,74 @@ $ npm install
 
 ***paquets chargés à partir package.json***
 ***package-lock.json à commmiter ? => il semble que oui pour être certain d'utiliser les mêmes versions partout*** 
+
+
+## paramétrage de l'env. de dév.
+
+aller dans admin/dev/.env
+```
+MDB_URI="mongodb://challenger:touTvApouRlEmieuX@localhost:27017/challengesDB"
+http_proxy="http://proxy.ign.fr:3128/"
+collection_name="Challenges"
+challenges_schema="challenges_schema.json"
+base_path="/home/david/sources/GeoCaptcha"
+``` 
+
+- MDB_URI           => l'URI MongoDB avec la database ChallengesDB
+- http_proxy        => le proxy   
+- collection_name   => le nom de la collection
+- challenges_schema => le nom du fichier JSON qui contient le schéma des Challenges dans MongoDB
+- base_path         => répertoire racine du dépôt GIT
+
+
+
+## installation de Express :
+
+NB : inutile car versionné dans le GIT
+
+
+$ cd ~david/sources/geocaptcha
+
+$ npm init
+
+$ npm install express
+
+$ npm install geoportal-access-lib
+
+$ npx express-generator
+
+$ npx express-generator --git src
+``̀
+  warning: the default view engine will not be jade in future releases
+  warning: use `--view=jade' or `--help' for additional options
+
+
+   create : src/
+   create : src/public/
+   create : src/public/javascripts/
+   create : src/public/images/
+   create : src/public/stylesheets/
+   create : src/public/stylesheets/style.css
+   create : src/routes/
+   create : src/routes/index.js
+   create : src/routes/users.js
+   create : src/views/
+   create : src/views/error.jade
+   create : src/views/index.jade
+   create : src/views/layout.jade
+   create : src/.gitignore
+   create : src/app.js
+   create : src/package.json
+   create : src/bin/
+   create : src/bin/www
+
+   change directory:
+     $ cd src
+
+   install dependencies:
+     $ npm install
+
+   run the app:
+     $ DEBUG=src:* npm start
+```
+

@@ -1,49 +1,39 @@
+/*
+ * test Mongoose
+ */
+ 
 "use strict";
 
 const mongoose = require('mongoose');
 const process = require('process');
 require('dotenv').config({ path: '../dev/.env' })
+const fs = require('fs');
 
 
 main().catch(err => console.log(err));
 
+
 async function main() {
+    await mongoose.connect(process.env.MDB_URI);
 
-    try {
+    let mdata = fs.readFileSync(`../data/${process.env.challenges_schema}`, 'utf8');
+    mdata = JSON.parse(mdata);
 
-        await mongoose.connect(process.env.MDB_URI);
+    let schema = new mongoose.Schema(mdata);
 
-        let schema = new mongoose.Schema({
-            toponyme: String,
-            X: Number,
-            Y: Number
-            /*img:
-            {
-                data: Buffer,
-                contentType: String
-            }*/
-        });
-      
-     
-        let Challenges = mongoose.model('challenges', schema);
-        
-        await Challenges.find({ });
+    let Challenges = mongoose.model(process.env.collection_name, schema);
+    
+    
+    const challenges = await Challenges.find();
+    console.log(challenges);       
 
-        /*
-        let obj = new Challenge({
-            toponme: "Maubeuge",
-            X: 1.13,
-            Y: 45343.32
-        });
 
-        await obj.save();
-        */
-        
-        
-    }
-    catch (err) {
-        console.log(err);
-        process.exit(1);
-    }    
+    console.log("on en prend un...");
+    let challenge = await Challenges.findOne();
+    console.log(challenge);
+
+    console.log("programme terminé");
+    
+    process.exit(0);
     
 }

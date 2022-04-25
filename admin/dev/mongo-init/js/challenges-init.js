@@ -24,11 +24,11 @@ db.createCollection('challenges');
 // add new collection
 
 db.challenges.insert([
-    { "toponyme": "Nantes",           "X": 47.216595, "Y": -1.553642 },
-    { "toponyme": "Maubeuge",         "X": 50.276752, "Y":  3.971500 },
-    { "toponyme": "Lamballe",         "X": 48.465730, "Y": -2.510816 },
-    { "toponyme": "Nancy",            "X": 48.690564, "Y":  6.186575 },
-    { "toponyme": "Combs-la-ville",   "X": 48.664125, "Y":  2.565672 }
+    { toponyme: "Nantes",         coord: { X: -172950.41367606155, Y: 5977792.870146633  }, cache: "file:///png/Nantes.png"         },
+    { toponyme: "Maubeuge",       coord: { X:  441653.8458308285,  Y: 6494949.448305941  }, cache: "file:///png/Maubeuge.png"       },
+    { toponyme: "Lamballe",       coord: { X: -280225.33341034316, Y: 6185180.5157170035 }, cache: "file:///png/Lamballe.png"       },
+    { toponyme: "Nancy",          coord: { X:  688445.5946958106,  Y: 6222765.974281053  }, cache: "file:///png/Nancy.png"          },
+    { toponyme: "Combs-la-ville", coord: { X:  284743.1236246973,  Y: 6218336.146230913  }, cache: "file:///png/Combs-la-ville.png" }
 ]);
 
 print('insert items');

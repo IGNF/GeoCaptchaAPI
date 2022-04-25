@@ -31,10 +31,34 @@ let GeoRaster = class {
 
     }
     
+    init(document) {
+        console.log(util.inspect(document, {showHidden: false, depth: null, colors: true}));
+        
+        try {
+            this.toponyme = document.toponyme;
+            this.coord.X = document.coord.X;
+            this.coord.Y = document.coord.Y;
+            this.cache = document.cache;
+            
+            console.log('objet créé');
+            console.log(util.inspect(this, {showHidden: false, depth: null, colors: true}));
+        }
+        catch (err) {
+            console.log(err);
+        }
+        
+    }
+    
+    
+    print() {
+        console.log(util.inspect(this, {showHidden: false, depth: null, colors: true}));
+        
+    }
+    
     async save() {
         try {
             // TODO sauvegarder le cache (png)
-            await fsp.writeFile(`../data/png/${this.toponyme}.png`, this.raster);
+            await fsp.writeFile(`${process.env.base_path}/admin/data/png/${this.toponyme}.png`, this.raster);
             
             // TODO récupérer le lien vers le cache (file ou S3)
             this.cache = `file:///png/${this.toponyme}.png`;
@@ -43,6 +67,7 @@ let GeoRaster = class {
             
             
             console.log(`sauvegarde objet ${this.toponyme} : OK`);
+            console.log(util.inspect(this, {showHidden: false, depth: null, colors: true}));
         
         }
         catch (err) {
@@ -67,7 +92,6 @@ function mkcoords(err, data) {
             wmts.get_cache(this.coord, mkcacheBinded);
             
             console.log(`lancement de geocode pour ${this.toponyme} : OK`);
-                
         }
     }
 
