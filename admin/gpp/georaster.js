@@ -6,7 +6,7 @@ const util = require('util');
 const wmts = require('./wmts.js');
 const recherche = require('./recherche.js');
 const proj4 = require('proj4');
-const fsp = require('fs').promises;
+const fs = require('fs');
 
 const fromProjection = 'EPSG:4326';
 const toProjection   = 'EPSG:3857';
@@ -18,7 +18,6 @@ let GeoRaster = class {
     constructor() {
         this.toponyme = null;
         this.coord = { X : null, Y: null }; // EPSG:3857 à prendre par défaut
-        this.raster = null;
         this.cache = null;
         
     }
@@ -36,15 +35,17 @@ let GeoRaster = class {
         
         try {
             this.toponyme = document.toponyme;
-            this.coord.X = document.coord.X;
-            this.coord.Y = document.coord.Y;
-            this.cache = document.cache;
+            this.coord.X  = document.coord.X;
+            this.coord.Y  = document.coord.Y;
+            this.cache    = document.cache;
             
             console.log('objet créé');
             console.log(util.inspect(this, {showHidden: false, depth: null, colors: true}));
+            
         }
         catch (err) {
             console.log(err);
+            
         }
         
     }
@@ -55,16 +56,16 @@ let GeoRaster = class {
         
     }
     
+    
     async save() {
         try {
-            // TODO sauvegarder le cache (png)
-            await fsp.writeFile(`${process.env.BASE_PATH}/admin/data/png/${this.toponyme}.png`, this.raster);
+            //fs.writeFileSync(`${process.env.BASE_PATH}/admin/data/png/${this.toponyme}.png`, this.raster.data());
             
             // TODO récupérer le lien vers le cache (file ou S3)
-            this.cache = `file:///png/${this.toponyme}.png`;
+            //this.cache = `file:///png/${this.toponyme}.png`;
             
             // TODO sauvegarder l'objet dans un défi sur MongoDB
-            
+            // les objets sont préenregistrés dans MongoDB pour le moment
             
             console.log(`sauvegarde objet ${this.toponyme} : OK`);
             console.log(util.inspect(this, {showHidden: false, depth: null, colors: true}));
@@ -89,7 +90,8 @@ function mkcoords(err, data) {
             this.coord = { X: coordTmp[0], Y: coordTmp[1] };
                         
             let mkcacheBinded = mkcache.bind(this);
-            wmts.get_cache(this.coord, mkcacheBinded);
+            let filename = `${this.toponyme}.png`;
+            wmts.set_cache(filename, this.coord, mkcacheBinded);
             
             console.log(`lancement de geocode pour ${this.toponyme} : OK`);
         }
@@ -99,15 +101,14 @@ function mkcoords(err, data) {
 function mkcache(err,data) {
         if ( err ) {
             console.log(err);
+            this.cache = null;
         }
         else {
-            // TODO : insérer dans MongoDB
             //console.log(util.inspect(data, {showHidden: false, depth: null, colors: true}));
-            this.raster = data;
+            this.cache = data; // URI du cache construite à partir du toponyme et du backend utilisé (file ou S3)
             console.log(`recherche de cache pour ${this.toponyme} : OK`);
             
-            this.save();
-                   
+            this.save(); // écriture / modification dans MongoDB / challenges
         }
     }
 

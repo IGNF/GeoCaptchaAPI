@@ -2,7 +2,8 @@
 
 "use strict";
 
-let https_requests = require("../tools/https_requests.js");
+
+let https_requests = require("../backends/http/https_requests.js");
 
 
 /* ************************************** 
@@ -29,7 +30,7 @@ const hostname = "wxs.ign.fr";
 const path = "/decouverte/geoportail/wmts";
 
 
-function get_cache(coord, callback) {
+function set_cache(filename, coord, callback) {
     
     let tilecolID = Math.trunc( ( coord.X   - topleft.X ) / ( dimtuile * dimpixel ) );
     let tilerowID = Math.trunc( ( topleft.Y -   coord.Y ) / ( dimtuile * dimpixel ) );
@@ -47,11 +48,11 @@ function get_cache(coord, callback) {
         basePathUrl    += `&TileRow=${tilerowID}`;
         
     let getwmts = new https_requests.GetHttps(hostname, basePathUrl);
-    getwmts.getImage(callback);
+    getwmts.getImage(filename, callback);
     
 }
 
-module.exports = { get_cache };
+module.exports = { set_cache };
 
 
 

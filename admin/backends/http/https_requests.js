@@ -1,10 +1,11 @@
 "use strict";
 
 const process = require('process');
-require('dotenv').config({ path: '../dev/.env' })
+require('dotenv').config({ path: '../../dev/.env' });
 const https = require('https');
 const HttpsProxyAgent = require('https-proxy-agent');
-const stream = require('stream');
+const Stream = require('stream').Transform;
+const fs = require('fs');
 
 
 let GetHttps = class {
@@ -16,7 +17,7 @@ let GetHttps = class {
     
     getJSON(callback) {
         
-        let proxy = process.env.http_proxy;
+        let proxy = process.env.HTTP_PROXY;
         let agent = new HttpsProxyAgent(proxy); 
          
         https.get(this._url, { agent: agent}, (res) => {
@@ -64,7 +65,7 @@ let GetHttps = class {
         });
     }
     
-    getImage(callback) {
+    getImage(filename, callback) {
         
         let proxy = process.env.HTTP_PROXY;
         let agent = new HttpsProxyAgent(proxy); 
@@ -93,15 +94,18 @@ let GetHttps = class {
                 // Consume response data to free up memory
                 res.resume();
                 callback(error, null);
+                
             }
             else {
+                let uri_save_name   = `${process.env.BASE_PATH}${process.env.PNG}${filename}`;
+                let uri_public_name = `file:///png/${filename}`;
+                let data = new Stream();
+                res.on('data', (chunk) => { data.push(chunk); });
+                res.on('end',  ()      => { fs.writeFileSync(uri_save_name, data.read()); callback(null, uri_public_name); });
                 
-                let data = '';
-                res.on('data', (chunk) => { data += chunk; });
-                res.on('end',  () => { callback(null, data); });                                                                         
             }
-    
-        }).on('error', (e) => {
+        })
+        .on('error', (e) => {
             console.error(`Got error: ${e.message}`);
             callback(e, null);
         });

@@ -28,13 +28,16 @@ long_line_behaviour=1
 long_line_column=72
 
 [files]
-current_page=5
-FILE_NAME_0=365;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Ftest_mdb.js;0;4
+current_page=3
+FILE_NAME_0=45;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Ftest_mdb.js;0;4
 FILE_NAME_1=1173;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fbackends%2Fmongodb%2Fchallenges.js;0;4
-FILE_NAME_2=1489;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fgpp%2Fgeoraster.js;0;4
-FILE_NAME_3=0;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Fpopulate.js;0;4
-FILE_NAME_4=1652;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fgpp%2Fwmts.js;0;4
-FILE_NAME_5=0;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Fhttps_requests.js;0;4
+FILE_NAME_2=2718;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fgpp%2Fgeoraster.js;0;4
+FILE_NAME_3=337;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Fpopulate.js;0;4
+FILE_NAME_4=875;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fgpp%2Fwmts.js;0;4
+FILE_NAME_5=286;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fgpp%2Frecherche.js;0;4
+FILE_NAME_6=3482;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fbackends%2Fhttp%2Fhttps_requests.js;0;4
+FILE_NAME_7=1016;Javascript;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Ftools%2Ftt_png.js;0;4
+FILE_NAME_8=255;None;0;EUTF-8;0;1;0;%2Fhome%2Fdavid%2Fsources%2FGeoCaptcha%2Fadmin%2Fdev%2F.env;0;4
 
 [VTE]
 last_dir=/home/david/sources

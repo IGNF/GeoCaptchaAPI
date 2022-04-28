@@ -4,18 +4,18 @@
 const util = require('util');
 
 
-const georaster = require('../gpp/georaster.js');
+const { GeoRaster } = require('../gpp/georaster.js');
 
-
-//let toponymes = [ "Nantes", "Lamballe", "Maubeuge", "Nancy", "Combs-la-Ville"];
-let toponymes = [ "Lamballe" ];
+// TODO aller les chercher dans le référentiel des communes
+let toponymes = [ "Nantes", "Lamballe", "Maubeuge", "Nancy", "Combs-la-Ville"];
+//let toponymes = [ "Lamballe" ];
 populate(toponymes);
 
 
 function populate(toponymes) {
     for ( const toponyme of toponymes ) {
         console.log(`traitement de ${toponyme}`);
-        geo = new georaster.GeoRaster();
+        geo = new GeoRaster();
         geo.geocodeETcache(toponyme);
         
     }
