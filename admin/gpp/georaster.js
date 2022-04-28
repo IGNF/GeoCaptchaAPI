@@ -58,7 +58,7 @@ let GeoRaster = class {
     async save() {
         try {
             // TODO sauvegarder le cache (png)
-            await fsp.writeFile(`${process.env.base_path}/admin/data/png/${this.toponyme}.png`, this.raster);
+            await fsp.writeFile(`${process.env.BASE_PATH}/admin/data/png/${this.toponyme}.png`, this.raster);
             
             // TODO récupérer le lien vers le cache (file ou S3)
             this.cache = `file:///png/${this.toponyme}.png`;

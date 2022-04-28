@@ -16,12 +16,12 @@ main().catch(err => console.log(err));
 async function main() {
     await mongoose.connect(process.env.MDB_URI);
 
-    let mdata = fs.readFileSync(`../data/${process.env.challenges_schema}`, 'utf8');
+    let mdata = fs.readFileSync(`../data/${process.env.CHALLENGES_SCHEMA}`, 'utf8');
     mdata = JSON.parse(mdata);
 
     let schema = new mongoose.Schema(mdata);
 
-    let Challenges = mongoose.model(process.env.collection_name, schema);
+    let Challenges = mongoose.model(process.env.COLLECTION_NAME, schema);
     
     
     const challenges = await Challenges.find();

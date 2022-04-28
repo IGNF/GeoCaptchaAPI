@@ -4,12 +4,51 @@ const mongoose = require('mongoose');
 const process = require('process');
 require('dotenv').config({ path: '../../dev/.env' });
 const fs = require('fs');
+const { GeoRaster } = require('../../gpp/georaster.js');
 
-mongoose.connect()
-let mdata = fs.readFileSync(`${process.env.base_path}/admin/data/${process.env.challenges_schema}`, 'utf8');
-mdata = JSON.parse(mdata);
 
-let schema = new mongoose.Schema(mdata);
+class Challenges {
+    
+    constructor() {
+        // Connection URI
+        //const uri = "mongodb://username:password@hostname:port/database?authMechanism=DEFAULT";
+        this.connectionString = process.env.MDB_URI;
+        mongoose.connect(this.connectionString);
+        let mdata = fs.readFileSync(`${process.env.BASE_PATH}/admin/data/${process.env.CHALLENGES_SCHEMA}`, 'utf8');
+        mdata = JSON.parse(mdata);
+        let schema = new mongoose.Schema(mdata);
+        this.model = mongoose.model(process.env.COLLECTION_NAME, schema);
+        
+    }
+    
+   
+    print(callback) {
+        this.model.find(callback);
+        
+    }
+    
+    
+    async getOne() {
+        try {
+            const count = await this.model.estimatedDocumentCount();
+            const random = Math.floor(Math.random() * count);
+            const doc = await this.model.findOne().skip(random);
+            let geor = new GeoRaster();
+            geor.init(doc);
 
-module.exports = mongoose.model(process.env.collection_name, schema);
+            return geor;
+            
+        }
+        catch (err) {
+            console.log(err);
+            return null;
+            
+        }
+        
+    }
+    
+}
+
+module.exports = { Challenges };
+
 
