@@ -117,9 +117,9 @@ $ cd ~david/sources/geocaptcha
 
 $ npm init
 
-$ npm install express
+$ npm install -P express
 
-$ npm install geoportal-access-lib
+$ npm install -P geoportal-access-lib
 
 $ npx express-generator
 
@@ -157,4 +157,23 @@ $ npx express-generator --git src
    run the app:
      $ DEBUG=src:* npm start
 ```
+
+CE : Il n'est aps nécéssaire d'utiliser un moteur de rendu vu l'appli que nous avons à faire (en plus jade est déprécié et est devenu PUG)
+
+Lors de l'installation d'un module NPM, il faut indiquer si c'est pour le serveur ou pour le développement uniquement : 
+ npm install -P  => ajoute la dépendance dans le package.json
+ npm install -D  => ajoute la dépendance de dev dans le package.json
+
+ On peut travailler avec nodemon qui va "surveiller" nos fichier et reload le server en cas de changements.
+
+ ```
+ npm install -D nodemon
+ ```
+  on lance ensuite le server en mode dev avec la commande `nodemon api/bin/www`  dans le script package.json ad-hoc
+
+J'ai mis à jour l'express pour diffuser mon premier jet d'IHM en statique
+
+`npm  run api-dev` 
+
+
 

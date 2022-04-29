@@ -3,6 +3,7 @@ line_wrapping=false
 line_break_column=72
 auto_continue_multiline=true
 
+
 [file_prefs]
 final_new_line=true
 ensure_convert_new_lines=false
