@@ -1,13 +1,13 @@
 {
   "name": "geocaptcha",
   "version": "1.0.0",
-  "description": "Latest LTS Version: 16.14.2 (includes npm 8.5.0)",
-  "main": "index.js",
+  "description": "Le GeoCaptcha tant attendu",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node api/bin/www"
+    "api-start": "node api/bin/www",
+    "api-dev" : "nodemon api/bin/www"
   },
-  "author": "",
+  "author": "IGN GeoCaptchaTeam",
   "license": "ISC",
   "dependencies": {
     "cookie-parser": "~1.4.4",
@@ -16,9 +16,11 @@
     "express": "^4.17.3",
     "http-errors": "~1.6.3",
     "https-proxy-agent": "^5.0.1",
-    "jade": "~1.11.0",
     "mongoose": "^6.3.0",
     "morgan": "~1.9.1",
     "proj4": "^2.8.0"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.15"
   }
 }
