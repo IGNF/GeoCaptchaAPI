@@ -30,11 +30,18 @@ const hostname = "wxs.ign.fr";
 const path = "/decouverte/geoportail/wmts";
 
 
-function set_cache(filename, coord, callback) {
+function get_tile_reference(coord) {
+    let tileColID = Math.trunc( ( coord.X   - topleft.X ) / ( dimtuile * dimpixel ) );
+    let tileRowID = Math.trunc( ( topleft.Y -   coord.Y ) / ( dimtuile * dimpixel ) );
+  
+    return { tileColID: tileColID, tileRowID: tileRowID };
     
-    let tilecolID = Math.trunc( ( coord.X   - topleft.X ) / ( dimtuile * dimpixel ) );
-    let tilerowID = Math.trunc( ( topleft.Y -   coord.Y ) / ( dimtuile * dimpixel ) );
+}
 
+
+
+function set_cache(id, tileRef, callback) {
+    
     let basePathUrl = path;
         basePathUrl    += `?layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2`;
         basePathUrl    += '&style=normal';
@@ -44,15 +51,15 @@ function set_cache(filename, coord, callback) {
         basePathUrl    += '&Version=1.0.0';
         basePathUrl    += '&Format=image/png';
         basePathUrl    += `&TileMatrix=${tilematrixID}`;
-        basePathUrl    += `&TileCol=${tilecolID}`;
-        basePathUrl    += `&TileRow=${tilerowID}`;
+        basePathUrl    += `&TileCol=${tileRef.tileColID}`;
+        basePathUrl    += `&TileRow=${tileRef.tileRowID}`;
         
     let getwmts = new https_requests.GetHttps(hostname, basePathUrl);
-    getwmts.getImage(filename, callback);
+    getwmts.getBuffer(id, callback);
     
 }
 
-module.exports = { set_cache };
+module.exports = { set_cache, get_tile_reference };
 
 
 

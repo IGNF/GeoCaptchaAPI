@@ -18,13 +18,14 @@ let GeoRaster = class {
     constructor() {
         this.toponyme = null;
         this.coord = { X : null, Y: null }; // EPSG:3857 à prendre par défaut
-        this.cache = null;
-        
+        this.ids = [null, null, null, null];
+       
     }
     
     
-    geocodeETcache(toponyme) {
+    geocodeETcache(toponyme, cache) {
         this.toponyme = toponyme;
+        this.cache = cache;
         let mkcoordsBinded = mkcoords.bind(this);
         recherche.geocode(toponyme, mkcoordsBinded);
 
@@ -37,7 +38,7 @@ let GeoRaster = class {
             this.toponyme = document.toponyme;
             this.coord.X  = document.coord.X;
             this.coord.Y  = document.coord.Y;
-            this.cache    = document.cache;
+            this.ids      = document.ids;
             
             console.log('objet créé');
             console.log(util.inspect(this, {showHidden: false, depth: null, colors: true}));
@@ -88,16 +89,26 @@ function mkcoords(err, data) {
             //console.log(util.inspect(data.features[0], {showHidden: false, depth: null, colors: true}));
             let coordTmp = proj4(fromProjection, toProjection, data.features[0].geometry.coordinates);
             this.coord = { X: coordTmp[0], Y: coordTmp[1] };
-                        
-            let mkcacheBinded = mkcache.bind(this);
-            let filename = `${this.toponyme}.png`;
-            wmts.set_cache(filename, this.coord, mkcacheBinded);
             
-            console.log(`lancement de geocode pour ${this.toponyme} : OK`);
+            this.tilerefs = [];
+            this.tilerefs.push(wmts.get_tile_reference(this.coord));
+            this.tilerefs.push({ tileColID: this.tilerefs[0].tileColID + 1, tileRowID: this.tilerefs[0].tileRowID     }); 
+            this.tilerefs.push({ tileColID: this.tilerefs[0].tileColID    , tileRowID: this.tilerefs[0].tileRowID + 1 });
+            this.tilerefs.push({ tileColID: this.tilerefs[0].tileColID + 1, tileRowID: this.tilerefs[0].tileRowID + 1 });
+            
+            let mkcacheBinded = mkcache.bind(this);
+            wmts.set_cache(`${this.toponyme}-01`, this.tilerefs[0], mkcacheBinded);
+            wmts.set_cache(`${this.toponyme}-02`, this.tilerefs[1], mkcacheBinded);
+            wmts.set_cache(`${this.toponyme}-03`, this.tilerefs[2], mkcacheBinded);
+            wmts.set_cache(`${this.toponyme}-04`, this.tilerefs[3], mkcacheBinded);
+            
+            console.log(`lancement des 4 geocodes pour ${this.toponyme} : OK`);
         }
     }
 
 
+// data.id => ID
+// data.buffer => buffer de l'image...
 function mkcache(err,data) {
         if ( err ) {
             console.log(err);
@@ -105,10 +116,14 @@ function mkcache(err,data) {
         }
         else {
             //console.log(util.inspect(data, {showHidden: false, depth: null, colors: true}));
-            this.cache = data; // URI du cache construite à partir du toponyme et du backend utilisé (file ou S3)
-            console.log(`recherche de cache pour ${this.toponyme} : OK`);
+            this.cache.saveImage(data.id, data.buffer, (err, id) => {
+                if ( err ) { console.log(err); }
+                else {
+                    console.log(`recherche de cache pour ${data.id} : OK`);        
+                }
+            }); 
             
-            this.save(); // écriture / modification dans MongoDB / challenges
+            //this.save(); // écriture / modification dans MongoDB / challenges
         }
     }
 

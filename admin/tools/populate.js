@@ -2,7 +2,9 @@
 // enregistrements dans /data, en attendant les accès S3 et MDB
 
 const util = require('util');
-
+const process = require('process');
+require('dotenv').config({ path: '../dev/.env' });
+const { CacheFS } = require('../backends/cache.js');
 
 const { GeoRaster } = require('../gpp/georaster.js');
 
@@ -16,7 +18,8 @@ function populate(toponymes) {
     for ( const toponyme of toponymes ) {
         console.log(`traitement de ${toponyme}`);
         geo = new GeoRaster();
-        geo.geocodeETcache(toponyme);
+        let cachefs = new CacheFS(`${process.env.BASE_PATH}/admin/data/png/`, 'png');
+        geo.geocodeETcache(toponyme, cachefs);
         
     }
     

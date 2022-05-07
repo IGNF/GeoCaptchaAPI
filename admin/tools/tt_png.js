@@ -17,6 +17,7 @@ async function main() {
     let client = https;
     let proxy = "http://proxy.ign.fr:3128/";
     let agent = new HttpsProxyAgent(proxy);
+    let cache = new CacheFS();
      
     client.request(URL, {agent: agent}, function(response) {                                        
         var data = new Stream();                                                    

@@ -110,6 +110,57 @@ let GetHttps = class {
             callback(e, null);
         });
     }
+    
+    getBuffer(id, callback) {
+        
+        let proxy = process.env.HTTP_PROXY;
+        let agent = new HttpsProxyAgent(proxy); 
+         
+        https.get(this._url, { agent: agent}, (res) => {
+            
+            console.log(this._url);
+            
+            const { statusCode } = res;
+            const contentType = res.headers['content-type'];
+    
+            let error;
+            // Any 2xx status code signals a successful response but
+            // here we're only checking for 200.
+            if (statusCode !== 200) {
+                error = new Error('Request Failed.\n' +
+                          `Status Code: ${statusCode}`);
+            }
+            else if (!/^image\/png/.test(contentType)) {
+                error = new Error('Invalid content-type.\n' +
+                          `Expected application/json but received ${contentType}`);
+            }
+            
+            if (error) {
+                console.error(error.message);
+                // Consume response data to free up memory
+                res.resume();
+                callback(error, null);
+                
+            }
+            else {
+                let body = '';
+                
+                res.on('data', function (chunk) {
+                    body += chunk;
+                });
+
+                res.on('end', function() {
+                    callback(null, { id : id, buffer: body});
+                });
+                
+            }
+        })
+        .on('error', (e) => {
+            console.error(`Got error: ${e.message}`);
+            callback(e, null);
+        });
+    }
+    
 }
 
 
