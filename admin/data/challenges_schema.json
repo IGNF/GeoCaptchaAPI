@@ -4,5 +4,5 @@
         "X": "Number",
         "Y": "Number"
     },
-    "cache": "String"
+    "cache": ["String", "String", "String", "String"]
 }
