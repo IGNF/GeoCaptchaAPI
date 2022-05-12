@@ -14,3 +14,10 @@ services:
             MONGO_INITDB_DATABASE: admin
         volumes:
             - ./mongo-init/js/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
+            
+    swagger:
+        container_name: swagger-svc
+        image: swaggerapi/swagger-editor
+        restart: always
+        ports:
+            - "4000:8080"
