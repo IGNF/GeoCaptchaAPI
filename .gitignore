@@ -93,3 +93,7 @@ prj.geany
 
 # Draw.IO scories
 *.bkp
+
+# parcel build
+.parcel-cache
+api/public/*.*
