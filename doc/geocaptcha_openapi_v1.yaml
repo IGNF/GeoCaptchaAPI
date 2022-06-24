@@ -17,7 +17,7 @@ paths:
   /challenges:
     get:
       tags:
-      - "Accepte the Challenge"
+      - "Accept the Challenge"
       summary: Returns a puzzle to solve by the (in)human
       description: A challenge includes 4 tiles randomly localized.
       operationId: "initChallenge"
@@ -54,7 +54,7 @@ paths:
           description: Unexpected error
     put:
       tags:
-      - "Accepte the Challenge"
+      - "Accept the Challenge"
       summary: send hash to succeed to a challenge.
       operationId: "testChallenge"
       requestBody:
