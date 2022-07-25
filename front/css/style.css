@@ -13,10 +13,11 @@ article{
   }
   .dragZone{
     border:1px solid #000;
-    width:400px;
-    min-width:400px;
-    height:400px;
+    width:440px;
+    min-width:440px;
+    height:440px;
     margin:20px;
+    background-color: rgb(25, 38, 216);
   }
   .buttonZone{
     display:flex;
@@ -47,11 +48,11 @@ article{
   }
   .draggable{
     position:absolute;
-    width:200px;
-    height:200px;
+    width:232px;
+    height:232px;
     background-color:pink;
     border-radius: 2px;
-    transform:translate(0,0) rotate(90);
+    transform:translate(-16,-16) rotate(90);
     text-align: center;
     background-size:cover;
     }
@@ -59,7 +60,7 @@ article{
     cursor:crosshair;
   }
   
-  .draggable:nth-child(1){
+  /* .draggable:nth-child(1){
     background-image:url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=4049&TileRow=2825&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=13");
   }
   .draggable:nth-child(2){
@@ -70,9 +71,32 @@ article{
   }
   .draggable:nth-child(4){
     background-image:url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=4050&TileRow=2826&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=13");
-  }
+  } */
    
-    
+
+  .draggable:nth-child(1){
+    background-image:url("../images/image_p1.jpg");
+    mask-image: url("../images/mask_p1.png");
+    mask-repeat: no-repeat;
+  }
+  .draggable:nth-child(2){
+    background-image:url("../images/image_p2.jpg");
+    mask-image: url("../images/mask_p2.png");
+    mask-repeat: no-repeat;
+  }
+  .draggable:nth-child(3){
+    background-image:url("../images/image_p3.jpg");
+    mask-image: url("../images/mask_p3.png");
+    mask-repeat: no-repeat;
+  }
+  .draggable:nth-child(4){
+    background-image:url("../images/image_p4.jpg");
+    mask-image: url("../images/mask_p4.png");
+    mask-repeat: no-repeat;
+  }
+
+
+
   .text {
     font-family: verdana;
     display: inline-block;
