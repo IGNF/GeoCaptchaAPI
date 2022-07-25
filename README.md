@@ -13,6 +13,7 @@ Node.JS : Latest LTS Version: 16.14.2 (includes npm 8.5.0)
 
 J'ai commencé un embryon de CI/CD sur le Jenkins d'IDE.
  - Image docker : Dockerfile
- - pipeline CI : Jenkinsfile (TODO)
+ - pipeline CI : Jenkinsfile : http://jenkins.ide.ign.fr/job/Geocaptcha/ ce pipeline build à partir d'un Jenkinsfile présent à la racine (quelque soit la branche)
  - le déploiement sur https://geocaptcha.ide.ign.fr est intégré au projet IDE : http://gitlab.forge-geoportail.ign.fr/geoportail/exploitation.git
+ 
 
