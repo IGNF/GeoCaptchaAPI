@@ -17,3 +17,29 @@ J'ai commencé un embryon de CI/CD sur le Jenkins d'IDE.
  - le déploiement sur https://geocaptcha.ide.ign.fr est intégré au projet IDE : http://gitlab.forge-geoportail.ign.fr/geoportail/exploitation.git
  
 
+
+## URL utilisateur :
+
+### interface utilisateur :
+
+```
+http://localhost:3000/
+```
+
+
+### API côté serveur
+
+
+***Documentation OpenAPI***
+
+```
+http://localhost:3000/api-doc/
+```
+
+
+***Endpoint de l'API***
+
+```
+http://localhost:3000/api/v1
+```
+
