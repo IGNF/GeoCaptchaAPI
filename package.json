@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
+    "front-build": "parcel build",
     "api-start": "node api/bin/www",
     "api-dev": "nodemon api/bin/www"
   },
@@ -24,6 +25,13 @@
     "yamljs": "^0.3.0"
   },
   "devDependencies": {
-    "nodemon": "^2.0.19"
+    "nodemon": "^2.0.15",
+    "parcel": "^2.5.0"
+  },
+  "targets": {
+    "frontend": {
+      "source": "./front/index.html",
+      "distDir": "./api/public/"
+    }
   }
 }
