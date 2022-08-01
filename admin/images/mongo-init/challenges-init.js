@@ -20,13 +20,13 @@ db.createUser(
 
 print('user created');
 
-db.createCollection('challenges');
+db.createCollection('locations');
 // add new collection
 
-db.challenges.deleteMany({});
+db.locations.deleteMany({});
 // on ne sait jamais
 
-db.challenges.insertMany([
+db.locations.insertMany([
   {
     toponyme: "Nantes",
     coord : {"x": -172797.54, "y":  5977640},
@@ -104,7 +104,7 @@ db.challenges.insertMany([
 ]);
 // les challenges sont prêts
 
-print('challenges inserted');
+print('locations inserted');
 
 
 print('END #################################################################');
