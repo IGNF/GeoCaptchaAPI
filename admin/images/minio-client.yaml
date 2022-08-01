@@ -14,8 +14,8 @@ services:
     tty: true
     entrypoint: ['/bin/sh']
     networks:
-      - backend_net
+      - obj_storage_net
 
 networks:
   # The presence of these objects is sufficient to define them
-  backend_net: {}
+  obj_storage_net: {}

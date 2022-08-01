@@ -5,7 +5,7 @@ services:
     container_name: mongo-srv
     hostname: mongo-srv.local
     image: mongo
-    restart: always
+#    restart: always
     ports:
       - "27017:27017"
     environment:
@@ -15,7 +15,7 @@ services:
     volumes:
       - ./mongo-init/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
     networks:
-      - backend_net
+      - db_net
 
   mongo-express:
     image: mongo-express
@@ -27,7 +27,7 @@ services:
       ME_CONFIG_MONGODB_ADMINPASSWORD: example
       ME_CONFIG_MONGODB_URL: mongodb://ladmin:ToutVaPourLeMieux@mongo-srv.local:27017/
     networks:
-      - backend_net
+      - db_net
     depends_on:
       - mongo
 
@@ -35,4 +35,4 @@ services:
 
 networks:
   # The presence of these objects is sufficient to define them
-  backend_net: {}
+  db_net: {}

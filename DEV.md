@@ -84,9 +84,7 @@ Environment=HTTP_PROXY=http://proxy.ign.fr:3128 HTTPS_PROXY=http://proxy.ign.fr:
 
 dans le répertoire admin/images
 
-$ docker pull mongo mongo-express
-
-$ docker-compose -f mdb.yml up
+$ docker-compose -f mdb.yaml up
 
 à ce stade, la base est initialisée avec 5 challenges
 
