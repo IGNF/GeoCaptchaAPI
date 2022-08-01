@@ -13,4 +13,3 @@ services:
             MONGO_INITDB_DATABASE: admin
         volumes:
             - ./mongo-init/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
-

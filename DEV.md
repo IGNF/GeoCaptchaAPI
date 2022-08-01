@@ -35,16 +35,35 @@ $ sudo adduser david docker
 
 ***configuration proxy :***
 
+Configuration du Proxy à l'intérieur des conteneurs, NB : à ne pas faire forcément si les instances des conteneurs doivent communiquer directement entre elles...
+
 Créer ~/.docker/config.json
 ```
 {
   "proxies":
-     { "default":
-       { "httpProxy": "http://proxy.ign.fr:3128/",
-         "httpsProxy": "http://proxy.ign.fr:3128/"
-       }
-     }
+  {
+    "default":
+    {
+      "httpProxy":    "http://proxy.ign.fr:3128/",
+      "httpsProxy":   "http://proxy.ign.fr:3128/",
+      "noProxy":      ".local, 127.0.0.0/8"
+    }
+  }
 }
+```
+
+
+Configuration Proxy pour les commandes Docker (docker pull ...)
+
+$ sudo mkdir -p /etc/systemd/system/docker.service.d
+
+dans le fichier /etc/systemd/system/docker.service.d/http-proxy.conf :
+```
+[Service]
+Environment="HTTP_PROXY=http://proxy.example.com:80"
+Environment="HTTPS_PROXY=https://proxy.example.com:443"
+Environment="NO_PROXY=localhost,127.0.0.1,docker-registry.example.com,.corp"
+
 ```
 
 $ sudo systemctl daemon-reload
@@ -53,14 +72,14 @@ $ sudo systemctl restart docker
 
 $ systemctl show --property=Environment docker
 ```
-Environment=HTTP_PROXY=http://proxy.ign.fr:3128/ HTTPS_PROXY=http://proxy.ign.fr:3128/
-``` 
+Environment=HTTP_PROXY=http://proxy.ign.fr:3128 HTTPS_PROXY=http://proxy.ign.fr:3128 NO_PROXY=localhost,127.0.0.0/8,.local
+```
 
 
 
 ## installation MongoDB
 
-dans le repértoire admin/dev
+dans le repértoire admin/images
 
 $ docker pull mongo mongo-express
 
@@ -70,7 +89,7 @@ $ docker-compose -f mdb.yml up
 
 pour vérifier :
 
-$ docker exec -it mongo-srv mongosh "mongodb://ladmin:ToutVaPourLeMieux@127.0.0.1:27017/admin"
+$ docker run -it mongo-srv mongosh "mongodb://ladmin:ToutVaPourLeMieux@127.0.0.1:27017/admin"
 
 
 pour sortir quand vous êtes fatigués :
@@ -78,15 +97,55 @@ pour sortir quand vous êtes fatigués :
 admin> exit
 
 
+## installation MinIO (version 1 instance => minio-simple.yaml)
+
+dans le répertoire admin/images
+
+$ docker-compose -f minio-simple.yaml up
+
+à ce stade, une instance MinIO est initialisée avec les images présentes dans le répertoire minio-init/png
+
+pour vérifier :
+
+$ docker-compose -f minio-client.yaml up -d
+
+$ docker-compose -f minio-client.yaml exec minio-client /bin/sh
+```
+sh-4.4#
+```
+
+sh-4.4# mc alias set geos3 http://$MINIO_SERVER:$MINIO_PORT/ $MINIO_ROOT_USER $MINIO_ROOT_PASSWORD
+```
+Added `geos3` successfully.
+```
+
+sh-4.4# mc stat geos3/tiles/Nantes-04.png
+``̀
+Name      : Nantes-04.png
+Date      : 2022-08-01 11:42:35 UTC
+Size      : 59 KiB
+ETag      : 2fab0aad8732ee95c7a1d9a39865b3a1
+Type      : file
+Metadata  :
+  Content-Type: image/png
+
+```
+
+pour sortir quand vous êtes fatigués :
+
+sh-4.4# exit
+
+
+
 
 ## installation npm
 
 dans le répertoire source :
 
-$ npm install 
+$ npm install
 
 ***paquets chargés à partir package.json***
-***package-lock.json à commmiter ? => il semble que oui pour être certain d'utiliser les mêmes versions partout*** 
+***package-lock.json à commmiter ? => il semble que oui pour être certain d'utiliser les mêmes versions partout***
 
 
 ## paramétrage de l'env. de dév.
@@ -98,7 +157,7 @@ http_proxy="http://proxy.ign.fr:3128/"
 collection_name="Challenges"
 challenges_schema="challenges_schema.json"
 base_path="/home/david/sources/GeoCaptcha"
-``` 
+```
 
 - MDB_URI           => l'URI MongoDB avec la database ChallengesDB
 - http_proxy        => le proxy   
@@ -158,22 +217,22 @@ $ npx express-generator --git src
      $ DEBUG=src:* npm start
 ```
 
-CE : Il n'est aps nécéssaire d'utiliser un moteur de rendu vu l'appli que nous avons à faire (en plus jade est déprécié et est devenu PUG)
+CE : Il n'est pas nécessaire d'utiliser un moteur de rendu vu l'appli que nous avons à faire (en plus jade est déprécié et est devenu PUG)
 
-Lors de l'installation d'un module NPM, il faut indiquer si c'est pour le serveur ou pour le développement uniquement : 
- npm install -P  => ajoute la dépendance dans le package.json
- npm install -D  => ajoute la dépendance de dev dans le package.json
+Lors de l'installation d'un module NPM, il faut indiquer si c'est pour le serveur ou pour le développement uniquement :
 
- On peut travailler avec nodemon qui va "surveiller" nos fichier et reload le server en cas de changements.
+$ npm install -P ...   => ajoute la dépendance dans le package.json
+
+$ npm install -D ...   => ajoute la dépendance de dev dans le package.json
+
+On peut travailler avec nodemon qui va "surveiller" nos fichier et reload le server en cas de changements.
 
  ```
- npm install -D nodemon
+$ npm install -D nodemon
  ```
-  on lance ensuite le server en mode dev avec la commande `nodemon api/bin/www`  dans le script package.json ad-hoc
+
+on lance ensuite le server en mode dev avec la commande `nodemon api/bin/www`  dans le script package.json ad-hoc
 
 J'ai mis à jour l'express pour diffuser mon premier jet d'IHM en statique
 
-`npm  run api-dev` 
-
-
-
+`npm  run api-dev`
