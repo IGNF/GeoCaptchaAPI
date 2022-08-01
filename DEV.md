@@ -37,6 +37,9 @@ $ sudo adduser david docker
 
 Configuration du Proxy à l'intérieur des conteneurs, NB : à ne pas faire forcément si les instances des conteneurs doivent communiquer directement entre elles...
 
+stratégie pour la stack de dév : tous les conteneurs auront un hostname dans le domaine .local (mongo-srv.local, minio-srv.local...)
+
+
 Créer ~/.docker/config.json
 ```
 {
@@ -79,22 +82,19 @@ Environment=HTTP_PROXY=http://proxy.ign.fr:3128 HTTPS_PROXY=http://proxy.ign.fr:
 
 ## installation MongoDB
 
-dans le repértoire admin/images
+dans le répertoire admin/images
 
 $ docker pull mongo mongo-express
 
 $ docker-compose -f mdb.yml up
 
-à ce stade, la base est initialisée avec 5 challenges et UP avec accès via l'URL MDB_URI dans .env
+à ce stade, la base est initialisée avec 5 challenges
 
-pour vérifier :
+pour vérifier : http://127.0.0.1:8081
 
-$ docker run -it mongo-srv mongosh "mongodb://ladmin:ToutVaPourLeMieux@127.0.0.1:27017/admin"
+Collection : challenges
 
 
-pour sortir quand vous êtes fatigués :
-
-admin> exit
 
 
 ## installation MinIO (version 1 instance => minio-simple.yaml)

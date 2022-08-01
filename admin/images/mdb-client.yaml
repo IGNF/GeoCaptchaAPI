@@ -1,0 +1,18 @@
+version: '3.7'
+
+services:
+  mongo:
+    container_name: mongo-client
+    hostname: mongo-client.local
+    image: mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ladmin
+      MONGO_INITDB_ROOT_PASSWORD: ToutVaPourLeMieux
+      MONGO_INITDB_DATABASE: admin
+    networks:
+      - backend_net
+    entrypoint: ['mongo --host mongo-srv.local']
+
+networks:
+  # The presence of these objects is sufficient to define them
+  backend_net: {}
