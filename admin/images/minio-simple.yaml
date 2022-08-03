@@ -1,4 +1,4 @@
-version: '3.7'
+version: '3'
 
 services:
   minio-srv:
@@ -6,14 +6,14 @@ services:
     container_name: minio-srv
     hostname: minio-srv.local
 #    restart: always
+    environment:
+      - MINIO_SERVER
+      - MINIO_PORT
+      - MINIO_ROOT_USER
+      - MINIO_ROOT_PASSWORD
     ports:
       - "9000:9000"
       - "9001:9001"
-    environment:
-#      MINIO_SERVER_URL: http://127.0.0.1:9000
-#      MINIO_BROWSER_REDIRECT_URL
-      MINIO_ROOT_USER: ladmin
-      MINIO_ROOT_PASSWORD: ToutVaPourLeMieux
     command: server --console-address ":9001" /data
     networks:
       - obj_storage_net
@@ -24,13 +24,20 @@ services:
     depends_on:
       - minio-srv
     environment:
-      MINIO_SERVER: minio-srv.local
-      MINIO_PORT: 9000
-      MINIO_ROOT_USER: ladmin
-      MINIO_ROOT_PASSWORD: ToutVaPourLeMieux
+      - MINIO_SERVER
+      - MINIO_PORT
+      - MINIO_ROOT_USER
+      - MINIO_ROOT_PASSWORD
+      - MINIO_USER
+      - MINIO_PASSWORD
+      - RO_ACCESS_KEY
+      - RO_SECRET_KEY
+      - RW_ACCESS_KEY
+      - RW_SECRET_KEY
     volumes:
       - ./minio-init/entrypoint.sh:/docker-entrypoint/entrypoint.sh:ro
       - ./minio-init/png:/docker-entrypoint/png:ro
+      - ./minio-init/policies:/docker-entrypoint/policies:ro
     entrypoint: /docker-entrypoint/entrypoint.sh
     networks:
       - obj_storage_net

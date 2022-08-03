@@ -79,6 +79,46 @@ Environment=HTTP_PROXY=http://proxy.ign.fr:3128 HTTPS_PROXY=http://proxy.ign.fr:
 ```
 
 
+## configuration docker-compose
+
+tous les éléments de configuration et les secrets nécessaires à docker-compose sont placés dans un fichier .env à placer dans le répertoire images
+
+voici un squelette de fichier .env avec les valeurs à changer (à vos claviers) :
+
+admin/images/.env
+```
+#############
+# MONGO environment variables
+
+MONGO_INITDB_ROOT_USERNAME=ladmin
+MONGO_INITDB_ROOT_PASSWORD=ToutVaPourLeMieux
+MONGO_INITDB_DATABASE=admin
+ME_CONFIG_MONGODB_ADMINUSERNAME=root
+ME_CONFIG_MONGODB_ADMINPASSWORD=example
+ME_CONFIG_MONGODB_URL=mongodb://ladmin:ToutVaPourLeMieux@mongo-srv.local:27017/
+MONGO_CHALLENGER_USER_RW=challenger_w
+MONGO_CHALLENGER_PWD_RW=?BiJk;@"SJ/pq4
+
+
+#############
+# MINIO environment variables
+
+MINIO_SERVER=minio-srv.local
+MINIO_PORT=9000
+MINIO_ROOT_USER=ladmin
+MINIO_ROOT_PASSWORD=ToutVaPourLeMieux
+MINIO_USER=tiler
+MINIO_PASSWORD=n658LFKjGMAlLDTRYHaI8DxVpdNPoonmCOF2BxnP77gK7YP8Ff
+RO_ACCESS_KEY=1Gcc62Vf7krrZrarK5aU7C3WqDVAb13Xy
+RO_SECRET_KEY=L3yiqjNnchupe8vxh3bgq2Ytzh9aENSCNrpCdJhMXPhMTJaJuA1C
+RW_ACCESS_KEY=wfu5MmvJO8UR1U7kzIRdvI0tJvlOl0ex73pUDiB5dbrXZQEmBc
+RW_SECRET_KEY=jma7GHWffCKVud3ZDxuswdJgNxYWkiRcQgHEObuTZnppXPXBAd
+```
+
+Le fichier .env ne sert qu'à construire l'env. de test en local.
+
+En production, la configuration est gérée par node-config (cf. README.md)
+
 
 ## installation MongoDB
 
@@ -88,10 +128,18 @@ $ docker-compose -f mdb.yaml up
 
 à ce stade, la base est initialisée avec 5 challenges
 
-pour vérifier : http://127.0.0.1:8081
+pour vérifier : http://127.0.0.1:8081, Collection : locations
 
-Collection : challenges
+accès shell :
 
+$ docker-compose -f mdb-client.yaml up -d
+
+$ docker-compose -f mdb-client.yaml exec mongo-client /bin/sh
+```
+#
+```
+
+# mongosh "mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongo-srv.local:27017"
 
 
 

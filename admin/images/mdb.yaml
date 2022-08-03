@@ -6,26 +6,32 @@ services:
     hostname: mongo-srv.local
     image: mongo
 #    restart: always
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME
+      - MONGO_INITDB_ROOT_PASSWORD
+      - MONGO_INITDB_DATABASE
+      - MONGO_CHALLENGE_DB
+      - MONGO_CHALLENGER_USER_RW
+      - MONGO_CHALLENGER_PWD_RW
+      - MONGO_CHALLENGER_USER_RO
+      - MONGO_CHALLENGER_PWD_RO
     ports:
       - "27017:27017"
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ladmin
-      MONGO_INITDB_ROOT_PASSWORD: ToutVaPourLeMieux
-      MONGO_INITDB_DATABASE: admin
     volumes:
-      - ./mongo-init/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
+      - ./mongo-init/challenges-init.sh:/docker-entrypoint-initdb.d/challenges-init.sh
+      - ./mongo-init/scripts:/docker-entrypoint-initdb.d/scripts:ro
     networks:
       - db_net
 
   mongo-express:
     image: mongo-express
     restart: always
+    environment:
+      - ME_CONFIG_MONGODB_ADMINUSERNAME
+      - ME_CONFIG_MONGODB_ADMINPASSWORD
+      - ME_CONFIG_MONGODB_URL
     ports:
       - 8081:8081
-    environment:
-      ME_CONFIG_MONGODB_ADMINUSERNAME: root
-      ME_CONFIG_MONGODB_ADMINPASSWORD: example
-      ME_CONFIG_MONGODB_URL: mongodb://ladmin:ToutVaPourLeMieux@mongo-srv.local:27017/
     networks:
       - db_net
     depends_on:

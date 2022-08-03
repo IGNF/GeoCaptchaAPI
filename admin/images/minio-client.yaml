@@ -6,10 +6,10 @@ services:
     container_name: minio-client
     hostname: minio-client.local
     environment:
-      MINIO_SERVER: minio-srv.local
-      MINIO_PORT: 9000
-      MINIO_ROOT_USER: ladmin
-      MINIO_ROOT_PASSWORD: ToutVaPourLeMieux
+      - MINIO_SERVER
+      - MINIO_PORT
+      - MINIO_ROOT_USER
+      - MINIO_ROOT_PASSWORD
     stdin_open: true
     tty: true
     entrypoint: ['/bin/sh']

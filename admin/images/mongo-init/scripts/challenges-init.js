@@ -1,14 +1,12 @@
 // MongoDB init Shell script
 
-print('Start #################################################################');
-
-db = db.getSiblingDB('challengesDB');
+db = db.getSiblingDB('MONGO_CHALLENGE_DB');
 // create and move to your new database
 
 db.createUser(
     {
-        user: 'challenger',
-        pwd: 'touTvApouRlEmieuX',
+        user: 'MONGO_CHALLENGER_USER_RW',
+        pwd: 'MONGO_CHALLENGER_PWD_RW',
         roles: [
             {
                 role: 'readWrite',
@@ -18,7 +16,22 @@ db.createUser(
     }
 );
 
-print('user created');
+db.createUser(
+    {
+        user: 'MONGO_CHALLENGER_USER_RO',
+        pwd: 'MONGO_CHALLENGER_PWD_RO',
+        roles: [
+            {
+                role: 'read',
+                db: 'challengesDB'
+            }
+        ]
+    }
+);
+
+
+
+print('users created');
 
 db.createCollection('locations');
 // add new collection
@@ -105,6 +118,3 @@ db.locations.insertMany([
 // les challenges sont prêts
 
 print('locations inserted');
-
-
-print('END #################################################################');
