@@ -80,6 +80,9 @@ jspm_packages/
 # dotenv environment variables file
 .env
 
+# node-config local configuration file
+config/local.json
+
 # next.js build output
 .next
 

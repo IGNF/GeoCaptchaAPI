@@ -1,0 +1,24 @@
+const config = {
+  challenges:
+  {
+    host: '',
+    port: 27017,
+    database: 'challengesDB'
+    ro_username: 'challenger_r',
+    ro_password: '',
+    rw_username: 'challenger_w',
+    rw_password: ''
+  },
+  tiles:
+  {
+    host: '',
+    port: 9000,
+    bucket: 'tiles',
+    ro_access_key: '',
+    ro_secret_key: '',
+    rw_access_key: '',
+    rw_secret_key: ''
+  }
+};
+
+module.exports = config;

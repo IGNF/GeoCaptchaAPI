@@ -1,0 +1,20 @@
+version: '3.7'
+
+services:
+  mongo-client:
+    container_name: mongo-client
+    hostname: mongo-client.local
+    image: mongo
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME
+      - MONGO_INITDB_ROOT_PASSWORD
+      - MONGO_INITDB_DATABASE
+    networks:
+      - db_net
+    stdin_open: true
+    tty: true
+    entrypoint: ['/bin/sh']
+
+networks:
+  # The presence of these objects is sufficient to define them
+  db_net: {}

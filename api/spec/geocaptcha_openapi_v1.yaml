@@ -1,13 +1,13 @@
 openapi: 3.0.0
 info:
   title: GeoCaptcha API
-  description: Captcha based on puzzle of image tiles extacted from Géoportail 
+  description: Captcha based on puzzle of image tiles extacted from Géoportail
   version: '3.0'
   termsOfService: ''
   contact:
     name: 'La MARS'
     email: 'msq-tech@ign.fr'
-   
+
 servers:
   - url: https://geocaptcha.ign.fr/api/v1
     description: Production server
@@ -45,7 +45,7 @@ paths:
                     format: binary
                   fourthImage:
                     type: string
-                    format: binary  
+                    format: binary
         '400':
           description: The specified challenge ID is invalid.
         '404':
@@ -193,7 +193,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  locationId: 
+                  locationId:
                     type: string
         '400':
           description: search service unavailable.
@@ -254,7 +254,7 @@ paths:
         required: true
         content:
           image/png:
-            schema: 
+            schema:
               type: string
               format: binary
       responses:
@@ -265,7 +265,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  tileId: 
+                  tileId:
                     type: string
         '400':
           description: storage service unavailable
@@ -309,7 +309,7 @@ components:
           $ref: '#/components/schemas/Coord'
         tiles:
           type: array
-          items: 
+          items:
             $ref: '#/components/schemas/Tile'
         context:
           $ref: '#/components/schemas/Tile'
@@ -320,11 +320,14 @@ components:
           type: string
           description: hash of context tile (md5 key)
       # Both properties are required
-      required: 
+      required:
         - id
         - toponyme
         - coord
         - tiles
+        - context
+        - hash
+        - contextHash
     Challenge:
       description: Puzzle made for challenging an (in)human user. you have a limited time to succeed
       type: object
@@ -342,7 +345,7 @@ components:
           description: correspondance with nth tile in location (ie 1 in Challenge -> 3 in Location)
         rotations:
           type: array
-          items: 
+          items:
               type: number
           description: Rotation of the nth tile (0 => 0, 1 => 90 deg, 2=> 180 deg, 3 => 270 deg)
         contexts:
