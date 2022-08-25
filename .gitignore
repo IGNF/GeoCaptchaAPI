@@ -100,3 +100,6 @@ prj.geany
 # parcel build
 .parcel-cache
 api/public/*.*
+
+#VIM swap files
+*.swp
