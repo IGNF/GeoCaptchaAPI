@@ -1,0 +1,187 @@
+'use strict';
+
+const express = require('express');
+const util = require('util');
+const multer = require('multer');
+
+const s3GW = require('../backend/s3-gw');
+const onelogs = require('../utils/onelogs');
+const asyncMiddleware = require('../utils/async-wrapper');
+
+const tiles = express.Router();
+
+const storage = multer.memoryStorage();
+const multerConfig = {
+  storage: storage,
+  limits: {
+    fileSize: 1000000
+  },
+  fileFilter(req, file, cb) {
+    if ( !file.originalname.match(/\.(png)$/)) {
+      return cb( new Error('Please upload a valid image file'));
+    }
+    cb(undefined, true);
+  }
+};
+const upload = multer(multerConfig);
+
+
+tiles.use( (req, res, next) => {
+  onelogs.msg("debug", onelogs.fmt_request(req));
+
+  next();
+});
+
+
+tiles.get('/', asyncMiddleware( async (req, res) => {
+  onelogs.msg("verbose", "tiles.get");
+  let status, result;
+  let firstObject=0, nbObjects=0;
+
+  if ( req.query.firstObject !== 'undefined' ) {
+    firstObject = req.query.firstObject;
+  }
+
+  if ( req.query.nbObjects !== 'undefined') {
+    nbObjects = req.query.nbObjects;
+  }
+
+  if ( nbObjects > 20 ) {
+    result = 404;
+    status = "nbObjects not between 1 and 20";
+    onelogs.msg("verbose", status);
+    res.status(status).send(result);
+  }
+
+  try {
+    const theTiles = await s3GW.findAll(firstObject, nbObjects);
+    if ( theTiles !== null ) {
+      result = theTiles;
+      status = 200;
+    }
+    else {
+      result = "unknown error";
+      status = 500;
+    }
+  } 
+  catch (error) {
+    result = error;
+    status = 500;
+  }
+
+  onelogs.msg("debug", "result tiles.get: " + util.inspect(result));
+  res.status(status).send(result);
+}));
+
+
+tiles.post('/', upload.single("image_filename"), asyncMiddleware ( async (req, res) => {
+  onelogs.msg("verbose", "tiles.post");
+  let status, result;
+
+  onelogs.msg("debug", onelogs.fmt_request(req));
+
+  if ( req.body.id === 'undefined') {
+    onelogs.msg("debug", "id undefined");
+    status = 404;
+    result = "no tile ID";
+    onelogs.msg("error", result);
+  }
+  else {
+    onelogs.msg("debug", "id defined");
+    const id = req.body.id;
+    onelogs.msg("verbose", "id: " + id);
+
+    if (req.file) {
+      onelogs.msg("debug", util.inspect(req.file));
+
+      try {
+        const objInfo = await s3GW.putObject(id, req.file.buffer);
+        if ( objInfo !== null ) {
+          onelogs.msg("debug", util.inspect(objInfo));
+          status=200;
+          result = objInfo;
+        }
+        else {
+          status = 500;
+          result = "upload failed";
+          onelogs.msg("debug", result);
+        }
+      }
+      catch(err) {
+        onelogs.msg("debug", err);
+        status = 500;
+        result = err;
+      }
+    }
+    else {
+      status = 404;
+      result = "no image filename";
+      onelogs.msg("error", result);
+    }
+  }
+
+  onelogs.msg("debug", "result tiles.post: " + util.inspect(result));
+  return res.status(status).json(result);
+}));
+
+
+
+tiles.get('/:id', asyncMiddleware ( async (req, res) => {
+  onelogs.msg("verbose", "tiles.get tile");
+  let status, result;
+
+  onelogs.msg("debug", onelogs.fmt_request(req));
+
+  const id = req.params.id;
+  onelogs.msg("debug", "id " + id);
+
+  try {
+    const bufferArray = await s3GW.getObject(id);
+    if ( bufferArray !== null ) {
+      result = Buffer.concat(bufferArray);
+      res.type("image/png");
+      res.attachment(id + '.png');
+      status = 200;
+    }
+    else {
+      result = "unknown error";
+      status = 500;
+    }
+  } 
+  catch (error) {
+    result = error;
+    status = 500;
+  }
+
+  onelogs.msg("debug", "result tiles.getone: " + util.inspect(result));
+  res.status(status).send(result);
+}));
+
+
+/* Delete a specific tile */
+tiles.delete('/:id', asyncMiddleware ( async (req, res) => {
+  onelogs.msg("verbose", "tiles.delete tile");
+  let status, result;
+
+  onelogs.msg("debug", onelogs.fmt_request(req));
+
+  const id = req.params.id;
+  onelogs.msg("debug", "id " + id);
+
+  try {
+    const delStatus = await s3GW.deleteObject(id);
+    if ( delStatus ) {
+      return res.status(200).json({"id": id});
+    }
+    else {
+      return res.status(404).json("Error", "deleting object "+ id + " failed");
+    }
+  } 
+  catch (e) {
+    return res.status(500).json(e);
+  }
+
+}));
+
+module.exports = tiles;
+

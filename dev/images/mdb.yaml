@@ -1,0 +1,19 @@
+version: '3.1'
+
+services:
+    mongo:
+        container_name: mongo-srv
+        image: mongo
+        restart: always
+        ports:
+            - "27017:27017"
+        environment:
+          MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?err} 
+          MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?err}
+          MONGO_INITDB_DATABASE: admin
+          MDB_DATABASE_NAME: ${MDB_DATABASE_NAME:?err}
+          MDB_DATABASE_USER: ${MDB_DATABASE_USER:?err}
+          MDB_DATABASE_PASSWORD: ${MDB_DATABASE_PASSWORD:?err}
+        volumes:
+          - ./mongo-init/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
+
