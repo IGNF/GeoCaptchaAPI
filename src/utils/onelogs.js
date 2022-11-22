@@ -1,32 +1,43 @@
-'use strict';
+/* eslint no-console: "off" */
 
-require('dotenv').config();
-const util = require('util');
+import dotenv from 'dotenv';
+import util from 'util';
+
+dotenv.config();
 
 const LogLevels = {
-    error: 0,
-    warn: 1,
-    info: 2,
-    verbose: 3,
-    debug: 4
+  error: 0,
+  warn: 1,
+  info: 2,
+  verbose: 3,
+  debug: 4,
 };
 
-let _logLevel = process.env.LOG_LEVEL;
+let currentLogLevel = process.env.LOG_LEVEL;
 
-function msg(logLevel, str) {
-  if ( logLevel in LogLevels && LogLevels[logLevel] <=  LogLevels[_logLevel] ) {
-    console.log(new Date(Date.now()).toISOString(), ":", str);
-  } 
+function setLogLevel(logLevel) {
+  if (logLevel in LogLevels) {
+    currentLogLevel = logLevel;
+    console.log(`info: loglevel => ${currentLogLevel}`);
+  }
+  else {
+    console.log(`error : log lever unavailable => ${logLevel}`);
+  }
 }
 
+function msg(logLevel, str) {
+  if (logLevel in LogLevels && LogLevels[logLevel] <= LogLevels[currentLogLevel]) {
+    console.log(new Date(Date.now()).toISOString(), ':', logLevel, ':', str);
+  }
+}
 
-function fmt_request(req) {
+function fmtRequest(req) {
   return [
-    req.method, " : ", req.url ,
-    "\nparams: ", util.inspect(req.params),
-    "\nquery: ", util.inspect(req.query),
-    "\nbody: ", util.inspect(req.body)
+    req.method, ' : ', req.url,
+    '\nparams: ', util.inspect(req.params),
+    '\nquery: ', util.inspect(req.query),
+    '\nbody: ', util.inspect(req.body),
   ].join(' ');
 }
 
-module.exports = { msg, fmt_request };
+export default { setLogLevel, msg, fmtRequest };

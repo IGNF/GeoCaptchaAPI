@@ -1,37 +1,60 @@
-'use strict';
+import createError from 'http-errors';
+import express from 'express';
+import path from 'path';
+import cookieParser from 'cookie-parser';
+import logger from 'morgan';
+import dotenv from 'dotenv';
+import util from 'util';
+import { fileURLToPath } from 'url';
+import mdb from './backend/mdb-gw.js';
+import s3gw from './backend/s3-gw.js';
+import onelogs from './utils/onelogs.js';
+import tiles from './routes/tiles.js';
+import locations from './routes/locations.js';
+import challenges from './routes/challenges.js';
 
-var createError = require('http-errors');
-var express = require('express');
-var path = require('path');
-var cookieParser = require('cookie-parser');
-var logger = require('morgan');
-require('dotenv').config();
-const util = require('util');
+dotenv.config();
+onelogs.setLogLevel(process.env.LOG_LEVEL);
+onelogs.msg('debug', `process.env : ${util.inspect(process.env)}`);
 
-const tiles = require('./routes/tiles');
-const onelogs = require('./utils/onelogs');
+const app = express();
 
+try {
+  await mdb.start();
+  onelogs.msg('info', 'db available');
+}
+catch (err) {
+  onelogs.msg('error', err);
+  process.exit();
+}
 
-onelogs.msg("debug", "process.env : " + util.inspect(process.env));
-
-var app = express();
+try {
+  await s3gw.start();
+  onelogs.msg('info', 'tiles service available');
+}
+catch (err) {
+  onelogs.msg('error', err);
+  process.exit();
+}
 
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'public')));
+const currentDirName = path.dirname(fileURLToPath(import.meta.url));
+app.use(express.static(path.join(currentDirName, 'public')));
 
 app.use('/api/v1/tiles', tiles);
-
+app.use('/api/v1/locations', locations);
+app.use('/api/v1/challenges', challenges);
 
 // catch 404 and forward to error handler
-app.use(function(req, res, next) {
+app.use((req, res, next) => {
   next(createError(404));
 });
 
 // error handler
-app.use(function(err, req, res, next) {
+app.use((err, req, res, next) => {
   // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
@@ -41,4 +64,4 @@ app.use(function(err, req, res, next) {
   res.send('error');
 });
 
-module.exports = app;
+export default app;

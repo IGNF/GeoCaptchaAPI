@@ -1,187 +1,187 @@
-'use strict';
-
-const express = require('express');
-const util = require('util');
-const multer = require('multer');
-
-const s3GW = require('../backend/s3-gw');
-const onelogs = require('../utils/onelogs');
-const asyncMiddleware = require('../utils/async-wrapper');
+import express from 'express';
+import util from 'util';
+import multer from 'multer';
+import s3GW from '../backend/s3-gw.js';
+import onelogs from '../utils/onelogs.js';
+import asyncMiddleware from '../utils/async-wrapper.js';
 
 const tiles = express.Router();
 
 const storage = multer.memoryStorage();
 const multerConfig = {
-  storage: storage,
+  storage,
   limits: {
-    fileSize: 1000000
+    fileSize: 1000000,
   },
   fileFilter(req, file, cb) {
-    if ( !file.originalname.match(/\.(png)$/)) {
-      return cb( new Error('Please upload a valid image file'));
+    if (!file.originalname.match(/\.(png)$/)) {
+      cb(new Error('Please upload a valid image file'));
     }
-    cb(undefined, true);
-  }
+    cb(null, true);
+  },
 };
 const upload = multer(multerConfig);
 
-
-tiles.use( (req, res, next) => {
-  onelogs.msg("debug", onelogs.fmt_request(req));
+tiles.use((req, res, next) => {
+  onelogs.msg('debug', onelogs.fmtRequest(req));
 
   next();
 });
 
+tiles.get('/', asyncMiddleware(async (req, res) => {
+  onelogs.msg('verbose', 'tiles.get');
+  let status;
+  let result;
+  let firstObject = 0;
+  let nbObjects = 0;
 
-tiles.get('/', asyncMiddleware( async (req, res) => {
-  onelogs.msg("verbose", "tiles.get");
-  let status, result;
-  let firstObject=0, nbObjects=0;
-
-  if ( req.query.firstObject !== 'undefined' ) {
+  if (req.query.firstObject !== 'undefined') {
     firstObject = req.query.firstObject;
   }
 
-  if ( req.query.nbObjects !== 'undefined') {
+  if (req.query.nbObjects !== 'undefined') {
     nbObjects = req.query.nbObjects;
   }
 
-  if ( nbObjects > 20 ) {
+  if (nbObjects > 20) {
     result = 404;
-    status = "nbObjects not between 1 and 20";
-    onelogs.msg("verbose", status);
+    status = 'nbObjects not between 1 and 20';
+    onelogs.msg('verbose', status);
     res.status(status).send(result);
   }
 
   try {
     const theTiles = await s3GW.findAll(firstObject, nbObjects);
-    if ( theTiles !== null ) {
+    if (theTiles !== null) {
       result = theTiles;
       status = 200;
     }
     else {
-      result = "unknown error";
+      result = 'unknown error';
       status = 500;
     }
-  } 
+  }
   catch (error) {
     result = error;
     status = 500;
   }
 
-  onelogs.msg("debug", "result tiles.get: " + util.inspect(result));
+  onelogs.msg('debug', `result tiles.get: ${util.inspect(result)}`);
   res.status(status).send(result);
 }));
 
+tiles.post('/', upload.single('image_filename'), asyncMiddleware(async (req, res) => {
+  onelogs.msg('verbose', 'tiles.post');
+  let status;
+  let result;
 
-tiles.post('/', upload.single("image_filename"), asyncMiddleware ( async (req, res) => {
-  onelogs.msg("verbose", "tiles.post");
-  let status, result;
+  onelogs.msg('debug', onelogs.fmtRequest(req));
 
-  onelogs.msg("debug", onelogs.fmt_request(req));
+  const { id } = req.body;
 
-  if ( req.body.id === 'undefined') {
-    onelogs.msg("debug", "id undefined");
+  if (id === 'undefined') {
+    onelogs.msg('debug', 'id undefined');
     status = 404;
-    result = "no tile ID";
-    onelogs.msg("error", result);
+    result = 'no tile ID';
+    onelogs.msg('error', result);
   }
   else {
-    onelogs.msg("debug", "id defined");
-    const id = req.body.id;
-    onelogs.msg("verbose", "id: " + id);
+    onelogs.msg('debug', 'id defined');
+    onelogs.msg('verbose', `id: ${id}`);
 
     if (req.file) {
-      onelogs.msg("debug", util.inspect(req.file));
+      onelogs.msg('debug', util.inspect(req.file));
 
       try {
         const objInfo = await s3GW.putObject(id, req.file.buffer);
-        if ( objInfo !== null ) {
-          onelogs.msg("debug", util.inspect(objInfo));
-          status=200;
+        if (objInfo !== null) {
+          onelogs.msg('debug', util.inspect(objInfo));
+          status = 200;
           result = objInfo;
         }
         else {
           status = 500;
-          result = "upload failed";
-          onelogs.msg("debug", result);
+          result = 'upload failed';
+          onelogs.msg('debug', result);
         }
       }
-      catch(err) {
-        onelogs.msg("debug", err);
+      catch (err) {
+        onelogs.msg('debug', err);
         status = 500;
         result = err;
       }
     }
     else {
       status = 404;
-      result = "no image filename";
-      onelogs.msg("error", result);
+      result = 'no image filename';
+      onelogs.msg('error', result);
     }
   }
 
-  onelogs.msg("debug", "result tiles.post: " + util.inspect(result));
+  onelogs.msg('debug', `result tiles.post: ${util.inspect(result)}`);
   return res.status(status).json(result);
 }));
 
+tiles.get('/:id', asyncMiddleware(async (req, res) => {
+  onelogs.msg('verbose', 'tiles.get tile');
+  let status;
+  let result;
 
+  onelogs.msg('debug', onelogs.fmtRequest(req));
 
-tiles.get('/:id', asyncMiddleware ( async (req, res) => {
-  onelogs.msg("verbose", "tiles.get tile");
-  let status, result;
-
-  onelogs.msg("debug", onelogs.fmt_request(req));
-
-  const id = req.params.id;
-  onelogs.msg("debug", "id " + id);
+  const { id } = req.params;
+  onelogs.msg('debug', `id ${id}`);
 
   try {
     const bufferArray = await s3GW.getObject(id);
-    if ( bufferArray !== null ) {
+    if (bufferArray !== null) {
       result = Buffer.concat(bufferArray);
-      res.type("image/png");
-      res.attachment(id + '.png');
+      res.type('image/png');
+      res.attachment(`${id}.png`);
       status = 200;
     }
     else {
-      result = "unknown error";
+      result = 'unknown error';
       status = 500;
     }
-  } 
+  }
   catch (error) {
     result = error;
     status = 500;
   }
 
-  onelogs.msg("debug", "result tiles.getone: " + util.inspect(result));
+  onelogs.msg('debug', `result tiles.getone: ${util.inspect(result)}`);
   res.status(status).send(result);
 }));
 
-
 /* Delete a specific tile */
-tiles.delete('/:id', asyncMiddleware ( async (req, res) => {
-  onelogs.msg("verbose", "tiles.delete tile");
-  let status, result;
+tiles.delete('/:id', asyncMiddleware(async (req, res) => {
+  onelogs.msg('verbose', 'tiles.delete tile');
+  let status;
+  let result;
 
-  onelogs.msg("debug", onelogs.fmt_request(req));
+  onelogs.msg('debug', onelogs.fmtRequest(req));
 
-  const id = req.params.id;
-  onelogs.msg("debug", "id " + id);
+  const { id } = req.params;
+  onelogs.msg('debug', `id : ${id}`);
 
   try {
     const delStatus = await s3GW.deleteObject(id);
-    if ( delStatus ) {
-      return res.status(200).json({"id": id});
+    if (delStatus) {
+      status = 200;
+      result = { id };
     }
     else {
-      return res.status(404).json("Error", "deleting object "+ id + " failed");
+      status = 404;
+      result = `Error : deleting object ${id} failed`;
     }
-  } 
+  }
   catch (e) {
-    return res.status(500).json(e);
+    status = 500;
+    result = e;
   }
 
+  return res.status(status).json(result);
 }));
 
-module.exports = tiles;
-
+export default tiles;
