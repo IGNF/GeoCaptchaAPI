@@ -1,6 +1,6 @@
 include:
   - project: geoplateforme/templates
-    ref: main
+    ref: feature-IHM
     file:
       - '/ci/docker.yml'
 
