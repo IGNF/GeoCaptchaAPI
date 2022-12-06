@@ -1,32 +1,32 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
-    <title>Geo-Captcha</title>
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" type="text/css" href="/css/style.css">
-    <script src="/js/captcha.js" ></script>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="geocaptcha.svg">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" type="text/css" href="/css/style.css">
+  <script src="/js/captcha.js"></script>
+  <title>Geo-Captcha</title>
 </head>
 <body>
-<article id="captcha">
-    <h1>
-    Résolvez ce puzzle
-    </h1>
-    <h4>Puis cliquez sur la bonne carte pour valider votre réponse</h4>
-    <div class="gameZone">
-    <div class="dragZone">
-      <div class="draggable" id="p1"></div>
-      <div class="draggable" id="p2"></div>
-      <div class="draggable" id="p3"></div>
-      <div class="draggable" id="p4"></div>
-    </div>
-    <div class="buttonZone">
-    <div class="mapButton" id="b1" ></div>
-    <div class="mapButton" id="b2" ></div>
-    <div class="mapButton" id="b3" ></div>
-    </div>
-    </div>
-</article>
+  <title>Exemple Geo captcha</title>
+
+  <div class="form-challenge">
+    <label for="nameField">Enter a name: </label>
+    <input type="string" min="1" max="25" required id="nameField" class="nameField">
+    <input type="submit" value="lance le challenge!!!" class="testSubmit">
+  </div>
+
+  <script>
+    const testSubmit = document.querySelector('.testSubmit');
+    testSubmit.addEventListener('click', initCaptcha);
+  </script>
+
+  <article id="captcha">
+  </article>
+
 </body>
 </html>
+

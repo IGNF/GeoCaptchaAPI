@@ -6,7 +6,7 @@ import onelogs from '../utils/onelogs.js';
 dotenv.config();
 
 let LocationsModel = null;
-let ChallengesModel = null;
+// let ChallengesModel = null;
 
 const uri = `mongodb://${process.env.MDB_DATABASE_SERVER}:${process.env.MDB_DATABASE_PORT}/${process.env.MDB_DATABASE_NAME}`;
 
@@ -46,13 +46,26 @@ const start = async () => {
 
   const locationsSchema = new mongoose.Schema({
     name: String,
-    coords: { x: Number, y: Number },
+    x: Number,
+    y: Number,
     ids: [String],
+    hashes: [String],
     context: String,
+    hashContext: String,
   });
 
   LocationsModel = mongoose.model('locations', locationsSchema);
-  onelogs.msg('debug', 'ChallengesModel not defined');
+
+  /*
+  const challengesSchema = new mongoose.Schema({
+    token: String, // token de durée courte (5mn)
+    ids: [String], // 1..4 => puzzle avec pièces tranformées => 3 contextes dont 1 exact
+    hashes: [String], // hash des objets correspondants après transformations
+    location: String, // => location choisie au hasard
+  });
+
+  ChallengesModel = mongoose.model('challenges', challengesSchema);
+  */
 };
 
 // List all object paths in bucket
@@ -157,10 +170,32 @@ async function deleteObject(collection, id) {
   return result;
 }
 
+async function getRandomObjects(collection) {
+  onelogs.msg('verbose', 'mdb-gw / getRandomObject');
+  let objs = null;
+
+  const model = getModel(collection);
+  if (model === null) {
+    return null;
+  }
+
+  try {
+    objs = await model.aggregate([{ $sample: { size: 3 } }]);
+  }
+  catch (e) {
+    onelogs.msg('debug', e);
+    objs = null;
+  }
+
+  onelogs.msg('debug', `getObject: ${util.inspect(objs)}`);
+  return objs;
+}
+
 export default {
   start,
   findAll,
   getObject,
   putObject,
   deleteObject,
+  getRandomObjects,
 };

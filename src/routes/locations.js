@@ -7,13 +7,13 @@ import mdb from '../backend/mdb-gw.js';
 const locations = express.Router();
 
 locations.use((req, res, next) => {
-  onelogs.onelogs.msg('debug', onelogs.fmtRequest(req));
+  onelogs.msg('debug', onelogs.fmtRequest(req));
 
   next();
 });
 
 locations.get('/', asyncMiddleware(async (req, res) => {
-  onelogs.onelogs.msg('verbose', 'locations.get');
+  onelogs.msg('verbose', 'locations.get');
   let status;
   let result;
   let firstObject = 0;
@@ -36,7 +36,7 @@ locations.get('/', asyncMiddleware(async (req, res) => {
   if (nbObjects > 20) {
     result = 404;
     status = 'nbObjects not between 1 and 20';
-    onelogs.onelogs.msg('verbose', status);
+    onelogs.msg('verbose', status);
     res.status(status).send(result);
   }
 
@@ -53,25 +53,25 @@ locations.get('/', asyncMiddleware(async (req, res) => {
   }
   catch (err) {
     result = 500;
-    onelogs.onelogs.msg('verbose', err);
+    onelogs.msg('verbose', err);
     result = err;
   }
 
-  onelogs.onelogs.msg('debug', `result locations.get: ${util.inspect(result)}`);
+  onelogs.msg('debug', `result locations.get: ${util.inspect(result)}`);
   res.status(status).send(result);
 }));
 
 locations.post('/', asyncMiddleware(async (req, res) => {
-  onelogs.onelogs.msg('verbose', 'locations.post');
+  onelogs.msg('verbose', 'locations.post');
   let status;
   let result;
 
-  onelogs.onelogs.msg('debug', onelogs.fmtRequest(req));
+  onelogs.msg('debug', onelogs.fmtRequest(req));
 
   if (!req.body.name) {
     status = 404;
     result = 'no name in params';
-    onelogs.onelogs.msg('debug', result);
+    onelogs.msg('debug', result);
     res.status(status).send(result);
     return false;
   }
@@ -79,7 +79,7 @@ locations.post('/', asyncMiddleware(async (req, res) => {
   if (!req.body.x && !req.body.y) {
     status = 404;
     result = 'no coordinates in params';
-    onelogs.onelogs.msg('debug', result);
+    onelogs.msg('debug', result);
     res.status(status).send(result);
     return false;
   }
@@ -87,7 +87,7 @@ locations.post('/', asyncMiddleware(async (req, res) => {
   if (!req.body.ids || !Array.isArray(req.body.ids) || req.body.ids.length !== 4) {
     status = 404;
     result = 'no ids in params';
-    onelogs.onelogs.msg('debug', result);
+    onelogs.msg('debug', result);
     res.status(status).send(result);
     return false;
   }
@@ -95,7 +95,7 @@ locations.post('/', asyncMiddleware(async (req, res) => {
   if (!req.body.context) {
     status = 404;
     result = 'no context in params';
-    onelogs.onelogs.msg('debug', result);
+    onelogs.msg('debug', result);
     res.status(status).send(result);
     return false;
   }
@@ -105,31 +105,31 @@ locations.post('/', asyncMiddleware(async (req, res) => {
     if (bres) {
       status = 200;
       result = 'upload success';
-      onelogs.onelogs.msg('debug', 'upload success');
+      onelogs.msg('debug', 'upload success');
     }
     else {
       status = 500;
       result = 'upload failed';
-      onelogs.onelogs.msg('debug', result);
+      onelogs.msg('debug', result);
     }
   }
   catch (err) {
-    onelogs.onelogs.msg('debug', err);
+    onelogs.msg('debug', err);
     status = 500;
     result = err;
   }
 
-  onelogs.onelogs.msg('debug', `result locations.post: ${util.inspect(result)}`);
+  onelogs.msg('debug', `result locations.post: ${util.inspect(result)}`);
   res.status(status).json(result);
   return true;
 }));
 
 locations.get('/:id', asyncMiddleware(async (req, res) => {
-  onelogs.onelogs.msg('verbose', 'locations.get loc');
+  onelogs.msg('verbose', 'locations.get loc');
   let status;
   let result;
 
-  onelogs.onelogs.msg('debug', onelogs.fmtRequest(req));
+  onelogs.msg('debug', onelogs.fmtRequest(req));
 
   const { id } = req.params;
   if (id === 'undefined') {

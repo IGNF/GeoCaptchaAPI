@@ -5,7 +5,7 @@
 
 ## creation du bucket tiles
 /usr/bin/mc mb geos3/${MINIO_TILES_BUCKET}
-/usr/bin/mc cp --recursive /docker-entrypoint/png/ geos3/${MINIO_TILES_BUCKET}
+/usr/bin/mc cp --recursive /docker-entrypoint/pngr/ geos3/${MINIO_TILES_BUCKET}
 
 #creation user letiler
 /usr/bin/mc admin user add geos3 ${MINIO_TILES_USER} ${MINIO_TILES_PASSWORD} 

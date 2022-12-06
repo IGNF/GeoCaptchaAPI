@@ -1,3 +1,12 @@
+:root {
+  --url-c1: url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=1012&TileRow=706&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=11");
+  --url-c2: url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=1061&TileRow=724&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=11");
+  --url-c3: url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=1054&TileRow=750&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=11");
+  --url-t1: url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=4049&TileRow=2825&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=13");
+  --url-t2: url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=4050&TileRow=2825&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=13");
+  --url-t3: url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=4049&TileRow=2826&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=13");
+  --url-t4: url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=4050&TileRow=2826&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=13");
+}
 
 article{
   max-width:600px;
@@ -37,13 +46,13 @@ article{
   }
   
   .mapButton:nth-child(1){
-    background-image:url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=1012&TileRow=706&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=11");
+    background-image: var(--url-c1);
   }
   .mapButton:nth-child(2){
-    background-image:url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=1061&TileRow=724&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=11");
+    background-image: var(--url-c2);
   }
   .mapButton:nth-child(3){
-    background-image:url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=1054&TileRow=750&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=11");
+    background-image: var(--url-c3);
   }
   .draggable{
     position:absolute;
@@ -60,16 +69,16 @@ article{
   }
   
   .draggable:nth-child(1){
-    background-image:url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=4049&TileRow=2825&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=13");
+    background-image: var(--url-t1);
   }
   .draggable:nth-child(2){
-    background-image:url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=4050&TileRow=2825&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=13");
+    background-image: var(--url-t2);
   }
   .draggable:nth-child(3){
-    background-image:url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=4049&TileRow=2826&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=13");
+    background-image: var(--url-t3);
   }
   .draggable:nth-child(4){
-    background-image:url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=4050&TileRow=2826&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=13");
+    background-image: var(--url-t4);
   }
    
     
