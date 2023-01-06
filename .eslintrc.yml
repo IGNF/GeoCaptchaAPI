@@ -5,6 +5,7 @@ env:
   node: true
 extends: airbnb-base
 overrides: []
+plugins: ["mocha"]
 parserOptions:
   ecmaVersion: latest
 rules: 

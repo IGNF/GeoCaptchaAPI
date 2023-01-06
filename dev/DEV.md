@@ -19,7 +19,7 @@ export PATH=~/logiciels/node-$VERSION-$DISTRO/bin:$PATH
 $ . ~/.profile
 
 
-## Proxy pour npm
+## Proxy pour npm
 
 $ npm config set https-proxy=http://proxy.ign.fr:3128/
 
@@ -58,31 +58,30 @@ Environment=HTTP_PROXY=http://proxy.ign.fr:3128/ HTTPS_PROXY=http://proxy.ign.fr
 ``` 
 
 
-## Préparer le fichier environnement :
+## Préparer le fichier des secrets :
 
 dans le répertoire dev/images :
 
-.env
-```
-MONGO_INITDB_ROOT_USERNAME=ladmin
-MONGO_INITDB_ROOT_PASSWORD=aaa
+copier env.default en .env et peupler les paramètres (mots de passe, tokens) en conséquence.
 
-MDB_DATABASE_NAME=challengesDB
-MDB_DATABASE_USER=challenger
-MDB_DATABASE_PASSWORD=xxx
-MDB_DATABASE_COLLECTION=challenges
+Liste des paramètres :
 
-MINIO_ROOT_USER=ladmin
-MINIO_ROOT_PASSWORD=yyy
+| paramètre | valeur par défaut | définition |
+| ---- | ---- | ---- |
+| MONGO_INITDB_ROOT_USERNAME | ladmin | MONGO root username |
+| MONGO_INITDB_ROOT_PASSWORD | <TODO> | MONGO root password |
+| MDB_DATABASE_NAME | challengesDB | MONGO database name |
+| MDB_DATABASE_USER | challenger | MONGO user name |
+| MDB_DATABASE_PASSWORD | <TODO> | MONGO user password |
+| MDB_DATABASE_COLLECTION | locations | collection hébergeant les lieux des challenges |
+| MINIO_ROOT_USER | ladmin | MINIO root |
+| MINIO_ROOT_PASSWORD | <TODO> | MINIO root password |
+| MINIO_TILES_USER | letiler | MINIO user name |
+| MINIO_TILES_PASSWORD | <TODO> | MINIO user password |
+| MINIO_TILES_BUCKET| tiles | nom du bucket hébergeant les pngs
 
-MINIO_TILES_USER=letiler
-MINIO_TILES_PASSWORD=zzz
-MINIO_TILES_BUCKET=tiles
-```
 
-
-
-## installation MongoDB
+## installation MongoDB
 
 dans le repértoire dev/images
 
@@ -113,89 +112,4 @@ $ docker pull minio/minio:RELEASE.2022-09-25T15-44-53Z
 $ docker pull minio/mc:latest
 
 $ docker-compose -f minio-simple.yaml up
-
-
-
-## installation npm
-
-dans le répertoire source :
-
-$ npm install 
-
-
-## paramétrage de l'env. de dév.
-
-aller dans admin/dev/.env
-```
-MDB_URI="mongodb://challenger:touTvApouRlEmieuX@localhost:27017/challengesDB"
-http_proxy="http://proxy.ign.fr:3128/"
-collection_name="Challenges"
-challenges_schema="challenges_schema.json"
-base_path="/home/david/sources/GeoCaptcha"
-``` 
-
-- MDB_URI           => l'URI MongoDB avec la database ChallengesDB
-- http_proxy        => le proxy   
-- collection_name   => le nom de la collection
-- challenges_schema => le nom du fichier JSON qui contient le schéma des Challenges dans MongoDB
-- base_path         => répertoire racine du dépôt GIT
-
-
-
-## installation de l'instance Node :
-
-$ cd sources/captcha
-
-$ npm init
-
-$ npm install -P express
-
-
-CE : Il n'est aps nécéssaire d'utiliser un moteur de rendu vu l'appli que nous avons à faire (en plus jade est déprécié et est devenu PUG)
-
-Lors de l'installation d'un module NPM, il faut indiquer si c'est pour le serveur ou pour le développement uniquement : 
- npm install -P  => ajoute la dépendance dans le package.json
- npm install -D  => ajoute la dépendance de dev dans le package.json
-
- On peut travailler avec nodemon qui va "surveiller" nos fichier et reload le server en cas de changements.
-
- ```
- npm install -D nodemon
- ```
-  on lance ensuite le server en mode dev avec la commande `nodemon api/bin/www`  dans le script package.json ad-hoc
-
-J'ai mis à jour l'express pour diffuser mon premier jet d'IHM en statique
-
-`npm  run api-dev` 
-
-## ESLINT
-
-david@pcdudav:~/sources/captcha$ npm init @eslint/config
-Need to install the following packages:
-  @eslint/create-config@0.4.1
-Ok to proceed? (y) y
-✔ How would you like to use ESLint? · style
-✔ What type of modules does your project use? · commonjs
-✔ Which framework does your project use? · none
-✔ Does your project use TypeScript? · No / Yes
-✔ Where does your code run? · browser, node
-✔ How would you like to define a style for your project? · guide
-✔ Which style guide do you want to follow? · airbnb
-✔ What format do you want your config file to be in? · YAML
-Checking peerDependencies of eslint-config-airbnb-base@latest
-The config that you've selected requires the following dependencies:
-
-eslint-config-airbnb-base@latest eslint@^7.32.0 || ^8.2.0 eslint-plugin-import@^2.25.2
-✔ Would you like to install them now? · No / Yes
-✔ Which package manager do you want to use? · npm
-Installing eslint-config-airbnb-base@latest, eslint@^7.32.0 || ^8.2.0, eslint-plugin-import@^2.25.2
-
-added 24 packages, and audited 433 packages in 3s
-
-79 packages are looking for funding
-  run `npm fund` for details
-
-found 0 vulnerabilities
-Successfully created .eslintrc.yml file in /home/david/sources/captcha
-
 
