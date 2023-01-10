@@ -1,5 +1,9 @@
 #!/bin/sh
 
+
+NO_PROXY="${NO_PROXY},${MINIO_SERVER}"
+no_proxy=$NO_PROXY
+
 ## creation de l'alias
 /usr/bin/mc alias set geos3 http://${MINIO_SERVER}:${MINIO_PORT}/ ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD}
 

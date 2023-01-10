@@ -3,17 +3,15 @@ import express from 'express';
 import path from 'path';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
-import dotenv from 'dotenv';
+import onelogs from './utils/onelogs.js';
 import util from 'util';
 import { fileURLToPath } from 'url';
 import mdb from './backend/mdb-gw.js';
 import s3gw from './backend/s3-gw.js';
-import onelogs from './utils/onelogs.js';
 import tiles from './routes/tiles.js';
 import locations from './routes/locations.js';
 import challenges from './routes/challenges.js';
 
-dotenv.config();
 onelogs.setLogLevel(process.env.LOG_LEVEL);
 onelogs.msg('debug', `process.env : ${util.inspect(process.env)}`);
 

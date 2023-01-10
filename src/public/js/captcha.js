@@ -19,6 +19,8 @@ const chunks = {
 let captchaToken = null;
 let userToken = null;
 
+
+
 function getPosition() {
   // console.log(piece)
   let transform = getComputedStyle(piece, null).getPropertyValue('transform');

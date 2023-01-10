@@ -1,9 +1,5 @@
 /* eslint no-console: "off" */
-
-import dotenv from 'dotenv';
 import util from 'util';
-
-dotenv.config();
 
 const LogLevels = {
   error: 0,

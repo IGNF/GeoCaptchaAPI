@@ -11,10 +11,9 @@ let LocationsModel = null;
 const uri = `mongodb://${process.env.MDB_DATABASE_SERVER}:${process.env.MDB_DATABASE_PORT}/${process.env.MDB_DATABASE_NAME}`;
 
 const options = {
-  auth: {
-    username: process.env.MDB_DATABASE_USER,
-    password: process.env.MDB_DATABASE_PASSWORD,
-  },
+  authSource: "admin",
+  user: process.env.MDB_DATABASE_USER,
+  pass: process.env.MDB_DATABASE_PASSWORD,
   useNewUrlParser: true,
 };
 
@@ -36,6 +35,8 @@ const start = async () => {
   try {
     await mongoose.connect(uri, options);
     onelogs.msg('info', 'Database Connected Successfully!!');
+
+
   }
   catch (error) {
     onelogs.msg('error', 'Could not connect to the database');

@@ -1,10 +1,6 @@
-import dotenv from 'dotenv';
 import util from 'util';
 import jwt from 'jsonwebtoken';
 import onelogs from './onelogs.js';
-
-// Set up Global configuration access
-dotenv.config();
 
 function isPayload(payload) {
   onelogs.msg('debug', 'tokens / isPayload');

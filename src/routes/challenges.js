@@ -1,6 +1,5 @@
 import express from 'express';
-import dotenv from 'dotenv';
-import util from 'util';
+//import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import tokens from '../utils/tokens.js';
@@ -8,13 +7,10 @@ import mdb from '../backend/mdb-gw.js';
 import diverse from '../utils/diverse.js';
 import s3GW from '../backend/s3-gw.js';
 
-dotenv.config();
-
 const challenges = express.Router();
 
 challenges.use((req, res, next) => {
   onelogs.msg('debug', onelogs.fmtRequest(req));
-
   next();
 });
 
@@ -98,7 +94,7 @@ challenges.get('/', asyncMiddleware(async (req, res) => {
 
   try {
     const chall = await mkChallenge();
-    if (result === null) {
+    if (chall === null) { 
       status = 500;
       result = 'no challenge available';
       onelogs.msg('error', 'mkChallenge error');

@@ -4,14 +4,16 @@
  * Module dependencies.
  */
 
-import debug from 'debug';
+//import debug from 'debug';
 import http from 'http';
-import dotenv from 'dotenv';
+import {} from 'dotenv/config'
+//import dotenv from 'dotenv';
 import app from '../app.js';
 import onelogs from '../utils/onelogs.js';
 
-dotenv.config();
-debug('api:server');
+
+//dotenv.config();
+//debug('api:server');
 
 /**
  * Create HTTP server.
@@ -77,7 +79,7 @@ function onListening() {
     ? `pipe ${addr}`
     : `port ${addr.port}`;
 
-  debug(`Listening on ${bind}`);
+  onelogs.msg('debug',`Listening on ${bind}`);
 }
 
 /**

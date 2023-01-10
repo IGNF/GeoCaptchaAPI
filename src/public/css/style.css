@@ -1,11 +1,11 @@
 :root {
-  --url-c1: url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=1012&TileRow=706&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=11");
-  --url-c2: url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=1061&TileRow=724&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=11");
-  --url-c3: url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=1054&TileRow=750&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=11");
-  --url-t1: url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=4049&TileRow=2825&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=13");
-  --url-t2: url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=4050&TileRow=2825&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=13");
-  --url-t3: url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=4049&TileRow=2826&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=13");
-  --url-t4: url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=4050&TileRow=2826&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=13");
+  --url-c1:"";
+  --url-c2:"";
+  --url-c3:"";
+  --url-t1:"";
+  --url-t2:"";
+  --url-t3:"";
+  --url-t4:"";
 }
 
 article{
