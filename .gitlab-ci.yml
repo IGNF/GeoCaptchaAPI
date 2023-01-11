@@ -1,3 +1,6 @@
+variables:
+  DOCKER_REGISTRY: "690uto8c.gra7.container-registry.ovh.net/gpf-dockerhub/library/"
+  BUILD_ARGS: " --build-arg=DOCKER_REGISTRY "
 include:
   - project: geoplateforme/templates
     ref: main
