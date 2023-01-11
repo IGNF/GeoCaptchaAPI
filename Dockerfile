@@ -1,5 +1,7 @@
 # syntax=docker/dockerfile:1
-FROM node:lts-alpine3.15 AS base
+#Ajout registry UL GPF : 690uto8c.gra7.container-registry.ovh.net/gpf-dockerhub/library/
+ARG DOCKER_REGISTRY=""
+FROM ${DOCKER_REGISTRY}node:lts-alpine3.15 AS base
 
 RUN mkdir app
 WORKDIR /app
