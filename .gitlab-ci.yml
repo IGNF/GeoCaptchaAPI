@@ -89,7 +89,7 @@ lint:
   image: node:hydrogen
   script:
     - npm ci
-    - npm run lint
+    - npm run lint --silent
   allow_failure:
     exit_codes:
       - 1
