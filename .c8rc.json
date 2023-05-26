@@ -1,0 +1,8 @@
+{
+  "reporter": ["cobertura","html"],
+  "all": true,
+  "src": ["./src"],
+  "include": [],
+  "extension": [".js", ".mjs"],
+  "clean": true
+}

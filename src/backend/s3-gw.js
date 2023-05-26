@@ -1,0 +1,124 @@
+import Minio from 'minio';
+import dotenv from 'dotenv';
+import onelogs from '../utils/onelogs.js';
+
+dotenv.config();
+
+let bUseSSL = true;
+if (process.env.MINIO_TILES_USESSL === 'false') {
+  bUseSSL = false;
+}
+
+const s3Config = {
+  endPoint: process.env.MINIO_TILES_ENDPOINT,
+  port: parseInt(process.env.MINIO_TILES_PORT, 10),
+  useSSL: bUseSSL,
+  accessKey: process.env.MINIO_TILES_USER,
+  secretKey: process.env.MINIO_TILES_PASSWORD,
+};
+
+const s3Client = new Minio.Client(s3Config);
+
+const start = async () => {
+  onelogs.msg('debug', `s3://${s3Config.endPoint}:${s3Config.port} (${s3Config.accessKey})`);
+
+  try {
+    await s3Client.bucketExists(process.env.MINIO_TILES_BUCKET);
+    onelogs.msg('info', `Bucket ${process.env.MINIO_TILES_BUCKET} available!`);
+  }
+  catch (error) {
+    onelogs.msg('error', 'Could not connect to tiles service');
+    onelogs.msg('error', error);
+
+    process.exit();
+  }
+};
+
+// List all object paths in bucket
+async function findAll(firstObject, nbObjects) {
+  onelogs.msg('verbose', 's3-gw.findAll');
+  onelogs.msg('verbose', `requesting ${nbObjects} objects after ${firstObject} th`);
+  const objs = [];
+  let count = 0;
+  let readObjects = 0;
+  let passed = 0;
+
+  try {
+    const listing = await s3Client.listObjectsV2(process.env.MINIO_TILES_BUCKET);
+    await listing.every(async (obj) => {
+      passed += 1;
+      if (count < firstObject) {
+        count += 1;
+        return true;
+      }
+      if (readObjects < nbObjects) {
+        objs.push(obj);
+        readObjects += 1;
+        return true;
+      }
+      return false;
+    });
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+  }
+
+  onelogs.msg('debug', `${nbObjects} readed from ${firstObject} th`);
+  onelogs.msg('debug', `passed: ${passed}`);
+  return objs;
+}
+
+async function getObject(id) {
+  onelogs.msg('verbose', 's3-gw / getObject');
+  const data = [];
+
+  try {
+    const stream = await s3Client.getObject(process.env.MINIO_TILES_BUCKET, id);
+    await stream.forEach(async (chunk) => {
+      data.push(chunk);
+    });
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+  }
+
+  return data;
+}
+
+async function putObject(id, buffer) {
+  onelogs.msg('verbose', 's3-gw / putObject');
+  let objInfo = null;
+
+  try {
+    objInfo = await s3Client.putObject(process.env.MINIO_TILES_BUCKET, id, buffer);
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+    objInfo = null;
+  }
+
+  return objInfo;
+}
+
+async function deleteObject(id) {
+  onelogs.msg('verbose', 's3-gw / deleteObject');
+
+  try {
+    await s3Client.removeObject(process.env.MINIO_TILES_BUCKET, id);
+    onelogs.msg('debug', `remove object ok : ${id}`);
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+    return false;
+  }
+
+  return true;
+}
+
+export default {
+  start,
+  findAll,
+  getObject,
+  putObject,
+  deleteObject,
+};

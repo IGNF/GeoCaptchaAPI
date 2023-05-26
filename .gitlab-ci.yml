@@ -1,0 +1,136 @@
+include:
+- template: Code-Quality.gitlab-ci.yml
+- .gitlab-ci/buildah-conf.yaml
+
+stages:
+  - Test_code
+  - QA
+
+# This folder is cached between builds
+# https://docs.gitlab.com/ee/ci/yaml/index.html#cache
+cache:
+  paths:
+    - node_modules/
+
+
+variables:
+  # MONGO variables
+  MONGO_INITDB_ROOT_USERNAME: "ladmin_mdb"
+  MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+  # MINIO variables
+  MINIO_ROOT_USER: "ladmin_minio"
+  MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+  # services
+  MONGO_IMAGE: ${CI_REGISTRY_IMAGE}/mongo-populated
+  MINIO_MC_IMAGE: ${CI_REGISTRY_IMAGE}/minio-mc-populated
+
+
+# Some details from https://major.io/2019/05/24/build-containers-in-gitlab-ci-with-buildah/
+
+#build_mongo:
+#  stage: build
+#  image: quay.io/buildah/stable
+#  variables:
+    # Use vfs with buildah. Docker offers overlayfs as a default, but buildah
+    # cannot stack overlayfs on top of another overlayfs filesystem.
+#    STORAGE_DRIVER: vfs
+    # Write all image metadata in the docker format, not the standard OCI format.
+    # Newer versions of docker can handle the OCI format, but older versions, like
+    # the one shipped with Fedora 30, cannot handle the format.
+#    BUILDAH_FORMAT: docker
+    # You may need this workaround for some errors: https://stackoverflow.com/a/70438141/1233435
+#    BUILDAH_ISOLATION: chroot
+#  extends: .buildah-init
+#  script:
+#    - cd ${CI_PROJECT_DIR}/dev/images/mongo-init
+#    - buildah build -f Dockerfile -t ${MONGO_IMAGE} .
+#    - buildah push ${MONGO_IMAGE}
+
+#build_minio_mc:
+#  stage: build
+#  image: quay.io/buildah/stable
+#  variables:
+    # Use vfs with buildah. Docker offers overlayfs as a default, but buildah
+    # cannot stack overlayfs on top of another overlayfs filesystem.
+#    STORAGE_DRIVER: vfs
+    # Write all image metadata in the docker format, not the standard OCI format.
+    # Newer versions of docker can handle the OCI format, but older versions, like
+    # the one shipped with Fedora 30, cannot handle the format.
+#    BUILDAH_FORMAT: docker
+    # You may need this workaround for some errors: https://stackoverflow.com/a/70438141/1233435
+#    BUILDAH_ISOLATION: chroot 
+#  extends: .buildah-init
+#  script:
+#    - cd ${CI_PROJECT_DIR}/dev/images
+#    - buildah build -f Dockerfile.mc -t ${MINIO_MC_IMAGE} minio-init
+#    - buildah push ${MINIO_MC_IMAGE}
+
+#build_api:
+#  stage: build
+#  image: quay.io/buildah/stable
+#  variables:
+#    # Use vfs with buildah. Docker offers overlayfs as a default, but buildah
+#    # cannot stack overlayfs on top of another overlayfs filesystem.
+#    STORAGE_DRIVER: vfs
+#    # Write all image metadata in the docker format, not the standard OCI format.
+#    # Newer versions of docker can handle the OCI format, but older versions, like
+#    # the one shipped with Fedora 30, cannot handle the format.
+#    BUILDAH_FORMAT: docker
+#    # You may need this workaround for some errors: https://stackoverflow.com/a/70438141/1233435
+#    BUILDAH_ISOLATION: chroot
+#    FQ_IMAGE_NAME: ${CI_REGISTRY_IMAGE}/capcha-api
+#  extends: .buildah-init
+#  script:
+#    - buildah build --env API_PORT=${API_PORT} -f dev/images/api-init/Dockerfile -t ${FQ_IMAGE_NAME} .
+#    - buildah push ${FQ_IMAGE_NAME}
+
+lint:
+  stage: Test_code
+  image: node:hydrogen
+  script:
+    - npm ci
+    - npm run lint
+  allow_failure:
+    exit_codes:
+      - 1
+  artifacts:
+    paths:
+      - report-eslint.html
+
+code_quality:
+  stage: Test_code
+  artifacts:
+    paths:
+      - gl-code-quality-report.json
+
+code_quality_html:
+  stage: Test_code
+  extends: code_quality
+  variables:
+    REPORT_FORMAT: html
+  artifacts:
+    paths:
+      - gl-code-quality-report.html
+
+captcha_qa:
+  stage: QA
+  image: node:hydrogen
+  services:
+    - name: mongo:6
+      alias: mongo-srv
+    - name: minio/minio:latest
+      alias: minio-srv
+      command: ['server', '/data']
+  before_script:
+    - cp ${ENV_QA} .env
+  script:
+    - npm ci
+    - npm run init-qa
+    - npm run coverage
+  artifacts:
+    paths:
+      - coverage/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml

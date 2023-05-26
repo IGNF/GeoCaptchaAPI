@@ -1,77 +1,65 @@
+# Geocaptcha
+
+Captcha geographic data based
 
 
-# GeoCaptcha
+## installation de l'application :
 
+dans le répertoire racine du Projet git :
 
-dépôt GIT : ~~ssh://git@gitlab.forge-geoportail.ign.fr:10022/geomsq/GeoCaptcha.git~~
-On préférera la version HTTPS, http://gitlab.forge-geoportail.ign.fr/geomsq/GeoCaptcha.git  celle ci étant plus largement utilisé à l'extérieur.
-Pour pouvoir l'utiliser de façon plus sécurisée, il faut bien créer un **Access-token** dans gitlab, à utiliser en lieu et place de son mot de passe.
+$ npm ci --omit-dev
 
-DEV.md => construire l'env. de dév. sur son PC
-
-Node.JS : Latest LTS Version: 16.14.2 (includes npm 8.5.0)
-
-J'ai commencé un embryon de CI/CD sur le Jenkins d'IDE.
- - Image docker : Dockerfile
- - pipeline CI : Jenkinsfile : http://jenkins.ide.ign.fr/job/Geocaptcha/ ce pipeline build à partir d'un Jenkinsfile présent à la racine (quelque soit la branche)
- - le déploiement sur https://geocaptcha.ide.ign.fr est intégré au projet IDE : http://gitlab.forge-geoportail.ign.fr/geoportail/exploitation.git
-
-
-
-## URL utilisateur :
-
-### interface utilisateur :
-
+créer .env (à créer à partir de env.default) :
 ```
-http://localhost:3000/
-```
-
-
-### API côté serveur
-
-
-***Documentation OpenAPI***
-
-```
-http://localhost:3000/api-doc/
-```
-
-
-***Endpoint de l'API***
-
-```
-http://localhost:3000/api/v1
+# MINIO :
+MINIO_ROOT_USER=ladmin_minio # nécessaire uniquement pour le développement
+MINIO_ROOT_PASSWORD=xxxxx # nécessaire uniquement pour le développement
+MINIO_TILES_ENDPOINT=127.0.0.1
+MINIO_TILES_PORT=9000
+MINIO_TILES_USESSL=false
+MINIO_TILES_USER=ladmin_minio
+MINIO_TILES_PASSWORD=xxxxx
+MINIO_TILES_BUCKET=tiles
+# MONGODB :
+MONGO_INITDB_ROOT_USERNAME=ladmin_mdb # nécessaire uniquement pour le développement
+MONGO_INITDB_ROOT_PASSWORD=xxxxx # nécessaire uniquement pour le développement
+MDB_DATABASE_SERVER=127.0.0.1
+MDB_DATABASE_PORT=27017
+MDB_DATABASE_NAME=challenges
+MDB_DATABASE_USER=ladmin_mdb
+MDB_DATABASE_PASSWORD=xxxxx
+MDB_AUTH_SOURCE=admin
+# Application :
+LOG_LEVEL=debug # nécessaire uniquement pour le développement
+API_PORT=3000
+TOKEN_LIFETIME=1h
+JWT_SECRET_KEY=xxxxx
 ```
 
+variable | description | default | prod ou dev
+----- | ----- | -----
+MINIO_ROOT_USER | admin MinIO | ladmin_minio | dev
+MINIO_ROOT_PASSWORD | admin password | N/A | dev
+MINIO_TILES_ENDPOINT | S3 Endpoint | 127.0.0.1 | prod
+MINIO_TILES_PORT | S3 TCP Port | 9000 | port
+MINIO_TILES_USESSL | TLS | false | prod
+MINIO_TILES_USER | user name S3 | ladmin_minio | prod
+MINIO_TILES_PASSWORD | user password S3 | N/A | prod
+MINIO_TILES_BUCKET | tiles bucket | tiles | prod 
+MONGO_INITDB_ROOT_USERNAME | admin MongoDB | ladmin_mdb | dev
+MONGO_INITDB_ROOT_PASSWORD | admin password | N/A | dev
+MDB_DATABASE_SERVER | MongoDB server hostname | 127.0.0.1 | prod
+MDB_DATABASE_PORT | MongoDB serveur TCP Port | 27017 | prod 
+MDB_DATABASE_NAME | MongoDB Challenges Database | challenges | prod
+MDB_DATABASE_USER | MongoDB user name | ladmin_mdb | prod
+MDB_AUTH_SOURCE | MongoDB database auth | admin | prod
+MDB_DATABASE_PASSWORD | MongoDB user password | N/A | prod
+LOG_LEVEL | niveau des Logs : error, verbose, debug | debug for dev<br>error for prod | prod
+API_PORT | API TCP port | 3000 | prod
+TOKEN_LIFETIME | lifetime captcha | 1h for debug<br>5mn for prod | prod
+JWT_SECRET_KEY | secret key for SHA512 challenge tokens | N/A | prod
 
-### gestion de la configuration :
 
-Installation de node-config pour gérer la configuration dans les applicatifs
+## Pour contribuer à l'application :
 
-Le répertoire config contient :
-
-- default.json qui contient la structure de la configuration sans les secrets
-- local.json qui contient les secrets et les éléments de configuration locaux
-
-
-Le fichier local.json n'est pas versionné, voici un template à utiliser pour un env. de test local à sa machine :
-```
-const config = {
-  challenges:
-  {
-    host: 'mongo-srv.local',
-    ro_password: '*~G.2*?S@765l!',
-    rw_password: '?BiJk;@"SJ/pq4'
-  },
-  tiles:
-  {
-    host: 'minio-srv.local',
-    ro_access_key: '1Gcc62Vf7krrZrarK5aU7C3WqDVAb13Xy',
-    ro_secret_key: 'L3yiqjNnchupe8vxh3bgq2Ytzh9aENSCNrpCdJhMXPhMTJaJuA1C',
-    rw_access_key: 'wfu5MmvJO8UR1U7kzIRdvI0tJvlOl0ex73pUDiB5dbrXZQEmBc',
-    rw_secret_key: 'jma7GHWffCKVud3ZDxuswdJgNxYWkiRcQgHEObuTZnppXPXBAd'
-  }
-};
-
-module.exports = config;
-```
+soutien à la construction de l'env. de développement : dev/DEV.md

@@ -1,0 +1,32 @@
+version: '3.7'
+
+services:
+  minio:
+    image: minio/minio
+    container_name: minio-srv
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?err}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?err}
+    command: server --console-address ":9001" /data
+    networks:
+      - backend
+
+  mongo:
+    container_name: mongo-srv
+    image: mongo:6
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?err} 
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?err}
+      MONGO_INITDB_DATABASE: admin
+    networks:
+      - backend
+
+networks:
+  backend:
+    name: backend_captcha

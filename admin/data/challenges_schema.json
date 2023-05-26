@@ -1,8 +1,0 @@
-{
-    "toponyme": "String",
-    "coord": {
-        "X": "Number",
-        "Y": "Number"
-    },
-    "cache": ["String", "String", "String", "String"]
-}

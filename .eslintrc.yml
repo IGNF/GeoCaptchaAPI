@@ -1,0 +1,19 @@
+env:
+  browser: true
+  commonjs: true
+  es2021: true
+  node: true
+  mocha: true
+extends: airbnb-base
+overrides: []
+plugins: ["mocha"]
+parserOptions:
+  ecmaVersion: latest
+rules: 
+  brace-style: 
+    - error
+    - stroustrup
+  import/extensions:
+    - error
+    - always
+    - ignorePackages: false
