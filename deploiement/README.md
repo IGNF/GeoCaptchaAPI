@@ -1,32 +1,17 @@
-# whoami-deploy
+# Deploiement
 
-Déploiement de l'image de debug [containous/whoami](https://hub.docker.com/r/containous/whoami) avec helm dans l'usine logicielle :
+Projet de déploiement pour le namespace gpu
 
-![screenshot-whoami.png](docs/screenshot-whoami.png)
+permet de montrer comment créer un chart parent qui déploie un applicatif possédant son propre chart.
 
-> Illustration du résultat où le nom du pod est affiché.
+Le déploiement s'effectue lors d'un `git push` sur la branche.
 
-## Liens utiles
+## Exécution du test
 
-| Description   | URL                                                                       |
-| ------------- | ------------------------------------------------------------------------- |
-| URL de DEV    | https://whoami-commun.dev.gpf-tech.ign.fr/                                |
-| CI/CD         | https://gitlab.gpf-tech.ign.fr/commun/whoami-deploy/-/pipelines           |
-| Dashboard K8S | https://commun-dashboard.dev.gpf-tech.ign.fr/#/workloads?namespace=commun |
+Le service de test est accessible ici : <https://main-gpu.dev.gpf-tech.ign.fr/>
 
-## Points clés
+Le service déployé depuis le chart remote est accessible ici : <https://basic-remote-gpu.dev.gpf-tech.ign.fr/>
 
-* Le fichier [Chart.yaml](Chart.yaml) fait l'assemblage des charts helm
-* On utilise ici un seul **chart helm commenté dans le dossier [charts/whoami](charts/whoami/README.md)**
-* Le fichier [values.yaml](values.yaml) correspond à la configuration du chart helm pour le déploiement en DEV avec l'UL GPF.
-* [.gitlab-ci.yml](.gitlab-ci.yml) est la **configuration GitLab-CI** permettant d'appeler `helm` pour déployer l'application en DEV (Adapté à partir de [commun/deploiement - .gitlab-ci.yml](https://gitlab.gpf-tech.ign.fr/commun/deploiement/-/blob/main/.gitlab-ci.yml))
+## Accès au tableau de bord
 
-* L'application est déployée sur l'URL suivante : https://whoami-commun.dev.gpf-tech.ign.fr
-
-## Ressources
-
-* Voir [docs/helm-template.yaml](docs/helm-template.yaml) pour avoir un aperçu des YAML générés par helm (obtenu avec `helm template . > docs/helm-template.yaml`)
-* Voir [commun / cluster-agent / Kubernetes](https://gitlab.gpf-tech.ign.fr/commun/cluster-agent/-/clusters) pour comprendre l'origine de `commun/cluster-agent:deploy` utilisé dans [.gitlab-ci.yml](.gitlab-ci.yml)
-* Voir [Déploiement avec Kustomize](manifest/README.md) pour comprendre les fichiers générés par helm.
-
-
+<https://gpu-dashboard.dev.gpf-tech.ign.fr/#/workloads?namespace=gpu>

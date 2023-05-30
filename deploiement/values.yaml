@@ -1,34 +1,23 @@
-#-----------------------------------------------------
-# Valeurs spécifiques à l'environnement de DEV
-#-----------------------------------------------------
-
 geocaptcha:
   enabled: true
-
   image:
     repository: registry.gpf-tech.ign.fr/bac-a-sable-mars/geocaptcha
-    pullPolicy: IfNotPresent
     tag: latest
+  service:
+    type: ClusterIP
+    port: 3000
 
-  imagePullSecrets:
-    - name: regcred
-
+basic-remote:
+  # permet d'indiquer si on veut réellement déployer ce service ou non.
+  enabled: false
+  # surcharge pour permettre de personnalisé l'host
   ingress:
-    enabled: true
-    className: "nginx"
-    annotations:
-      cert-manager.io/cluster-issuer: letsencrypt-manager-cert
     hosts:
-      - host: geocaptcha-bac-a-sable-mars.dev.gpf-tech.ign.fr
+      - host: basic-remote-gpu.dev.gpf-tech.ign.fr
         paths:
           - path: /
             pathType: ImplementationSpecific
     tls:
-    - secretName: gpf-certigna-appdev-tls
-      hosts:
-        - geocaptcha-bac-a-sable-mars.dev.gpf-tech.ign.fr
-  
-  service:
-    type: ClusterIP
-    port: 80 -> port d'accès au conteneur. Le mapping port accès <-> port conteneur est dans le template "deployment.yaml"
-
+      - secretName: gpf-certigna-appdev-tls
+        hosts:
+          - basic-remote-gpu.dev.gpf-tech.ign.fr
