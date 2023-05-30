@@ -97,20 +97,22 @@ lint:
     paths:
       - qa/report-eslint.html
 
-code_quality:
-  stage: Test_code
-  artifacts:
-    paths:
-      - gl-code-quality-report.json
+## Gitlab EE
+#code_quality:
+#  stage: Test_code
+#  artifacts:
+#    paths:
+#      - gl-code-quality-report.json
 
-code_quality_html:
-  stage: Test_code
-  extends: code_quality
-  variables:
-    REPORT_FORMAT: html
-  artifacts:
-    paths:
-      - gl-code-quality-report.html
+## Gitlab EE
+#code_quality_html:
+#  stage: Test_code
+#  extends: code_quality
+#  variables:
+#    REPORT_FORMAT: html
+#  artifacts:
+#    paths:
+#      - gl-code-quality-report.html
 
 captcha_qa:
   stage: QA
