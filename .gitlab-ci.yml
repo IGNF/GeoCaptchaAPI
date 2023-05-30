@@ -11,10 +11,7 @@ stages:
 cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
-    - .npm/
-
-before_script:
-  - npm ci --cache .npm --prefer-offline
+    - node_modules/
 
 variables:
   # MONGO variables
@@ -26,7 +23,6 @@ variables:
   # services
   MONGO_IMAGE: ${CI_REGISTRY_IMAGE}/mongo-populated
   MINIO_MC_IMAGE: ${CI_REGISTRY_IMAGE}/minio-mc-populated
-
 
 # Some details from https://major.io/2019/05/24/build-containers-in-gitlab-ci-with-buildah/
 
@@ -91,7 +87,7 @@ lint:
   stage: Test_code
   image: node:hydrogen
   script:
-    #- npm ci
+    - npm ci
     # c'est moche : gitlab.com accepte la directive allow_failure, pas gitlab Géopf
     - npm run lint & exit 0
   #allow_failure:
@@ -99,7 +95,7 @@ lint:
   #    - 1
   artifacts:
     paths:
-      - report-eslint.html
+      - qa/report-eslint.html
 
 code_quality:
   stage: Test_code
@@ -128,13 +124,13 @@ captcha_qa:
   before_script:
     - cp ${ENV_QA} .env
   script:
-    #- npm ci
+    - npm ci
     - npm run init-qa
     - npm run coverage
   artifacts:
     paths:
-      - coverage/
+      - qa/coverage/
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: coverage/cobertura-coverage.xml
+        path: qa/coverage/cobertura-coverage.xml
