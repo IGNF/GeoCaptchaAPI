@@ -1,6 +1,6 @@
 apiVersion: v2
-name: whoami
-description: Helm chart to deploy containous/whoami
+name: geocaptcha
+description: Helm chart to deploy geocaptcha
 
 # A chart can be either an 'application' or a 'library' chart.
 #
