@@ -6,7 +6,7 @@ image:
 deploy:
   stage: deploy
   script:
-  - helm dependency build
+  - helm dependency build deploiement/Chart.yaml
   - >
     helm upgrade --install geocaptcha . --kube-context=$CI_PROJECT_ROOT_NAMESPACE/cluster-agent:deploy
     --namespace=$CI_PROJECT_ROOT_NAMESPACE
