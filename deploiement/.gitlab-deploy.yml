@@ -1,0 +1,28 @@
+# $CI_PROJECT_ROOT_NAMESPACE = commun
+
+image:
+  name: alpine/helm
+
+deploy:
+  stage: deploy
+  script:
+  - helm dependency build
+  - >
+    helm upgrade --install geocaptcha . --kube-context=$CI_PROJECT_ROOT_NAMESPACE/cluster-agent:deploy
+    --namespace=$CI_PROJECT_ROOT_NAMESPACE
+    --set geocaptcha.replicaCount=3
+  environment:
+    name: $CI_COMMIT_REF_SLUG
+    url: https://geocaptcha-bac-a-sable-mars.dev.gpf-tech.ign.fr
+    on_stop: stop_review
+
+stop_review:
+  stage: deploy
+  script:
+    - helm uninstall geocaptcha --kube-context=$CI_PROJECT_ROOT_NAMESPACE/cluster-agent:deploy --namespace=$CI_PROJECT_ROOT_NAMESPACE
+  environment:
+    name: $CI_COMMIT_REF_SLUG
+    action: stop
+  rules:
+    - when: manual
+

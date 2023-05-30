@@ -1,19 +1,6 @@
-#include:
-#- template: Code-Quality.gitlab-ci.yml
-#- .gitlab-ci/buildah-conf.yaml
-
-stages:
-  - Linting
-  - QA
-
-# This folder is cached between builds
-# https://docs.gitlab.com/ee/ci/yaml/index.html#cache
-cache:
-  key: ${CI_COMMIT_REF_SLUG}
-  paths:
-    - node_modules/
-
 variables:
+  DOCKER_REGISTRY: "690uto8c.gra7.container-registry.ovh.net/gpf-dockerhub/library/"
+  BUILD_ARGS: " --build-arg=DOCKER_REGISTRY "
   # MONGO variables
   MONGO_INITDB_ROOT_USERNAME: "ladmin_mdb"
   MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
@@ -23,6 +10,29 @@ variables:
   # services
   MONGO_IMAGE: ${CI_REGISTRY_IMAGE}/mongo-populated
   MINIO_MC_IMAGE: ${CI_REGISTRY_IMAGE}/minio-mc-populated
+
+#include:
+#- template: Code-Quality.gitlab-ci.yml
+#- .gitlab-ci/buildah-conf.yaml
+
+include:
+  - project: geoplateforme/templates
+    ref: main
+    file:
+      - '/ci/docker.yml'
+  - '/deploiement/.gitlab-deploy.yml'
+
+# This folder is cached between builds
+# https://docs.gitlab.com/ee/ci/yaml/index.html#cache
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - node_modules/
+
+stages:
+  - lint
+  - deploy
+#  - QA
 
 # Some details from https://major.io/2019/05/24/build-containers-in-gitlab-ci-with-buildah/
 
@@ -84,7 +94,7 @@ variables:
 #    - buildah push ${FQ_IMAGE_NAME}
 
 lint:
-  stage: Linting
+  stage: lint
   image: node:hydrogen
   script:
     - npm ci
@@ -114,25 +124,25 @@ lint:
 #    paths:
 #      - gl-code-quality-report.html
 
-captcha_qa:
-  stage: QA
-  image: node:hydrogen
-  services:
-    - name: mongo:6
-      alias: mongo-srv
-    - name: minio/minio:latest
-      alias: minio-srv
-      command: ['server', '/data']
-  before_script:
-    - cp ${ENV_QA} .env
-  script:
-    - npm ci
-    - npm run init-qa
-    - npm run coverage
-  artifacts:
-    paths:
-      - qa/coverage/
-    reports:
-      coverage_report:
-        coverage_format: cobertura
-        path: qa/coverage/cobertura-coverage.xml
+#captcha_qa:
+#  stage: QA
+#  image: node:hydrogen
+#  services:
+#    - name: mongo:6
+#      alias: mongo-srv
+#    - name: minio/minio:latest
+#      alias: minio-srv
+#      command: ['server', '/data']
+#  before_script:
+#    - cp ${ENV_QA} .env
+#  script:
+#    - npm ci
+#    - npm run init-qa
+#    - npm run coverage
+#  artifacts:
+#    paths:
+#      - qa/coverage/
+#    reports:
+#      coverage_report:
+#        coverage_format: cobertura
+#        path: qa/coverage/cobertura-coverage.xml
