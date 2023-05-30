@@ -10,3 +10,8 @@ dependencies:
     version: "*"
     repository: "file://charts/geocaptcha"
     condition: geocaptcha.enabled
+  - name: minio
+    version: "*"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: minio.enabled
+    alias: minio
