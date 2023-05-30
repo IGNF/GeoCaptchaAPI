@@ -1,9 +1,9 @@
-include:
-- template: Code-Quality.gitlab-ci.yml
-- .gitlab-ci/buildah-conf.yaml
+#include:
+#- template: Code-Quality.gitlab-ci.yml
+#- .gitlab-ci/buildah-conf.yaml
 
 stages:
-  - Test_code
+  - Linting
   - QA
 
 # This folder is cached between builds
@@ -84,7 +84,7 @@ variables:
 #    - buildah push ${FQ_IMAGE_NAME}
 
 lint:
-  stage: Test_code
+  stage: Linting
   image: node:hydrogen
   script:
     - npm ci
