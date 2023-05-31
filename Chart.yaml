@@ -7,7 +7,7 @@ appVersion: "latest"
 
 # Ce chart est un chart parent qui ne possède que des dépendances vers les charts des "applicatifs" à déployer
 dependencies:
-  - name: geocaptcha
+  - name: basic
     version: "*"
     # récupère le chart depuis le système de fichier
     repository: "file://charts/basic"
