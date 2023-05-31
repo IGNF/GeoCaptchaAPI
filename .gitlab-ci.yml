@@ -157,8 +157,6 @@ stop_review:
     - when: manual
 
 
-
-
 #captcha_qa:
 #  stage: QA
 #  image: node:hydrogen

@@ -1,11 +1,9 @@
-geocaptcha:
+basic:
+  # permet d'indiquer si on veut réellement déployer ce service ou non.
   enabled: true
+  # surcharge du tag de l'image pour le chart "basic"
   image:
-    repository: registry.gpf-tech.ign.fr/bac-a-sable-mars/geocaptcha
     tag: latest
-  service:
-    type: ClusterIP
-    port: 3000
 
 basic-remote:
   # permet d'indiquer si on veut réellement déployer ce service ou non.

@@ -4,7 +4,7 @@
 replicaCount: 1
 
 image:
-  repository: registry.gpf-tech.ign.fr/geoplateforme/test-service/gpf-exemple
+  repository: containous/whoami
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
   tag: will_be_override_in_parent_values.yaml_as_an_example_of_what_can_be_done
