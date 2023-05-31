@@ -134,7 +134,7 @@ deploy:
   script:
   - helm dependency build
   - >
-    helm upgrade --install geocaptcha . --kube-context=bac-a-sable-mars/cluster-agent:deploy
+    helm upgrade --install basic . --kube-context=bac-a-sable-mars/cluster-agent:deploy
     --namespace=bac-a-sable-mars
     --set basic.ingress.hosts[0].host=$CI_ENVIRONMENT_SLUG-bac-a-sable-mars.dev.gpf-tech.ign.fr
     --set basic.ingress.hosts[0].paths[0].path=/
@@ -149,7 +149,7 @@ deploy:
 stop_review:
   stage: deploy
   script:
-    - helm uninstall geocaptcha --kube-context=bac-a-sable-mars/cluster-agent:deploy --namespace=bac-a-sable-mars
+    - helm uninstall basic --kube-context=bac-a-sable-mars/cluster-agent:deploy --namespace=bac-a-sable-mars
   environment:
     name: $CI_COMMIT_REF_SLUG
     action: stop
