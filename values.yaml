@@ -19,3 +19,18 @@ basic-remote:
       - secretName: gpf-certigna-appdev-tls
         hosts:
           - basic-remote-gpu.dev.gpf-tech.ign.fr
+
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+          - key: nodepool
+            operator: In
+            values:
+              - ign-app-mut1mks-defaultpool-dev-01
+              - ign-app-mut1mks-defaultpool-dev-02
+          - key: kubernetes.io/hostname
+            operator: NotIn
+            values:
+              - ign-app-mut1mks-defaultpool-de-node-ebc277
