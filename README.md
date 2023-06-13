@@ -37,7 +37,7 @@ JWT_SECRET_KEY=xxxxx
 ```
 
 variable | description | default | prod ou dev
------ | ----- | -----
+----- | ----- | ----- | -----
 MINIO_ROOT_USER | admin MinIO | ladmin_minio | dev
 MINIO_ROOT_PASSWORD | admin password | N/A | dev
 MINIO_TILES_ENDPOINT | S3 Endpoint | 127.0.0.1 | prod

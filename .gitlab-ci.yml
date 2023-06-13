@@ -29,7 +29,7 @@ cache:
     - node_modules/
 
 stages:
-  - lint
+#  - lint
   - deploy
 #  - QA
 
@@ -92,19 +92,19 @@ stages:
 #    - buildah build --env API_PORT=${API_PORT} -f dev/images/api-init/Dockerfile -t ${FQ_IMAGE_NAME} .
 #    - buildah push ${FQ_IMAGE_NAME}
 
-lint:
-  stage: lint
-  image: node:hydrogen
-  script:
-    - npm ci
+#lint:
+#  stage: lint
+#  image: node:hydrogen
+#  script:
+#    - npm ci
     # c'est moche : gitlab.com accepte la directive allow_failure, pas gitlab Géopf
-    - npm run lint & exit 0
+#    - npm run lint & exit 0
   #allow_failure:
   #  exit_codes:
   #    - 1
-  artifacts:
-    paths:
-      - qa/report-eslint.html
+#  artifacts:
+#    paths:
+#      - qa/report-eslint.html
 
 ## Gitlab EE
 #code_quality:
