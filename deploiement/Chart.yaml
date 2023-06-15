@@ -1,0 +1,12 @@
+apiVersion: v2
+name: ign
+description: Déploiement de GéoCaptcha
+type: application
+version: 0.1.0
+appVersion: "0.0.0"
+
+dependencies:
+  - name: test-depl
+    version: "*"
+    repository: "file://charts/geocaptcha"
+    condition: geocaptcha.enabled

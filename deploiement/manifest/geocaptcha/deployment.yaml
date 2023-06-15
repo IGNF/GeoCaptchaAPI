@@ -1,0 +1,20 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: geocaptcha
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: geocaptcha
+  template:
+    metadata:
+      labels:
+        app: geocaptcha
+    spec:
+      containers:
+        - name: geocaptcha
+          image: containous/whoami:latest
+          ports:
+            - containerPort: 80

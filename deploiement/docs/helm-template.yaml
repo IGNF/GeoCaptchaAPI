@@ -1,0 +1,135 @@
+---
+# Source: ign/charts/whoami/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: release-name-whoami
+  labels:
+    helm.sh/chart: whoami-0.1.0
+    app.kubernetes.io/name: whoami
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/version: "latest"
+    app.kubernetes.io/managed-by: Helm
+---
+# Source: ign/charts/whoami/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: release-name-whoami
+  labels:
+    helm.sh/chart: whoami-0.1.0
+    app.kubernetes.io/name: whoami
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/version: "latest"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: whoami
+    app.kubernetes.io/instance: release-name
+---
+# Source: ign/charts/whoami/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: release-name-whoami
+  labels:
+    helm.sh/chart: whoami-0.1.0
+    app.kubernetes.io/name: whoami
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/version: "latest"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: whoami
+      app.kubernetes.io/instance: release-name
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: whoami
+        app.kubernetes.io/instance: release-name
+    spec:
+      imagePullSecrets:
+        - name: regcred
+      serviceAccountName: release-name-whoami
+      securityContext:
+        {}
+      containers:
+        - name: whoami
+          securityContext:
+            {}
+          image: "containous/whoami:latest"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          resources:
+            {}
+---
+# Source: ign/charts/whoami/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: release-name-whoami
+  labels:
+    helm.sh/chart: whoami-0.1.0
+    app.kubernetes.io/name: whoami
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/version: "latest"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-manager-cert
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - "whoami-commun.dev.gpf-tech.ign.fr"
+      secretName: gpf-certigna-appdev-tls
+  rules:
+    - host: "whoami-commun.dev.gpf-tech.ign.fr"
+      http:
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: release-name-whoami
+                port:
+                  number: 80
+---
+# Source: ign/charts/whoami/templates/tests/test-connection.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "release-name-whoami-test-connection"
+  labels:
+    helm.sh/chart: whoami-0.1.0
+    app.kubernetes.io/name: whoami
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/version: "latest"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    "helm.sh/hook": test
+spec:
+  containers:
+    - name: wget
+      image: busybox
+      command: ['wget']
+      args: ['release-name-whoami:80']
+  restartPolicy: Never

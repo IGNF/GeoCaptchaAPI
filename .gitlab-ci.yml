@@ -123,33 +123,24 @@ stages:
 #    paths:
 #      - gl-code-quality-report.html
 
-# Ce déploiement permet de voir qu'il est possible de surcharger des configurations
-# d'un chart au moment de l'appel. 
-# Cela permet notamment d'utiliser des variables d'environnements
-# comme dans l'exemple ci-dessous (la variable $CI_ENVIRONMENT_SLUG contient le nom de la branche)
 deploy:
-  image:
-    name: alpine/helm
   stage: deploy
   script:
-  - helm dependency build
+  - helm dependency build ./deploiement
   - >
-    helm upgrade --install basic . --kube-context=bac-a-sable-mars/cluster-agent:deploy
-    --namespace=bac-a-sable-mars
-    --set basic.ingress.hosts[0].host=$CI_ENVIRONMENT_SLUG-bac-a-sable-mars.dev.gpf-tech.ign.fr
-    --set basic.ingress.hosts[0].paths[0].path=/
-    --set basic.ingress.hosts[0].paths[0].pathType=ImplementationSpecific
-    --set basic.ingress.tls[0].hosts[0]=$CI_ENVIRONMENT_SLUG-bac-a-sable-mars.dev.gpf-tech.ign.fr
-    --set basic.ingress.tls[0].secretName=gpf-certigna-appdev-tls
+    helm upgrade --install --kube-context=$CI_PROJECT_ROOT_NAMESPACE/cluster-agent:deploy
+    --namespace=$CI_PROJECT_ROOT_NAMESPACE
+    --set geocaptcha.replicaCount=2
+    geocaptcha  ./deploiement
   environment:
     name: $CI_COMMIT_REF_SLUG
-    url: https://$CI_ENVIRONMENT_SLUG-bac-a-sable-mars.dev.gpf-tech.ign.fr
+    url: https://geocaptcha-bac-a-sable-mars.dev.gpf-tech.ign.fr
     on_stop: stop_review
 
 stop_review:
   stage: deploy
   script:
-    - helm uninstall basic --kube-context=bac-a-sable-mars/cluster-agent:deploy --namespace=bac-a-sable-mars
+    - helm uninstall --kube-context=$CI_PROJECT_ROOT_NAMESPACE/cluster-agent:deploy --namespace=$CI_PROJECT_ROOT_NAMESPACE geocaptcha ./deploiement
   environment:
     name: $CI_COMMIT_REF_SLUG
     action: stop

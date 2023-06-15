@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: geocaptcha
+  annotations:
+   kubernetes.io/ingress.class: "nginx"
+spec:
+  tls:
+  - hosts:
+      - geocaptcha-bac-a-sable-mars.dev.gpf-tech.ign.fr
+    secretName: gpf-certigna-appdev-tls
+  rules:
+  - host: geocaptcha-bac-a-sable-mars.dev.gpf-tech.ign.fr
+    http:
+      paths:
+      - backend:
+          service:
+            name: geocaptcha
+            port:
+              number: 80
+        path: /
+        pathType: ImplementationSpecific
+

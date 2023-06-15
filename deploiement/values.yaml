@@ -1,0 +1,43 @@
+#-----------------------------------------------------
+# Valeurs spécifiques à l'environnement de DEV
+#-----------------------------------------------------
+
+geocaptcha:
+  enabled: true
+
+  image:
+    tag: latest
+
+  imagePullSecrets:
+    - name: regcred
+
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-manager-cert
+    hosts:
+      - host: geocaptcha-bac-a-sable-mars.dev.gpf-tech.ign.fr
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+    tls:
+    - secretName: gpf-certigna-appdev-tls
+      hosts:
+        - geocaptcha-bac-a-sable-mars.dev.gpf-tech.ign.fr
+
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+          - key: nodepool
+            operator: In
+            values:
+              - ign-app-mut1mks-defaultpool-dev-01
+              - ign-app-mut1mks-defaultpool-dev-02
+          - key: kubernetes.io/hostname
+            operator: NotIn
+            values:
+              - ign-app-mut1mks-defaultpool-de-node-ebc277
+
