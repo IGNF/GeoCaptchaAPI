@@ -15,12 +15,6 @@ variables:
 #- template: Code-Quality.gitlab-ci.yml
 #- .gitlab-ci/buildah-conf.yaml
 
-#include:
-#  - project: geoplateforme/templates
-#    ref: main
-#    file:
-#      - '/ci/docker.yml'
-
 # This folder is cached between builds
 # https://docs.gitlab.com/ee/ci/yaml/index.html#cache
 cache:
@@ -29,7 +23,7 @@ cache:
     - node_modules/
 
 stages:
-#  - lint
+  - lint
   - deploy
 #  - QA
 
@@ -92,19 +86,19 @@ stages:
 #    - buildah build --env API_PORT=${API_PORT} -f dev/images/api-init/Dockerfile -t ${FQ_IMAGE_NAME} .
 #    - buildah push ${FQ_IMAGE_NAME}
 
-#lint:
-#  stage: lint
-#  image: node:hydrogen
-#  script:
-#    - npm ci
+eslint:
+  stage: lint
+  image: node:hydrogen
+  script:
+    - npm ci
     # c'est moche : gitlab.com accepte la directive allow_failure, pas gitlab Géopf
-#    - npm run lint & exit 0
-  #allow_failure:
-  #  exit_codes:
-  #    - 1
-#  artifacts:
-#    paths:
-#      - qa/report-eslint.html
+    - npm run lint & exit 0
+  allow_failure:
+    exit_codes:
+      - 1
+  artifacts:
+    paths:
+      - qa/report-eslint.html
 
 ## Gitlab EE
 #code_quality:
