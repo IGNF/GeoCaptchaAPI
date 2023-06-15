@@ -1,6 +1,8 @@
 variables:
   DOCKER_REGISTRY: "690uto8c.gra7.container-registry.ovh.net/gpf-dockerhub/library/"
   BUILD_ARGS: " --build-arg=DOCKER_REGISTRY "
+  # API variables
+  API_PORT: 3000
   # MONGO variables
   MONGO_INITDB_ROOT_USERNAME: "ladmin_mdb"
   MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
@@ -135,6 +137,8 @@ deploy:
     on_stop: stop_review
 
 stop_review:
+  image:
+    name: alpine/helm
   stage: deploy
   script:
     - helm uninstall --kube-context=$CI_PROJECT_ROOT_NAMESPACE/cluster-agent:deploy --namespace=$CI_PROJECT_ROOT_NAMESPACE geocaptcha ./deploiement
