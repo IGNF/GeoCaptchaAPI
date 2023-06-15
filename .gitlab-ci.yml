@@ -15,11 +15,11 @@ variables:
 #- template: Code-Quality.gitlab-ci.yml
 #- .gitlab-ci/buildah-conf.yaml
 
-include:
-  - project: geoplateforme/templates
-    ref: main
-    file:
-      - '/ci/docker.yml'
+#include:
+#  - project: geoplateforme/templates
+#    ref: main
+#    file:
+#      - '/ci/docker.yml'
 
 # This folder is cached between builds
 # https://docs.gitlab.com/ee/ci/yaml/index.html#cache
@@ -124,6 +124,8 @@ stages:
 #      - gl-code-quality-report.html
 
 deploy:
+  image:
+    name: alpine/helm
   stage: deploy
   script:
   - helm dependency build ./deploiement
