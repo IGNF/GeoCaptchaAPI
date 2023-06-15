@@ -11,9 +11,9 @@ variables:
   MONGO_IMAGE: ${CI_REGISTRY_IMAGE}/mongo-populated
   MINIO_MC_IMAGE: ${CI_REGISTRY_IMAGE}/minio-mc-populated
 
-#include:
+include:
 #- template: Code-Quality.gitlab-ci.yml
-#- .gitlab-ci/buildah-conf.yaml
+- .gitlab-ci/buildah-conf.yaml
 
 # This folder is cached between builds
 # https://docs.gitlab.com/ee/ci/yaml/index.html#cache
@@ -24,6 +24,7 @@ cache:
 
 stages:
   - lint
+  - build
   - deploy
 #  - QA
 
@@ -67,24 +68,24 @@ stages:
 #    - buildah build -f Dockerfile.mc -t ${MINIO_MC_IMAGE} minio-init
 #    - buildah push ${MINIO_MC_IMAGE}
 
-#build_api:
-#  stage: build
-#  image: quay.io/buildah/stable
-#  variables:
-#    # Use vfs with buildah. Docker offers overlayfs as a default, but buildah
-#    # cannot stack overlayfs on top of another overlayfs filesystem.
-#    STORAGE_DRIVER: vfs
-#    # Write all image metadata in the docker format, not the standard OCI format.
-#    # Newer versions of docker can handle the OCI format, but older versions, like
-#    # the one shipped with Fedora 30, cannot handle the format.
-#    BUILDAH_FORMAT: docker
-#    # You may need this workaround for some errors: https://stackoverflow.com/a/70438141/1233435
-#    BUILDAH_ISOLATION: chroot
-#    FQ_IMAGE_NAME: ${CI_REGISTRY_IMAGE}/capcha-api
-#  extends: .buildah-init
-#  script:
-#    - buildah build --env API_PORT=${API_PORT} -f dev/images/api-init/Dockerfile -t ${FQ_IMAGE_NAME} .
-#    - buildah push ${FQ_IMAGE_NAME}
+build_api:
+  stage: build
+  image: quay.io/buildah/stable
+  variables:
+    # Use vfs with buildah. Docker offers overlayfs as a default, but buildah
+    # cannot stack overlayfs on top of another overlayfs filesystem.
+    STORAGE_DRIVER: vfs
+    # Write all image metadata in the docker format, not the standard OCI format.
+    # Newer versions of docker can handle the OCI format, but older versions, like
+    # the one shipped with Fedora 30, cannot handle the format.
+    BUILDAH_FORMAT: docker
+    # You may need this workaround for some errors: https://stackoverflow.com/a/70438141/1233435
+    BUILDAH_ISOLATION: chroot
+    FQ_IMAGE_NAME: ${CI_REGISTRY_IMAGE}/captcha-api
+  extends: .buildah-init
+  script:
+    - buildah build --env API_PORT=${API_PORT} -f dev/images/api-init/Dockerfile -t ${FQ_IMAGE_NAME} .
+    - buildah push ${FQ_IMAGE_NAME}
 
 eslint:
   stage: lint
