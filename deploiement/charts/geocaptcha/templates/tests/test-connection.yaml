@@ -11,5 +11,5 @@ spec:
     - name: wget
       image: busybox
       command: ['wget']
-      args: ['{{ include "geocaptcha.fullname" . }}':'{{ .Values.service.port}}']
+      args: ['{{ include "geocaptcha.fullname" . }}':'{{ .Values.service.port }}']
   restartPolicy: Never
