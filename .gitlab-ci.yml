@@ -87,8 +87,7 @@ build_api:
     FQ_IMAGE_NAME: ${CI_REGISTRY_IMAGE}/captcha-api
   extends: .buildah-init
   script:
-  #--env API_PORT=${API_PORT} 
-    - buildah build -f dev/images/api-init/Dockerfile -t ${FQ_IMAGE_NAME} .
+    - buildah build --env API_PORT=${API_PORT} -f dev/images/api-init/Dockerfile -t ${FQ_IMAGE_NAME} .
     - buildah push ${FQ_IMAGE_NAME}
 
 build_front:
@@ -107,7 +106,7 @@ build_front:
     FQ_IMAGE_NAME: ${CI_REGISTRY_IMAGE}/captcha-front
   extends: .buildah-init
   script:
-    - buildah build -f dev/images/front-init/Dockerfile -t ${FQ_IMAGE_NAME} .
+    - buildah build --env API_ENDPOINT=${API_ENDPOINT}  -f dev/images/front-init/Dockerfile -t ${FQ_IMAGE_NAME} .
     - buildah push ${FQ_IMAGE_NAME}
 
 eslint:
