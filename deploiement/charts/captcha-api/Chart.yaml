@@ -1,5 +1,5 @@
 apiVersion: v2
-name: geocaptcha
+name: captcha-api
 description: Helm chart to deploy containous/whoami
 
 # A chart can be either an 'application' or a 'library' chart.

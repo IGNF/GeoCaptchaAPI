@@ -2,14 +2,14 @@
 apiVersion: autoscaling/v2beta1
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ include "geocaptcha.fullname" . }}
+  name: {{ include "captcha-front.fullname" . }}
   labels:
-    {{- include "geocaptcha.labels" . | nindent 4 }}
+    {{- include "captcha-front.labels" . | nindent 4 }}
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: {{ include "geocaptcha.fullname" . }}
+    name: {{ include "captcha-front.fullname" . }}
   minReplicas: {{ .Values.autoscaling.minReplicas }}
   maxReplicas: {{ .Values.autoscaling.maxReplicas }}
   metrics:

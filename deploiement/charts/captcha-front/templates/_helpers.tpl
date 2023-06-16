@@ -1,7 +1,7 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "geocaptcha.name" -}}
+{{- define "captcha-front.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
@@ -10,7 +10,7 @@ Create a default fully qualified app name.
 We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
 If release name contains chart name it will be used as a full name.
 */}}
-{{- define "geocaptcha.fullname" -}}
+{{- define "captcha-front.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -26,16 +26,16 @@ If release name contains chart name it will be used as a full name.
 {{/*
 Create chart name and version as used by the chart label.
 */}}
-{{- define "geocaptcha.chart" -}}
+{{- define "captcha-front.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Common labels
 */}}
-{{- define "geocaptcha.labels" -}}
-helm.sh/chart: {{ include "geocaptcha.chart" . }}
-{{ include "geocaptcha.selectorLabels" . }}
+{{- define "captcha-front.labels" -}}
+helm.sh/chart: {{ include "captcha-front.chart" . }}
+{{ include "captcha-front.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
@@ -45,17 +45,17 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{/*
 Selector labels
 */}}
-{{- define "geocaptcha.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "geocaptcha.name" . }}
+{{- define "captcha-front.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "captcha-front.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
 Create the name of the service account to use
 */}}
-{{- define "geocaptcha.serviceAccountName" -}}
+{{- define "captcha-front.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "geocaptcha.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "captcha-front.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

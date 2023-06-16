@@ -6,7 +6,11 @@ version: 0.1.0
 appVersion: "0.0.0"
 
 dependencies:
-  - name: geocaptcha
+  - name: captcha-api
     version: "*"
-    repository: "file://charts/geocaptcha"
-    condition: geocaptcha.enabled
+    repository: "file://charts/captcha-api"
+    condition: captcha-api.enabled
+  - name: captcha-front
+    version: "*"
+    repository: "file://charts/captcha-front"
+    condition: captcha-front.enabled
