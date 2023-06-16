@@ -7,12 +7,14 @@ variables:
   # MONGO variables
   MONGO_INITDB_ROOT_USERNAME: "ladmin_mdb"
   MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+  MONGO_INITDB_DATABASE: "admin"
   # MINIO variables
   MINIO_ROOT_USER: "ladmin_minio"
   MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
   # services
   MONGO_IMAGE: ${CI_REGISTRY_IMAGE}/mongo-populated
   MINIO_MC_IMAGE: ${CI_REGISTRY_IMAGE}/minio-mc-populated
+
 
 include:
 #- template: Code-Quality.gitlab-ci.yml
