@@ -8,4 +8,5 @@
     - echo -e '\n"minio/minio"="docker.io/minio/minio"' >> /etc/containers/registries.conf
     - echo -e '\n"minio/mc"="docker.io/minio/mc"' >> /etc/containers/registries.conf
     - echo -e '\n"node"="docker.io/library/node"' >> /etc/containers/registries.conf
+    - echo -e '\n"nginx"="docker.io/library/nginx"' >> /etc/containers/registries.conf
     #- cat /etc/containers/registries.conf
