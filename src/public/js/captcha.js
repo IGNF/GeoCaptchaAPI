@@ -1,4 +1,5 @@
-const captchaService = 'http://127.0.0.1:3000/api/v1/challenges';
+//const captchaService = 'http://127.0.0.1:3000/api/v1/challenges';
+const captchaService = `${process.env.API_ENDPOINT}/api/v1/challenges`;
 let currentCaptcha = false;
 let piece = null;
 let startPosition = { x: 0, y: 0 };

@@ -2,7 +2,8 @@ variables:
   DOCKER_REGISTRY: "690uto8c.gra7.container-registry.ovh.net/gpf-dockerhub/library/"
   BUILD_ARGS: " --build-arg=DOCKER_REGISTRY "
   # API variables
-  API_PORT: 3000
+  API_ENDPOINT: https://captcha-api-bac-a-sable-mars.dev.gpf-tech.ign.fr
+  API_PORT: 80
   # MONGO variables
   MONGO_INITDB_ROOT_USERNAME: "ladmin_mdb"
   MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
@@ -105,7 +106,7 @@ build_front:
     FQ_IMAGE_NAME: ${CI_REGISTRY_IMAGE}/captcha-front
   extends: .buildah-init
   script:
-    - buildah build --env API_PORT=${API_PORT} --env API_ENDPOINT=${API_ENDPOINT} -f dev/images/front-init/Dockerfile -t ${FQ_IMAGE_NAME} .
+    - buildah build --env API_ENDPOINT=${API_ENDPOINT} -f dev/images/front-init/Dockerfile -t ${FQ_IMAGE_NAME} .
     - buildah push ${FQ_IMAGE_NAME}
 
 eslint:
