@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/sh
 
 for file in "/usr/share/nginx/html/js";
 do
