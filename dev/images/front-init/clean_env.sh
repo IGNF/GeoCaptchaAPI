@@ -1,6 +1,8 @@
 #!/bin/sh
 
 file="/usr/share/nginx/html/js/captcha.js";
+fileTemp="/tmp/captcha.js"
 echo "traitement : ${file}"
-cat $file | envsubst '${API_ENDPOINT}' > $file
+cat $file | envsubst '${API_ENDPOINT}' > $fileTemp
+cp $fileTemp $file
 
