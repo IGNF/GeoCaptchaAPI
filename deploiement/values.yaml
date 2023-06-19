@@ -4,13 +4,10 @@
 
 captcha-api:
   enabled: true
-
   image:
     tag: latest
-
   imagePullSecrets:
     - name: regcred
-
   ingress:
     enabled: true
     className: "nginx"
@@ -25,31 +22,27 @@ captcha-api:
     - secretName: gpf-certigna-appdev-tls
       hosts:
         - captcha-api-bac-a-sable-mars.dev.gpf-tech.ign.fr
-
-affinity:
-  nodeAffinity:
-    requiredDuringSchedulingIgnoredDuringExecution:
-      nodeSelectorTerms:
-        - matchExpressions:
-          - key: nodepool
-            operator: In
-            values:
-              - ign-app-mut1mks-defaultpool-dev-01
-              - ign-app-mut1mks-defaultpool-dev-02
-          - key: kubernetes.io/hostname
-            operator: NotIn
-            values:
-              - ign-app-mut1mks-defaultpool-de-node-ebc277
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+            - key: nodepool
+              operator: In
+              values:
+                - ign-app-mut1mks-defaultpool-dev-01
+                - ign-app-mut1mks-defaultpool-dev-02
+            - key: kubernetes.io/hostname
+              operator: NotIn
+              values:
+                - ign-app-mut1mks-defaultpool-de-node-ebc277
 
 captcha-front:
   enabled: true
-
   image:
     tag: latest
-
   imagePullSecrets:
     - name: regcred
-
   ingress:
     enabled: true
     className: "nginx"
@@ -64,18 +57,82 @@ captcha-front:
     - secretName: gpf-certigna-appdev-tls
       hosts:
         - captcha-front-bac-a-sable-mars.dev.gpf-tech.ign.fr
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+            - key: nodepool
+              operator: In
+              values:
+                - ign-app-mut1mks-defaultpool-dev-01
+                - ign-app-mut1mks-defaultpool-dev-02
+            - key: kubernetes.io/hostname
+              operator: NotIn
+              values:
+                - ign-app-mut1mks-defaultpool-de-node-ebc277
 
-affinity:
-  nodeAffinity:
-    requiredDuringSchedulingIgnoredDuringExecution:
-      nodeSelectorTerms:
-        - matchExpressions:
-          - key: nodepool
-            operator: In
-            values:
-              - ign-app-mut1mks-defaultpool-dev-01
-              - ign-app-mut1mks-defaultpool-dev-02
-          - key: kubernetes.io/hostname
-            operator: NotIn
-            values:
-              - ign-app-mut1mks-defaultpool-de-node-ebc277
+minio:
+  enabled: true
+  auth:
+    rootUser: admin
+    rootPassword: <mdp admin>
+  ingress:
+    enabled: true
+    ingressClassName: "nginx"
+    hostname: "minio-console-bac-a-sable-mars.dev.gpf-tech.ign.fr"
+    annotations: 
+      cert-manager.io/cluster-issuer: letsencrypt-manager-cert
+    tls: true
+  apiIngress:
+    enabled: true
+    ingressClassName: "nginx"
+    hostname: "minio-bac-a-sable-mars.dev.gpf-tech.ign.fr"
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-manager-cert
+    tls: true
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+            - key: nodepool
+              operator: In
+              values:
+                - ign-app-mut1mks-defaultpool-dev-01
+                - ign-app-mut1mks-defaultpool-dev-02
+            - key: kubernetes.io/hostname
+              operator: NotIn
+              values:
+                - ign-app-mut1mks-defaultpool-de-node-ebc277
+
+mongodb:
+  enabled: true
+  ingress:
+    enabled: true
+    ingressClassName: "nginx"
+    hostname: "mongodb-bac-a-sable-mars.dev.gpf-tech.ign.fr"
+    annotations: 
+      cert-manager.io/cluster-issuer: letsencrypt-manager-cert
+    tls: true
+  apiIngress:
+    enabled: true
+    ingressClassName: "nginx"
+    hostname: "mongodb-bac-a-sable-mars.dev.gpf-tech.ign.fr"
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-manager-cert
+    tls: true
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+            - key: nodepool
+              operator: In
+              values:
+                - ign-app-mut1mks-defaultpool-dev-01
+                - ign-app-mut1mks-defaultpool-dev-02
+            - key: kubernetes.io/hostname
+              operator: NotIn
+              values:
+                - ign-app-mut1mks-defaultpool-de-node-ebc277

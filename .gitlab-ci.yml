@@ -151,7 +151,21 @@ deploy:
   - >
     helm upgrade --install --kube-context=$CI_PROJECT_ROOT_NAMESPACE/cluster-agent:deploy
     --namespace=$CI_PROJECT_ROOT_NAMESPACE
+    --set auth.rootUser=${MINIO_ROOT_USER}
+    --set auth.rootPassword=${MINIO_ROOT_PASSWORD}
+    minio  ./deploiement/charts/minio
+  - >
+    helm upgrade --install --kube-context=$CI_PROJECT_ROOT_NAMESPACE/cluster-agent:deploy
+    --namespace=$CI_PROJECT_ROOT_NAMESPACE
+    --set auth.rootUser=${MONGO_INITDB_ROOT_USERNAME}
+    --set auth.rootPassword=${MONGO_INITDB_ROOT_PASSWORD}
+    mongodb  ./deploiement/charts/mongodb
+  - >
+    helm upgrade --install --kube-context=$CI_PROJECT_ROOT_NAMESPACE/cluster-agent:deploy
+    --namespace=$CI_PROJECT_ROOT_NAMESPACE
     --set geocaptcha.replicaCount=2
+    --set auth.rootUser=${MINIO_ROOT_USER}
+    --set auth.rootPassword=${MINIO_ROOT_PASSWORD}
     geocaptcha  ./deploiement
   environment:
     name: $CI_COMMIT_REF_SLUG
