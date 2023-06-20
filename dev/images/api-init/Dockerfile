@@ -22,4 +22,4 @@ COPY package*.json src ./
 RUN npm ci --omit=dev
 
 EXPOSE ${API_PORT}
-CMD npm api-start
+CMD npm run api-start
