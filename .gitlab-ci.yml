@@ -4,21 +4,33 @@ variables:
   # API variables
   API_ENDPOINT: https://captcha-api-bac-a-sable-mars.dev.gpf-tech.ign.fr
   API_PORT: 80
+  LOG_LEVEL: debug
+  TOKEN_LIFETIME: 1h
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY}
   # MONGO variables
   MONGO_INITDB_ROOT_USERNAME: "ladmin_mdb"
   MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
   MONGO_INITDB_DATABASE: "admin"
+  MDB_DATABASE_SERVER: mongodb-bac-a-sable-mars.dev.gpf-tech.ign.fr
+  MDB_DATABASE_PORT: 27017
+  MDB_DATABASE_NAME: challenges
+  MDB_DATABASE_USER: ladmin_mdb
+  MDB_AUTH_SOURCE: admin
+  MDB_DATABASE_PASSWORD: ${MDB_DATABASE_PASSWORD}
   # MINIO variables
   MINIO_ROOT_USER: "ladmin_minio"
   MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-  # services
-  MONGO_IMAGE: ${CI_REGISTRY_IMAGE}/mongo-populated
-  MINIO_MC_IMAGE: ${CI_REGISTRY_IMAGE}/minio-mc-populated
-
+  MINIO_TILES_ENDPOINT: minio-bac-a-sable-mars.dev.gpf-tech.ign.fr
+  MINIO_TILES_PORT: 9000
+  MINIO_TILES_USESSL: false
+  MINIO_TILES_USER: ladmin_minio
+  MINIO_TILES_PASSWORD: ${MINIO_TILES_PASSWORD}
+  MINIO_TILES_BUCKET: tiles
 
 include:
 #- template: Code-Quality.gitlab-ci.yml
 - .gitlab-ci/buildah-conf.yaml
+- .gitlab-ci/init-dotenv.yaml
 
 # This folder is cached between builds
 # https://docs.gitlab.com/ee/ci/yaml/index.html#cache
@@ -31,47 +43,7 @@ stages:
   - lint
   - build
   - deploy
-#  - QA
-
-# Some details from https://major.io/2019/05/24/build-containers-in-gitlab-ci-with-buildah/
-
-#build_mongo:
-#  stage: build
-#  image: quay.io/buildah/stable
-#  variables:
-    # Use vfs with buildah. Docker offers overlayfs as a default, but buildah
-    # cannot stack overlayfs on top of another overlayfs filesystem.
-#    STORAGE_DRIVER: vfs
-    # Write all image metadata in the docker format, not the standard OCI format.
-    # Newer versions of docker can handle the OCI format, but older versions, like
-    # the one shipped with Fedora 30, cannot handle the format.
-#    BUILDAH_FORMAT: docker
-    # You may need this workaround for some errors: https://stackoverflow.com/a/70438141/1233435
-#    BUILDAH_ISOLATION: chroot
-#  extends: .buildah-init
-#  script:
-#    - cd ${CI_PROJECT_DIR}/dev/images/mongo-init
-#    - buildah build -f Dockerfile -t ${MONGO_IMAGE} .
-#    - buildah push ${MONGO_IMAGE}
-
-#build_minio_mc:
-#  stage: build
-#  image: quay.io/buildah/stable
-#  variables:
-    # Use vfs with buildah. Docker offers overlayfs as a default, but buildah
-    # cannot stack overlayfs on top of another overlayfs filesystem.
-#    STORAGE_DRIVER: vfs
-    # Write all image metadata in the docker format, not the standard OCI format.
-    # Newer versions of docker can handle the OCI format, but older versions, like
-    # the one shipped with Fedora 30, cannot handle the format.
-#    BUILDAH_FORMAT: docker
-    # You may need this workaround for some errors: https://stackoverflow.com/a/70438141/1233435
-#    BUILDAH_ISOLATION: chroot 
-#  extends: .buildah-init
-#  script:
-#    - cd ${CI_PROJECT_DIR}/dev/images
-#    - buildah build -f Dockerfile.mc -t ${MINIO_MC_IMAGE} minio-init
-#    - buildah push ${MINIO_MC_IMAGE}
+  - QA
 
 build_api:
   stage: build
@@ -178,6 +150,8 @@ stop_review:
   stage: deploy
   script:
     - helm uninstall --kube-context=$CI_PROJECT_ROOT_NAMESPACE/cluster-agent:deploy --namespace=$CI_PROJECT_ROOT_NAMESPACE geocaptcha
+    - helm uninstall --kube-context=$CI_PROJECT_ROOT_NAMESPACE/cluster-agent:deploy --namespace=$CI_PROJECT_ROOT_NAMESPACE mongodb
+    - helm uninstall --kube-context=$CI_PROJECT_ROOT_NAMESPACE/cluster-agent:deploy --namespace=$CI_PROJECT_ROOT_NAMESPACE minio
   environment:
     name: $CI_COMMIT_REF_SLUG
     action: stop
@@ -185,25 +159,19 @@ stop_review:
     - when: manual
 
 
-#captcha_qa:
-#  stage: QA
-#  image: node:hydrogen
-#  services:
-#    - name: mongo:6
-#      alias: mongo-srv
-#    - name: minio/minio:latest
-#      alias: minio-srv
-#      command: ['server', '/data']
-#  before_script:
-#    - cp ${ENV_QA} .env
-#  script:
-#    - npm ci
-#    - npm run init-qa
-#    - npm run coverage
-#  artifacts:
-#    paths:
-#      - qa/coverage/
-#    reports:
-#      coverage_report:
-#        coverage_format: cobertura
-#        path: qa/coverage/cobertura-coverage.xml
+captcha_qa:
+  stage: QA
+  image: node:hydrogen
+  before_script:
+    - cp ${ENV_QA} .env
+  script:
+    - npm ci
+    - npm run init-qa
+    - npm run coverage
+  artifacts:
+    paths:
+      - qa/coverage/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: qa/coverage/cobertura-coverage.xml

@@ -1,0 +1,25 @@
+.init-dotenv:
+  before_script:
+    - echo "# MINIO :" > .env
+    - echo "MINIO_ROOT_USER: ${MINIO_ROOT_USER}" >> .env
+    - echo "MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}" >> .env
+    - echo "MINIO_TILES_ENDPOINT: ${MINIO_TILES_ENDPOINT}" >> .env
+    - echo "MINIO_TILES_PORT: ${MINIO_TILES_PORT}" >> .env
+    - echo "MINIO_TILES_USESSL: ${MINIO_TILES_USESSL}" >> .env
+    - echo "MINIO_TILES_USER: ${MINIO_TILES_USER}" >> .env
+    - echo "MINIO_TILES_PASSWORD: ${MINIO_TILES_PASSWORD}" >> .env
+    - echo "MINIO_TILES_BUCKET: ${MINIO_TILES_BUCKET}" >> .env
+    - echo "# MONGODB :" >> .env
+    - echo "MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}" >> .env
+    - echo "MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}" >> .env
+    - echo "MDB_DATABASE_SERVER: ${MDB_DATABASE_SERVER}" >> .env
+    - echo "MDB_DATABASE_PORT: ${MDB_DATABASE_PORT}" >> .env
+    - echo "MDB_DATABASE_NAME: ${MDB_DATABASE_NAME}" >> .env
+    - echo "MDB_DATABASE_USER: ${MDB_DATABASE_USER}" >> .env
+    - echo "MDB_AUTH_SOURCE: ${MDB_AUTH_SOURCE}" >> .env
+    - echo "MDB_DATABASE_PASSWORD: ${MDB_DATABASE_PASSWORD}" >> .env
+    - echo "# Application :" >> .env
+    - echo "LOG_LEVEL: ${LOG_LEVEL}" >> .env
+    - echo "API_PORT: ${API_PORT}" >> .env
+    - echo "TOKEN_LIFETIME: ${TOKEN_LIFETIME}" >> .env
+    - echo "JWT_SECRET_KEY: ${JWT_SECRET_KEY}" >> .env
