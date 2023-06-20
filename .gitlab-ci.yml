@@ -44,6 +44,7 @@ stages:
   - build
   - deploy
   - QA
+  - end
 
 build_api:
   stage: build
@@ -147,7 +148,7 @@ deploy:
 stop_review:
   image:
     name: alpine/helm
-  stage: deploy
+  stage: end
   script:
     - helm uninstall --kube-context=$CI_PROJECT_ROOT_NAMESPACE/cluster-agent:deploy --namespace=$CI_PROJECT_ROOT_NAMESPACE geocaptcha
     - helm uninstall --kube-context=$CI_PROJECT_ROOT_NAMESPACE/cluster-agent:deploy --namespace=$CI_PROJECT_ROOT_NAMESPACE mongodb
