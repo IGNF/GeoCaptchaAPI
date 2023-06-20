@@ -4,33 +4,33 @@ variables:
   # API variables
   API_ENDPOINT: https://captcha-api-bac-a-sable-mars.dev.gpf-tech.ign.fr
   API_PORT: 80
-  LOG_LEVEL: debug
-  TOKEN_LIFETIME: 1h
+  LOG_LEVEL: "debug"
+  TOKEN_LIFETIME: "1h"
   JWT_SECRET_KEY: ${JWT_SECRET_KEY}
   # MONGO variables
   MONGO_INITDB_ROOT_USERNAME: "ladmin_mdb"
   MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
   MONGO_INITDB_DATABASE: "admin"
-  MDB_DATABASE_SERVER: mongodb-bac-a-sable-mars.dev.gpf-tech.ign.fr
+  MDB_DATABASE_SERVER: "mongodb-bac-a-sable-mars.dev.gpf-tech.ign.fr"
   MDB_DATABASE_PORT: 27017
-  MDB_DATABASE_NAME: challenges
-  MDB_DATABASE_USER: ladmin_mdb
-  MDB_AUTH_SOURCE: admin
+  MDB_DATABASE_NAME: "challenges"
+  MDB_DATABASE_USER: "ladmin_mdb"
+  MDB_AUTH_SOURCE: "admin"
   MDB_DATABASE_PASSWORD: ${MDB_DATABASE_PASSWORD}
   # MINIO variables
   MINIO_ROOT_USER: "ladmin_minio"
   MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-  MINIO_TILES_ENDPOINT: minio-bac-a-sable-mars.dev.gpf-tech.ign.fr
+  MINIO_TILES_ENDPOINT: "minio-bac-a-sable-mars.dev.gpf-tech.ign.fr"
   MINIO_TILES_PORT: 9000
   MINIO_TILES_USESSL: false
-  MINIO_TILES_USER: ladmin_minio
+  MINIO_TILES_USER: "ladmin_minio"
   MINIO_TILES_PASSWORD: ${MINIO_TILES_PASSWORD}
-  MINIO_TILES_BUCKET: tiles
+  MINIO_TILES_BUCKET: "tiles"
 
 include:
 #- template: Code-Quality.gitlab-ci.yml
 - .gitlab-ci/buildah-conf.yaml
-- .gitlab-ci/init-dotenv.yaml
+#- .gitlab-ci/init-dotenv.yaml
 
 # This folder is cached between builds
 # https://docs.gitlab.com/ee/ci/yaml/index.html#cache
