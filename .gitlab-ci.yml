@@ -2,7 +2,7 @@ variables:
   DOCKER_REGISTRY: "690uto8c.gra7.container-registry.ovh.net/gpf-dockerhub/library/"
   BUILD_ARGS: " --build-arg=DOCKER_REGISTRY "
   # API variables
-  API_ENDPOINT: https://captcha-api-bac-a-sable-mars.dev.gpf-tech.ign.fr
+  API_ENDPOINT: "https://captcha-api-bac-a-sable-mars.dev.gpf-tech.ign.fr"
   API_PORT: 80
   LOG_LEVEL: "debug"
   TOKEN_LIFETIME: "1h"
