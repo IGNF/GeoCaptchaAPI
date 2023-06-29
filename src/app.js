@@ -6,6 +6,7 @@ import logger from 'morgan';
 import dotenv from 'dotenv';
 import util from 'util';
 import { fileURLToPath } from 'url';
+import cors from 'cors';
 import mdb from './backend/mdb-gw.js';
 import s3gw from './backend/s3-gw.js';
 import onelogs from './utils/onelogs.js';
@@ -38,6 +39,7 @@ catch (err) {
 }
 
 app.use(logger('dev'));
+app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
