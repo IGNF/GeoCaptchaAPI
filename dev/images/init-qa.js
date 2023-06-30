@@ -16,6 +16,7 @@ const s3Config = {
   secretKey: process.env.MINIO_ROOT_PASSWORD,
 };
 const uriMongo = `mongodb://${process.env.MDB_DATABASE_SERVER}:${process.env.MDB_DATABASE_PORT}/${process.env.MDB_DATABASE_NAME}`;
+/* on désactive le user MDB_DATABASE_USER ...
 const optionsMongo = {
   auth: {
     username: process.env.MDB_DATABASE_USER,
@@ -24,6 +25,16 @@ const optionsMongo = {
   authSource: process.env.MDB_AUTH_SOURCE,
   useNewUrlParser: true,
 };
+*/
+const optionsMongo = {
+  auth: {
+    username: process.env.MONGO_INITDB_ROOT_USERNAME,
+    password: process.env.MONGO_INITDB_ROOT_PASSWORD,
+  },
+  authSource: process.env.MDB_AUTH_SOURCE,
+  useNewUrlParser: true,
+};
+
 
 // QA tiles init
 async function init_qa_minio() {
