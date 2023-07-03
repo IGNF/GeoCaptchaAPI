@@ -46,6 +46,10 @@ app.use(cookieParser());
 const currentDirName = path.dirname(fileURLToPath(import.meta.url));
 app.use(express.static(path.join(currentDirName, 'public')));
 
+app.get('/', (req, res) => {
+  res.send('Health check : OK');
+});
+
 app.use('/api/v1/tiles', tiles);
 app.use('/api/v1/locations', locations);
 app.use('/api/v1/challenges', challenges);
