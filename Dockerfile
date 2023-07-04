@@ -16,8 +16,10 @@ ENV API_PORT: ${API_PORT}
 ENV TOKEN_LIFETIME: ${TOKEN_LIFETIME}
 ENV JWT_SECRET_KEY: ${JWT_SECRET_KEY}
 
-WORKDIR /usr/captcha
-COPY . .
+WORKDIR /usr/app
+COPY package*.json .
+COPY src src/
+
 RUN npm ci --omit=dev
 
 EXPOSE ${API_PORT}
