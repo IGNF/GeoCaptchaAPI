@@ -15,11 +15,11 @@ lint:
   script:
     - npm ci
     # c'est moche : gitlab.com accepte la directive allow_failure, pas gitlab Géopf
-    - mkdir qa
     - npm run lint & exit 0
-  allow_failure:
-    exit_codes:
-      - 1
+    - ls -la
+#  allow_failure:
+#    exit_codes:
+#      - 1
   artifacts:
     paths:
       - qa/report-eslint.html
