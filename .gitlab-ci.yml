@@ -3,3 +3,45 @@ include:
     ref: main
     file:
       - '/ci/docker.yml'
+
+stages:
+  - deploy
+  - QA
+
+
+lint:
+  stage: QA
+  image: node:hydrogen
+  script:
+    - npm ci
+    # c'est moche : gitlab.com accepte la directive allow_failure, pas gitlab Géopf
+    - npm run lint & exit 0
+  allow_failure:
+    exit_codes:
+      - 1
+  artifacts:
+    paths:
+      - qa/report-eslint.html
+
+#captcha_qa:
+#  stage: QA
+#  image: node:hydrogen
+#  services:
+#    - name: mongo:6
+#      alias: mongo-srv
+#    - name: minio/minio:latest
+#      alias: minio-srv
+#      command: ['server', '/data']
+#  before_script:
+#    - cp ${ENV_QA} .env
+#  script:
+#    - npm ci
+#    - npm run init-qa
+#    - npm run coverage
+#  artifacts:
+#    paths:
+#      - qa/coverage/
+#    reports:
+#      coverage_report:
+#        coverage_format: cobertura
+#        path: qa/coverage/cobertura-coverage.xml
