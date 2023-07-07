@@ -1,9 +1,9 @@
 import express from 'express';
 import util from 'util';
+import { validationResult, checkSchema } from 'express-validator';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import mdb from '../backend/mdb-gw.js';
-import { query, validationResult, checkSchema } from 'express-validator';
 
 const locations = express.Router();
 
@@ -13,7 +13,7 @@ locations.use((req, res, next) => {
   next();
 });
 
-const locations_get_schema = {
+const locationsGetSchema = {
   firstObject: {
     notEmpty: {
       errorMessage: 'no parameter firstObject',
@@ -24,7 +24,7 @@ const locations_get_schema = {
         min: 1,
       },
       errorMessage: 'parameter firstObject error',
-    }
+    },
   },
   nbObjects: {
     notEmpty: {
@@ -37,11 +37,11 @@ const locations_get_schema = {
         max: 20,
       },
       errorMessage: 'parameter nbObjects not in 1..20',
-    }
-  }
-}
+    },
+  },
+};
 
-const locations_schema_id = {
+const locationsSchemaId = {
   id: {
     escape: true,
     notEmpty: {
@@ -51,10 +51,10 @@ const locations_schema_id = {
     matches: {
       options: [/^[a-f0-9]*$/],
     },
-  }
-}
+  },
+};
 
-const locations_post_schema = {
+const locationsPostSchema = {
   name: {
     escape: true,
     notEmpty: {
@@ -84,10 +84,10 @@ const locations_post_schema = {
       errorMessage: 'no ids parameter',
     },
     isArray: {
-      options: { min: 4, max: 4}
+      options: { min: 4, max: 4 }
     },
   },
-  "ids.*": {
+  'ids.*': {
     escape: true,
     isString: true,
   },
@@ -97,11 +97,11 @@ const locations_post_schema = {
       errorMessage: 'no hashes parameter',
     },
     isArray: {
-      options: { min: 4, max: 4}
+      options: { min: 4, max: 4 }
     },
     errorMessage: 'error parsing hashes parameter',
   },
-  "hashes.*": {
+  'hashes.*': {
     escape: true,
     // isHash: { algorithm: 'sha256' },
     isLength: { options: { min:64, max: 64 } },
@@ -129,12 +129,12 @@ const locations_post_schema = {
     },
     errorMessage: 'non SHA256 in hashContext',
   },
-}
+};
 
-locations.get('/', checkSchema(locations_get_schema), asyncMiddleware(async (req, res) => {
+locations.get('/', checkSchema(locationsGetSchema), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.get');
   let status;
-  let result = { locations: [], msg: ''};
+  const result = { locations: [], msg: '' };
 
   const validate = validationResult(req);
 
@@ -169,10 +169,10 @@ locations.get('/', checkSchema(locations_get_schema), asyncMiddleware(async (req
   res.status(status).send(result);
 }));
 
-locations.post('/', checkSchema(locations_post_schema), asyncMiddleware(async (req, res) => {
+locations.post('/', checkSchema(locationsPostSchema), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.post');
   let status;
-  let result = {msg: '', id: 0}
+  const result = { msg: '', id: 0 };
 
   onelogs.msg('debug', onelogs.fmtRequest(req));
 
@@ -211,7 +211,7 @@ locations.post('/', checkSchema(locations_post_schema), asyncMiddleware(async (r
   return true;
 }));
 
-locations.get('/:id', checkSchema(locations_schema_id), asyncMiddleware(async (req, res) => {
+locations.get('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.get ID');
   let status;
   let result;
@@ -257,7 +257,7 @@ locations.get('/:id', checkSchema(locations_schema_id), asyncMiddleware(async (r
 locations.delete('/:id', checkSchema(locations_schema_id), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.delete id');
   let status;
-  let result = {msg: '', id: 0}
+  const result = { msg: '', id: 0 };
 
   onelogs.msg('debug', onelogs.fmtRequest(req));
 
@@ -305,13 +305,13 @@ locations.delete('/', asyncMiddleware(async (req, res) => {
 
   try {
     const delStatus = await mdb.deleteAllObjects('locations');
-    if ( delStatus >= 0 ) {
+    if (delStatus >= 0) {
       status = 200;
       result = { deleted: delStatus };
     }
     else {
       status = 404;
-      result = `deleting locations objects failed`;
+      result = 'deleting locations objects failed';
     }
   }
   catch (e) {

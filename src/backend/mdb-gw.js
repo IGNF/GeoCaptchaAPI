@@ -129,7 +129,7 @@ async function getObject(collection, id) {
 async function findObject(collection, name) {
   onelogs.msg('verbose', 'mdb-gw / findObject');
   onelogs.msg('debug', `name: ${name}`);
-  
+
   let obj = null;
 
   const model = getModel(collection);
@@ -138,7 +138,7 @@ async function findObject(collection, name) {
   }
 
   try {
-    obj = await model.findOne({ name: name});
+    obj = await model.findOne({ name });
   }
   catch (e) {
     onelogs.msg('debug', e);
@@ -186,7 +186,7 @@ async function putObject(collection, infos) {
 
 async function deleteObject(collection, id) {
   onelogs.msg('verbose', 'mdb-gw / deleteObject');
-  onelogs.msg('debug', `collection: ${collection}, id: ${id}`)
+  onelogs.msg('debug', `collection: ${collection}, id: ${id}`);
   let result = false;
 
   const Model = getModel(collection);
@@ -197,7 +197,7 @@ async function deleteObject(collection, id) {
   try {
     const elem = await Model.findByIdAndDelete(id);
     onelogs.msg('debug', `deleting object ${id} : ${elem}`);
-    if ( elem !== null ) {
+    if (elem !== null) {
       onelogs.msg('debug', `delete object ok: ${id}`);
       result = true;
     }

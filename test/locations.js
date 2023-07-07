@@ -1,5 +1,5 @@
-import mongoose from 'mongoose';
-import locations from '../src/routes/locations.js';
+//import mongoose from 'mongoose';
+//import locations from '../src/routes/locations.js';
 import chai from 'chai';
 import chaiHttp from 'chai-http';
 import app from '../src/app.js';
@@ -10,7 +10,7 @@ chai.use(chaiHttp);
 const path = '/api/v1';
 
 // id objet créé
-let id_object = 0;
+let idObject = 0;
 
 // objet test
 const nantes = {
@@ -24,7 +24,7 @@ const nantes = {
     '8a0c5e5b3c08b7804aa0914b57cf7f486a6468ba2e34c6c7a51d278484eafc6a'],
   context: 'Nantes-context.png',
   hashContext: '93174172ba7a92a8db0f0ac2a147de555b1ecd23370cf216ac6717e5a6cb9e05',
-}
+};
 
 const nantesBis = {
   name: 'Nantes',
@@ -37,10 +37,9 @@ const nantesBis = {
     '8a0c5e5b3c08b7804aa0914b57cf7f486a6468ba2e34c6c7a51d278484eafc6a'],
   context: 'NantesBis-context.png',
   hashContext: '93174172ba7a92a8db0f0ac2a147de555b1ecd23370cf216ac6717e5a6cb9e05',
-}
+};
 
 describe('Test Locations CRUD functions', () => {
-  
   describe('/DELETE all locations', () => {
     it('it should remove all items in locations collection', (done) => {
       chai.request(app)
@@ -53,20 +52,20 @@ describe('Test Locations CRUD functions', () => {
   });
 
   describe('/POST locations', () => {
-	  it('it POST a location ', (done) => {
-			chai.request(app)
-		    .post(`${path}/locations`)
-		    .send(nantes)
-		    .end((err, res) => {
-			  	res.should.have.status(200);
+    it('it POST a location ', (done) => {
+      chai.request(app)
+        .post(`${path}/locations`)
+        .send(nantes)
+        .end((err, res) => {
+          res.should.have.status(200);
           res.body.should.be.a('object');
-			  	res.body.should.have.property('msg');
+          res.body.should.have.property('msg');
           res.body.should.have.property('msg').eql('upload success');
           res.body.should.have.property('id');
-          id_object = res.body.id;
-		      done();
-		    });
-	  });
+          idObject = res.body.id;
+          done();
+        });
+    });
   });
 
   describe('/GET locations', () => {
@@ -113,78 +112,78 @@ describe('Test Locations CRUD functions', () => {
   });
 
   describe('/GET/:id location', () => {
-	  it('it should GET a location by the given id', (done) => {
-  		chai.request(app)
-		    .get(`${path}/locations/${id_object}`)
-		    .end((err, res) => {
-			  	res.should.have.status(200);
-			  	res.body.should.be.a('object');
-			  	res.body.should.have.property('name').eql(nantes.name);
-			  	res.body.should.have.property('x').eql(nantes.x);
-			  	res.body.should.have.property('y').eql(nantes.y);
-			  	res.body.should.have.property('ids').eql(nantes.ids);
+    it('it should GET a location by the given id', (done) => {
+      chai.request(app)
+        .get(`${path}/locations/${idObject}`)
+        .end((err, res) => {
+          res.should.have.status(200);
+          res.body.should.be.a('object');
+          res.body.should.have.property('name').eql(nantes.name);
+          res.body.should.have.property('x').eql(nantes.x);
+          res.body.should.have.property('y').eql(nantes.y);
+          res.body.should.have.property('ids').eql(nantes.ids);
           res.body.should.have.property('hashes').eql(nantes.hashes);
           res.body.should.have.property('context').eql(nantes.context);
           res.body.should.have.property('hashContext').eql(nantes.hashContext);
-			  	done();
-		    });
-	  	});
+          done();
+        });
+      });
   });
 
   describe('/POST update locations', () => {
-	  it('it POST a location updated for name: nantes', (done) => {
-			chai.request(app)
-		    .post(`${path}/locations`)
-		    .send(nantesBis)
-		    .end((err, res) => {
-			  	res.should.have.status(200);
+    it('it POST a location updated for name: nantes', (done) => {
+      chai.request(app)
+        .post(`${path}/locations`)
+        .send(nantesBis)
+        .end((err, res) => {
+          res.should.have.status(200);
           res.body.should.be.a('object');
-			  	res.body.should.have.property('msg');
+          res.body.should.have.property('msg');
           res.body.should.have.property('msg').eql('upload success');
-          res.body.should.have.property('id').eql(id_object);
-		      done();
-		    });
-	  });
+          res.body.should.have.property('id').eql(idObject);
+          done();
+        });
+    });
 
     it('it should have been upgraded to nantesBis', (done) => {
-  		chai.request(app)
-		    .get(`${path}/locations/${id_object}`)
-		    .end((err, res) => {
-			  	res.should.have.status(200);
-			  	res.body.should.be.a('object');
-			  	res.body.should.have.property('name').eql(nantesBis.name);
-			  	res.body.should.have.property('x').eql(nantesBis.x);
-			  	res.body.should.have.property('y').eql(nantesBis.y);
-			  	res.body.should.have.property('ids').eql(nantesBis.ids);
+      chai.request(app)
+        .get(`${path}/locations/${idObject}`)
+        .end((err, res) => {
+          res.should.have.status(200);
+          res.body.should.be.a('object');
+          res.body.should.have.property('name').eql(nantesBis.name);
+          res.body.should.have.property('x').eql(nantesBis.x);
+          res.body.should.have.property('y').eql(nantesBis.y);
+          res.body.should.have.property('ids').eql(nantesBis.ids);
           res.body.should.have.property('hashes').eql(nantesBis.hashes);
           res.body.should.have.property('context').eql(nantesBis.context);
           res.body.should.have.property('hashContext').eql(nantesBis.hashContext);
-			  	done();
-		    });
-	  	});
+          done();
+        });
+      });
   });
   
   describe('/DELETE/:id location', () => {
-	  it('it should not DELETE a location given a fake id', (done) => {
-      const id_bidon = `${id_object.substring(12, 24)}${id_object.substring(0, 12)}`;
-			chai.request(app)
-			  .delete(`${path}/locations/${id_bidon}`)
-			  .end((err, res) => {
-				  res.should.have.status(404);
-			    done();
-			  });
-		});
+    it('it should not DELETE a location given a fake id', (done) => {
+      const id_bidon = `${idObject.substring(12, 24)}${idObject.substring(0, 12)}`;
+      chai.request(app)
+        .delete(`${path}/locations/${id_bidon}`)
+        .end((err, res) => {
+          res.should.have.status(404);
+          done();
+        });
+    });
 
     it('it should DELETE a location given the id', (done) => {
-			chai.request(app)
-			  .delete(`${path}/locations/${id_object}`)
-			  .end((err, res) => {
-				  res.should.have.status(200);
-				  res.body.should.be.a('object');
-				  res.body.should.have.property('msg').eql('location deleted');
-				  res.body.should.have.property('id').eql(id_object);
-			    done();
-			  });
-		});
-	});
+      chai.request(app)
+        .delete(`${path}/locations/${idObject}`)
+        .end((err, res) => {
+          res.should.have.status(200);
+          res.body.should.be.a('object');
+          res.body.should.have.property('msg').eql('location deleted');
+          res.body.should.have.property('id').eql(idObject);
+          done();
+        });
+    });
+  });
 });
