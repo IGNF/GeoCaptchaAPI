@@ -1,4 +1,3 @@
-/* eslint-env browser */
 const captchaService = '${API_ENDPOINT}/api/v1/challenges';
 let currentCaptcha = false;
 let piece = null;
@@ -17,14 +16,16 @@ const chunks = {
   p4: ['MNO', 'PQR', 'STU', 'VWX'],
 };
 let captchaToken = null;
-let userToken = null;
 
 function getPosition() {
   // console.log(piece)
-  let transform = getComputedStyle(piece, null).getPropertyValue('transform');
-  transform = transform.split('(')[1];
-  transform = transform.split(')')[0];
-  transform = transform.split(',');
+  let transform = getComputedStyle(piece, null).getPropertyValue('transform')
+    .split('(')[1]
+    .split(')')[0]
+    .split(',');
+  // transform = transform.split('(')[1];
+  // transform = transform.split(')')[0];
+  // transform = transform.split(',');
   const translateX = (+transform[4]);
   const translateY = (+transform[5]);
   const angle = Math.round(Math.atan2(+transform[1], +transform[0]) * (180 / Math.PI));
@@ -35,47 +36,19 @@ function getPosition() {
 
 function getElementPosition(elem) {
   // console.log(piece)
-  let transform = getComputedStyle(elem, null).getPropertyValue('transform');
-  transform = transform.split('(')[1];
-  transform = transform.split(')')[0];
-  transform = transform.split(',');
+  let transform = getComputedStyle(elem, null).getPropertyValue('transform')
+    .split('(')[1]
+    .split(')')[0]
+    .split(',');
+  //transform = transform.split('(')[1];
+  //transform = transform.split(')')[0];
+  //transform = transform.split(',');
   const translateX = (+transform[4]);
   const translateY = (+transform[5]);
   const angle = Math.round(Math.atan2(+transform[1], +transform[0]) * (180 / Math.PI));
   // console.log({ x: translateX, y: translateY, r: angle });
 
   return { x: translateX, y: translateY, r: angle };
-}
-
-function startDrag(e) {
-  const captcha = document.getElementById('captcha');
-  e.preventDefault();
-  console.log('StartDrag');
-  piece = e.target;
-  isMouseDown = true;
-
-  if (e.type === 'touchstart') {
-    if (e.changedTouches.length > 0) {
-      startPosition = { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
-    }
-    else if (e.touches.length > 0) {
-      startPosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    }
-    else {
-      startPosition = { x: 0, y: 0 };
-    }
-  }
-  else {
-    startPosition = { x: e.clientX, y: e.clientY };
-  }
-
-  currentPosition = getPosition();
-
-  captcha.onmouseup = stopDrag;
-  captcha.onmousemove = elementDrag;
-  captcha.ontouchend = stopDrag;
-  captcha.ontouchcancel = stopDrag;
-  captcha.ontouchmove = elementDrag;
 }
 
 function update() {
@@ -190,6 +163,37 @@ function stopDrag(e) {
   // console.log(chunks)
 }
 
+function startDrag(e) {
+  const captcha = document.getElementById('captcha');
+  e.preventDefault();
+  console.log('StartDrag');
+  piece = e.target;
+  isMouseDown = true;
+
+  if (e.type === 'touchstart') {
+    if (e.changedTouches.length > 0) {
+      startPosition = { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+    }
+    else if (e.touches.length > 0) {
+      startPosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }
+    else {
+      startPosition = { x: 0, y: 0 };
+    }
+  }
+  else {
+    startPosition = { x: e.clientX, y: e.clientY };
+  }
+
+  currentPosition = getPosition();
+
+  captcha.onmouseup = stopDrag;
+  captcha.onmousemove = elementDrag;
+  captcha.ontouchend = stopDrag;
+  captcha.ontouchcancel = stopDrag;
+  captcha.ontouchmove = elementDrag;
+}
+
 function randomPos() {
   const x = Math.floor(Math.random() * (canvasSize - tileSize));
   const y = Math.floor(Math.random() * (canvasSize - tileSize));
@@ -203,7 +207,7 @@ function valideCaptcha(e) {
 
   const ctx = e.target.id; // b1, b2, b3
 
-  const puzzle = { 
+  const puzzle = {
     p1: { position: null, rotation: null },
     p2: { position: null, rotation: null },
     p3: { position: null, rotation: null },
@@ -247,7 +251,7 @@ function valideCaptcha(e) {
         puzzle[p].rotation = null;
     }
   });
-  
+
   // PUT challenge : let's see...
   const challenge = {
     puzzle,
