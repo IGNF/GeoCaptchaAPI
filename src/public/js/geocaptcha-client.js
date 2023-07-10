@@ -1,3 +1,6 @@
+/* eslint no-template-curly-in-string: "error" */
+// ${API_ENDPOINT} sera substitué par la variable d'environnement correspondante 
+// avant que le script ne soit téléchargé sur le browser (envsubst)
 const captchaService = '${API_ENDPOINT}/api/v1/challenges';
 let currentCaptcha = false;
 let piece = null;
@@ -19,7 +22,7 @@ let captchaToken = null;
 
 function getPosition() {
   // console.log(piece)
-  let transform = getComputedStyle(piece, null).getPropertyValue('transform')
+  const transform = getComputedStyle(piece, null).getPropertyValue('transform')
     .split('(')[1]
     .split(')')[0]
     .split(',');
@@ -36,13 +39,13 @@ function getPosition() {
 
 function getElementPosition(elem) {
   // console.log(piece)
-  let transform = getComputedStyle(elem, null).getPropertyValue('transform')
+  const transform = getComputedStyle(elem, null).getPropertyValue('transform')
     .split('(')[1]
     .split(')')[0]
     .split(',');
-  //transform = transform.split('(')[1];
-  //transform = transform.split(')')[0];
-  //transform = transform.split(',');
+  // transform = transform.split('(')[1];
+  // transform = transform.split(')')[0];
+  // transform = transform.split(',');
   const translateX = (+transform[4]);
   const translateY = (+transform[5]);
   const angle = Math.round(Math.atan2(+transform[1], +transform[0]) * (180 / Math.PI));
@@ -87,11 +90,11 @@ function elementDrag(e) {
 
   distancePosition.x = Math.max(
     0,
-    Math.min((newPosition.x - startPosition.x) + currentPosition.x, canvasSize - tileSize)
+    Math.min((newPosition.x - startPosition.x) + currentPosition.x, canvasSize - tileSize),
   );
   distancePosition.y = Math.max(
     0,
-    Math.min((newPosition.y - startPosition.y) + currentPosition.y, canvasSize - tileSize)
+    Math.min((newPosition.y - startPosition.y) + currentPosition.y, canvasSize - tileSize),
   );
   distancePosition.r = currentPosition.r;
 
@@ -131,11 +134,11 @@ function stopDrag(e) {
 
   distancePosition.x = Math.max(
     0,
-    Math.min((newPosition.x - startPosition.x) + currentPosition.x, canvasSize - tileSize)
+    Math.min((newPosition.x - startPosition.x) + currentPosition.x, canvasSize - tileSize),
   );
   distancePosition.y = Math.max(
     0,
-    Math.min((newPosition.y - startPosition.y) + currentPosition.y, canvasSize - tileSize)
+    Math.min((newPosition.y - startPosition.y) + currentPosition.y, canvasSize - tileSize),
   );
   distancePosition.r = currentPosition.r;
 
@@ -304,6 +307,7 @@ function loadEvents() {
   });
 
   const buttons = document.querySelectorAll('.mapButton');
+  /*eslint no-param-reassign: ["error", { "props": true, "ignorePropertyModificationsFor": ["b"] }]*/
   buttons.forEach((b) => {
     b.onclick = valideCaptcha;
   });
