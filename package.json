@@ -9,8 +9,7 @@
     "test": "mocha ./test",
     "coverage": "c8 npm run test",
     "api-start": "node src/bin/www",
-    "api-dev": "nodemon src/bin/www",
-    "init-qa": "node dev/images/init-qa.js"
+    "api-dev": "nodemon src/bin/www"
   },
   "author": "mars@ign.fr",
   "license": "CeCILL",
