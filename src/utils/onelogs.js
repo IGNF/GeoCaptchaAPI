@@ -1,5 +1,5 @@
 /* eslint no-console: "off" */
-
+import process from 'process';
 import dotenv from 'dotenv';
 import util from 'util';
 

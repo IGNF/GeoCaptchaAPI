@@ -1,3 +1,4 @@
+import process from 'process';
 import dotenv from 'dotenv';
 import util from 'util';
 import jwt from 'jsonwebtoken';

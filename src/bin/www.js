@@ -6,6 +6,7 @@
 
 import debug from 'debug';
 import http from 'http';
+import process from 'process';
 import dotenv from 'dotenv';
 import app from '../app.js';
 import onelogs from '../utils/onelogs.js';

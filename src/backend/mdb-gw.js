@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import util from 'util';
+import process from 'process';
 import dotenv from 'dotenv';
 import onelogs from '../utils/onelogs.js';
 
@@ -8,7 +9,10 @@ dotenv.config();
 let LocationsModel = null;
 // let ChallengesModel = null;
 
-const uri = `mongodb://${process.env.MDB_DATABASE_SERVER}:${process.env.MDB_DATABASE_PORT}/${process.env.MDB_DATABASE_NAME}`;
+const uri = `
+  mongodb://${process.env.MDB_DATABASE_SERVER}:${process.env.MDB_DATABASE_PORT}/
+  ${process.env.MDB_DATABASE_NAME}
+`;
 
 const options = {
   auth: {
