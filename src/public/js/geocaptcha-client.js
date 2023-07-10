@@ -1,3 +1,4 @@
+/* eslint-env browser */
 const captchaService = '${API_ENDPOINT}/api/v1/challenges';
 let currentCaptcha = false;
 let piece = null;
@@ -310,6 +311,7 @@ function setBackgroundImage(id) {
   elem.style.backgroundImage = `url(${url})`;
 }
 
+/* exported initCaptcha */
 function initCaptcha() {
   if (!currentCaptcha) {
     currentCaptcha = true;
