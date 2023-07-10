@@ -3,6 +3,7 @@ import express from 'express';
 import path from 'path';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
+import process from 'process';
 import dotenv from 'dotenv';
 import util from 'util';
 import { fileURLToPath } from 'url';
