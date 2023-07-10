@@ -84,7 +84,7 @@ const locationsPostSchema = {
       errorMessage: 'no ids parameter',
     },
     isArray: {
-      options: { min: 4, max: 4 }
+      options: { min: 4, max: 4 },
     },
   },
   'ids.*': {
@@ -97,20 +97,20 @@ const locationsPostSchema = {
       errorMessage: 'no hashes parameter',
     },
     isArray: {
-      options: { min: 4, max: 4 }
+      options: { min: 4, max: 4 },
     },
     errorMessage: 'error parsing hashes parameter',
   },
   'hashes.*': {
     escape: true,
     // isHash: { algorithm: 'sha256' },
-    isLength: { options: { min:64, max: 64 } },
+    isLength: { options: { min: 64, max: 64 } },
     matches: {
       options: [/^[a-f0-9]*$/],
     },
     errorMessage: 'non SHA256 elements in hashes',
   },
-  context:  {
+  context: {
     escape: true,
     notEmpty: {
       errorMessage: 'no context parameter',
@@ -122,8 +122,8 @@ const locationsPostSchema = {
     notEmpty: {
       errorMessage: 'no hashContext parameter',
     },
-    //isHash: { options: { algorithm: 'sha256' }},
-    isLength: { options: { min:64, max: 64 } },
+    // isHash: { options: { algorithm: 'sha256' }},
+    isLength: { options: { min: 64, max: 64 } },
     matches: {
       options: [/^[a-f0-9]*$/],
     },
@@ -167,6 +167,7 @@ locations.get('/', checkSchema(locationsGetSchema), asyncMiddleware(async (req, 
 
   onelogs.msg('debug', `result locations.get: ${util.inspect(result)}`);
   res.status(status).send(result);
+  return true;
 }));
 
 locations.post('/', checkSchema(locationsPostSchema), asyncMiddleware(async (req, res) => {
@@ -254,7 +255,7 @@ locations.get('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (req
 }));
 
 // Delete a specific location
-locations.delete('/:id', checkSchema(locations_schema_id), asyncMiddleware(async (req, res) => {
+locations.delete('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.delete id');
   let status;
   const result = { msg: '', id: 0 };
