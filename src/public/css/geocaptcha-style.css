@@ -8,83 +8,94 @@
   --url-t4: url("https://wxs.ign.fr/an7nvfzojv5wa96dsga5nk8w/geoportail/wmts?TileCol=4050&TileRow=2826&layer=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&style=normal&tilematrixset=PM&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=13");
 }
 
-article{
+article {
   max-width:600px;
   font-family:sans-serif;
-  }
-  h1,h4{
+}
+
+h1,h4 {
   text-align:center;
   margin:.5em;
-  }
-  .gameZone{
-    display:flex;
-    flex-direction:row;
-  }
-  .dragZone{
-    border:1px solid #000;
-    width:400px;
-    min-width:400px;
-    height:400px;
-    margin:20px;
-  }
-  .buttonZone{
-    display:flex;
-    flex-direction:column;
-    justify-content: space-evenly;
-  }
-  .mapButton{
-    width:120px;
-    height:120px;
-    border:1px solid #000;
-    background-size:cover;
-    background-color:pink;
-    border-radius: 2px;
-  }
+}
+
+.gameZone{
+  display:flex;
+  flex-direction:row;
+}
+
+.dragZone{
+  border:1px solid #000;
+  width:400px;
+  min-width:400px;
+  height:400px;
+  margin:20px;
+}
+
+.buttonZone{
+  display:flex;
+  flex-direction:column;
+  justify-content: space-evenly;
+}
+
+.mapButton{
+  width:120px;
+  height:120px;
+  border:1px solid #000;
+  background-size:cover;
+  background-color:pink;
+  border-radius: 2px;
+}
   
-  .mapButton:hover{
+.mapButton:hover{
   cursor:pointer;
-  }
+}
   
-  .mapButton:nth-child(1){
-    background-image: var(--url-c1);
+.mapButton:nth-child(1){
+  background-image: var(--url-c1);
+}
+
+.mapButton:nth-child(2){
+  background-image: var(--url-c2);
+}
+
+.mapButton:nth-child(3){
+  background-image: var(--url-c3);
+}
+
+.draggable{
+  position:absolute;
+  width:200px;
+  height:200px;
+  background-color:pink;
+  border-radius: 2px;
+  transform:translate(0,0) rotate(90);
+  text-align: center;
+  background-size:cover;
   }
-  .mapButton:nth-child(2){
-    background-image: var(--url-c2);
-  }
-  .mapButton:nth-child(3){
-    background-image: var(--url-c3);
-  }
-  .draggable{
-    position:absolute;
-    width:200px;
-    height:200px;
-    background-color:pink;
-    border-radius: 2px;
-    transform:translate(0,0) rotate(90);
-    text-align: center;
-    background-size:cover;
-    }
-  .draggable:hover{
-    cursor:crosshair;
-  }
-  
-  .draggable:nth-child(1){
-    background-image: var(--url-t1);
-  }
-  .draggable:nth-child(2){
-    background-image: var(--url-t2);
-  }
-  .draggable:nth-child(3){
-    background-image: var(--url-t3);
-  }
-  .draggable:nth-child(4){
-    background-image: var(--url-t4);
-  }
-   
-    
-  .text {
-    font-family: verdana;
-    display: inline-block;
-    vertical-align: middle;
-    line-height: normal;
-  }
+
+.draggable:hover{
+  cursor:crosshair;
+}
+
+.draggable:nth-child(1){
+  background-image: var(--url-t1);
+}
+
+.draggable:nth-child(2){
+  background-image: var(--url-t2);
+}
+
+.draggable:nth-child(3){
+  background-image: var(--url-t3);
+}
+
+.draggable:nth-child(4){
+  background-image: var(--url-t4);
+}
+
+.text {
+  font-family: verdana;
+  display: inline-block;
+  vertical-align: middle;
+  line-height: normal;
+}

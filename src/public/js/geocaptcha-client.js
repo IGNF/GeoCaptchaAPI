@@ -1,4 +1,3 @@
-//const captchaService = 'http://127.0.0.1:3000/api/v1/challenges';
 const captchaService = '${API_ENDPOINT}/api/v1/challenges';
 let currentCaptcha = false;
 let piece = null;
@@ -16,7 +15,6 @@ const chunks = {
   p3: ['ABC', 'DEF', 'GHI', 'JLK'],
   p4: ['MNO', 'PQR', 'STU', 'VWX'],
 };
-
 let captchaToken = null;
 let userToken = null;
 
@@ -74,7 +72,6 @@ function startDrag(e) {
 
   captcha.onmouseup = stopDrag;
   captcha.onmousemove = elementDrag;
-
   captcha.ontouchend = stopDrag;
   captcha.ontouchcancel = stopDrag;
   captcha.ontouchmove = elementDrag;
@@ -83,7 +80,15 @@ function startDrag(e) {
 function update() {
   needForRAF = true;
   if (piece) {
-    piece.style.transform = `translate(${distancePosition.x}px,${distancePosition.y}px) rotate(${distancePosition.r}deg)`;
+    piece.style.transform = `
+      translate(
+        ${distancePosition.x}px,
+        ${distancePosition.y}px
+      )
+      rotate(
+        ${distancePosition.r}deg
+      )
+    `;
   }
 }
 
@@ -241,34 +246,7 @@ function valideCaptcha(e) {
         puzzle[p].rotation = null;
     }
   });
-
-  /*
-  const pieces = document.querySelectorAll('.draggable');
-  const resultArray = [];
-  pieces.forEach((p) => {
-    piece = p;
-    resultArray.push({ piece: p.id, position: getPosition() });
-  });
-  resultArray.sort((a, b) => {
-    const result = ((a.position.y * 1000) + a.position.x) - ((b.position.y * 1000) + b.position.x);
-    return result;
-  });
-  console.log(resultArray);
-  let hash = '';
-  resultArray.forEach((r) => {
-    for (let i = 0; i < 4; i += 1) {
-      hash += chunks[r.piece][i];
-    }
-  });
-  console.log(hash);
-  if (hash === 'abcdefghijklmnopqrstuvwxABCDEFGHIJLKMNOPQRSTUVWX') {
-    alert('BRAVO !! It seem that you are Human');
-  }
-  else {
-    alert('You are not Human!');
-  }
-  */
-
+  
   // PUT challenge : let's see...
   const challenge = {
     puzzle,
@@ -325,8 +303,6 @@ function loadEvents() {
     b.onclick = valideCaptcha;
   });
 }
-
-// window.onload = load();
 
 function setBackgroundImage(id) {
   const url = `${captchaService}/images/${id}?token=${captchaToken}`;
