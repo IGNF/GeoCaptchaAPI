@@ -1,5 +1,5 @@
-/* eslint no-template-curly-in-string: "error" */
-// ${API_ENDPOINT} sera substitué par la variable d'environnement correspondante 
+/* eslint no-template-curly-in-string: "off" */
+// ${API_ENDPOINT} sera substitué par la variable d'environnement correspondante
 // avant que le script ne soit téléchargé sur le browser (envsubst)
 const captchaService = '${API_ENDPOINT}/api/v1/challenges';
 let currentCaptcha = false;
@@ -296,6 +296,7 @@ function loadEvents() {
   // const captcha = document.getElementById('captcha');
 
   const pieces = document.querySelectorAll('.draggable');
+  /* eslint no-param-reassign: ["error", { "props": true, "ignorePropertyModificationsFor": ["p"] }] */
   pieces.forEach((p) => {
     const startPoint = randomPos();
     // Attention, lors du VRAI Captcha, les Hash arriveront dasn
@@ -307,7 +308,7 @@ function loadEvents() {
   });
 
   const buttons = document.querySelectorAll('.mapButton');
-  /*eslint no-param-reassign: ["error", { "props": true, "ignorePropertyModificationsFor": ["b"] }]*/
+  /* eslint no-param-reassign: ["error", { "props": true, "ignorePropertyModificationsFor": ["b"] }] */
   buttons.forEach((b) => {
     b.onclick = valideCaptcha;
   });

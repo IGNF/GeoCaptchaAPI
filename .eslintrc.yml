@@ -17,3 +17,5 @@ rules:
     - error
     - always
     - ignorePackages: false
+  max-len:
+    - ignoreComments: true
