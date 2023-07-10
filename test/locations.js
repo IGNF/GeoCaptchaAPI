@@ -1,10 +1,10 @@
-//import mongoose from 'mongoose';
-//import locations from '../src/routes/locations.js';
+// import mongoose from 'mongoose';
+// import locations from '../src/routes/locations.js';
 import chai from 'chai';
 import chaiHttp from 'chai-http';
 import app from '../src/app.js';
 
-const should = chai.should();
+// const should = chai.should();
 chai.use(chaiHttp);
 
 const path = '/api/v1';
@@ -43,11 +43,11 @@ describe('Test Locations CRUD functions', () => {
   describe('/DELETE all locations', () => {
     it('it should remove all items in locations collection', (done) => {
       chai.request(app)
-      .delete(`${path}/locations`)
-      .end((err, res) => {
-        res.should.have.status(200);
-        done();
-      });
+        .delete(`${path}/locations`)
+        .end((err, res) => {
+          res.should.have.status(200);
+          done();
+        });
     });
   });
 
@@ -108,7 +108,6 @@ describe('Test Locations CRUD functions', () => {
           done();
         });
     });
-
   });
 
   describe('/GET/:id location', () => {
@@ -127,7 +126,7 @@ describe('Test Locations CRUD functions', () => {
           res.body.should.have.property('hashContext').eql(nantes.hashContext);
           done();
         });
-      });
+    });
   });
 
   describe('/POST update locations', () => {
@@ -160,14 +159,14 @@ describe('Test Locations CRUD functions', () => {
           res.body.should.have.property('hashContext').eql(nantesBis.hashContext);
           done();
         });
-      });
+    });
   });
-  
+
   describe('/DELETE/:id location', () => {
     it('it should not DELETE a location given a fake id', (done) => {
-      const id_bidon = `${idObject.substring(12, 24)}${idObject.substring(0, 12)}`;
+      const idBidon = `${idObject.substring(12, 24)}${idObject.substring(0, 12)}`;
       chai.request(app)
-        .delete(`${path}/locations/${id_bidon}`)
+        .delete(`${path}/locations/${idBidon}`)
         .end((err, res) => {
           res.should.have.status(404);
           done();

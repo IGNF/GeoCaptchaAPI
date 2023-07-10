@@ -1,8 +1,8 @@
-//const process = require('process');
+// const process = require('process');
 require('dotenv').config({ path: '../dev/.env' });
 const util = require('util');
 const proj4 = require('proj4');
-//const fs = require('fs');
+// const fs = require('fs');
 const wmts = require('./wmts.js');
 const recherche = require('./recherche.js');
 
