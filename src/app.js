@@ -19,6 +19,11 @@ dotenv.config();
 onelogs.setLogLevel(process.env.LOG_LEVEL);
 onelogs.msg('debug', `process.env : ${util.inspect(process.env)}`);
 
+const corsOptions = {
+  origin: '*',
+  optionsSuccessStatus: 200 // some legacy browsers (IE11, various SmartTVs) choke on 204
+};
+
 const app = express();
 
 try {
@@ -40,12 +45,13 @@ catch (err) {
 }
 
 app.use(logger('dev'));
-app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 const currentDirName = path.dirname(fileURLToPath(import.meta.url));
 app.use(express.static(path.join(currentDirName, 'public')));
+app.use(cors(corsOptions));
+
 
 app.get('/', (req, res) => {
   res.send('Health check : OK');
