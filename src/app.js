@@ -53,7 +53,7 @@ app.use(express.static(path.join(currentDirName, 'public')));
 app.use(cors(corsOptions));
 
 
-app.get('/', (req, res) => {
+app.get('/health', (req, res) => {
   res.send('Health check : OK');
 });
 
