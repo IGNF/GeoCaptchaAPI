@@ -1,4 +1,4 @@
-import Minio from 'minio';
+import * as Minio from 'minio';
 import process from 'process';
 import dotenv from 'dotenv';
 import onelogs from '../utils/onelogs.js';

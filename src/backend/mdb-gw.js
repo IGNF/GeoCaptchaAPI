@@ -9,17 +9,14 @@ dotenv.config();
 let LocationsModel = null;
 // let ChallengesModel = null;
 
-const uri = `
-  mongodb://${process.env.MDB_DATABASE_SERVER}:${process.env.MDB_DATABASE_PORT}/
-  ${process.env.MDB_DATABASE_NAME}
-`;
+const uri = `mongodb://${process.env.MDB_DATABASE_SERVER}:${process.env.MDB_DATABASE_PORT}/${process.env.MDB_DATABASE_NAME}`;
 
 const options = {
   auth: {
     username: process.env.MDB_DATABASE_USER,
     password: process.env.MDB_DATABASE_PASSWORD,
   },
-  authSource: process.env.MDB_AUTH_SOURCE,
+  //authSource: process.env.MDB_AUTH_SOURCE,
   useNewUrlParser: true,
 };
 
