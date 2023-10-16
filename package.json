@@ -14,6 +14,7 @@
   "author": "mars@ign.fr",
   "license": "CeCILL",
   "dependencies": {
+    "buffer": "^6.0.3",
     "chai-http": "^4.3.0",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",

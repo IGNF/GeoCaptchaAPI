@@ -1,6 +1,6 @@
 import express from 'express';
 import process from 'process';
-import Buffer from 'buffer';
+import { Buffer } from 'buffer';
 import dotenv from 'dotenv';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
@@ -210,7 +210,7 @@ challenges.put('/', asyncMiddleware(async (req, res) => {
 challenges.get('/images/:id', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'challenges.get image');
   let status;
-  let result;
+  let result = [];
 
   onelogs.msg('debug', onelogs.fmtRequest(req));
 
