@@ -1,5 +1,4 @@
 import express from 'express';
-import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 
