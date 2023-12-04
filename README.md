@@ -57,7 +57,12 @@ MDB_DATABASE_PASSWORD | MongoDB user password | N/A | prod
 LOG_LEVEL | niveau des Logs : error, verbose, debug | debug for dev<br>error for prod | prod
 API_PORT | API TCP port | 3000 | prod
 TOKEN_LIFETIME | lifetime captcha | 1h for debug<br>5mn for prod | prod
-JWT_SECRET_KEY | secret key for SHA512 challenge tokens | N/A | prod
+JWT_SECRET_KEY | secret key for encrypt challenge tokens with A256CBC-HS512 algorithm | N/A | prod
+
+
+## pour générer un secret de 512 bits (JWT_SECRET_KEY): 
+
+$ node dev/utils/prep_secrets.js
 
 
 ## Pour contribuer à l'application :

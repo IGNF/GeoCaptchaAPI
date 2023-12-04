@@ -1,8 +1,11 @@
 import process from 'process';
 import dotenv from 'dotenv';
 import util from 'util';
-import jwt from 'jsonwebtoken';
+import * as jose from 'jose';
 import onelogs from './onelogs.js';
+
+const encryptAlgorithm = 'A256CBC-HS512';
+const encryptSecret = Uint8Array.from(process.env.JWT_SECRET_KEY).subarray(0, 64);
 
 // Set up Global configuration access
 dotenv.config();
@@ -26,10 +29,8 @@ function isPayload(payload) {
 }
 
 // Generating JWT
-function generateToken(payload, delay) {
+async function generateToken(payload, delay) {
   onelogs.msg('debug', 'tokens / generateToken');
-
-  const jwtSecretKey = process.env.JWT_SECRET_KEY;
 
   if (!isPayload(payload)) {
     onelogs.msg('error', `generateToken : payload unvailable => ${util.inspect(payload)}`);
@@ -42,35 +43,44 @@ function generateToken(payload, delay) {
     return null;
   }
 
-  return jwt.sign(payload, jwtSecretKey, { algorithm: 'HS512', expiresIn: delay });
+  try {
+    const token = await new jose.EncryptJWT(payload)
+    .setProtectedHeader({ alg: 'dir', enc: encryptAlgorithm })
+    .setExpirationTime(delay)
+    .encrypt(encryptSecret);
+
+    return token;
+  }
+  catch(e) {
+    onelogs.msg('error', e);
+  }
+
+  return null;
 }
 
 // Verification of JWT
-function readToken(token) {
+async function readToken(token) {
   onelogs.msg('debug', 'tokens / readToken');
   onelogs.msg('debug', token);
 
-  let payload = null;
-  const jwtSecretKey = process.env.JWT_SECRET_KEY;
-
   try {
-    const pl = jwt.verify(token, jwtSecretKey);
-    onelogs.msg('debug', `payload readable: ${util.inspect(pl)}`);
-    if (!isPayload(pl)) {
-      onelogs.msg('error', 'payload not well formated');
-      payload = null;
-    }
-    else {
+    const { payload, protectedHeader } = await jose.jwtDecrypt(token, encryptSecret);
+    onelogs.msg('debug', `header: ${util.inspect(protectedHeader)}`);
+    onelogs.msg('debug', `payload: ${util.inspect(payload)}`);
+
+    if (isPayload(payload)) {
       onelogs.msg('debug', 'payload available');
-      payload = pl;
+      return payload;
     }
+
+    onelogs.msg('error', 'payload not well formated');
+    return null;
   }
-  catch (error) {
-    onelogs.msg('error', `no payload available : ${error}`);
-    payload = null;
+  catch(e) {
+    onelogs.msg('error', e);
   }
 
-  return payload;
+  return null;   
 }
 
 export default { readToken, generateToken };

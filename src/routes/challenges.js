@@ -113,7 +113,7 @@ challenges.get('/', asyncMiddleware(async (req, res) => {
       challenge: chall,
     };
 
-    const token = tokens.generateToken(payload, process.env.TOKEN_LIFETIME);
+    const token = await tokens.generateToken(payload, process.env.TOKEN_LIFETIME);
     if (!token) {
       status = 500;
       result = 'no tokenization available';
@@ -152,7 +152,7 @@ challenges.put('/', asyncMiddleware(async (req, res) => {
 
   const { token } = req.query;
 
-  const payload = tokens.readToken(token);
+  const payload = await tokens.readToken(token);
   if (!payload) {
     status = 401;
     result = 'token error';
@@ -223,7 +223,7 @@ challenges.get('/images/:id', asyncMiddleware(async (req, res) => {
 
   const { token } = req.query;
 
-  const payload = tokens.readToken(token);
+  const payload = await tokens.readToken(token);
   if (!payload) {
     status = 401;
     result = 'token error';
