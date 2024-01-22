@@ -2,12 +2,42 @@
  * @openapi
  * components:
  *   schemas:
- *     Token:
- *       type: string
- *       description: encrypted challenge information (A256CBC-HS512 algorithm)
- *     ImageReference:
- *       type: string
- *       enum: [p1, p2, p3, p4, b1, b2, b3]
+ *     PieceOfPuzzle:
+ *       type: object
+ *       properties:
+ *         position:
+ *           type: string
+ *           enum: [01, 02, 03, 04]
+ *         rotation:
+ *           type: string
+ *           enum: [00, 01, 02, 03]
+ *     Puzzle:
+ *       type: object
+ *       required:
+ *         - p1
+ *         - p2
+ *         - p3
+ *         - p4
+ *       properties:
+ *         p1:
+ *           $ref: '#/components/schemas/PieceOfPuzzle'
+ *         p2:
+ *           $ref: '#/components/schemas/PieceOfPuzzle'
+ *         p3:
+ *           $ref: '#/components/schemas/PieceOfPuzzle'
+ *         p4:
+ *           $ref: '#/components/schemas/PieceOfPuzzle'
+ *     Challenge:
+ *       type: object
+ *       required:
+ *         - puzzle
+ *         - context
+ *       properties:
+ *         puzzle:
+ *           $ref: '#/components/schemas/Puzzle'
+ *         context:
+ *           type: string
+ *           enum: [b1, b2, b3]
  */
 import express from 'express';
 import process from 'process';
@@ -109,7 +139,20 @@ async function mkChallenge() {
  *   get :
  *     summary: Compute a challenge
  *     description: Compute a challenge
-*/
+ *     tags: [Challenge]
+ *     responses:
+ *       200:
+ *         description: challenge Token
+ *         content:
+ *           application/json:
+ *             schema:
+ *               properties:
+ *                 token:
+ *                   type: string
+ *                   description: encrypted challenge token (A256CBC-HS512 algorithm)
+ *       500:
+ *         description: server error
+ */
 challenges.get('/', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'challenges.get');
   let result = {};
@@ -160,7 +203,35 @@ challenges.get('/', asyncMiddleware(async (req, res) => {
  *   put :
  *     summary: Test challenge
  *     description: Try to resolve a challenge.
-*/
+ *     tags: [Challenge]
+ *     parameters:
+ *       - in: query
+ *         name: token
+ *         description: challenge Token
+ *         schema:
+ *           type: string
+ *           required: true
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/Challenge'
+ *     responses:
+ *       200:
+ *         description: tile image in PNG format
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: string
+ *               enum: ['is human']
+ *       401:
+ *         description: error parsing token
+ *       404:
+ *         description: error parsing request body
+ *       500:
+ *         description: server error
+ */
 challenges.put('/', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'challenges.put');
   let status = 500;
@@ -238,7 +309,34 @@ challenges.put('/', asyncMiddleware(async (req, res) => {
  *   get :
  *     summary: Retrieve a tile for a challenge
  *     description: Retrieve a tile for a challenge
-*/
+ *     tags: [Challenge]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         description: tile image id
+ *         schema:
+ *           type: string
+ *           required: true
+ *           enum: [p1, p2, p3, p4, b1, b2, b3]
+ *       - in: query
+ *         name: token
+ *         description: challenge Token
+ *         schema:
+ *           type: string
+ *           required: true
+ *     responses:
+ *       200:
+ *         description: tile image in PNG format
+ *         content:
+ *           image/png:
+ *             schema:
+ *               type: string
+ *               format: binary
+ *       401:
+ *         description: error parsing token
+ *       500:
+ *         description: server error
+ */
 challenges.get('/images/:id', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'challenges.get image');
   let status;

@@ -2,27 +2,10 @@
  * @openapi
  * components:
  *   schemas:
- *     Coordinate:
- *       type: object
- *       description: coordinate in WGS84 system (https://epsg.io/4326)
- *       required:
- *         - x
- *         - y
- *       properties:
- *         x:
- *           type: number
- *           format: double
- *           description: Longitude in decimals
- *         y:
- *           type: number
- *           format: double
- *           description: Latitude in decimals
- *       example :
- *         x: 47.216595
- *         y: -1.553642
  *     Location:
  *       type: object
  *       required:
+ *         - _id
  *         - name
  *         - coordinate
  *         - ids
@@ -31,20 +14,24 @@
  *         - context
  *         - hashContext
  *       properties:
+ *         _id:
+ *           type: string
+ *           description: location ID
  *         name:
  *           type: string
  *           description: Location name
- *         coordinate:
- *           type: object
- *           additionalProperties:
- *             $ref: '#/components/schemas/Coordinate'
- *           description: coordinates of location
+ *         x:
+ *           type: number
+ *           format: double
+ *           description: Longitude (decimals formatted) in WGS84 system (https://epsg.io/4326)
+ *         y:
+ *           type: number
+ *           format: double
+ *           description: Latitude (decimals formatted) in WGS84 system (https://epsg.io/4326)
  *         ids:
  *           type: array
  *           items:
- *             type: object
- *             additionalProperties:
- *               $ref: '#/components/schemas/Tile'
+ *             $ref: '#/components/schemas/Tile'
  *           description: Location tiles id
  *         hashes:
  *           type: array
@@ -64,10 +51,10 @@
  *           format: md5sum
  *           description: hash of the context image
  *       example:
+ *         _id: 65ae3ec3ccde0616c3c641eb
  *         name: Nantes
- *         coordinate:
- *           x: 47.216595
- *           y: -1.553642
+ *         x: 47.216595
+ *         y: -1.553642
  *         ids: ['Nantes-01.png', 'Nantes-02.png', 'Nantes-03.png', 'Nantes-04.png']
  *         hashes: |
  *           ['97176773ad2a473fd25b90b8005ca4bb823c1c2068259fab1105993ac835776f',
@@ -216,8 +203,45 @@ const locationsPostSchema = {
  * /locations:
  *   get:
  *     summary: Retrieve a list of locations
- *     description: Retrieve a list of location (array 0-indexed) from firstObject of nbObjects
-*/
+ *     description: Retrieve a list of location (array 1-indexed) from firstObject of nbObjects
+ *     tags: [Location]
+ *     parameters:
+ *       - in: query
+ *         name: firstObject
+ *         description: index of first object (1 indexed array)
+ *         schema:
+ *           type: integer
+ *           minimum: 0
+ *           required: true
+ *       - in: query
+ *         name: nbObjects
+ *         description: number of objects to retrieve
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 20
+ *           required: true
+ *     responses:
+ *       200:
+ *         description: locations listing
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 locations:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Location'
+ *                 msg:
+ *                   type: string
+ *                   description: number of objects in listing
+ *                   example: 'nbObjects: 1'
+ *       500:
+ *         description: server error
+ *       404:
+ *         description: error in parameters
+ */
 locations.get('/', checkSchema(locationsGetSchema), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.get');
   let status;
@@ -263,7 +287,34 @@ locations.get('/', checkSchema(locationsGetSchema), asyncMiddleware(async (req, 
  *   post:
  *     summary: Populate new location
  *     description: Populate a new location.
-*/
+ *     tags: [Location]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/Location'
+ *     responses:
+ *       200:
+ *         description: objects listing
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 msg:
+ *                   type: string
+ *                   enum: ['upload success']
+ *                 id:
+ *                   type: string
+ *                   description: Id of inserted location
+ *       500:
+ *         description: server error
+ *       403:
+ *         description: request body empty
+ *       404:
+ *         description: error in request body
+ */
 locations.post('/', checkSchema(locationsPostSchema), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.post');
   let status;
@@ -312,7 +363,28 @@ locations.post('/', checkSchema(locationsPostSchema), asyncMiddleware(async (req
  *   get :
  *     summary: Retrieve a location
  *     description: Retrieve a location
-*/
+ *     tags: [Location]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         description: location Id
+ *         schema:
+ *           type: string
+ *           required: true
+ *     responses:
+ *       200:
+ *         description: object fields
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Location'
+ *       500:
+ *         description: server error
+ *       403:
+ *         description: request body empty
+ *       404:
+ *         description: error in request body
+ */
 locations.get('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.get ID');
   let status;
@@ -361,7 +433,34 @@ locations.get('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (req
  *   delete:
  *     summary: Delete a location
  *     description: Delete a location identified by id.
-*/
+ *     tags: [Location]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         description: tile Id
+ *         schema:
+ *           type: string
+ *           required: true
+ *     responses:
+ *       200:
+ *         description: object Id deleted
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 id:
+ *                   type: string
+ *                   description: Id of deleted object
+ *                 msg:
+ *                   type: string
+ *                   enum: ['location deleted']
+ *                   description: Id of deleted object
+ *       403:
+ *         description: error parsing parameters
+ *       500:
+ *         description: server error
+ */
 locations.delete('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.delete id');
   let status;
@@ -403,13 +502,6 @@ locations.delete('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (
   return true;
 }));
 
-/**
- * @openapi
- * /locations:
- *   delete :
- *     summary: Delete all locations
- *     description: Delete all locations, no coming back ;-)
-*/
 locations.delete('/', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.delete all');
   let status;

@@ -1,23 +1,41 @@
 /**
  * @openapi
+ * tags:
+ *   name: Tile
+ *   description: Image Endpoint
  * components:
  *   schemas:
  *     Tile:
  *       type: object
  *       required:
- *         - id
- *         - data
+ *         - name
+ *         - lastModified
+ *         - etag
+ *         - size
  *       properties:
- *         id:
+ *         name:
  *           type: string
  *           description: |
  *             the S3 object name \
- *             formatted like Location <location_name>-{01, 02, 03, 04} \
- *             clockwise rotated by 90° => 01 == 0°, 02 == 90°, 03 = 180°, 04 = 270°
- *         data: png image uploaded in S3 Object
+ *             formatted like name-{01, 02, 03, 04}-{00, 01, 02, 03} \
+ *             1/ name: location
+ *             2/ position of tile: 01 Top-Left, 02 Top-Right, 03 Bottom-Right, 04 Bottom-Left
+ *             3/ clockwise rotated by 90° => 00 = 0°, 01 = 90°, 02 = 180°, 03 = 270°
+ *         lastModified:
+ *           type: string
+ *           format: date-time
+ *           description: last modified timestamp
+ *         etag:
+ *           type: string
+ *           description: MD5 checksum Object
+ *         size:
+ *           type: number
+ *           description: object size in octets
  *       example:
- *         id: Nantes-01.png
- *         data: data uploaded
+ *         name: Combs-la-ville-01-00.png
+ *         lastModified: 2024-01-22T10:14:50.868Z
+ *         etag: a553f3c8bf467f5aac76a910e1209572
+ *         size: 66142
  */
 import express from 'express';
 import util from 'util';
@@ -56,7 +74,35 @@ tiles.use((req, res, next) => {
  *   get:
  *     summary: Retrieve a list of tiles
  *     description: Retrieve a list of tiles from index (zero based array) firstObject of nbObjects.
-*/
+ *     tags: [Tile]
+ *     parameters:
+ *       - in: query
+ *         name: firstObject
+ *         description: index of first object (0 indexed array)
+ *         schema:
+ *           type: integer
+ *           minimum: 0
+ *           required: true
+ *       - in: query
+ *         name: nbObjects
+ *         description: number of objects to retrieve
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 20
+ *           required: true
+ *     responses:
+ *       200:
+ *         description: objects listing
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Tile'
+ *       500:
+ *         description: server error
+ *       404:
+ *         description: error in parameters
+ */
 tiles.get('/', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'tiles.get');
   let status;
@@ -105,7 +151,47 @@ tiles.get('/', asyncMiddleware(async (req, res) => {
  *   post:
  *     summary: Upload a tile
  *     description: Upload a image file to tile
-*/
+ *     tags: [Tile]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - id
+ *               - image_filename
+ *             properties:
+ *               id:
+ *                 type: string
+  *               image_filename:
+ *                 type: string
+ *                 format: base64
+ *           encoding:
+ *             image_filename:
+ *               contentType: image/png
+ *     responses:
+ *       200:
+ *         description: tile uploaded
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 err:
+ *                   type: string
+ *                   description: Error in case of any failures or null
+ *                 etag:
+ *                   type: string
+ *                   description: etag of the object
+ *                 versionId:
+ *                   type: string
+ *                   description: versionId of the object
+ *       500:
+ *         description: server error
+ *       404:
+ *         description: error in request body
+ */
 tiles.post('/', upload.single('image_filename'), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'tiles.post');
   let status;
@@ -164,7 +250,25 @@ tiles.post('/', upload.single('image_filename'), asyncMiddleware(async (req, res
  *   get:
  *     summary: Retrieve a tile
  *     description: Retrieve a tile identified by id.
-*/
+ *     tags: [Tile]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         description: tile Id
+ *         schema:
+ *           type: string
+ *           required: true
+ *     responses:
+ *       200:
+ *         description: tile image in PNG format
+ *         content:
+ *           image/png:
+ *             schema:
+ *               type: string
+ *               format: binary
+ *       500:
+ *         description: server error
+ */
 tiles.get('/:id', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'tiles.get tile');
   let status;
@@ -203,7 +307,28 @@ tiles.get('/:id', asyncMiddleware(async (req, res) => {
  *   delete:
  *     summary: Delete a tile
  *     description: Delete a tile identified by id.
-*/
+ *     tags: [Tile]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         description: tile Id
+ *         schema:
+ *           type: string
+ *           required: true
+ *     responses:
+ *       200:
+ *         description: object Id deleted
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 id:
+ *                   type: string
+ *                   description: Id of deleted object
+ *       500:
+ *         description: server error
+ */
 tiles.delete('/:id', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'tiles.delete tile');
   let status;
