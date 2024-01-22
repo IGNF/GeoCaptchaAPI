@@ -10,6 +10,13 @@ health.use((req, res, next) => {
   next();
 });
 
+/**
+ * @openapi
+ * /health:
+ *   get :
+ *     summary: API Endpoint status
+ *     description: API Endpoint status
+*/
 health.get('/', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'health.get');
   const status = 200;

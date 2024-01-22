@@ -12,7 +12,7 @@
  *           type: string
  *           description: |
  *             the S3 object name \
- *             formatted like Location location_name-{01, 02, 03, 04} \
+ *             formatted like Location <location_name>-{01, 02, 03, 04} \
  *             clockwise rotated by 90° => 01 == 0°, 02 == 90°, 03 = 180°, 04 = 270°
  *         data: png image uploaded in S3 Object
  *       example:
@@ -55,7 +55,7 @@ tiles.use((req, res, next) => {
  * /tiles:
  *   get:
  *     summary: Retrieve a list of tiles
- *     description: Retrieve a list of tiles from firstObject of nbObjects.
+ *     description: Retrieve a list of tiles from index (zero based array) firstObject of nbObjects.
 */
 tiles.get('/', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'tiles.get');
@@ -198,7 +198,7 @@ tiles.get('/:id', asyncMiddleware(async (req, res) => {
 }));
 
 /**
- * @swagger
+ * @openapi
  * /tiles/{id}:
  *   delete:
  *     summary: Delete a tile

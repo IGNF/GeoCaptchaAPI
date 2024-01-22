@@ -1,3 +1,14 @@
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     Token:
+ *       type: string
+ *       description: encrypted challenge information (A256CBC-HS512 algorithm)
+ *     ImageReference:
+ *       type: string
+ *       enum: [p1, p2, p3, p4, b1, b2, b3]
+ */
 import express from 'express';
 import process from 'process';
 import { Buffer } from 'buffer';
@@ -145,7 +156,7 @@ challenges.get('/', asyncMiddleware(async (req, res) => {
 
 /**
  * @openapi
- * /challenges/{id}:
+ * /challenges:
  *   put :
  *     summary: Test challenge
  *     description: Try to resolve a challenge.

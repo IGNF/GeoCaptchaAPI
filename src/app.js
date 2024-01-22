@@ -78,7 +78,7 @@ app.use('/health', health);
 const openapiSpecs = swaggerJsdoc(openapiSpecification);
 
 app.use(
-  '/docs',
+  '/api-doc',
   swaggerUi.serve,
   swaggerUi.setup(openapiSpecs, { explorer: true }),
 );

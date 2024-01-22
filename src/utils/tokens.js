@@ -45,13 +45,13 @@ async function generateToken(payload, delay) {
 
   try {
     const token = await new jose.EncryptJWT(payload)
-    .setProtectedHeader({ alg: 'dir', enc: encryptAlgorithm })
-    .setExpirationTime(delay)
-    .encrypt(encryptSecret);
+      .setProtectedHeader({ alg: 'dir', enc: encryptAlgorithm })
+      .setExpirationTime(delay)
+      .encrypt(encryptSecret);
 
     return token;
   }
-  catch(e) {
+  catch (e) {
     onelogs.msg('error', e);
   }
 
@@ -76,11 +76,11 @@ async function readToken(token) {
     onelogs.msg('error', 'payload not well formated');
     return null;
   }
-  catch(e) {
+  catch (e) {
     onelogs.msg('error', e);
   }
 
-  return null;   
+  return null;
 }
 
 export default { readToken, generateToken };

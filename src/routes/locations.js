@@ -12,11 +12,14 @@
  *         x:
  *           type: number
  *           format: double
- *           description: x coordinate
+ *           description: Longitude in decimals
  *         y:
  *           type: number
  *           format: double
- *           description: y coordinate
+ *           description: Latitude in decimals
+ *       example :
+ *         x: 47.216595
+ *         y: -1.553642
  *     Location:
  *       type: object
  *       required:
@@ -213,7 +216,7 @@ const locationsPostSchema = {
  * /locations:
  *   get:
  *     summary: Retrieve a list of locations
- *     description: Retrieve a list of location from firstObject of nbObjects
+ *     description: Retrieve a list of location (array 0-indexed) from firstObject of nbObjects
 */
 locations.get('/', checkSchema(locationsGetSchema), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.get');
@@ -256,7 +259,7 @@ locations.get('/', checkSchema(locationsGetSchema), asyncMiddleware(async (req, 
 
 /**
  * @openapi
- * /locatins:
+ * /locations:
  *   post:
  *     summary: Populate new location
  *     description: Populate a new location.
@@ -305,7 +308,7 @@ locations.post('/', checkSchema(locationsPostSchema), asyncMiddleware(async (req
 
 /**
  * @openapi
- * /locatins/{id}:
+ * /locations/{id}:
  *   get :
  *     summary: Retrieve a location
  *     description: Retrieve a location
