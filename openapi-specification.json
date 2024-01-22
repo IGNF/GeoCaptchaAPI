@@ -1,0 +1,26 @@
+{
+  "definition": {
+    "openapi": "3.1.0",
+    "info": {
+      "title": "Geocaptcha API",
+      "version": "0.1.0",
+      "description": "API gestion des challenges du Géocaptcha",
+      "license": {
+        "name": "MIT",
+        "url": "https://spdx.org/licenses/MIT.html"
+      },
+      "contact": {
+        "name": "MARS",
+        "url": "https://github.com/IGNF",
+        "email": "msq@ign.fr"
+      }
+    },
+    "servers": [
+      {
+        "url": "http://localhost:3000/api/v1",
+        "description": "Development server"
+      }
+    ]
+  },
+  "apis": ["./src/routes/*.js"]
+}

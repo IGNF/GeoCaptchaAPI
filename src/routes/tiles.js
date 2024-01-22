@@ -1,3 +1,24 @@
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     Tile:
+ *       type: object
+ *       required:
+ *         - id
+ *         - data
+ *       properties:
+ *         id:
+ *           type: string
+ *           description: |
+ *             the S3 object name \
+ *             formatted like Location location_name-{01, 02, 03, 04} \
+ *             clockwise rotated by 90° => 01 == 0°, 02 == 90°, 03 = 180°, 04 = 270°
+ *         data: png image uploaded in S3 Object
+ *       example:
+ *         id: Nantes-01.png
+ *         data: data uploaded
+ */
 import express from 'express';
 import util from 'util';
 import Buffer from 'buffer';
@@ -29,6 +50,13 @@ tiles.use((req, res, next) => {
   next();
 });
 
+/**
+ * @openapi
+ * /tiles:
+ *   get:
+ *     summary: Retrieve a list of tiles
+ *     description: Retrieve a list of tiles from firstObject of nbObjects.
+*/
 tiles.get('/', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'tiles.get');
   let status;
@@ -71,6 +99,13 @@ tiles.get('/', asyncMiddleware(async (req, res) => {
   res.status(status).send(result);
 }));
 
+/**
+ * @openapi
+ * /tiles:
+ *   post:
+ *     summary: Upload a tile
+ *     description: Upload a image file to tile
+*/
 tiles.post('/', upload.single('image_filename'), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'tiles.post');
   let status;
@@ -123,6 +158,13 @@ tiles.post('/', upload.single('image_filename'), asyncMiddleware(async (req, res
   return res.status(status).json(result);
 }));
 
+/**
+ * @openapi
+ * /tiles/{id}:
+ *   get:
+ *     summary: Retrieve a tile
+ *     description: Retrieve a tile identified by id.
+*/
 tiles.get('/:id', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'tiles.get tile');
   let status;
@@ -155,7 +197,13 @@ tiles.get('/:id', asyncMiddleware(async (req, res) => {
   res.status(status).send(result);
 }));
 
-/* Delete a specific tile */
+/**
+ * @swagger
+ * /tiles/{id}:
+ *   delete:
+ *     summary: Delete a tile
+ *     description: Delete a tile identified by id.
+*/
 tiles.delete('/:id', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'tiles.delete tile');
   let status;

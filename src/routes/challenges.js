@@ -92,6 +92,13 @@ async function mkChallenge() {
   return chall;
 }
 
+/**
+ * @openapi
+ * /challenges:
+ *   get :
+ *     summary: Compute a challenge
+ *     description: Compute a challenge
+*/
 challenges.get('/', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'challenges.get');
   let result = {};
@@ -136,6 +143,13 @@ challenges.get('/', asyncMiddleware(async (req, res) => {
   return true;
 }));
 
+/**
+ * @openapi
+ * /challenges/{id}:
+ *   put :
+ *     summary: Test challenge
+ *     description: Try to resolve a challenge.
+*/
 challenges.put('/', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'challenges.put');
   let status = 500;
@@ -207,6 +221,13 @@ challenges.put('/', asyncMiddleware(async (req, res) => {
   return res.status(status).json(result);
 }));
 
+/**
+ * @openapi
+ * /challenges/images/{id}:
+ *   get :
+ *     summary: Retrieve a tile for a challenge
+ *     description: Retrieve a tile for a challenge
+*/
 challenges.get('/images/:id', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'challenges.get image');
   let status;

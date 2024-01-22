@@ -1,3 +1,80 @@
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     Coordinate:
+ *       type: object
+ *       description: coordinate in WGS84 system (https://epsg.io/4326)
+ *       required:
+ *         - x
+ *         - y
+ *       properties:
+ *         x:
+ *           type: number
+ *           format: double
+ *           description: x coordinate
+ *         y:
+ *           type: number
+ *           format: double
+ *           description: y coordinate
+ *     Location:
+ *       type: object
+ *       required:
+ *         - name
+ *         - coordinate
+ *         - ids
+ *         - hashes
+ *         - hashReference
+ *         - context
+ *         - hashContext
+ *       properties:
+ *         name:
+ *           type: string
+ *           description: Location name
+ *         coordinate:
+ *           type: object
+ *           additionalProperties:
+ *             $ref: '#/components/schemas/Coordinate'
+ *           description: coordinates of location
+ *         ids:
+ *           type: array
+ *           items:
+ *             type: object
+ *             additionalProperties:
+ *               $ref: '#/components/schemas/Tile'
+ *           description: Location tiles id
+ *         hashes:
+ *           type: array
+ *           items:
+ *             type: string
+ *             format: md5sum
+ *           description: Location tiles hashes
+ *         hashReference:
+ *           type: string
+ *           format: md5sum
+ *           description: hash of solution (unused)
+ *         context:
+ *           type: string
+ *           description: Name of original image
+ *         hashContext:
+ *           type: string
+ *           format: md5sum
+ *           description: hash of the context image
+ *       example:
+ *         name: Nantes
+ *         coordinate:
+ *           x: 47.216595
+ *           y: -1.553642
+ *         ids: ['Nantes-01.png', 'Nantes-02.png', 'Nantes-03.png', 'Nantes-04.png']
+ *         hashes: |
+ *           ['97176773ad2a473fd25b90b8005ca4bb823c1c2068259fab1105993ac835776f',
+ *           '09c1e1407f02342b41f00a9d80327f009abc9c3a320cf3d67a14f7504c2f1c7d',
+ *           'd94654bc44f09780c9934bbe78ac23850893482a6e85de5ed390dd8cd20e2b12',
+ *           '8a0c5e5b3c08b7804aa0914b57cf7f486a6468ba2e34c6c7a51d278484eafc6a']
+ *         hashReference: '688bcfb0a12a6a3b58f7c2a7432cc89e5f0ed5b4ffd33d86310366100203f9cf'
+ *         context: 'Nantes-context.png'
+ *         hashContext: '93174172ba7a92a8db0f0ac2a147de555b1ecd23370cf216ac6717e5a6cb9e05'
+ */
 import express from 'express';
 import util from 'util';
 import { validationResult, checkSchema } from 'express-validator';
@@ -131,6 +208,13 @@ const locationsPostSchema = {
   },
 };
 
+/**
+ * @openapi
+ * /locations:
+ *   get:
+ *     summary: Retrieve a list of locations
+ *     description: Retrieve a list of location from firstObject of nbObjects
+*/
 locations.get('/', checkSchema(locationsGetSchema), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.get');
   let status;
@@ -170,6 +254,13 @@ locations.get('/', checkSchema(locationsGetSchema), asyncMiddleware(async (req, 
   return true;
 }));
 
+/**
+ * @openapi
+ * /locatins:
+ *   post:
+ *     summary: Populate new location
+ *     description: Populate a new location.
+*/
 locations.post('/', checkSchema(locationsPostSchema), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.post');
   let status;
@@ -212,6 +303,13 @@ locations.post('/', checkSchema(locationsPostSchema), asyncMiddleware(async (req
   return true;
 }));
 
+/**
+ * @openapi
+ * /locatins/{id}:
+ *   get :
+ *     summary: Retrieve a location
+ *     description: Retrieve a location
+*/
 locations.get('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.get ID');
   let status;
@@ -254,7 +352,13 @@ locations.get('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (req
   return true;
 }));
 
-// Delete a specific location
+/**
+ * @openapi
+ * /locations/{id}:
+ *   delete:
+ *     summary: Delete a location
+ *     description: Delete a location identified by id.
+*/
 locations.delete('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.delete id');
   let status;
@@ -296,7 +400,13 @@ locations.delete('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (
   return true;
 }));
 
-// Delete all locations
+/**
+ * @openapi
+ * /locations:
+ *   delete :
+ *     summary: Delete all locations
+ *     description: Delete all locations, no coming back ;-)
+*/
 locations.delete('/', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.delete all');
   let status;

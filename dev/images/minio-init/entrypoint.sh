@@ -1,18 +1,21 @@
 #!/bin/sh
 
-## creation de l'alias
-/usr/bin/mc alias set geos3 http://${MINIO_SERVER}:${MINIO_PORT}/ ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD}
+echo "service MinIO : ${MINIO_TILES_ENDPOINT}:${MINIO_TILES_PORT}/" 
+echo "admin MinIO : ${MINIO_ROOT_USER}" 
+echo "Bucket ${MINIO_TILES_BUCKET}, user ${MINIO_TILES_USER} " 
+
+## creation de l'alias 
+mc alias set geos3 http://${MINIO_TILES_ENDPOINT}:${MINIO_TILES_PORT}/ ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD}
 
 ## creation du bucket tiles
-/usr/bin/mc mb geos3/${MINIO_TILES_BUCKET}
-/usr/bin/mc cp --recursive /docker-entrypoint/pngr/ geos3/${MINIO_TILES_BUCKET}
+mc mb geos3/${MINIO_TILES_BUCKET}
+mc cp --recursive pngr/ geos3/${MINIO_TILES_BUCKET}
 
 #creation user letiler
-/usr/bin/mc admin user add geos3 ${MINIO_TILES_USER} ${MINIO_TILES_PASSWORD} 
-#/usr/bin/mc admin policy set geos3 readonly user=${MINIO_TILES_USER} 
+mc admin user add geos3 ${MINIO_TILES_USER} ${MINIO_TILES_PASSWORD} 
 
 # creation policy letiler
-/usr/bin/mc admin policy create geos3 letiler /docker-entrypoint/letiler_policy.json
+mc admin policy create geos3 letiler letiler_policy.json
 
 # donne la policy letiler au user letiler
-/usr/bin/mc admin policy attach geos3 letiler --user ${MINIO_TILES_USER}
+mc admin policy attach geos3 letiler --user ${MINIO_TILES_USER}

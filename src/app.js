@@ -7,7 +7,11 @@ import process from 'process';
 import dotenv from 'dotenv';
 import util from 'util';
 import { fileURLToPath } from 'url';
+import fs from 'fs/promises';
 import cors from 'cors';
+import swaggerJsdoc from 'swagger-jsdoc';
+import swaggerUi from 'swagger-ui-express';
+
 import mdb from './backend/mdb-gw.js';
 import s3gw from './backend/s3-gw.js';
 import onelogs from './utils/onelogs.js';
@@ -22,8 +26,21 @@ onelogs.msg('debug', `process.env : ${util.inspect(process.env)}`);
 
 const corsOptions = {
   origin: '*',
-  optionsSuccessStatus: 200 // some legacy browsers (IE11, various SmartTVs) choke on 204
+  optionsSuccessStatus: 200, // some legacy browsers (IE11, various SmartTVs) choke on 204
 };
+
+let openapiSpecification = null;
+try {
+  const data = await fs.readFile('openapi-specification.json');
+  onelogs.msg('debug', data);
+  openapiSpecification = JSON.parse(data);
+  onelogs.msg('debug', JSON.stringify(openapiSpecification));
+  onelogs.msg('info', 'Open API initialized');
+}
+catch (err) {
+  onelogs.msg('error', err);
+  process.exit();
+}
 
 const app = express();
 
@@ -57,6 +74,14 @@ app.use('/api/v1/tiles', tiles);
 app.use('/api/v1/locations', locations);
 app.use('/api/v1/challenges', challenges);
 app.use('/health', health);
+
+const openapiSpecs = swaggerJsdoc(openapiSpecification);
+
+app.use(
+  '/docs',
+  swaggerUi.serve,
+  swaggerUi.setup(openapiSpecs, { explorer: true }),
+);
 
 // catch 404 and forward to error handler
 app.use((req, res, next) => {
