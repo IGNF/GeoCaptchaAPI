@@ -140,6 +140,7 @@ async function findObject(collection, name) {
 
   try {
     obj = await model.findOne({ name });
+    onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
   }
   catch (e) {
     onelogs.msg('debug', e);
@@ -196,7 +197,7 @@ async function deleteObject(collection, id) {
   }
 
   try {
-    const elem = await Model.findByIdAndDelete(id);
+    const elem = await Model.findOneAndDelete({ name: id });
     onelogs.msg('debug', `deleting object ${id} : ${elem}`);
     if (elem !== null) {
       onelogs.msg('debug', `delete object ok: ${id}`);

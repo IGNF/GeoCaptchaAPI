@@ -108,6 +108,7 @@ const locationsGetSchema = {
   },
 };
 
+/*
 const locationsSchemaId = {
   id: {
     escape: true,
@@ -117,6 +118,19 @@ const locationsSchemaId = {
     isLength: { options: { min: 24, max: 24 } },
     matches: {
       options: [/^[a-f0-9]*$/],
+    },
+  },
+};
+*/
+
+const locationsSchemaName = {
+  id: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no name parameter',
+    },
+    matches: {
+      options: [/^[\w\d-]*$/],
     },
   },
 };
@@ -245,7 +259,7 @@ const locationsPostSchema = {
 locations.get('/', checkSchema(locationsGetSchema), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.get');
   let status;
-  const result = { locations: [], msg: '' };
+  const result = {};
 
   const validate = validationResult(req);
 
@@ -267,7 +281,7 @@ locations.get('/', checkSchema(locationsGetSchema), asyncMiddleware(async (req, 
       result.msg = 'no object';
     }
     else {
-      result.msg = `nbObjects: ${result.locations.length}`;
+      result.nbObjects = result.locations.length;
     }
   }
   catch (err) {
@@ -285,8 +299,8 @@ locations.get('/', checkSchema(locationsGetSchema), asyncMiddleware(async (req, 
  * @openapi
  * /locations:
  *   post:
- *     summary: Populate new location
- *     description: Populate a new location.
+ *     summary: Populate or modify a location
+ *     description: Populate a location or modify it (name based id of location used)
  *     tags: [Location]
  *     requestBody:
  *       required: true
@@ -318,7 +332,7 @@ locations.get('/', checkSchema(locationsGetSchema), asyncMiddleware(async (req, 
 locations.post('/', checkSchema(locationsPostSchema), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.post');
   let status;
-  const result = { msg: '', id: 0 };
+  const result = {};
 
   onelogs.msg('debug', onelogs.fmtRequest(req));
 
@@ -377,18 +391,29 @@ locations.post('/', checkSchema(locationsPostSchema), asyncMiddleware(async (req
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/Location'
- *       500:
+ *               type: object
+ *               properties:
+ *                 location:
+ *                   type: object
+ *                   description: object description
+ *                   $ref: '#/components/schemas/Location'
+ *                 msg:
+ *                   type: string
+ *                   enum: ['location deleted']
+ *                   description: Id of deleted object
+
+*       500:
  *         description: server error
  *       403:
  *         description: request body empty
  *       404:
  *         description: error in request body
+ *         example: no object
  */
-locations.get('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'locations.get ID');
+locations.get('/:id', checkSchema(locationsSchemaName), asyncMiddleware(async (req, res) => {
+  onelogs.msg('verbose', 'locations.get name');
   let status;
-  let result;
+  const result = {};
 
   onelogs.msg('debug', onelogs.fmtRequest(req));
 
@@ -407,18 +432,19 @@ locations.get('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (req
   onelogs.msg('debug', `id : ${id}`);
 
   try {
-    const loc = await mdb.getObject('locations', id);
+    const loc = await mdb.findObject('locations', id);
+    onelogs.msg('debug', `findObject result: ${util.inspect(loc)}`);
     if (loc !== null) {
-      result = loc;
+      result.location = loc;
       status = 200;
     }
     else {
-      result = 'no object';
+      result.msg = 'no object';
       status = 404;
     }
   }
   catch (error) {
-    result = error;
+    result.msg = error;
     status = 500;
   }
 
@@ -458,13 +484,20 @@ locations.get('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (req
  *                   description: Id of deleted object
  *       403:
  *         description: error parsing parameters
+ *       404:
+ *         description: object not found
+ *         example:
+ *           {
+ *              "msg": "deleting location failed",
+ *              "id": "Combs-la-ville"
+ *           }
  *       500:
  *         description: server error
  */
-locations.delete('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'locations.delete id');
+locations.delete('/:id', checkSchema(locationsSchemaName), asyncMiddleware(async (req, res) => {
+  onelogs.msg('verbose', 'locations.delete name');
   let status;
-  const result = { msg: '', id: 0 };
+  const result = {};
 
   onelogs.msg('debug', onelogs.fmtRequest(req));
 
@@ -504,11 +537,13 @@ locations.delete('/:id', checkSchema(locationsSchemaId), asyncMiddleware(async (
 
 locations.delete('/', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'locations.delete all');
-  let status;
-  let result;
+  onelogs.msg('verbose', 'deactivated');
+  const status = 200;
+  const result = { msg: 'not deleting...' };
 
   onelogs.msg('debug', onelogs.fmtRequest(req));
 
+  /*
   try {
     const delStatus = await mdb.deleteAllObjects('locations');
     if (delStatus >= 0) {
@@ -524,6 +559,7 @@ locations.delete('/', asyncMiddleware(async (req, res) => {
     status = 500;
     result = e;
   }
+  */
 
   res.status(status).send(result);
   return true;

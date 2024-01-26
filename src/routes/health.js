@@ -46,6 +46,9 @@ health.use((req, res, next) => {
  *               $ref: '#/components/schemas/Status'
  *       500:
  *         description: Endpoint Error
+ *       404:
+ *         description: Not Found
+ *         example: 'Error: Not Found'
  */
 health.get('/', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'health.get');

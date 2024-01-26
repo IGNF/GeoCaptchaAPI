@@ -73,7 +73,7 @@ app.use(cors(corsOptions));
 app.use('/api/v1/tiles', tiles);
 app.use('/api/v1/locations', locations);
 app.use('/api/v1/challenges', challenges);
-app.use('/health', health);
+app.use('/api/v1/health', health);
 
 const openapiSpecs = swaggerJsdoc(openapiSpecification);
 
