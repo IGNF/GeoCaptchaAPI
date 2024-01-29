@@ -94,7 +94,7 @@ async function findAll(collection, firstObject, nbObjects) {
   }
 
   try {
-    objs = await model.find({}, null, { limit: nbObjects, skip: skipObjects });
+    objs = await model.find({}, '-_id', { limit: nbObjects, skip: skipObjects });
   }
   catch (e) {
     onelogs.msg('error', e);
@@ -139,7 +139,7 @@ async function findObject(collection, name) {
   }
 
   try {
-    obj = await model.findOne({ name });
+    obj = await model.findOne({ name }, '-_id');
     onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
   }
   catch (e) {

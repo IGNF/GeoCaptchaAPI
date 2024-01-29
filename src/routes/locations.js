@@ -5,7 +5,6 @@
  *     Location:
  *       type: object
  *       required:
- *         - _id
  *         - name
  *         - coordinate
  *         - ids
@@ -14,9 +13,6 @@
  *         - context
  *         - hashContext
  *       properties:
- *         _id:
- *           type: string
- *           description: location ID
  *         name:
  *           type: string
  *           description: Location name
@@ -51,7 +47,6 @@
  *           format: md5sum
  *           description: hash of the context image
  *       example:
- *         _id: 65ae3ec3ccde0616c3c641eb
  *         name: Nantes
  *         x: 47.216595
  *         y: -1.553642

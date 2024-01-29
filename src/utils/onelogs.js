@@ -40,10 +40,10 @@ function inspect(logLevel, obj) {
 function fmtRequest(req) {
   return [
     req.method, ' : ', req.url,
-    '\nheaders: ', inspect(req.headers),
-    '\nparams: ', inspect(req.params),
-    '\nquery: ', inspect(req.query),
-    '\nbody: ', inspect(req.body),
+    '\nheaders: ', util.inspect(req.headers),
+    '\nparams: ', util.inspect(req.params),
+    '\nquery: ', util.inspect(req.query),
+    '\nbody: ', util.inspect(req.body),
   ].join(' ');
 }
 

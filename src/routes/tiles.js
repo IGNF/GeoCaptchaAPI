@@ -17,10 +17,13 @@
  *           type: string
  *           description: |
  *             the S3 object name \
- *             formatted like name-{01, 02, 03, 04}-{00, 01, 02, 03} \
- *             1/ name: location
- *             2/ position of tile: 01 Top-Left, 02 Top-Right, 03 Bottom-Right, 04 Bottom-Left
- *             3/ clockwise rotated by 90° => 00 = 0°, 01 = 90°, 02 = 180°, 03 = 270°
+ *             captcha type Puzzle : \
+ *               formatted like name-{01, 02, 03, 04}-{00, 01, 02, 03} \
+ *               1/ name: location
+ *               2/ position of tile: 01 Top-Left, 02 Top-Right, 03 Bottom-Right, 04 Bottom-Left
+ *               3/ clockwise rotated by 90° => 00 = 0°, 01 = 90°, 02 = 180°, 03 = 270°
+ *             captcha type Kingpin : \
+ *               formatted like name.png
  *         lastModified:
  *           type: string
  *           format: date-time
@@ -39,7 +42,7 @@
  */
 import express from 'express';
 import util from 'util';
-import Buffer from 'buffer';
+import { Buffer } from 'buffer';
 import multer from 'multer';
 import s3GW from '../backend/s3-gw.js';
 import onelogs from '../utils/onelogs.js';
@@ -326,6 +329,10 @@ tiles.get('/:id', asyncMiddleware(async (req, res) => {
  *                 id:
  *                   type: string
  *                   description: Id of deleted object
+ *         example:
+ *           {
+ *             "id": "Combs-la-ville-01-01.png"
+ *           }
  *       500:
  *         description: server error
  */

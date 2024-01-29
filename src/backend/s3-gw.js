@@ -106,6 +106,7 @@ async function deleteObject(id) {
 
   try {
     await s3Client.removeObject(process.env.MINIO_TILES_BUCKET, id);
+    // removeObject not returning anything, but throwing if error
     onelogs.msg('debug', `remove object ok : ${id}`);
   }
   catch (e) {
