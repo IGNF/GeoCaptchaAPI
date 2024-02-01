@@ -233,10 +233,12 @@ challenges.put('/', asyncMiddleware(async (req, res) => {
   onelogs.inspect('debug', payload);
   let test = false;
   if (payload.captcha === 'puzzle') {
-    test = puzzleCaptcha.testChallenge(payload, req.body);
+    test = await puzzleCaptcha.testChallenge(payload, req.body);
+    onelogs.msg('debug', `puzzle challenge test : ${test}`);
   }
   else if (payload.captcha === 'kingpin') {
-    test = kingpinCaptcha.testChallenge(payload, req.body);
+    test = await kingpinCaptcha.testChallenge(payload, req.body);
+    onelogs.msg('debug', `kingpin challenge test : ${test}`);
   }
   else {
     onelogs.msg('error', 'no captcha defined in payload');

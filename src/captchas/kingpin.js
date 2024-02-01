@@ -39,8 +39,8 @@ async function testChallenge(payload, infos) {
   onelogs.msg('debug', `rotation = ${rotation}`);
 
   rotation %= 360;
-  if (rotation > payload.challenge.rotation + 1
-    || rotation < payload.challenge.rotation - 1) {
+  const ecart = Math.abs(rotation - payload.challenge.rotation);
+  if (ecart > 2) {
     onelogs.msg('error', 'puzzle placement error');
     return false;
   }
