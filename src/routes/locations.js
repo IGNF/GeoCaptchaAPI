@@ -2,20 +2,12 @@
  * @openapi
  * components:
  *   schemas:
- *     Location:
+ *     Coordinates:
  *       type: object
  *       required:
- *         - name
- *         - coordinate
- *         - ids
- *         - hashes
- *         - hashReference
- *         - context
- *         - hashContext
+ *         - x
+ *         - y
  *       properties:
- *         name:
- *           type: string
- *           description: Location name
  *         x:
  *           type: number
  *           format: double
@@ -24,41 +16,68 @@
  *           type: number
  *           format: double
  *           description: Latitude (decimals formatted) in WGS84 system (https://epsg.io/4326)
- *         ids:
- *           type: array
- *           items:
- *             $ref: '#/components/schemas/Tile'
- *           description: Location tiles id
- *         hashes:
+ *     Puzzle:
+ *       type: object
+ *       description: puzzle captcha
+ *       required:
+ *         - pieces
+ *         - context
+ *       properties:
+ *         pieces:
  *           type: array
  *           items:
  *             type: string
- *             format: md5sum
- *           description: Location tiles hashes
- *         hashReference:
- *           type: string
- *           format: md5sum
- *           description: hash of solution (unused)
+ *           minItems: 4
+ *           maxItems: 4
+ *           description: paths of puzzle pieces
  *         context:
  *           type: string
- *           description: Name of original image
- *         hashContext:
+ *           description: path of context puzzle
+ *     Kingpin:
+ *       type: object
+ *       description: kingpin captcha
+ *       required:
+ *         - extract
+ *       properties:
+ *         extract:
  *           type: string
- *           format: md5sum
- *           description: hash of the context image
+ *           description: path of extract image of location
+ *     Location:
+ *       type: object
+ *       required:
+ *         - name
+ *         - coordinates
+ *         - puzzle
+ *         - kingpin
+ *       properties:
+ *         name:
+ *           type: string
+ *           description: Location name
+ *         coordinates:
+ *           description: Location coordinates
+ *           type: object
+ *           schema:
+ *             $ref: '#/components/schemas/Coordinates'
+ *         puzzle:
+ *           description: Location puzzle captcha
+ *           type: object
+ *           schema:
+ *             $ref: '#/components/schemas/Puzzle'
+ *         kingpin:
+ *           description: Location kingpin captcha
+ *           type: object
+ *           schema:
+ *             $ref: '#/components/schemas/Kingpin'
  *       example:
  *         name: Nantes
- *         x: 47.216595
- *         y: -1.553642
- *         ids: ['Nantes-01.png', 'Nantes-02.png', 'Nantes-03.png', 'Nantes-04.png']
- *         hashes: |
- *           ['97176773ad2a473fd25b90b8005ca4bb823c1c2068259fab1105993ac835776f',
- *           '09c1e1407f02342b41f00a9d80327f009abc9c3a320cf3d67a14f7504c2f1c7d',
- *           'd94654bc44f09780c9934bbe78ac23850893482a6e85de5ed390dd8cd20e2b12',
- *           '8a0c5e5b3c08b7804aa0914b57cf7f486a6468ba2e34c6c7a51d278484eafc6a']
- *         hashReference: '688bcfb0a12a6a3b58f7c2a7432cc89e5f0ed5b4ffd33d86310366100203f9cf'
- *         context: 'Nantes-context.png'
- *         hashContext: '93174172ba7a92a8db0f0ac2a147de555b1ecd23370cf216ac6717e5a6cb9e05'
+ *         coordinates:
+ *           x: 47.216595
+ *           y: -1.553642
+ *         puzzle:
+ *           pieces: ['Nantes-01.png', 'Nantes-02.png', 'Nantes-03.png', 'Nantes-04.png']
+ *           context: 'Nantes-context.png'
+ *         kingpin:
+ *           extract: 'Nantes-base.png'
  */
 import express from 'express';
 import util from 'util';

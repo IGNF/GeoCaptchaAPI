@@ -14,6 +14,7 @@
   "author": "mars@ign.fr",
   "license": "CeCILL",
   "dependencies": {
+    "@jimp/plugin-circle": "^0.22.10",
     "buffer": "^6.0.3",
     "chai-http": "^4.3.0",
     "cookie-parser": "^1.4.6",
@@ -24,6 +25,7 @@
     "express": "^4.18.2",
     "express-validator": "^7.0.1",
     "http-errors": "^2.0.0",
+    "jimp": "^0.22.10",
     "jose": "^5.2.0",
     "jsonwebtoken": "^9.0.0",
     "minio": "^7.0.32",

@@ -48,12 +48,17 @@ const start = async () => {
 
   const locationsSchema = new mongoose.Schema({
     name: String,
-    x: Number,
-    y: Number,
-    ids: [String],
-    hashes: [String],
-    context: String,
-    hashContext: String,
+    coordinates: {
+      x: Number,
+      y: Number,
+    },
+    puzzle: {
+      pieces: [String],
+      context: String,
+    },
+    kingpin: {
+      extract: String,
+    },
   });
 
   LocationsModel = mongoose.model('locations', locationsSchema);

@@ -2,6 +2,9 @@
  * @openapi
  * components:
  *   schemas:
+ *     ListOfChallenges:
+ *       type: string
+ *       enum: [kingpin, puzzle]
  *     PieceOfPuzzle:
  *       type: object
  *       properties:
@@ -11,44 +14,48 @@
  *         rotation:
  *           type: string
  *           enum: [00, 01, 02, 03]
- *     Puzzle:
- *       type: object
- *       required:
- *         - p1
- *         - p2
- *         - p3
- *         - p4
- *       properties:
- *         p1:
- *           $ref: '#/components/schemas/PieceOfPuzzle'
- *         p2:
- *           $ref: '#/components/schemas/PieceOfPuzzle'
- *         p3:
- *           $ref: '#/components/schemas/PieceOfPuzzle'
- *         p4:
- *           $ref: '#/components/schemas/PieceOfPuzzle'
  *     Challenge:
  *       type: object
  *       required:
- *         - puzzle
- *         - context
+ *         - type
+ *       properties:
+ *         type:
+ *           $ref: '#/components/schemas/ListOfChallenges'
+ *     PuzzleChallenge:
+ *       type: object
  *       properties:
  *         puzzle:
- *           $ref: '#/components/schemas/Puzzle'
+ *           type: object
+ *           properties:
+ *             p1:
+ *               $ref: '#/components/schemas/PieceOfPuzzle'
+ *             p2:
+ *               $ref: '#/components/schemas/PieceOfPuzzle'
+ *             p3:
+ *               $ref: '#/components/schemas/PieceOfPuzzle'
+ *             p4:
+ *               $ref: '#/components/schemas/PieceOfPuzzle'
  *         context:
  *           type: string
  *           enum: [b1, b2, b3]
+ *     KingpinChallenge:
+ *       type: object
+ *       properties:
+ *         rotation:
+ *           type: number
+ *           min: 0
+ *           max: 360
+ *           exclusiveMaximum: true
  */
 import express from 'express';
 import process from 'process';
-import { Buffer } from 'buffer';
 import dotenv from 'dotenv';
+import { validationResult, checkSchema } from 'express-validator';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import tokens from '../utils/tokens.js';
-import mdb from '../backend/mdb-gw.js';
-import diverse from '../utils/diverse.js';
-import s3GW from '../backend/s3-gw.js';
+import puzzleCaptcha from '../captchas/puzzle.js';
+import kingpinCaptcha from '../captchas/kingpin.js';
 
 dotenv.config();
 
@@ -60,86 +67,31 @@ challenges.use((req, res, next) => {
   next();
 });
 
-async function mkChallenge() {
-  onelogs.msg('verbose', 'mkChallenge');
-  let chall = null;
-
-  try {
-    const objs = await mdb.getRandomObjects('locations');
-    if (objs === null) {
-      return null;
-    }
-
-    const location = objs[0];
-
-    // random sur les contextes
-    // context random order
-    const tc = diverse.shuffle([0, 1, 2]);
-    let ctx = 'b1';
-    if (tc[1] === 0) {
-      ctx = 'b2';
-    }
-    else if (tc[2] === 0) {
-      ctx = 'b3';
-    }
-
-    const context = {
-      b1: { url: objs[tc[0]].context },
-      b2: { url: objs[tc[1]].context },
-      b3: { url: objs[tc[2]].context },
-      ctx,
-    };
-
-    // rotations aléatoires des pièces du puzzle
-    // tiles random order
-    const to = diverse.shuffle([1, 2, 3, 4]);
-    // tiles rotation
-    const tr = [4, 4, 4, 4].map((x) => Math.floor(Math.random() * x));
-
-    const puzzle = {
-      p1: {
-        tile: to[0],
-        rotation: tr[0],
-        url: diverse.tilePath(location, to[0], tr[0]),
-      },
-      p2: {
-        tile: to[1],
-        rotation: tr[1],
-        url: diverse.tilePath(location, to[1], tr[1]),
-      },
-      p3: {
-        tile: to[2],
-        rotation: tr[2],
-        url: diverse.tilePath(location, to[2], tr[2]),
-      },
-      p4: {
-        tile: to[3],
-        rotation: tr[3],
-        url: diverse.tilePath(location, to[3], tr[3]),
-      },
-    };
-
-    chall = {
-      puzzle,
-      context,
-    };
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    return null;
-  }
-
-  onelogs.msg('debug', chall);
-  return chall;
-}
+const challengesSchema = {
+  type: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no challenge type',
+    },
+    isIn: { options: [['kingpin', 'puzzle']] },
+    errorMessage: 'error parsing type parameter',
+  },
+};
 
 /**
  * @openapi
  * /challenges:
  *   get :
  *     summary: Compute a challenge
- *     description: Compute a challenge
+ *     description: Compute a challenge from [ Kingpin, Puzzle ]
  *     tags: [Challenge]
+ *     parameters:
+ *       - in: query
+ *         name: type
+ *         description: ask a challenge
+ *         schema:
+ *           $ref: '#/components/schemas/ListOfChallenges'
+ *         required: true
  *     responses:
  *       200:
  *         description: challenge Token
@@ -153,44 +105,69 @@ async function mkChallenge() {
  *       500:
  *         description: server error
  */
-challenges.get('/', asyncMiddleware(async (req, res) => {
+challenges.get('/', checkSchema(challengesSchema), asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'challenges.get');
   let result = {};
   let status = 500;
 
+  const validate = validationResult(req);
+
+  if (!validate.isEmpty()) {
+    onelogs.msg('error', validate.array());
+    status = 403;
+    result.msg = validate.array()[0].msg;
+    res.status(status).send(result);
+    return true;
+  }
+
+  const { type } = req.query;
+  onelogs.msg('debug', `requesting challenge type ${type}`);
+
+  let chall = null;
+
   try {
-    const chall = await mkChallenge();
-    if (result === null) {
-      status = 500;
-      result = 'no challenge available';
-      onelogs.msg('error', 'mkChallenge error');
-      res.status(status).send(result);
-      return false;
+    if (type === 'puzzle') {
+      chall = await puzzleCaptcha.mkChallenge();
     }
-
-    const payload = {
-      time: Date(),
-      type: 'challenge',
-      challenge: chall,
-    };
-
-    const token = await tokens.generateToken(payload, process.env.TOKEN_LIFETIME);
-    if (!token) {
-      status = 500;
-      result = 'no tokenization available';
-      onelogs.msg('error', 'tokens.generateToken error');
-      res.status(status).send(result);
-      return false;
+    else if (type === 'kingpin') {
+      chall = await kingpinCaptcha.mkChallenge();
     }
-
-    status = 200;
-    // result.token = `Bearer ${token}`;
-    result.token = token;
   }
   catch (err) {
     onelogs.msg('error', err);
     status = 500;
     result = 'no challenge available';
+  }
+
+  if (!chall) {
+    status = 500;
+    result = 'no challenge available';
+    onelogs.msg('error', 'mkChallenge error');
+  }
+  else {
+    const payload = {
+      time: Date(),
+      type: 'challenge',
+      captcha: type,
+      challenge: chall,
+    };
+
+    try {
+      const token = await tokens.generateToken(payload, process.env.TOKEN_LIFETIME);
+      if (!token) {
+        status = 500;
+        result = 'no tokenization available';
+        onelogs.msg('error', 'tokens.generateToken error');
+      }
+
+      status = 200;
+      result.token = token;
+    }
+    catch (err) {
+      onelogs.msg('error', err);
+      status = 500;
+      result = 'no challenge available';
+    }
   }
 
   res.status(status).send(result);
@@ -216,15 +193,12 @@ challenges.get('/', asyncMiddleware(async (req, res) => {
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/Challenge'
+ *             anyOf:
+ *               - $ref: '#/components/schemas/PuzzleChallenge'
+ *               - $ref: '#/components/schemas/KingpinChallenge'
  *     responses:
  *       200:
- *         description: tile image in PNG format
- *         content:
- *           application/json:
- *             schema:
- *               type: string
- *               enum: ['is human']
+ *         description: challenge resolved
  *       401:
  *         description: error parsing token
  *       404:
@@ -257,49 +231,26 @@ challenges.put('/', asyncMiddleware(async (req, res) => {
   }
 
   onelogs.inspect('debug', payload);
-  onelogs.msg('debug', 'init parsing body');
-
-  if (!req.body.puzzle || !req.body.ctx) {
-    status = 404;
-    result = 'unavailable argument(s) in params';
-    onelogs.msg('debug', result);
-    return res.status(status).send(result);
+  let test = false;
+  if (payload.captcha === 'puzzle') {
+    test = puzzleCaptcha.testChallenge(payload, req.body);
+  }
+  else if (payload.captcha === 'kingpin') {
+    test = kingpinCaptcha.testChallenge(payload, req.body);
+  }
+  else {
+    onelogs.msg('error', 'no captcha defined in payload');
   }
 
-  const { puzzle, ctx } = req.body;
-
-  onelogs.msg('debug', `ctx clicked = ${ctx}`);
-  onelogs.inspect('debug', puzzle);
-
-  if (puzzle.p1.position !== payload.challenge.puzzle.p1.tile
-    || puzzle.p2.position !== payload.challenge.puzzle.p2.tile
-    || puzzle.p3.position !== payload.challenge.puzzle.p3.tile
-    || puzzle.p4.position !== payload.challenge.puzzle.p4.tile) {
-    onelogs.msg('error', 'puzzle placement error');
+  if (!test) {
     status = 401;
     result = 'not human';
-    return res.status(status).json(result);
+  }
+  else {
+    status = 200;
+    result = 'is human';
   }
 
-  if ((puzzle.p1.rotation + payload.challenge.puzzle.p1.rotation) % 4 !== 0
-    || (puzzle.p2.rotation + payload.challenge.puzzle.p2.rotation) % 4 !== 0
-    || (puzzle.p3.rotation + payload.challenge.puzzle.p3.rotation) % 4 !== 0
-    || (puzzle.p4.rotation + payload.challenge.puzzle.p4.rotation) % 4 !== 0) {
-    onelogs.msg('error', 'puzzle rotation error');
-    status = 401;
-    result = 'not human';
-    return res.status(status).json(result);
-  }
-
-  if (ctx !== payload.challenge.context.ctx) {
-    onelogs.msg('error', 'bad localization');
-    status = 401;
-    result = 'not human';
-    return res.status(status).json(result);
-  }
-
-  status = 200;
-  result = 'is human';
   return res.status(status).json(result);
 }));
 
@@ -317,7 +268,6 @@ challenges.put('/', asyncMiddleware(async (req, res) => {
  *         schema:
  *           type: string
  *           required: true
- *           enum: [p1, p2, p3, p4, b1, b2, b3]
  *       - in: query
  *         name: token
  *         description: challenge Token
@@ -340,7 +290,7 @@ challenges.put('/', asyncMiddleware(async (req, res) => {
 challenges.get('/images/:id', asyncMiddleware(async (req, res) => {
   onelogs.msg('verbose', 'challenges.get image');
   let status;
-  let result = [];
+  let result = null;
 
   onelogs.msg('debug', onelogs.fmtRequest(req));
 
@@ -362,63 +312,32 @@ challenges.get('/images/:id', asyncMiddleware(async (req, res) => {
   }
 
   const { id } = req.params;
+  onelogs.msg('debug', `captcha: ${payload.captcha}`);
   onelogs.msg('debug', `image id : ${id}`);
 
-  let tile = null;
-
-  switch (id) {
-    case 'p1':
-      tile = payload.challenge.puzzle.p1.url;
-      break;
-    case 'p2':
-      tile = payload.challenge.puzzle.p2.url;
-      break;
-    case 'p3':
-      tile = payload.challenge.puzzle.p3.url;
-      break;
-    case 'p4':
-      tile = payload.challenge.puzzle.p4.url;
-      break;
-    case 'b1':
-      tile = payload.challenge.context.b1.url;
-      break;
-    case 'b2':
-      tile = payload.challenge.context.b2.url;
-      break;
-    case 'b3':
-      tile = payload.challenge.context.b3.url;
-      break;
-    default:
-      onelogs.msg('error', `bad index : ${id}`);
-  }
-
-  onelogs.msg('debug', `url tile: ${tile}`);
-
-  if (tile) {
-    try {
-      const bufferArray = await s3GW.getObject(tile);
-      if (bufferArray !== null) {
-        result = Buffer.concat(bufferArray);
-        res.type('image/png');
-        res.attachment(`${id}.png`);
-        status = 200;
-      }
-      else {
-        result = 'no buffer available from S3 service';
-        status = 500;
-        onelogs.msg('error', result);
-      }
+  try {
+    if (payload.captcha === 'puzzle') {
+      result = await puzzleCaptcha.getResource(payload, id);
     }
-    catch (error) {
-      result = error;
+    else if (payload.captcha === 'kingpin') {
+      result = await kingpinCaptcha.getResource(payload, id);
+    }
+
+    if (result) {
+      res.type('image/png');
+      res.attachment(`${id}.png`);
+      status = 200;
+    }
+    else {
+      result = 'no buffer available from S3 service';
       status = 500;
-      onelogs.msg('error', error);
+      onelogs.msg('error', result);
     }
   }
-  else {
-    result = 'bad image id';
-    status = 401;
-    onelogs.msg('error', result);
+  catch (error) {
+    result = error;
+    status = 500;
+    onelogs.msg('error', error);
   }
 
   return res.status(status).send(result);
