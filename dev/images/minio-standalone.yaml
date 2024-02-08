@@ -14,6 +14,25 @@ services:
     networks:
       - app-tiers
 
+  minio-tiler:
+    image: minio/mc:latest
+    container_name: minio-tiler
+    environment:
+      MINIO_TILES_ENDPOINT: minio-srv
+      MINIO_TILES_PORT: ${MINIO_TILES_PORT:?err}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?err}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?err}
+      MINIO_TILES_BUCKET: ${MINIO_TILES_BUCKET:?err}
+      MINIO_TILES_USER: ${MINIO_TILES_USER:?err}
+      MINIO_TILES_PASSWORD: ${MINIO_TILES_PASSWORD:?err}
+    networks:
+      - app-tiers
+    volumes:
+      - ./minio-init/:/minio-init/
+    entrypoint: /bin/sh /minio-init/entrypoint.sh
+
+  
+
 networks:
   app-tiers:
     driver: bridge

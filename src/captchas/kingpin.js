@@ -3,6 +3,9 @@ import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
 import s3GW from '../backend/s3-gw.js';
 
+const KINGPIN_CHALL_WIDTH = 300;
+const KINGPIN_CHALL_HEIGHT = 200;
+
 async function mkChallenge() {
   onelogs.msg('verbose', 'mkChallenge');
   let chall = null;
@@ -65,49 +68,31 @@ async function mkImage(type, id, rotation) {
   }
 
   // base image
-  let image = null;
+  let baseImage = null;
   try {
-    image = await Jimp.read(buffer);
+    baseImage = await Jimp.read(buffer);
   }
   catch (error) {
     onelogs.msg('error', `buffer parsing error: ${error}`);
     return null;
   }
 
-  const len = Math.min(image.bitmap.width, image.bitmap.height);
-  const x0 = (image.bitmap.width - len) / 2;
-  const y0 = (image.bitmap.height - len) / 2;
-  const w = len;
-  const h = len;
+  const rotatedImage = baseImage.clone();
 
-  if (rotation === 0) {
-    try {
-      image.crop(x0, y0, w, h);
-    }
-    catch (error) {
-      onelogs.msg('error', `image crop error: ${error}`);
-      return null;
-    }
-  }
-  else {
-    try {
-      image.rotate(rotation);
-      const x = image.bitmap.width / 2;
-      const y = image.bitmap.height / 2;
-      const radius = len / 2;
-      image.circle({ radius, x, y });
-      const x0prime = (image.bitmap.width - len) / 2;
-      const y0prime = (image.bitmap.height - len) / 2;
-      image.crop(x0prime, y0prime, w, h);
-    }
-    catch (error) {
-      onelogs.msg('error', `image rotation error: ${error}`);
-      return null;
-    }
-  }
+  const challengeImage = new Jimp(KINGPIN_CHALL_WIDTH, 2 * KINGPIN_CHALL_HEIGHT, 0x00000000);
+  const x0 = (baseImage.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
+  const y0 = (baseImage.getHeight() - KINGPIN_CHALL_HEIGHT) / 2;
+  challengeImage.composite(baseImage, 0, 0);
+
+  rotatedImage.rotate(rotation);
+  const x0prime = (rotatedImage.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
+  const y0prime = (rotatedImage.getHeight() - KINGPIN_CHALL_HEIGHT) / 2;
+  rotatedImage.crop(x0prime, y0prime, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
+  rotatedImage.color([{ apply: 'hue', params: [-90] }]);
+  challengeImage.composite(rotatedImage, 0, KINGPIN_CHALL_HEIGHT);
 
   try {
-    buffer = await image.getBufferAsync(Jimp.MIME_PNG);
+    buffer = await challengeImage.getBufferAsync(Jimp.MIME_PNG);
   }
   catch (error) {
     onelogs.msg('error', `error writing image to buffer: ${error}`);
@@ -123,10 +108,7 @@ async function getResource(payload, id) {
   const { extract, rotation } = payload.challenge;
 
   if (id === 'base') {
-    return mkImage('base', extract, 0);
-  }
-  if (id === 'rotated') {
-    return mkImage('rotated', extract, rotation);
+    return mkImage('base', extract, rotation);
   }
 
   onelogs.msg('error', `bad index : ${id}`);

@@ -19,6 +19,7 @@ import tiles from './routes/tiles.js';
 import locations from './routes/locations.js';
 import challenges from './routes/challenges.js';
 import health from './routes/health.js';
+import kingpins from './routes/kingpins.js';
 
 dotenv.config();
 onelogs.setLogLevel(process.env.LOG_LEVEL);
@@ -74,6 +75,7 @@ app.use('/api/v1/tiles', tiles);
 app.use('/api/v1/locations', locations);
 app.use('/api/v1/challenges', challenges);
 app.use('/api/v1/health', health);
+app.use('/api/v1/kingpins', kingpins);
 
 const openapiSpecs = swaggerJsdoc(openapiSpecification);
 

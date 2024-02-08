@@ -327,7 +327,6 @@ challenges.get('/images/:id', asyncMiddleware(async (req, res) => {
 
     if (result) {
       res.type('image/png');
-      res.attachment(`${id}.png`);
       status = 200;
     }
     else {
