@@ -85,6 +85,8 @@ app.use(
   swaggerUi.setup(openapiSpecs, { explorer: true }),
 );
 
+app.use('/kingpin', express.static(currentDirName, 'public/kingpin'));
+
 // catch 404 and forward to error handler
 app.use((req, res, next) => {
   next(createError(404));
