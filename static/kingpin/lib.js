@@ -12,7 +12,7 @@ function initCaptcha(id) {
 }
 
 function load(filename, type, cb) {
-	let url = '/assets/' + filename + '.' + type;
+	let url = 'http://localhost:3000/kingpin/assets/' + filename + '.' + type;
 
 	if (type === 'css') {
 		let link = document.createElement('link');

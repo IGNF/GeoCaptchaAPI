@@ -1,12 +1,10 @@
 import createError from 'http-errors';
 import express from 'express';
-import path from 'path';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
 import process from 'process';
 import dotenv from 'dotenv';
 import util from 'util';
-import { fileURLToPath } from 'url';
 import fs from 'fs/promises';
 import cors from 'cors';
 import swaggerJsdoc from 'swagger-jsdoc';
@@ -67,8 +65,6 @@ app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
-const currentDirName = path.dirname(fileURLToPath(import.meta.url));
-app.use(express.static(path.join(currentDirName, 'public')));
 app.use(cors(corsOptions));
 
 app.use('/api/v1/tiles', tiles);
@@ -85,7 +81,7 @@ app.use(
   swaggerUi.setup(openapiSpecs, { explorer: true }),
 );
 
-app.use('/kingpin', express.static(currentDirName, 'public/kingpin'));
+app.use(express.static('static'));
 
 // catch 404 and forward to error handler
 app.use((req, res, next) => {

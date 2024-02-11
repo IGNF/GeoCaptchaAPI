@@ -28,7 +28,7 @@ function callback(parent) {
 
 	// add images
 	let image = new Image();
-	image.src = 'assets/sprite.png';
+	image.src = 'http://localhost:3000/kingpin/assets/sprite.png';
 	image.onload = () => {
 		// clone image
 		let image2 = image.cloneNode();
