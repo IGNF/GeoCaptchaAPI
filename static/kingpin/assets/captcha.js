@@ -1,130 +1,149 @@
-function callback(parent) {
+/* eslint strict: ["error", "global"] */
 
-	// add specific class
-	parent.classList.add('geocaptcha');
+'use strict';
 
-	// add a title
-	let title = document.createElement('p');
-	title.classList.add('title');
-	title.innerText = 'Pivotez pour reconstituer la carte';
-	parent.appendChild(title);
+const challengeService = `${svc}/api/v1/challenges`;
+const challengeType = 'kingpin';
+let captchaToken = null;
 
-	// add captcha box
-	let captcha = document.createElement('div');
-	captcha.classList.add('captcha');
-	parent.appendChild(captcha);
+// eslint-disable-next-line no-unused-vars
+function callback(dialog) {
+  // add specific class
+  dialog.classList.add('geocaptcha');
 
-	// add layers
-	let layer1 = document.createElement('div');
-	layer1.classList.add('layer', 'layer--base');
-	captcha.appendChild(layer1);
+  // add a title
+  const title = document.createElement('p');
+  title.classList.add('title');
+  title.innerText = 'Pivotez pour reconstituer la carte';
+  dialog.appendChild(title);
 
-	let layer2 = document.createElement('div');
-	layer2.classList.add('layer', 'layer--stacked');
-	let cropped = document.createElement('div');
-	cropped.classList.add('cropped');
-	layer2.appendChild(cropped);
-	captcha.appendChild(layer2);
+  // add captcha box
+  const captcha = document.createElement('div');
+  captcha.classList.add('captcha');
+  dialog.appendChild(captcha);
 
-	// add images
-	let image = new Image();
-	image.src = 'http://localhost:3000/kingpin/assets/sprite.png';
-	image.onload = () => {
-		// clone image
-		let image2 = image.cloneNode();
+  // add layers
+  const layer1 = document.createElement('div');
+  layer1.classList.add('layer', 'layer--base');
+  captcha.appendChild(layer1);
 
-		// remove drag event
-		[image, image2].forEach((img) => {
-			img.addEventListener('dragstart', (e) => {
-				e.preventDefault();
-			});
-		})
-		
-		// add images
-		layer1.appendChild(image);
-		cropped.appendChild(image2);
-	};
+  const layer2 = document.createElement('div');
+  layer2.classList.add('layer', 'layer--stacked');
+  const cropped = document.createElement('div');
+  cropped.classList.add('cropped');
+  layer2.appendChild(cropped);
+  captcha.appendChild(layer2);
 
-	// add grab
-	let grab = document.createElement('div');
-	grab.classList.add('grab');
-	layer2.appendChild(grab);
+  // get challenge
+  fetch(`${challengeService}?type=${challengeType}`)
+    .then((response) => {
+      return response.json();
+    })
+    .then((data) => {
+      captchaToken = data.token;
+      return true;
+    })
+    .then(() => {
+      // add images
+      const image = new Image();
+      image.src = `${challengeService}/images/base?token=${captchaToken}`;
+      image.onload = () => {
+      // clone image
+        const image2 = image.cloneNode();
 
-	// events
-	captcha.addEventListener('pointerdown', down);
-	captcha.addEventListener('pointerup', up);
+        // remove drag event
+        [image, image2].forEach((img) => {
+          img.addEventListener('dragstart', (e) => {
+            e.preventDefault();
+          });
+        });
 
-	let startAngle = 0;
-	let angle = 0;
-	let bboxCenter = {};
+        // add images
+        layer1.appendChild(image);
+        cropped.appendChild(image2);
+      };
+    });
 
-	function down(evt) {
-		let bbox = captcha.getBoundingClientRect();
-		bboxCenter = {
-			x: bbox.left + (bbox.width / 2),
-			y: bbox.top + (bbox.height / 2),
-		};
-		captcha.addEventListener('pointermove', move);
-		startAngle = (getAngle() - angle + 720) % 360;
-	}
-	function move(evt) {
-		angle = (getAngle() - startAngle + 720) % 360;
-		layer2.style.transform = 'rotate(' + angle + 'deg)';
-	}
-	function up (evt) {
-		captcha.removeEventListener('pointermove', move);
-	}
-	function getAngle() {
-		return (Math.atan2(bboxCenter.y - event.clientY, bboxCenter.x - event.clientX) * 180 / Math.PI);
-	}
+  let startAngle = 0;
+  let angle = 0;
+  let bboxCenter = {};
 
-	// add button
-	let button = document.createElement('button');
-	button.classList.add('button');
-	button.setAttribute('role', 'button');
+  function getAngle() {
+    return ((Math.atan2(bboxCenter.y - event.clientY, bboxCenter.x - event.clientX) * 180)
+      / Math.PI
+    );
+  }
 
-	let buttonText = document.createElement('text');
-	buttonText.classList.add('button-text');
-	buttonText.innerText = 'Validez le captcha';
-	button.appendChild(buttonText);
+  function move() {
+    angle = (getAngle() - startAngle + 720) % 360;
+    layer2.style.transform = `rotate(${angle}deg)`;
+  }
 
-	let buttonSpinner = document.createElement('span');
-	buttonSpinner.classList.add('button-spinner', 'visually-hidden');
-	buttonSpinner.setAttribute('role', 'status');
-	button.appendChild(buttonSpinner);
+  function down() {
+    const bbox = captcha.getBoundingClientRect();
+    bboxCenter = {
+      x: bbox.left + (bbox.width / 2),
+      y: bbox.top + (bbox.height / 2),
+    };
+    captcha.addEventListener('pointermove', move);
+    startAngle = (getAngle() - angle + 720) % 360;
+  }
 
-	let buttonContainer = document.createElement('div');
-	buttonContainer.classList.add('button-container');
-	buttonContainer.appendChild(button);
-	parent.appendChild(buttonContainer);
+  function up() {
+    captcha.removeEventListener('pointermove', move);
+  }
 
-	// add response to form
-	let response = document.createElement('input');
-	response.type = 'text';
-	response.name = 'geocaptcha-response';
-	response.hidden = true;
-	parent.appendChild(response);
+  // add grab
+  const grab = document.createElement('div');
+  grab.classList.add('grab');
+  layer2.appendChild(grab);
 
-	// click
-	button.addEventListener('click', validateCaptcha);
+  // events
+  captcha.addEventListener('pointerdown', down);
+  captcha.addEventListener('pointerup', up);
+  // add button
+  const button = document.createElement('button');
+  button.classList.add('button');
+  button.setAttribute('role', 'button');
 
-	function validateCaptcha() {
-		// add loader
-		button.disabled = true;
-		buttonText.classList.add('visually-hidden');
-		buttonSpinner.classList.remove('visually-hidden');
+  const buttonText = document.createElement('text');
+  buttonText.classList.add('button-text');
+  buttonText.innerText = 'Validez le captcha';
+  button.appendChild(buttonText);
 
-		setTimeout(() => {
-			// tmp
-			alert('Sending angle: ' + angle);
+  const buttonSpinner = document.createElement('span');
+  buttonSpinner.classList.add('button-spinner', 'visually-hidden');
+  buttonSpinner.setAttribute('role', 'status');
+  button.appendChild(buttonSpinner);
 
-			// set token
-			response.value = 'aaaaabbbbbccccc'; // token
+  const buttonContainer = document.createElement('div');
+  buttonContainer.classList.add('button-container');
+  buttonContainer.appendChild(button);
+  dialog.appendChild(buttonContainer);
 
-			// remove loader
-			button.disabled = false;
-			buttonText.classList.remove('visually-hidden');
-			buttonSpinner.classList.add('visually-hidden');
-		}, 100);
-	}
+  function validateCaptcha() {
+    const parent = dialog.parentElement;
+    // add response to form
+    const tokenResponse = document.createElement('input');
+    tokenResponse.type = 'text';
+    tokenResponse.name = 'geocaptcha-token';
+    tokenResponse.value = captchaToken;
+    tokenResponse.hidden = true;
+    parent.appendChild(tokenResponse);
+
+    const angleResponse = document.createElement('input');
+    angleResponse.type = 'text';
+    angleResponse.name = 'geocaptcha-response';
+    angleResponse.value = JSON.stringify({ angle: Math.round(angle) });
+    angleResponse.hidden = true;
+    parent.appendChild(angleResponse);
+
+    dialog.close();
+  }
+
+  // click
+  button.addEventListener('click', (event) => {
+    event.preventDefault(); // We don't want to submit this fake form
+    validateCaptcha();
+  });
 }
