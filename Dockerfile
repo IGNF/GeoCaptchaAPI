@@ -17,7 +17,7 @@ ENV TOKEN_LIFETIME: ${TOKEN_LIFETIME}
 ENV JWT_SECRET_KEY: ${JWT_SECRET_KEY}
 
 WORKDIR /usr/app
-COPY package*.json .
+COPY package*.json /
 COPY src src/
 
 RUN npm ci --omit=dev
