@@ -4,8 +4,8 @@
 	border-radius: 6px;
 	box-shadow: 0 1px 2px rgba(60, 64, 67, 0.35), 0 2px 6px 2px rgba(60, 64, 67, 0.2);
 	padding: 20px;
-	min-width: 256px;
-	max-width: 512px;
+	min-width: 200px;
+	max-width: 300px;
 	margin: 0px auto;
 	color: hsl(199, 33%, 21%);
 }
@@ -22,11 +22,12 @@
 }
 .geocaptcha .title {
 	font-family: sans-serif;
-	font-size: 1.2em;
+	font-size: 0.94em;
 	font-weight: bold;
 	margin: 0 0 1.5em;
+	text-align: center;
 }
-.geocaptcha .captcha {
+.geocaptcha .captcha--kingpin {
 	position: relative;
 	box-shadow: 0 0 0 1px;
 	width: 100%;
@@ -41,8 +42,8 @@
 .geocaptcha .layer--stacked {
 	cursor: grab;
 	position: absolute;
-	width: 300px;
-	height: 200px;
+	width: 150px;
+	height: 150px;
 	top: 28px;
 	left: 0;
 	right: 0;
@@ -64,14 +65,14 @@
 	object-position: 50% 0;
 }
 .geocaptcha .cropped img {
-	object-position: 20px -220px;
+	object-position: 50% -222px;
 }
 .geocaptcha .grab {
 	cursor: grab;
 	position: absolute;
 	z-index: 1;
 	right: -10px;
-	top: 85px;
+	top: 60px;
 	width: 20px;
 	height: 30px;
 	border-radius: 3px;

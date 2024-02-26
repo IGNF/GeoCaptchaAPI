@@ -19,7 +19,7 @@ function callback(dialog) {
 
   // add captcha box
   const captcha = document.createElement('div');
-  captcha.classList.add('captcha');
+  captcha.classList.add('captcha--kingpin');
   dialog.appendChild(captcha);
 
   // add layers
@@ -123,18 +123,22 @@ function callback(dialog) {
 
   function validateCaptcha() {
     const parent = dialog.parentElement;
+    while (parent.firstChild) {
+      parent.removeChild(parent.firstChild);
+    }
     // add response to form
     const tokenResponse = document.createElement('input');
     tokenResponse.type = 'text';
-    tokenResponse.name = 'geocaptcha-token';
+    tokenResponse.name = 'geocaptchaToken';
     tokenResponse.value = captchaToken;
     tokenResponse.hidden = true;
     parent.appendChild(tokenResponse);
 
     const angleResponse = document.createElement('input');
     angleResponse.type = 'text';
-    angleResponse.name = 'geocaptcha-response';
-    angleResponse.value = JSON.stringify({ angle: Math.round(angle) });
+    angleResponse.name = 'geocaptchaResponse';
+    //angleResponse.value = JSON.stringify({ angle: Math.round(angle) });
+    angleResponse.value = btoa(JSON.stringify({ angle: Math.round(angle) }));
     angleResponse.hidden = true;
     parent.appendChild(angleResponse);
 

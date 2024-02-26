@@ -41,7 +41,7 @@
  *     KingpinChallenge:
  *       type: object
  *       properties:
- *         rotation:
+ *         angle:
  *           type: number
  *           min: 0
  *           max: 360

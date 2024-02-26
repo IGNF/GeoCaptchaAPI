@@ -19,11 +19,11 @@ async function mkChallenge() {
     // choix de l'image
     const { extract } = objs[0].kingpin;
     // choix de la rotation
-    const rotation = Math.round(Math.random() * 360);
+    const angle = Math.round(Math.random() * 360);
 
     chall = {
       extract,
-      rotation,
+      angle,
     };
   }
   catch (err) {
@@ -37,12 +37,12 @@ async function mkChallenge() {
 
 async function testChallenge(payload, infos) {
   onelogs.msg('verbose', 'kingpin / testChallenge');
-  let { rotation } = infos;
+  let { angle } = infos;
 
-  onelogs.msg('debug', `rotation = ${rotation}`);
+  onelogs.msg('debug', `angle = ${angle}`);
 
-  rotation %= 360;
-  const ecart = Math.abs(rotation - payload.challenge.rotation);
+  angle %= 360;
+  const ecart = Math.abs(angle - payload.challenge.angle);
   if (ecart > 2) {
     onelogs.msg('error', 'puzzle placement error');
     return false;
@@ -51,16 +51,16 @@ async function testChallenge(payload, infos) {
   return true;
 }
 
-async function mkImage(type, id, rotation) {
+async function mkImage(type, id, angle) {
   onelogs.msg('verbose', 'kingpin / mkImage');
-  onelogs.msg('debug', `type: ${type}, id: ${id}, rotation: ${rotation}`);
+  onelogs.msg('debug', `type: ${type}, id: ${id}, angle: ${angle}`);
 
   if (type !== 'base') {
     onelogs.msg('error', 'unknwown image type selected...');
     return null;
   }
 
-  const angle = Math.round(rotation % 360);
+  angle = Math.round(angle % 360);
 
   let buffer = null;
   try {
@@ -78,6 +78,7 @@ async function mkImage(type, id, rotation) {
   let extractedImage = null;
   try {
     extractedImage = await Jimp.read(buffer);
+    onelogs.msg('debug', `Jimp Image read: [${extractedImage.getWidth()}, ${extractedImage.getHeight()}]`);
   }
   catch (error) {
     onelogs.msg('error', `buffer parsing error: ${error}`);
@@ -85,14 +86,14 @@ async function mkImage(type, id, rotation) {
   }
 
   const baseImage = extractedImage.clone();
-  const x0 = (extractedImage.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
-  const y0 = (extractedImage.getHeight() - KINGPIN_CHALL_WIDTH) / 2;
+  const x0 = (baseImage.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
+  const y0 = (baseImage.getHeight() - KINGPIN_CHALL_HEIGHT) / 2;
   baseImage.crop(x0, y0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
 
   const rotatedImage = extractedImage.clone();
   rotatedImage.rotate(angle);
   const xr0 = (rotatedImage.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
-  const yr0 = (rotatedImage.getHeight() - KINGPIN_CHALL_WIDTH) / 2;
+  const yr0 = (rotatedImage.getHeight() - KINGPIN_CHALL_HEIGHT) / 2;
   rotatedImage.crop(xr0, yr0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
   rotatedImage.color([{ apply: 'hue', params: [-90] }]);
 
@@ -114,10 +115,10 @@ async function mkImage(type, id, rotation) {
 async function getResource(payload, id) {
   onelogs.msg('verbose', 'kingpin / getResource');
 
-  const { extract, rotation } = payload.challenge;
+  const { extract, angle } = payload.challenge;
 
   if (id === 'base') {
-    return mkImage('base', extract, rotation);
+    return mkImage('base', extract, angle);
   }
 
   onelogs.msg('error', `bad index : ${id}`);
