@@ -1,5 +1,13 @@
 #!/bin/sh
 
+# waiting for MinIO instance
+sleep 10
+
+CURRENT_DIR=$(pwd) 
+SCRIPT_DIR=$(dirname "$0")
+
+cd $SCRIPT_DIR
+
 echo "service MinIO : ${MINIO_TILES_ENDPOINT}:${MINIO_TILES_PORT}/" 
 echo "admin MinIO : ${MINIO_ROOT_USER}" 
 echo "Bucket ${MINIO_TILES_BUCKET}, user ${MINIO_TILES_USER} " 

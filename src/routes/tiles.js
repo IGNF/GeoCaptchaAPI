@@ -287,7 +287,7 @@ tiles.get('/:id', asyncMiddleware(async (req, res) => {
     if (bufferArray !== null) {
       result = Buffer.concat(bufferArray);
       res.type('image/png');
-      res.attachment(`${id}.png`);
+      // res.attachment(`${id}.png`);
       status = 200;
     }
     else {

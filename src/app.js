@@ -1,12 +1,10 @@
 import createError from 'http-errors';
 import express from 'express';
-import path from 'path';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
 import process from 'process';
 import dotenv from 'dotenv';
 import util from 'util';
-import { fileURLToPath } from 'url';
 import fs from 'fs/promises';
 import cors from 'cors';
 import swaggerJsdoc from 'swagger-jsdoc';
@@ -19,6 +17,7 @@ import tiles from './routes/tiles.js';
 import locations from './routes/locations.js';
 import challenges from './routes/challenges.js';
 import health from './routes/health.js';
+import kingpins from './routes/kingpins.js';
 
 dotenv.config();
 onelogs.setLogLevel(process.env.LOG_LEVEL);
@@ -66,14 +65,13 @@ app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
-const currentDirName = path.dirname(fileURLToPath(import.meta.url));
-app.use(express.static(path.join(currentDirName, 'public')));
 app.use(cors(corsOptions));
 
 app.use('/api/v1/tiles', tiles);
 app.use('/api/v1/locations', locations);
 app.use('/api/v1/challenges', challenges);
 app.use('/api/v1/health', health);
+app.use('/api/v1/kingpins', kingpins);
 
 const openapiSpecs = swaggerJsdoc(openapiSpecification);
 
@@ -82,6 +80,8 @@ app.use(
   swaggerUi.serve,
   swaggerUi.setup(openapiSpecs, { explorer: true }),
 );
+
+app.use(express.static('static'));
 
 // catch 404 and forward to error handler
 app.use((req, res, next) => {
