@@ -32,27 +32,35 @@ $ sudo apt install docker-compose
 
 $ sudo adduser david docker
 
+$ mkdir ~/.docker/
+
+
+
 $ sudo mkdir -p /etc/systemd/system/docker.service.d
+
+/etc/systemd/system/docker.service.d/proxy.conf
+```
+[Service]
+Environment="HTTP_PROXY=http://proxy.ign.fr:3128"
+Environment="HTTPS_PROXY=https://proxy.ign.fr:3128"
+```
 
 $ sudo systemctl daemon-reload
 
 $ sudo systemctl restart docker
 
- systemctl show --property=Environment docker
+$ systemctl show --property=Environment docker
 ```
 Environment=HTTP_PROXY=http://proxy.ign.fr:3128/ HTTPS_PROXY=http://proxy.ign.fr:3128/
 ``` 
 
 ## on récupère le code :
 
-$ git clone https://gitlab.gpf-tech.ign.fr/bac-a-sable-mars/captcha/geocaptcha.git
-
-$ git checkout develop
+$ git clone https://github.com/IGNF/GeocaptchaAPI.git
 
 copier / coller env.default => .env
 
 remplacer les <TODO> par des clefs et des mots de passe
-
 
 ## Créer l'environnement de travail en local :
 
