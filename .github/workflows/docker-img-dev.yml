@@ -6,10 +6,6 @@ name: Build API captcha / dev
 # documentation.
 
 on:
-  workflow_dispatch:
-    branches: [  "dev" ]
-    # Publish semver tags as releases.
-    tags: [ 'v*.*.*' ]
   push:
     branches: [  "dev" ]
     # Publish semver tags as releases.
