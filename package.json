@@ -8,8 +8,8 @@
     "lint": "eslint . --format html -o ./qa/report-eslint.html",
     "test": "mocha ./test",
     "coverage": "c8 npm run test",
-    "api-start": "node src/bin/www",
-    "api-dev": "nodemon src/bin/www"
+    "api-start": "node src/bin/www.js",
+    "api-dev": "nodemon src/bin/www.js"
   },
   "author": "mars@ign.fr",
   "license": "CeCILL",
