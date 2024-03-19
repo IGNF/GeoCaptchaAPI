@@ -16,11 +16,15 @@ ENV API_PORT: ${API_PORT}
 ENV TOKEN_LIFETIME: ${TOKEN_LIFETIME}
 ENV JWT_SECRET_KEY: ${JWT_SECRET_KEY}
 
-WORKDIR /usr/app
-COPY package*.json /
+RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
+
+WORKDIR /home/node/app
+
+COPY package*.json ./
 COPY src src/
 
 RUN npm ci --omit=dev
 
+USER node
 EXPOSE ${API_PORT}
-CMD npm run api-start
+CMD ["node","src/bin/www.js"]
