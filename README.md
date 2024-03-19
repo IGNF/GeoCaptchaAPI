@@ -15,7 +15,7 @@ créer .env (à créer à partir de env.default) :
 S3_ENDPOINT=127.0.0.1
 S3_PORT=9000
 S3_USESSL=false
-S3_TILES_USER=luser_minio
+S3_TILES_USER=luser_s3
 S3_TILES_PASSWORD=poaiupohoiyhnquoinuhyciue
 S3_TILES_BUCKET=tiles
 # MONGODB :
@@ -36,7 +36,7 @@ variable | description | default | prod ou dev
 S3_ENDPOINT | S3 Endpoint | 127.0.0.1 | prod
 S3_PORT | S3 TCP Port | 9000 | port
 S3_USESSL | TLS | false | prod
-S3_TILES_USER | user name S3 | ladmin_minio | prod
+S3_TILES_USER | user name S3 | luser_s3 | prod
 S3_TILES_PASSWORD | user password S3 | N/A | prod
 S3_TILES_BUCKET | tiles bucket | tiles | prod 
 MDB_DATABASE_SERVER | MongoDB server hostname | 127.0.0.1 | prod
