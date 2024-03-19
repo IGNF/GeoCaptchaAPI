@@ -49,6 +49,73 @@ $ git clone https://gitlab.gpf-tech.ign.fr/bac-a-sable-mars/captcha/geocaptcha.g
 
 $ git checkout develop
 
+## préparer le fichier environment :
+
+créer un fichier .env :
+```
+# MINIO :
+MINIO_ROOT_USER=ladmin_minio
+MINIO_ROOT_PASSWORD=qsdfqsxcxcvdqfqdfqsdf
+MINIO_API_ROOT_ACCESS=on
+MINIO_TILES_ENDPOINT=127.0.0.1
+MINIO_TILES_PORT=9000
+MINIO_TILES_USESSL=false
+MINIO_TILES_USER=luser_minio
+MINIO_TILES_PASSWORD=poaiupohoiyhnquoinuhyciue
+MINIO_TILES_BUCKET=tiles
+# MONGODB :
+MONGO_INITDB_ROOT_USERNAME=ladmin_mdb
+MONGO_INITDB_ROOT_PASSWORD=oaiucyeaoinyucaoniyeuicrby
+MDB_DATABASE_SERVER=127.0.0.1
+MDB_DATABASE_PORT=27017
+MDB_DATABASE_NAME=challenges
+MDB_DATABASE_USER=luser_mdb
+MDB_AUTH_SOURCE=admin
+MDB_DATABASE_PASSWORD=clkuhgrzoirhzcgniurhcgrueizcghrueizcgh
+# Application :
+LOG_LEVEL=debug
+API_PORT=3000
+TOKEN_LIFETIME=1h
+JWT_SECRET_KEY=lcskirgczogirjuoicghrezcgniruezhcgrueihcgruie
+```
+
+variable | description | default | prod ou dev
+----- | ----- | ----- | ----- 
+MINIO_ROOT_USER | admin MinIO | ladmin_minio | dev
+MINIO_ROOT_PASSWORD | admin password | N/A | dev
+MINIO_TILES_ENDPOINT | S3 Endpoint | 127.0.0.1 | prod
+MINIO_TILES_PORT | S3 TCP Port | 9000 | port
+MINIO_TILES_USESSL | TLS | false | prod
+MINIO_TILES_USER | user name S3 | ladmin_minio | prod
+MINIO_TILES_PASSWORD | user password S3 | N/A | prod
+MINIO_TILES_BUCKET | tiles bucket | tiles | prod 
+MONGO_INITDB_ROOT_USERNAME | admin MongoDB | ladmin_mdb | dev
+MONGO_INITDB_ROOT_PASSWORD | admin password | N/A | dev
+MDB_DATABASE_SERVER | MongoDB server hostname | 127.0.0.1 | prod
+MDB_DATABASE_PORT | MongoDB serveur TCP Port | 27017 | prod 
+MDB_DATABASE_NAME | MongoDB Challenges Database | challenges | prod
+MDB_DATABASE_USER | MongoDB user name | ladmin_mdb | prod
+MDB_AUTH_SOURCE | MongoDB database auth | admin | prod
+MDB_DATABASE_PASSWORD | MongoDB user password | N/A | prod
+LOG_LEVEL | niveau des Logs : error, verbose, debug | debug for dev<br>error for prod | prod
+API_PORT | API TCP port | 3000 | prod
+TOKEN_LIFETIME | lifetime captcha | 1h for debug<br>5mn for prod | prod
+JWT_SECRET_KEY | secret key for encrypt challenge tokens with A256CBC-HS512 algorithm | N/A | prod
+
+
+## pour générer un secret de 512 bits (JWT_SECRET_KEY): 
+
+$ node dev/utils/prep_secrets.js
+
+
+## Pour contribuer à l'application :
+
+soutien à la construction de l'env. de développement : dev/DEV.md
+
+
+
+
+
 copier / coller env.default => .env
 
 remplacer les <TODO> par des clefs et des mots de passe
