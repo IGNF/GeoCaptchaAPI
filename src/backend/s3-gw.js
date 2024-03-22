@@ -16,6 +16,7 @@ const s3Config = {
   useSSL: bUseSSL,
   accessKey: process.env.S3_TILES_USER,
   secretKey: process.env.S3_TILES_PASSWORD,
+  region: process.env.S3_REGION,
 };
 
 const s3Client = new Minio.Client(s3Config);
