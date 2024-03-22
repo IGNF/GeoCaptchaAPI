@@ -21,7 +21,7 @@
         "description": "Local service"
       },
       {
-        "url": "http://geocaptcha-api.mut-dev.ign.fr/api/v1",
+        "url": "https://geocaptcha-api.mut-dev.ign.fr/api/v1",
         "description": "Development service"
       }
 
