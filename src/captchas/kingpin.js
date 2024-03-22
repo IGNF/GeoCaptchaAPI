@@ -95,7 +95,7 @@ async function mkImage(type, id, angle) {
   const xr0 = (rotatedImage.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
   const yr0 = (rotatedImage.getHeight() - KINGPIN_CHALL_HEIGHT) / 2;
   rotatedImage.crop(xr0, yr0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
-  rotatedImage.color([{ apply: 'hue', params: [-90] }]);
+  rotatedImage.color([{ apply: 'hue', params: [20] }]);
 
   const challengeImage = new Jimp(KINGPIN_CHALL_WIDTH, 2 * KINGPIN_CHALL_HEIGHT, 0x00000000);
   challengeImage.composite(baseImage, 0, 0);
