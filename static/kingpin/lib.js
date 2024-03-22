@@ -3,7 +3,8 @@
 
 'use strict';
 
-const svc = 'http://localhost:3000';
+// const svc = 'http://localhost:3000';
+const svc = 'https://geocaptcha.mut-dev.ign.fr';
 
 function load(filename, type, cb) {
   const url = `${svc}/kingpin/assets/${filename}.${type}`;
