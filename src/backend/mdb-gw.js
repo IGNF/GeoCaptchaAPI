@@ -9,14 +9,13 @@ dotenv.config();
 let LocationsModel = null;
 // let ChallengesModel = null;
 
-const uri = `mongodb://${process.env.MDB_DATABASE_SERVER}:${process.env.MDB_DATABASE_PORT}/${process.env.MDB_DATABASE_NAME}`;
-
-const options = {
+const uriMongo = `mongodb+srv://${process.env.MDB_DATABASE_SERVER}/${process.env.MDB_DATABASE_NAME}`;
+const optionsMongo = {
   auth: {
     username: process.env.MDB_DATABASE_USER,
     password: process.env.MDB_DATABASE_PASSWORD,
   },
-  useNewUrlParser: true,
+  authSource: 'admin', 
 };
 
 function getModel(collection) {
@@ -31,11 +30,11 @@ function getModel(collection) {
 }
 
 const start = async () => {
-  onelogs.msg('debug', `Mongo URI connexion : ${uri}`);
-  onelogs.msg('debug', `Mongo Options connexion : ${util.inspect(options)}`);
+  onelogs.msg('debug', `Mongo URI connexion : ${uriMongo}`);
+  onelogs.msg('debug', `Mongo Options connexion : ${util.inspect(optionsMongo)}`);
 
   try {
-    await mongoose.connect(uri, options);
+    await mongoose.connect(uriMongo, optionsMongo);
     onelogs.msg('info', 'Database Connected Successfully!!');
   }
   catch (error) {
