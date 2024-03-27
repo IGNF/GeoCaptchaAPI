@@ -1,11 +1,11 @@
 // import mongoose from 'mongoose';
 // import locations from '../src/routes/locations.js';
-import chai from 'chai';
+import * as chaiModule from 'chai';
 import chaiHttp from 'chai-http';
 import app from '../src/app.js';
 
 // const should = chai.should();
-chai.use(chaiHttp);
+const chai = chaiModule.use(chaiHttp);
 
 const path = '/api/v1';
 
