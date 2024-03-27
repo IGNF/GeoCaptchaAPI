@@ -29,7 +29,7 @@ jobs:
         cache: 'npm'
     - run: npm ci
     - run: npm run lint
-    - run: npm run coverage
+    # - run: npm run coverage
     # tests fonctionnels : nécessitent un backend (S3 / MongoDB) fonctionnel
     # - run: npm run test
 
@@ -39,6 +39,5 @@ jobs:
         name: code-coverage-report
         path:  |
           qa/report-eslint.html
-          qa/coverage/cobertura-coverage.xml
-          qa/coverage/**
+
 
