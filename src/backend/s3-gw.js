@@ -22,7 +22,10 @@ const s3Config = {
 const s3Client = new Minio.Client(s3Config);
 
 const start = async () => {
-  onelogs.msg('debug', `s3://${s3Config.endPoint}:${s3Config.port} (${s3Config.accessKey})`);
+  onelogs.msg(
+    'debug',
+    `s3://${s3Config.endPoint}:${s3Config.port} (${s3Config.accessKey})`,
+  );
 
   try {
     await s3Client.bucketExists(process.env.S3_TILES_BUCKET);
@@ -39,7 +42,10 @@ const start = async () => {
 // List all object paths in bucket
 async function findAll(firstObject, nbObjects) {
   onelogs.msg('verbose', 's3-gw.findAll');
-  onelogs.msg('verbose', `requesting ${nbObjects} objects after ${firstObject} th`);
+  onelogs.msg(
+    'verbose',
+    `requesting ${nbObjects} objects after ${firstObject} th`,
+  );
   const objs = [];
   let count = 0;
   let readObjects = 0;

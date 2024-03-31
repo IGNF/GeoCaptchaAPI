@@ -64,10 +64,15 @@ async function search(name) {
     const response = await fetch(url);
     if (response.ok) {
       const data = await response.json();
-      if (data.type === 'FeatureCollection'
-      && data.features.length > 0
-      && data.features[0].geometry.type === 'Point') {
-        onelogs.msg('debug', `Coordinates founded => ${util.inspect(data.features[0].geometry)}`);
+      if (
+        data.type === 'FeatureCollection' &&
+        data.features.length > 0 &&
+        data.features[0].geometry.type === 'Point'
+      ) {
+        onelogs.msg(
+          'debug',
+          `Coordinates founded => ${util.inspect(data.features[0].geometry)}`,
+        );
         const coord = data.features[0].geometry.coordinates;
         if (Array.isArray(coord) && coord.length === 2) {
           return new Coordinates(coord[0], coord[1]);

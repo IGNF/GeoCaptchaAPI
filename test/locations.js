@@ -18,12 +18,15 @@ const nantes = {
   x: 47.216595,
   y: -1.553642,
   ids: ['Nantes-01.png', 'Nantes-02.png', 'Nantes-03.png', 'Nantes-04.png'],
-  hashes: ['97176773ad2a473fd25b90b8005ca4bb823c1c2068259fab1105993ac835776f',
+  hashes: [
+    '97176773ad2a473fd25b90b8005ca4bb823c1c2068259fab1105993ac835776f',
     '09c1e1407f02342b41f00a9d80327f009abc9c3a320cf3d67a14f7504c2f1c7d',
     'd94654bc44f09780c9934bbe78ac23850893482a6e85de5ed390dd8cd20e2b12',
-    '8a0c5e5b3c08b7804aa0914b57cf7f486a6468ba2e34c6c7a51d278484eafc6a'],
+    '8a0c5e5b3c08b7804aa0914b57cf7f486a6468ba2e34c6c7a51d278484eafc6a',
+  ],
   context: 'Nantes-context.png',
-  hashContext: '93174172ba7a92a8db0f0ac2a147de555b1ecd23370cf216ac6717e5a6cb9e05',
+  hashContext:
+    '93174172ba7a92a8db0f0ac2a147de555b1ecd23370cf216ac6717e5a6cb9e05',
 };
 
 const nantesBis = {
@@ -40,10 +43,11 @@ const nantesBis = {
     '97176773ad2a473fd25b90b8005ca4bb823c1c2068259fab1105993ac835776f',
     '09c1e1407f02342b41f00a9d80327f009abc9c3a320cf3d67a14f7504c2f1c7d',
     'd94654bc44f09780c9934bbe78ac23850893482a6e85de5ed390dd8cd20e2b12',
-    '8a0c5e5b3c08b7804aa0914b57cf7f486a6468ba2e34c6c7a51d278484eafc6a'
+    '8a0c5e5b3c08b7804aa0914b57cf7f486a6468ba2e34c6c7a51d278484eafc6a',
   ],
   context: 'NantesBis-context.png',
-  hashContext: '93174172ba7a92a8db0f0ac2a147de555b1ecd23370cf216ac6717e5a6cb9e05',
+  hashContext:
+    '93174172ba7a92a8db0f0ac2a147de555b1ecd23370cf216ac6717e5a6cb9e05',
 };
 
 describe('Test Locations CRUD functions', function () {
@@ -128,7 +132,8 @@ describe('Test Locations CRUD functions', function () {
 
   describe('/GET/:id location', function () {
     it('it should GET a location by the given id', function (done) {
-      chai.request(app)
+      chai
+        .request(app)
         .get(`${path}/locations/${idObject}`)
         .end((err, res) => {
           res.should.have.status(200);
@@ -147,7 +152,8 @@ describe('Test Locations CRUD functions', function () {
 
   describe('/POST update locations', function () {
     it('it POST a location updated for name: nantes', function (done) {
-      chai.request(app)
+      chai
+        .request(app)
         .post(`${path}/locations`)
         .send(nantesBis)
         .end((err, res) => {
@@ -161,7 +167,8 @@ describe('Test Locations CRUD functions', function () {
     });
 
     it('it should have been upgraded to nantesBis', function (done) {
-      chai.request(app)
+      chai
+        .request(app)
         .get(`${path}/locations/${idObject}`)
         .end((err, res) => {
           res.should.have.status(200);
@@ -172,7 +179,9 @@ describe('Test Locations CRUD functions', function () {
           res.body.should.have.property('ids').eql(nantesBis.ids);
           res.body.should.have.property('hashes').eql(nantesBis.hashes);
           res.body.should.have.property('context').eql(nantesBis.context);
-          res.body.should.have.property('hashContext').eql(nantesBis.hashContext);
+          res.body.should.have
+            .property('hashContext')
+            .eql(nantesBis.hashContext);
           done();
         });
     });
@@ -181,7 +190,8 @@ describe('Test Locations CRUD functions', function () {
   describe('/DELETE/:id location', function () {
     it('it should not DELETE a location given a fake id', function (done) {
       const idBidon = `${idObject.substring(12, 24)}${idObject.substring(0, 12)}`;
-      chai.request(app)
+      chai
+        .request(app)
         .delete(`${path}/locations/${idBidon}`)
         .end((err, res) => {
           res.should.have.status(404);
@@ -190,7 +200,8 @@ describe('Test Locations CRUD functions', function () {
     });
 
     it('it should DELETE a location given the id', function (done) {
-      chai.request(app)
+      chai
+        .request(app)
         .delete(`${path}/locations/${idObject}`)
         .end((err, res) => {
           res.should.have.status(200);
@@ -202,4 +213,3 @@ describe('Test Locations CRUD functions', function () {
     });
   });
 });
-

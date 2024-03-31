@@ -5,7 +5,10 @@ import * as jose from 'jose';
 import onelogs from './onelogs.js';
 
 const encryptAlgorithm = 'A256CBC-HS512';
-const encryptSecret = Uint8Array.from(process.env.JWT_SECRET_KEY).subarray(0, 64);
+const encryptSecret = Uint8Array.from(process.env.JWT_SECRET_KEY).subarray(
+  0,
+  64,
+);
 
 // Set up Global configuration access
 dotenv.config();
@@ -33,7 +36,10 @@ async function generateToken(payload, delay) {
   onelogs.msg('debug', 'tokens / generateToken');
 
   if (!isPayload(payload)) {
-    onelogs.msg('error', `generateToken : payload unvailable => ${util.inspect(payload)}`);
+    onelogs.msg(
+      'error',
+      `generateToken : payload unvailable => ${util.inspect(payload)}`,
+    );
     return null;
   }
 
@@ -64,7 +70,10 @@ async function readToken(token) {
   onelogs.msg('debug', token);
 
   try {
-    const { payload, protectedHeader } = await jose.jwtDecrypt(token, encryptSecret);
+    const { payload, protectedHeader } = await jose.jwtDecrypt(
+      token,
+      encryptSecret,
+    );
     onelogs.msg('debug', `header: ${util.inspect(protectedHeader)}`);
     onelogs.msg('debug', `payload: ${util.inspect(payload)}`);
 

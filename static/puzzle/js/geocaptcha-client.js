@@ -22,16 +22,19 @@ let captchaToken = null;
 
 function getPosition() {
   // console.log(piece)
-  const transform = getComputedStyle(piece, null).getPropertyValue('transform')
+  const transform = getComputedStyle(piece, null)
+    .getPropertyValue('transform')
     .split('(')[1]
     .split(')')[0]
     .split(',');
   // transform = transform.split('(')[1];
   // transform = transform.split(')')[0];
   // transform = transform.split(',');
-  const translateX = (+transform[4]);
-  const translateY = (+transform[5]);
-  const angle = Math.round(Math.atan2(+transform[1], +transform[0]) * (180 / Math.PI));
+  const translateX = +transform[4];
+  const translateY = +transform[5];
+  const angle = Math.round(
+    Math.atan2(+transform[1], +transform[0]) * (180 / Math.PI),
+  );
   // console.log({x:translateX,y:translateY,r:angle})
 
   return { x: translateX, y: translateY, r: angle };
@@ -39,16 +42,19 @@ function getPosition() {
 
 function getElementPosition(elem) {
   // console.log(piece)
-  const transform = getComputedStyle(elem, null).getPropertyValue('transform')
+  const transform = getComputedStyle(elem, null)
+    .getPropertyValue('transform')
     .split('(')[1]
     .split(')')[0]
     .split(',');
   // transform = transform.split('(')[1];
   // transform = transform.split(')')[0];
   // transform = transform.split(',');
-  const translateX = (+transform[4]);
-  const translateY = (+transform[5]);
-  const angle = Math.round(Math.atan2(+transform[1], +transform[0]) * (180 / Math.PI));
+  const translateX = +transform[4];
+  const translateY = +transform[5];
+  const angle = Math.round(
+    Math.atan2(+transform[1], +transform[0]) * (180 / Math.PI),
+  );
   // console.log({ x: translateX, y: translateY, r: angle });
 
   return { x: translateX, y: translateY, r: angle };
@@ -75,7 +81,10 @@ function elementDrag(e) {
   let newPosition = null;
   if (e.type === 'touchmove') {
     if (e.changedTouches.length > 0) {
-      newPosition = { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+      newPosition = {
+        x: e.changedTouches[0].clientX,
+        y: e.changedTouches[0].clientY,
+      };
     }
     else if (e.touches.length > 0) {
       newPosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -90,11 +99,17 @@ function elementDrag(e) {
 
   distancePosition.x = Math.max(
     0,
-    Math.min((newPosition.x - startPosition.x) + currentPosition.x, canvasSize - tileSize),
+    Math.min(
+      newPosition.x - startPosition.x + currentPosition.x,
+      canvasSize - tileSize,
+    ),
   );
   distancePosition.y = Math.max(
     0,
-    Math.min((newPosition.y - startPosition.y) + currentPosition.y, canvasSize - tileSize),
+    Math.min(
+      newPosition.y - startPosition.y + currentPosition.y,
+      canvasSize - tileSize,
+    ),
   );
   distancePosition.r = currentPosition.r;
 
@@ -119,7 +134,10 @@ function stopDrag(e) {
   let newPosition = null;
   if (e.type === 'touchend') {
     if (e.changedTouches.length > 0) {
-      newPosition = { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+      newPosition = {
+        x: e.changedTouches[0].clientX,
+        y: e.changedTouches[0].clientY,
+      };
     }
     else if (e.touches.length > 0) {
       newPosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -134,19 +152,27 @@ function stopDrag(e) {
 
   distancePosition.x = Math.max(
     0,
-    Math.min((newPosition.x - startPosition.x) + currentPosition.x, canvasSize - tileSize),
+    Math.min(
+      newPosition.x - startPosition.x + currentPosition.x,
+      canvasSize - tileSize,
+    ),
   );
   distancePosition.y = Math.max(
     0,
-    Math.min((newPosition.y - startPosition.y) + currentPosition.y, canvasSize - tileSize),
+    Math.min(
+      newPosition.y - startPosition.y + currentPosition.y,
+      canvasSize - tileSize,
+    ),
   );
   distancePosition.r = currentPosition.r;
 
   const dx = currentPosition.x - distancePosition.x;
   const dy = currentPosition.y - distancePosition.y;
 
-  distancePosition.x = Math.floor((distancePosition.x + (gridSize / 2)) / gridSize) * gridSize;
-  distancePosition.y = Math.floor((distancePosition.y + (gridSize / 2)) / gridSize) * gridSize;
+  distancePosition.x =
+    Math.floor((distancePosition.x + gridSize / 2) / gridSize) * gridSize;
+  distancePosition.y =
+    Math.floor((distancePosition.y + gridSize / 2) / gridSize) * gridSize;
   // console.log(`${dx}/${dy}`);
   if (dx === 0 && dy === 0) {
     distancePosition.r = (currentPosition.r + 90) % 360;
@@ -175,7 +201,10 @@ function startDrag(e) {
 
   if (e.type === 'touchstart') {
     if (e.changedTouches.length > 0) {
-      startPosition = { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+      startPosition = {
+        x: e.changedTouches[0].clientX,
+        y: e.changedTouches[0].clientY,
+      };
     }
     else if (e.touches.length > 0) {
       startPosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -301,7 +330,7 @@ function loadEvents() {
     const startPoint = randomPos();
     // Attention, lors du VRAI Captcha, les Hash arriveront dasn
     // l'ordre correpondant à l'orientation initiale de l'imagette !
-    rot(chunks[elem.id], (startPoint.r / 90));
+    rot(chunks[elem.id], startPoint.r / 90);
     elem.style.transform = `translate(${startPoint.x}px,${startPoint.y}px) rotate(${startPoint.r}deg)`;
     elem.onmousedown = startDrag;
     elem.ontouchstart = startDrag;
@@ -339,7 +368,8 @@ function initCaptcha() {
   captcha.appendChild(title);
 
   const info = document.createElement('h4');
-  info.textContent = 'Puis cliquez sur la bonne carte pour valider votre réponse';
+  info.textContent =
+    'Puis cliquez sur la bonne carte pour valider votre réponse';
   captcha.appendChild(info);
 
   const dragZone = document.createElement('div');

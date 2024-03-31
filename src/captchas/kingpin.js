@@ -28,7 +28,7 @@ async function mkChallenge() {
     };
   }
   catch (err) {
-    onelogs.msg('error', err)
+    onelogs.msg('error', err);
     return null;
   }
 
@@ -79,7 +79,10 @@ async function mkImage(type, id, angle) {
   let extractedImage = null;
   try {
     extractedImage = await Jimp.read(buffer);
-    onelogs.msg('debug', `Jimp Image read: [${extractedImage.getWidth()}, ${extractedImage.getHeight()}]`);
+    onelogs.msg(
+      'debug',
+      `Jimp Image read: [${extractedImage.getWidth()}, ${extractedImage.getHeight()}]`,
+    );
   }
   catch (error) {
     onelogs.msg('error', `buffer parsing error: ${error}`);
@@ -98,7 +101,11 @@ async function mkImage(type, id, angle) {
   rotatedImage.crop(xr0, yr0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
   rotatedImage.color([{ apply: 'hue', params: [20] }]);
 
-  const challengeImage = new Jimp(KINGPIN_CHALL_WIDTH, 2 * KINGPIN_CHALL_HEIGHT, 0x00000000);
+  const challengeImage = new Jimp(
+    KINGPIN_CHALL_WIDTH,
+    2 * KINGPIN_CHALL_HEIGHT,
+    0x00000000,
+  );
   challengeImage.composite(baseImage, 0, 0);
   challengeImage.composite(rotatedImage, 0, KINGPIN_CHALL_HEIGHT);
 

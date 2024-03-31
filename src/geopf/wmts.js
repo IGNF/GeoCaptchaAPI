@@ -42,7 +42,7 @@ const refTileMatrix = [
   },
   {
     id: 17,
-    resolution: 1.1943285670,
+    resolution: 1.194328567,
     x0: -20037508.3427891992032528,
     y0: 20037508.3427891992032528,
   },
@@ -55,7 +55,8 @@ const refTileMatrix = [
 ];
 
 const baseUrl = 'https://data.geopf.fr/wmts';
-const basePath = 'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM';
+const basePath =
+  'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM';
 
 function getCR(tileMatrix, coord) {
   onelogs.msg('debug', 'function WMTS / getCR (coord Lon/Lat => tile Col/Row)');
@@ -74,14 +75,21 @@ function getCR(tileMatrix, coord) {
     }
     if (infos !== null) {
       const c = coord.transformFromEPSG4326ToEPSG3857();
-      const tileCol = Math.round((c.get()[0] - infos.x0) / (256 * infos.resolution));
-      const tileRow = Math.round((infos.y0 - c.get()[1]) / (256 * infos.resolution));
+      const tileCol = Math.round(
+        (c.get()[0] - infos.x0) / (256 * infos.resolution),
+      );
+      const tileRow = Math.round(
+        (infos.y0 - c.get()[1]) / (256 * infos.resolution),
+      );
       onelogs.msg('debug', `TO Tile: [${tileCol}, ${tileRow}]`);
       return [tileCol, tileRow];
     }
   }
 
-  onelogs.msg('error', `Coord error: tileMatrix: ${tileMatrix} / coord: ${util.inspect(coord)}]`);
+  onelogs.msg(
+    'error',
+    `Coord error: tileMatrix: ${tileMatrix} / coord: ${util.inspect(coord)}]`,
+  );
   return null;
 }
 

@@ -50,13 +50,16 @@ health.use((req, res, next) => {
  *         description: Not Found
  *         example: 'Error: Not Found'
  */
-health.get('/', asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'health.get');
-  const status = 200;
-  const result = { health: 'OK' };
+health.get(
+  '/',
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'health.get');
+    const status = 200;
+    const result = { health: 'OK' };
 
-  res.status(status).send(result);
-  return true;
-}));
+    res.status(status).send(result);
+    return true;
+  }),
+);
 
 export default health;

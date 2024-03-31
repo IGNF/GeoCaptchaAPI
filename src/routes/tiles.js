@@ -106,47 +106,50 @@ tiles.use((req, res, next) => {
  *       404:
  *         description: error in parameters
  */
-tiles.get('/', asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'tiles.get');
-  let status;
-  let result;
-  let firstObject = 0;
-  let nbObjects = 0;
+tiles.get(
+  '/',
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'tiles.get');
+    let status;
+    let result;
+    let firstObject = 0;
+    let nbObjects = 0;
 
-  if (req.query.firstObject !== 'undefined') {
-    firstObject = req.query.firstObject;
-  }
-
-  if (req.query.nbObjects !== 'undefined') {
-    nbObjects = req.query.nbObjects;
-  }
-
-  if (nbObjects > 20) {
-    result = 404;
-    status = 'nbObjects not between 1 and 20';
-    onelogs.msg('verbose', status);
-    res.status(status).send(result);
-  }
-
-  try {
-    const theTiles = await s3GW.findAll(firstObject, nbObjects);
-    if (theTiles !== null) {
-      result = theTiles;
-      status = 200;
+    if (req.query.firstObject !== 'undefined') {
+      firstObject = req.query.firstObject;
     }
-    else {
-      result = 'unknown error';
+
+    if (req.query.nbObjects !== 'undefined') {
+      nbObjects = req.query.nbObjects;
+    }
+
+    if (nbObjects > 20) {
+      result = 404;
+      status = 'nbObjects not between 1 and 20';
+      onelogs.msg('verbose', status);
+      res.status(status).send(result);
+    }
+
+    try {
+      const theTiles = await s3GW.findAll(firstObject, nbObjects);
+      if (theTiles !== null) {
+        result = theTiles;
+        status = 200;
+      }
+      else {
+        result = 'unknown error';
+        status = 500;
+      }
+    }
+    catch (error) {
+      result = error;
       status = 500;
     }
-  }
-  catch (error) {
-    result = error;
-    status = 500;
-  }
 
-  onelogs.msg('debug', `result tiles.get: ${util.inspect(result)}`);
-  res.status(status).send(result);
-}));
+    onelogs.msg('debug', `result tiles.get: ${util.inspect(result)}`);
+    res.status(status).send(result);
+  }),
+);
 
 /**
  * @openapi
@@ -167,7 +170,7 @@ tiles.get('/', asyncMiddleware(async (req, res) => {
  *             properties:
  *               id:
  *                 type: string
-  *               image_filename:
+ *               image_filename:
  *                 type: string
  *                 format: base64
  *           encoding:
@@ -195,57 +198,61 @@ tiles.get('/', asyncMiddleware(async (req, res) => {
  *       404:
  *         description: error in request body
  */
-tiles.post('/', upload.single('image_filename'), asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'tiles.post');
-  let status;
-  let result;
+tiles.post(
+  '/',
+  upload.single('image_filename'),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'tiles.post');
+    let status;
+    let result;
 
-  onelogs.msg('debug', onelogs.fmtRequest(req));
+    onelogs.msg('debug', onelogs.fmtRequest(req));
 
-  const { id } = req.body;
+    const { id } = req.body;
 
-  if (id === 'undefined') {
-    onelogs.msg('debug', 'id undefined');
-    status = 404;
-    result = 'no tile ID';
-    onelogs.msg('error', result);
-  }
-  else {
-    onelogs.msg('debug', 'id defined');
-    onelogs.msg('verbose', `id: ${id}`);
-
-    if (req.file) {
-      onelogs.msg('debug', util.inspect(req.file));
-
-      try {
-        const objInfo = await s3GW.putObject(id, req.file.buffer);
-        if (objInfo !== null) {
-          onelogs.msg('debug', util.inspect(objInfo));
-          status = 200;
-          result = objInfo;
-        }
-        else {
-          status = 500;
-          result = 'upload failed';
-          onelogs.msg('debug', result);
-        }
-      }
-      catch (err) {
-        onelogs.msg('debug', err);
-        status = 500;
-        result = err;
-      }
-    }
-    else {
+    if (id === 'undefined') {
+      onelogs.msg('debug', 'id undefined');
       status = 404;
-      result = 'no image filename';
+      result = 'no tile ID';
       onelogs.msg('error', result);
     }
-  }
+    else {
+      onelogs.msg('debug', 'id defined');
+      onelogs.msg('verbose', `id: ${id}`);
 
-  onelogs.msg('debug', `result tiles.post: ${util.inspect(result)}`);
-  return res.status(status).json(result);
-}));
+      if (req.file) {
+        onelogs.msg('debug', util.inspect(req.file));
+
+        try {
+          const objInfo = await s3GW.putObject(id, req.file.buffer);
+          if (objInfo !== null) {
+            onelogs.msg('debug', util.inspect(objInfo));
+            status = 200;
+            result = objInfo;
+          }
+          else {
+            status = 500;
+            result = 'upload failed';
+            onelogs.msg('debug', result);
+          }
+        }
+        catch (err) {
+          onelogs.msg('debug', err);
+          status = 500;
+          result = err;
+        }
+      }
+      else {
+        status = 404;
+        result = 'no image filename';
+        onelogs.msg('error', result);
+      }
+    }
+
+    onelogs.msg('debug', `result tiles.post: ${util.inspect(result)}`);
+    return res.status(status).json(result);
+  }),
+);
 
 /**
  * @openapi
@@ -272,37 +279,40 @@ tiles.post('/', upload.single('image_filename'), asyncMiddleware(async (req, res
  *       500:
  *         description: server error
  */
-tiles.get('/:id', asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'tiles.get tile');
-  let status;
-  let result;
+tiles.get(
+  '/:id',
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'tiles.get tile');
+    let status;
+    let result;
 
-  onelogs.msg('debug', onelogs.fmtRequest(req));
+    onelogs.msg('debug', onelogs.fmtRequest(req));
 
-  const { id } = req.params;
-  onelogs.msg('debug', `id ${id}`);
+    const { id } = req.params;
+    onelogs.msg('debug', `id ${id}`);
 
-  try {
-    const bufferArray = await s3GW.getObject(id);
-    if (bufferArray !== null) {
-      result = Buffer.concat(bufferArray);
-      res.type('image/png');
-      // res.attachment(`${id}.png`);
-      status = 200;
+    try {
+      const bufferArray = await s3GW.getObject(id);
+      if (bufferArray !== null) {
+        result = Buffer.concat(bufferArray);
+        res.type('image/png');
+        // res.attachment(`${id}.png`);
+        status = 200;
+      }
+      else {
+        result = 'unknown error';
+        status = 500;
+      }
     }
-    else {
-      result = 'unknown error';
+    catch (error) {
+      result = error;
       status = 500;
     }
-  }
-  catch (error) {
-    result = error;
-    status = 500;
-  }
 
-  onelogs.msg('debug', `result tiles.getone: ${util.inspect(result)}`);
-  res.status(status).send(result);
-}));
+    onelogs.msg('debug', `result tiles.getone: ${util.inspect(result)}`);
+    res.status(status).send(result);
+  }),
+);
 
 /**
  * @openapi
@@ -336,33 +346,36 @@ tiles.get('/:id', asyncMiddleware(async (req, res) => {
  *       500:
  *         description: server error
  */
-tiles.delete('/:id', asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'tiles.delete tile');
-  let status;
-  let result;
+tiles.delete(
+  '/:id',
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'tiles.delete tile');
+    let status;
+    let result;
 
-  onelogs.msg('debug', onelogs.fmtRequest(req));
+    onelogs.msg('debug', onelogs.fmtRequest(req));
 
-  const { id } = req.params;
-  onelogs.msg('debug', `id : ${id}`);
+    const { id } = req.params;
+    onelogs.msg('debug', `id : ${id}`);
 
-  try {
-    const delStatus = await s3GW.deleteObject(id);
-    if (delStatus) {
-      status = 200;
-      result = { id };
+    try {
+      const delStatus = await s3GW.deleteObject(id);
+      if (delStatus) {
+        status = 200;
+        result = { id };
+      }
+      else {
+        status = 404;
+        result = `Error : deleting object ${id} failed`;
+      }
     }
-    else {
-      status = 404;
-      result = `Error : deleting object ${id} failed`;
+    catch (e) {
+      status = 500;
+      result = e;
     }
-  }
-  catch (e) {
-    status = 500;
-    result = e;
-  }
 
-  return res.status(status).json(result);
-}));
+    return res.status(status).json(result);
+  }),
+);
 
 export default tiles;

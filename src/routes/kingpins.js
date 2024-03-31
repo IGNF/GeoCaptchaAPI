@@ -69,101 +69,122 @@ const createKingpinSchema = {
  *       404:
  *         description: error in request body
  */
-kingpins.post('/', checkSchema(createKingpinSchema), asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'kingpin.post');
-  let status;
-  let result = {};
+kingpins.post(
+  '/',
+  checkSchema(createKingpinSchema),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'kingpin.post');
+    let status;
+    let result = {};
 
-  onelogs.msg('debug', onelogs.fmtRequest(req));
+    onelogs.msg('debug', onelogs.fmtRequest(req));
 
-  const validate = validationResult(req);
+    const validate = validationResult(req);
 
-  if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
-    status = 403;
-    result.msg = validate.array()[0].msg;
-    res.status(status).send(result);
-    return true;
-  }
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 403;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
 
-  const { name } = req.body;
+    const { name } = req.body;
 
-  try {
-    const coord = await geocoding.search(name);
-    if (coord instanceof Coordinates) {
-      const tileCoord = wmts.getCR(TILE_MATRIX, coord);
-      if (!Array.isArray(tileCoord) || tileCoord.length !== 2) {
-        onelogs.msg('error', 'Geocoding error');
-        onelogs.msg('debug', `name: ${name} / Coordinates: ${tileCoord}`);
-      }
-      else {
-        const tileCol = tileCoord[0];
-        const tileRow = tileCoord[1];
-        const tile1Promise = wmts.tile(LAYER, TILE_MATRIX, tileCol, tileRow);
-        const tile2Promise = wmts.tile(LAYER, TILE_MATRIX, tileCol + 1, tileRow);
-        const tile3Promise = wmts.tile(LAYER, TILE_MATRIX, tileCol, tileRow + 1);
-        const tile4Promise = wmts.tile(LAYER, TILE_MATRIX, tileCol + 1, tileRow + 1);
-        const asyncs = await Promise.allSettled(
-          [
+    try {
+      const coord = await geocoding.search(name);
+      if (coord instanceof Coordinates) {
+        const tileCoord = wmts.getCR(TILE_MATRIX, coord);
+        if (!Array.isArray(tileCoord) || tileCoord.length !== 2) {
+          onelogs.msg('error', 'Geocoding error');
+          onelogs.msg('debug', `name: ${name} / Coordinates: ${tileCoord}`);
+        }
+        else {
+          const tileCol = tileCoord[0];
+          const tileRow = tileCoord[1];
+          const tile1Promise = wmts.tile(LAYER, TILE_MATRIX, tileCol, tileRow);
+          const tile2Promise = wmts.tile(
+            LAYER,
+            TILE_MATRIX,
+            tileCol + 1,
+            tileRow,
+          );
+          const tile3Promise = wmts.tile(
+            LAYER,
+            TILE_MATRIX,
+            tileCol,
+            tileRow + 1,
+          );
+          const tile4Promise = wmts.tile(
+            LAYER,
+            TILE_MATRIX,
+            tileCol + 1,
+            tileRow + 1,
+          );
+          const asyncs = await Promise.allSettled([
             tile1Promise,
             tile2Promise,
             tile3Promise,
             tile4Promise,
-          ],
-        );
-        onelogs.msg('debug', 'WMTS passed');
+          ]);
+          onelogs.msg('debug', 'WMTS passed');
 
-        const baseImage = new Jimp(2 * TILE_PIXEL_SIZE, 2 * TILE_PIXEL_SIZE, 0x00000000);
-        const tiles = [];
-        asyncs.forEach((tileResult) => {
-          if (tileResult.status === 'fulfilled') {
-            tiles.push(tileResult.value);
+          const baseImage = new Jimp(
+            2 * TILE_PIXEL_SIZE,
+            2 * TILE_PIXEL_SIZE,
+            0x00000000,
+          );
+          const tiles = [];
+          asyncs.forEach((tileResult) => {
+            if (tileResult.status === 'fulfilled') {
+              tiles.push(tileResult.value);
+            }
+            else {
+              onelogs.msg('error', tileResult.reason);
+            }
+          });
+
+          if (tiles.length !== 4) {
+            onelogs.msg('error', 'WMTS error');
+            status = 500;
+            result.msg = 'kingpin creation failed';
+            onelogs.msg('debug', result.msg);
           }
           else {
-            onelogs.msg('error', tileResult.reason);
+            const tile1Img = await Jimp.read(tiles[0]);
+            baseImage.composite(tile1Img, 0, 0);
+            const tile2Img = await Jimp.read(tiles[1]);
+            baseImage.composite(tile2Img, TILE_PIXEL_SIZE, 0);
+            const tile3Img = await Jimp.read(tiles[2]);
+            baseImage.composite(tile3Img, 0, TILE_PIXEL_SIZE);
+            const tile4Img = await Jimp.read(tiles[3]);
+            baseImage.composite(tile4Img, TILE_PIXEL_SIZE, TILE_PIXEL_SIZE);
+
+            const x0 = (baseImage.getWidth() - KINGPIN_WIDTH) / 2;
+            const y0 = (baseImage.getHeight() - KINGPIN_HEIGHT) / 2;
+            baseImage.crop(x0, y0, KINGPIN_WIDTH, KINGPIN_HEIGHT);
+
+            result = await baseImage.getBufferAsync(Jimp.MIME_PNG);
+            res.type('image/png');
+            status = 200;
           }
-        });
-
-        if (tiles.length !== 4) {
-          onelogs.msg('error', 'WMTS error');
-          status = 500;
-          result.msg = 'kingpin creation failed';
-          onelogs.msg('debug', result.msg);
-        }
-        else {
-          const tile1Img = await Jimp.read(tiles[0]);
-          baseImage.composite(tile1Img, 0, 0);
-          const tile2Img = await Jimp.read(tiles[1]);
-          baseImage.composite(tile2Img, TILE_PIXEL_SIZE, 0);
-          const tile3Img = await Jimp.read(tiles[2]);
-          baseImage.composite(tile3Img, 0, TILE_PIXEL_SIZE);
-          const tile4Img = await Jimp.read(tiles[3]);
-          baseImage.composite(tile4Img, TILE_PIXEL_SIZE, TILE_PIXEL_SIZE);
-
-          const x0 = (baseImage.getWidth() - KINGPIN_WIDTH) / 2;
-          const y0 = (baseImage.getHeight() - KINGPIN_HEIGHT) / 2;
-          baseImage.crop(x0, y0, KINGPIN_WIDTH, KINGPIN_HEIGHT);
-
-          result = await baseImage.getBufferAsync(Jimp.MIME_PNG);
-          res.type('image/png');
-          status = 200;
         }
       }
+      else {
+        status = 500;
+        result.msg = 'kingpin creation failed';
+        onelogs.msg('debug', result.msg);
+      }
     }
-    else {
+    catch (err) {
+      onelogs.msg('error', err);
       status = 500;
-      result.msg = 'kingpin creation failed';
-      onelogs.msg('debug', result.msg);
+      result.msg = err;
     }
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    status = 500;
-    result.msg = err;
-  }
 
-  onelogs.msg('debug', `result ${util.inspect(result)}`);
-  res.status(status).send(result);
-}));
+    onelogs.msg('debug', `result ${util.inspect(result)}`);
+    res.status(status).send(result);
+  }),
+);
 
 export default kingpins;

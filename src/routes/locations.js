@@ -270,44 +270,48 @@ const locationsPostSchema = {
  *       404:
  *         description: error in parameters
  */
-locations.get('/', checkSchema(locationsGetSchema), asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'locations.get');
-  let status;
-  const result = {};
+locations.get(
+  '/',
+  checkSchema(locationsGetSchema),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'locations.get');
+    let status;
+    const result = {};
 
-  const validate = validationResult(req);
+    const validate = validationResult(req);
 
-  if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
-    status = 403;
-    result.msg = validate.array()[0].msg;
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 403;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { firstObject, nbObjects } = req.query;
+    onelogs.msg('debug', `requesting object # ${firstObject} to ${nbObjects}`);
+
+    try {
+      result.locations = await mdb.findAll('locations', firstObject, nbObjects);
+      status = 200;
+      if (result.locations === null) {
+        result.msg = 'no object';
+      }
+      else {
+        result.nbObjects = result.locations.length;
+      }
+    }
+    catch (err) {
+      status = 500;
+      onelogs.msg('verbose', err);
+      result.msg = 'internal server error';
+    }
+
+    onelogs.msg('debug', `result locations.get: ${util.inspect(result)}`);
     res.status(status).send(result);
     return true;
-  }
-
-  const { firstObject, nbObjects } = req.query;
-  onelogs.msg('debug', `requesting object # ${firstObject} to ${nbObjects}`);
-
-  try {
-    result.locations = await mdb.findAll('locations', firstObject, nbObjects);
-    status = 200;
-    if (result.locations === null) {
-      result.msg = 'no object';
-    }
-    else {
-      result.nbObjects = result.locations.length;
-    }
-  }
-  catch (err) {
-    status = 500;
-    onelogs.msg('verbose', err);
-    result.msg = 'internal server error';
-  }
-
-  onelogs.msg('debug', `result locations.get: ${util.inspect(result)}`);
-  res.status(status).send(result);
-  return true;
-}));
+  }),
+);
 
 /**
  * @openapi
@@ -343,47 +347,51 @@ locations.get('/', checkSchema(locationsGetSchema), asyncMiddleware(async (req, 
  *       404:
  *         description: error in request body
  */
-locations.post('/', checkSchema(locationsPostSchema), asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'locations.post');
-  let status;
-  const result = {};
+locations.post(
+  '/',
+  checkSchema(locationsPostSchema),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'locations.post');
+    let status;
+    const result = {};
 
-  onelogs.msg('debug', onelogs.fmtRequest(req));
+    onelogs.msg('debug', onelogs.fmtRequest(req));
 
-  const validate = validationResult(req);
+    const validate = validationResult(req);
 
-  if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
-    status = 403;
-    result.msg = validate.array()[0].msg;
-    res.status(status).send(result);
-    return true;
-  }
-
-  try {
-    const id = await mdb.putObject('locations', req.body);
-    if (id !== null) {
-      status = 200;
-      result.msg = 'upload success';
-      result.id = id;
-      onelogs.msg('debug', result.msg);
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 403;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
     }
-    else {
+
+    try {
+      const id = await mdb.putObject('locations', req.body);
+      if (id !== null) {
+        status = 200;
+        result.msg = 'upload success';
+        result.id = id;
+        onelogs.msg('debug', result.msg);
+      }
+      else {
+        status = 500;
+        result.msg = 'upload failed';
+        onelogs.msg('debug', result.msg);
+      }
+    }
+    catch (err) {
+      onelogs.msg('debug', err);
       status = 500;
-      result.msg = 'upload failed';
-      onelogs.msg('debug', result.msg);
+      result.msg = err;
     }
-  }
-  catch (err) {
-    onelogs.msg('debug', err);
-    status = 500;
-    result.msg = err;
-  }
 
-  onelogs.msg('debug', `result locations.post: ${util.inspect(result)}`);
-  res.status(status).json(result);
-  return true;
-}));
+    onelogs.msg('debug', `result locations.post: ${util.inspect(result)}`);
+    res.status(status).json(result);
+    return true;
+  }),
+);
 
 /**
  * @openapi
@@ -424,48 +432,52 @@ locations.post('/', checkSchema(locationsPostSchema), asyncMiddleware(async (req
  *         description: error in request body
  *         example: no object
  */
-locations.get('/:id', checkSchema(locationsSchemaName), asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'locations.get name');
-  let status;
-  const result = {};
+locations.get(
+  '/:id',
+  checkSchema(locationsSchemaName),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'locations.get name');
+    let status;
+    const result = {};
 
-  onelogs.msg('debug', onelogs.fmtRequest(req));
+    onelogs.msg('debug', onelogs.fmtRequest(req));
 
-  const validate = validationResult(req);
+    const validate = validationResult(req);
 
-  if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
-    status = 403;
-    result.msg = validate.array()[0].msg;
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 403;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { id } = req.params;
+
+    onelogs.msg('debug', `id : ${id}`);
+
+    try {
+      const loc = await mdb.findObject('locations', id);
+      onelogs.msg('debug', `findObject result: ${util.inspect(loc)}`);
+      if (loc !== null) {
+        result.location = loc;
+        status = 200;
+      }
+      else {
+        result.msg = 'no object';
+        status = 404;
+      }
+    }
+    catch (error) {
+      result.msg = error;
+      status = 500;
+    }
+
+    onelogs.msg('debug', `result locations.get id : ${util.inspect(result)}`);
     res.status(status).send(result);
     return true;
-  }
-
-  const { id } = req.params;
-
-  onelogs.msg('debug', `id : ${id}`);
-
-  try {
-    const loc = await mdb.findObject('locations', id);
-    onelogs.msg('debug', `findObject result: ${util.inspect(loc)}`);
-    if (loc !== null) {
-      result.location = loc;
-      status = 200;
-    }
-    else {
-      result.msg = 'no object';
-      status = 404;
-    }
-  }
-  catch (error) {
-    result.msg = error;
-    status = 500;
-  }
-
-  onelogs.msg('debug', `result locations.get id : ${util.inspect(result)}`);
-  res.status(status).send(result);
-  return true;
-}));
+  }),
+);
 
 /**
  * @openapi
@@ -508,56 +520,62 @@ locations.get('/:id', checkSchema(locationsSchemaName), asyncMiddleware(async (r
  *       500:
  *         description: server error
  */
-locations.delete('/:id', checkSchema(locationsSchemaName), asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'locations.delete name');
-  let status;
-  const result = {};
+locations.delete(
+  '/:id',
+  checkSchema(locationsSchemaName),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'locations.delete name');
+    let status;
+    const result = {};
 
-  onelogs.msg('debug', onelogs.fmtRequest(req));
+    onelogs.msg('debug', onelogs.fmtRequest(req));
 
-  const validate = validationResult(req);
-  if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
-    status = 403;
-    result.msg = validate.array()[0].msg;
+    const validate = validationResult(req);
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 403;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { id } = req.params;
+
+    onelogs.msg('debug', `id : ${id}`);
+    result.id = id;
+
+    try {
+      const delStatus = await mdb.deleteObject('locations', id);
+      if (delStatus) {
+        status = 200;
+        result.msg = 'location deleted';
+      }
+      else {
+        status = 404;
+        result.msg = 'deleting location failed';
+      }
+    }
+    catch (e) {
+      status = 500;
+      result.msg = e;
+    }
+
     res.status(status).send(result);
     return true;
-  }
+  }),
+);
 
-  const { id } = req.params;
+locations.delete(
+  '/',
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'locations.delete all');
+    onelogs.msg('verbose', 'deactivated');
+    const status = 200;
+    const result = { msg: 'not deleting...' };
 
-  onelogs.msg('debug', `id : ${id}`);
-  result.id = id;
+    onelogs.msg('debug', onelogs.fmtRequest(req));
 
-  try {
-    const delStatus = await mdb.deleteObject('locations', id);
-    if (delStatus) {
-      status = 200;
-      result.msg = 'location deleted';
-    }
-    else {
-      status = 404;
-      result.msg = 'deleting location failed';
-    }
-  }
-  catch (e) {
-    status = 500;
-    result.msg = e;
-  }
-
-  res.status(status).send(result);
-  return true;
-}));
-
-locations.delete('/', asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'locations.delete all');
-  onelogs.msg('verbose', 'deactivated');
-  const status = 200;
-  const result = { msg: 'not deleting...' };
-
-  onelogs.msg('debug', onelogs.fmtRequest(req));
-
-  /*
+    /*
   try {
     const delStatus = await mdb.deleteAllObjects('locations');
     if (delStatus >= 0) {
@@ -575,8 +593,9 @@ locations.delete('/', asyncMiddleware(async (req, res) => {
   }
   */
 
-  res.status(status).send(result);
-  return true;
-}));
+    res.status(status).send(result);
+    return true;
+  }),
+);
 
 export default locations;

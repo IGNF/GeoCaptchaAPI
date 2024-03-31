@@ -159,7 +159,10 @@ challenges.get(
       };
 
       try {
-        const token = await tokens.generateToken(payload, process.env.TOKEN_LIFETIME);
+        const token = await tokens.generateToken(
+          payload,
+          process.env.TOKEN_LIFETIME,
+        );
         if (!token) {
           status = 500;
           result = 'no tokenization available';
@@ -178,7 +181,8 @@ challenges.get(
 
     res.status(status).send(result);
     return true;
-  }));
+  }),
+);
 
 /**
  * @openapi
@@ -212,55 +216,58 @@ challenges.get(
  *       500:
  *         description: server error
  */
-challenges.put('/', asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'challenges.put');
-  let status = 500;
-  let result = null;
+challenges.put(
+  '/',
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'challenges.put');
+    let status = 500;
+    let result = null;
 
-  onelogs.msg('debug', onelogs.fmtRequest(req));
+    onelogs.msg('debug', onelogs.fmtRequest(req));
 
-  if (req.query.token === 'undefined') {
-    status = 401;
-    result = 'no token specified';
-    onelogs.msg('error', result);
-    return res.status(status).send(result);
-  }
+    if (req.query.token === 'undefined') {
+      status = 401;
+      result = 'no token specified';
+      onelogs.msg('error', result);
+      return res.status(status).send(result);
+    }
 
-  const { token } = req.query;
+    const { token } = req.query;
 
-  const payload = await tokens.readToken(token);
-  if (!payload) {
-    status = 401;
-    result = 'token error';
-    onelogs.msg('error', result);
-    return res.status(status).send(result);
-  }
+    const payload = await tokens.readToken(token);
+    if (!payload) {
+      status = 401;
+      result = 'token error';
+      onelogs.msg('error', result);
+      return res.status(status).send(result);
+    }
 
-  onelogs.inspect('debug', payload);
-  let test = false;
-  if (payload.captcha === 'puzzle') {
-    test = await puzzleCaptcha.testChallenge(payload, req.body);
-    onelogs.msg('debug', `puzzle challenge test : ${test}`);
-  }
-  else if (payload.captcha === 'kingpin') {
-    test = await kingpinCaptcha.testChallenge(payload, req.body);
-    onelogs.msg('debug', `kingpin challenge test : ${test}`);
-  }
-  else {
-    onelogs.msg('error', 'no captcha defined in payload');
-  }
+    onelogs.inspect('debug', payload);
+    let test = false;
+    if (payload.captcha === 'puzzle') {
+      test = await puzzleCaptcha.testChallenge(payload, req.body);
+      onelogs.msg('debug', `puzzle challenge test : ${test}`);
+    }
+    else if (payload.captcha === 'kingpin') {
+      test = await kingpinCaptcha.testChallenge(payload, req.body);
+      onelogs.msg('debug', `kingpin challenge test : ${test}`);
+    }
+    else {
+      onelogs.msg('error', 'no captcha defined in payload');
+    }
 
-  if (!test) {
-    status = 401;
-    result = 'not human';
-  }
-  else {
-    status = 200;
-    result = 'is human';
-  }
+    if (!test) {
+      status = 401;
+      result = 'not human';
+    }
+    else {
+      status = 200;
+      result = 'is human';
+    }
 
-  return res.status(status).json(result);
-}));
+    return res.status(status).json(result);
+  }),
+);
 
 /**
  * @openapi
@@ -295,59 +302,62 @@ challenges.put('/', asyncMiddleware(async (req, res) => {
  *       500:
  *         description: server error
  */
-challenges.get('/images/:id', asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'challenges.get image');
-  let status;
-  let result = null;
+challenges.get(
+  '/images/:id',
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'challenges.get image');
+    let status;
+    let result = null;
 
-  onelogs.msg('debug', onelogs.fmtRequest(req));
+    onelogs.msg('debug', onelogs.fmtRequest(req));
 
-  if (req.query.token === 'undefined') {
-    status = 401;
-    result = 'no token specified';
-    onelogs.msg('error', result);
-    return res.status(status).send(result);
-  }
-
-  const { token } = req.query;
-
-  const payload = await tokens.readToken(token);
-  if (!payload) {
-    status = 401;
-    result = 'token error';
-    onelogs.msg('error', result);
-    return res.status(status).send(result);
-  }
-
-  const { id } = req.params;
-  onelogs.msg('debug', `captcha: ${payload.captcha}`);
-  onelogs.msg('debug', `image id : ${id}`);
-
-  try {
-    if (payload.captcha === 'puzzle') {
-      result = await puzzleCaptcha.getResource(payload, id);
-    }
-    else if (payload.captcha === 'kingpin') {
-      result = await kingpinCaptcha.getResource(payload, id);
-    }
-
-    if (result) {
-      res.type('image/png');
-      status = 200;
-    }
-    else {
-      result = 'no buffer available from S3 service';
-      status = 500;
+    if (req.query.token === 'undefined') {
+      status = 401;
+      result = 'no token specified';
       onelogs.msg('error', result);
+      return res.status(status).send(result);
     }
-  }
-  catch (error) {
-    result = error;
-    status = 500;
-    onelogs.msg('error', error);
-  }
 
-  return res.status(status).send(result);
-}));
+    const { token } = req.query;
+
+    const payload = await tokens.readToken(token);
+    if (!payload) {
+      status = 401;
+      result = 'token error';
+      onelogs.msg('error', result);
+      return res.status(status).send(result);
+    }
+
+    const { id } = req.params;
+    onelogs.msg('debug', `captcha: ${payload.captcha}`);
+    onelogs.msg('debug', `image id : ${id}`);
+
+    try {
+      if (payload.captcha === 'puzzle') {
+        result = await puzzleCaptcha.getResource(payload, id);
+      }
+      else if (payload.captcha === 'kingpin') {
+        result = await kingpinCaptcha.getResource(payload, id);
+      }
+
+      if (result) {
+        res.type('image/png');
+        status = 200;
+      }
+      else {
+        result = 'no buffer available from S3 service';
+        status = 500;
+        onelogs.msg('error', result);
+      }
+    }
+    catch (error) {
+      result = error;
+      status = 500;
+      onelogs.msg('error', error);
+    }
+
+    return res.status(status).send(result);
+  }),
+);
 
 export default challenges;

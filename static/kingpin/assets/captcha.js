@@ -49,7 +49,7 @@ function callback(dialog) {
       const image = new Image();
       image.src = `${challengeService}/images/base?token=${captchaToken}`;
       image.onload = () => {
-      // clone image
+        // clone image
         const image2 = image.cloneNode();
 
         // remove drag event
@@ -70,8 +70,10 @@ function callback(dialog) {
   let bboxCenter = {};
 
   function getAngle() {
-    return ((Math.atan2(bboxCenter.y - event.clientY, bboxCenter.x - event.clientX) * 180)
-      / Math.PI
+    return (
+      (Math.atan2(bboxCenter.y - event.clientY, bboxCenter.x - event.clientX) *
+        180) /
+      Math.PI
     );
   }
 
@@ -83,8 +85,8 @@ function callback(dialog) {
   function down() {
     const bbox = captcha.getBoundingClientRect();
     bboxCenter = {
-      x: bbox.left + (bbox.width / 2),
-      y: bbox.top + (bbox.height / 2),
+      x: bbox.left + bbox.width / 2,
+      y: bbox.top + bbox.height / 2,
     };
     captcha.addEventListener('pointermove', move);
     startAngle = (getAngle() - angle + 720) % 360;

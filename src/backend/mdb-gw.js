@@ -31,7 +31,10 @@ function getModel(collection) {
 
 const start = async () => {
   onelogs.msg('debug', `Mongo URI connexion : ${uriMongo}`);
-  onelogs.msg('debug', `Mongo Options connexion : ${util.inspect(optionsMongo)}`);
+  onelogs.msg(
+    'debug',
+    `Mongo Options connexion : ${util.inspect(optionsMongo)}`,
+  );
 
   try {
     await mongoose.connect(uriMongo, optionsMongo);
@@ -76,7 +79,10 @@ const start = async () => {
 // List all object paths in bucket
 async function findAll(collection, firstObject, nbObjects) {
   onelogs.msg('verbose', 'mdb-gw.findAll');
-  onelogs.msg('debug', `${collection} : requesting ${nbObjects} objects after ${firstObject} th`);
+  onelogs.msg(
+    'debug',
+    `${collection} : requesting ${nbObjects} objects after ${firstObject} th`,
+  );
   let objs = [];
 
   /*
@@ -97,7 +103,10 @@ async function findAll(collection, firstObject, nbObjects) {
   }
 
   try {
-    objs = await model.find({}, '-_id', { limit: nbObjects, skip: skipObjects });
+    objs = await model.find({}, '-_id', {
+      limit: nbObjects,
+      skip: skipObjects,
+    });
   }
   catch (e) {
     onelogs.msg('error', e);

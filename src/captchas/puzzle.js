@@ -91,18 +91,22 @@ async function testChallenge(payload, body) {
   onelogs.msg('debug', `ctx clicked = ${ctx}`);
   onelogs.inspect('debug', puzzle);
 
-  if (puzzle.p1.position !== payload.challenge.puzzle.p1.tile
-    || puzzle.p2.position !== payload.challenge.puzzle.p2.tile
-    || puzzle.p3.position !== payload.challenge.puzzle.p3.tile
-    || puzzle.p4.position !== payload.challenge.puzzle.p4.tile) {
+  if (
+    puzzle.p1.position !== payload.challenge.puzzle.p1.tile ||
+    puzzle.p2.position !== payload.challenge.puzzle.p2.tile ||
+    puzzle.p3.position !== payload.challenge.puzzle.p3.tile ||
+    puzzle.p4.position !== payload.challenge.puzzle.p4.tile
+  ) {
     onelogs.msg('error', 'puzzle placement error');
     return false;
   }
 
-  if ((puzzle.p1.rotation + payload.challenge.puzzle.p1.rotation) % 4 !== 0
-    || (puzzle.p2.rotation + payload.challenge.puzzle.p2.rotation) % 4 !== 0
-    || (puzzle.p3.rotation + payload.challenge.puzzle.p3.rotation) % 4 !== 0
-    || (puzzle.p4.rotation + payload.challenge.puzzle.p4.rotation) % 4 !== 0) {
+  if (
+    (puzzle.p1.rotation + payload.challenge.puzzle.p1.rotation) % 4 !== 0 ||
+    (puzzle.p2.rotation + payload.challenge.puzzle.p2.rotation) % 4 !== 0 ||
+    (puzzle.p3.rotation + payload.challenge.puzzle.p3.rotation) % 4 !== 0 ||
+    (puzzle.p4.rotation + payload.challenge.puzzle.p4.rotation) % 4 !== 0
+  ) {
     onelogs.msg('error', 'puzzle rotation error');
     return false;
   }
