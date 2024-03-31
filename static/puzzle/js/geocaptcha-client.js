@@ -296,15 +296,15 @@ function loadEvents() {
   // const captcha = document.getElementById('captcha');
 
   const pieces = document.querySelectorAll('.draggable');
-  /* eslint no-param-reassign: ["error", { "props": true, "ignorePropertyModificationsFor": ["p"] }] */
   pieces.forEach((p) => {
+    const elem = p;
     const startPoint = randomPos();
     // Attention, lors du VRAI Captcha, les Hash arriveront dasn
     // l'ordre correpondant à l'orientation initiale de l'imagette !
-    rot(chunks[p.id], (startPoint.r / 90));
-    p.style.transform = `translate(${startPoint.x}px,${startPoint.y}px) rotate(${startPoint.r}deg)`;
-    p.onmousedown = startDrag;
-    p.ontouchstart = startDrag;
+    rot(chunks[elem.id], (startPoint.r / 90));
+    elem.style.transform = `translate(${startPoint.x}px,${startPoint.y}px) rotate(${startPoint.r}deg)`;
+    elem.onmousedown = startDrag;
+    elem.ontouchstart = startDrag;
   });
 
   const buttons = document.querySelectorAll('.mapButton');

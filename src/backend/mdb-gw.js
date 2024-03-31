@@ -15,7 +15,7 @@ const optionsMongo = {
     username: process.env.MDB_DATABASE_USER,
     password: process.env.MDB_DATABASE_PASSWORD,
   },
-  authSource: 'admin', 
+  authSource: 'admin',
 };
 
 function getModel(collection) {

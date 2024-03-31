@@ -1,4 +1,5 @@
 /* eslint strict: ["error", "global"] */
+/* global svc */
 
 'use strict';
 

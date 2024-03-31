@@ -1,67 +1,64 @@
-/* eslint import/no-extraneous-dependencies: ["error", {"devDependencies": true}] */
 import js from '@eslint/js';
-import mochaConfig from 'eslint-plugin-mocha';
 import globals from 'globals';
+import mochaPlugin from 'eslint-plugin-mocha';
+import eslintConfigPrettier from 'eslint-config-prettier';
+import eslintPluginPrettier from 'eslint-plugin-prettier';
 
-// eslintrc -> flat config conversion
-import { FlatCompat } from '@eslint/eslintrc';
-// import path from "path";
-// import { fileURLToPath } from "url";
-
-// mimic CommonJS variables -- not needed if using CommonJS
-// const __filename = fileURLToPath(import.meta.url);
-// const __dirname = path.dirname(__filename);
-
-const compat = new FlatCompat({
-  // baseDirectory: __dirname,                  // optional; default: process.cwd()
-  // resolvePluginsRelativeTo: __dirname,       // optional
-  recommendedConfig: js.configs.recommended, // optional unless you're using "eslint:recommended"
-  // allConfig: js.configs.all, // optional unless you're using "eslint:all"
-});
-
-/** @type {import('eslint').Linter.FlatConfig[]} */
 export default [
   js.configs.recommended,
-  ...compat.extends('airbnb-base'),
-  // mochaConfig,
+  mochaPlugin.configs.flat.recommended,
+  // airbnbConfig.extends,
   {
-    ignores: ['node_modules/**'],
-  },
-  {
-    files: ['src/**/*.js'],
+    files: ['**/*.js'],
     languageOptions: {
-      ecmaVersion: 2021,
+      ecmaVersion: 'latest',
       sourceType: 'module',
     },
-    rules: {
-      semi: 'error',
-      'prefer-const': 'error',
-      'arrow-body-style': ['error', 'always'],
-      'brace-style': ['error', 'stroustrup'],
-      'import/extensions': ['error', 'always'],
-      'import/no-named-as-default': 'off',
-      'import/no-named-as-default-member': 'off',
-      // "no-mocha-arrows": ["error", "always"],
+    linterOptions: {
+      noInlineConfig: true,
+      reportUnusedDisableDirectives: 'error',
     },
-    plugins: {
-      mocha: mochaConfig,
+  },
+  {
+    files: ['dev/images/mongo-init/**/*.js', 'dev/utils/**/*.js'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: {
+        console: 'true',
+      },
     },
   },
   {
     files: ['static/**/*.js'],
     languageOptions: {
-      sourceType: 'commonjs',
+      sourceType: 'script',
       globals: {
         ...globals.browser,
       },
     },
+    linterOptions: {
+      noInlineConfig: false,
+    },
+  },
+  {
+    ignores: ['node_modules/**', 'qa/**'],
+  },
+  {
+    ...eslintConfigPrettier,
+    plugins: {
+      ...eslintConfigPrettier.plugins,
+      prettier: eslintPluginPrettier,
+    },
     rules: {
-      semi: 'error',
-      'prefer-const': 'error',
-      'arrow-body-style': ['error', 'always'],
-      'brace-style': ['error', 'stroustrup'],
-      'import/extensions': ['error', 'always'],
-      // "no-mocha-arrows": ["error", "always"],
+      ...eslintConfigPrettier.rules,
+      'prettier/prettier': [
+        'error',
+        {
+          singleQuote: true,
+        },
+      ],
+      'arrow-body-style': 'off',
+      'prefer-arrow-callback': 'off',
     },
   },
 ];

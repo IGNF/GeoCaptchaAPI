@@ -2,6 +2,7 @@ import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
 import s3GW from '../backend/s3-gw.js';
 import diverse from '../utils/diverse.js';
+import Buffer from 'node:buffer';
 
 async function mkChallenge() {
   onelogs.msg('verbose', 'mkChallenge');

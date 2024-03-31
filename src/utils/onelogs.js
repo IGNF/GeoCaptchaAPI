@@ -1,7 +1,7 @@
-/* eslint no-console: "off" */
 import process from 'process';
 import dotenv from 'dotenv';
 import util from 'util';
+import Console from 'node:console';
 
 dotenv.config();
 
@@ -14,6 +14,8 @@ const LogLevels = {
 };
 
 let currentLogLevel = process.env.LOG_LEVEL;
+let console = new Console({ stdout: process.stdout, stderr: process.stderr });
+
 
 function setLogLevel(logLevel) {
   if (logLevel in LogLevels) {

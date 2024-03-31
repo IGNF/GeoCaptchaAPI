@@ -39,9 +39,9 @@ const nantesBis = {
   hashContext: '93174172ba7a92a8db0f0ac2a147de555b1ecd23370cf216ac6717e5a6cb9e05',
 };
 
-describe('Test Locations CRUD functions', () => {
-  describe('/DELETE all locations', () => {
-    it('it should remove all items in locations collection', (done) => {
+describe('Test Locations CRUD functions', function() {
+  describe('/DELETE all locations', function() {
+    it('it should remove all items in locations collection', function(done) {
       chai.request(app)
         .delete(`${path}/locations`)
         .end((err, res) => {
@@ -51,8 +51,8 @@ describe('Test Locations CRUD functions', () => {
     });
   });
 
-  describe('/POST locations', () => {
-    it('it POST a location ', (done) => {
+  describe('/POST locations', function() {
+    it('it POST a location ', function(done) {
       chai.request(app)
         .post(`${path}/locations`)
         .send(nantes)
@@ -68,8 +68,8 @@ describe('Test Locations CRUD functions', () => {
     });
   });
 
-  describe('/GET locations', () => {
-    it('it should not GET >20 locations', (done) => {
+  describe('/GET locations', function() {
+    it('it should not GET >20 locations', function(done) {
       chai.request(app)
         .get(`${path}/locations?firstObject=12&nbObjects=400`)
         .end((err, res) => {
@@ -81,7 +81,7 @@ describe('Test Locations CRUD functions', () => {
         });
     });
 
-    it('it should GET no locations in 12:10', (done) => {
+    it('it should GET no locations in 12:10', function(done) {
       chai.request(app)
         .get(`${path}/locations?firstObject=12&nbObjects=10`)
         .end((err, res) => {
@@ -95,7 +95,7 @@ describe('Test Locations CRUD functions', () => {
         });
     });
 
-    it('it should GET one locations', (done) => {
+    it('it should GET one locations', function(done) {
       chai.request(app)
         .get(`${path}/locations?firstObject=1&nbObjects=10`)
         .end((err, res) => {
@@ -110,8 +110,8 @@ describe('Test Locations CRUD functions', () => {
     });
   });
 
-  describe('/GET/:id location', () => {
-    it('it should GET a location by the given id', (done) => {
+  describe('/GET/:id location', function() {
+    it('it should GET a location by the given id', function(done) {
       chai.request(app)
         .get(`${path}/locations/${idObject}`)
         .end((err, res) => {
@@ -129,8 +129,8 @@ describe('Test Locations CRUD functions', () => {
     });
   });
 
-  describe('/POST update locations', () => {
-    it('it POST a location updated for name: nantes', (done) => {
+  describe('/POST update locations', function() {
+    it('it POST a location updated for name: nantes', function(done) {
       chai.request(app)
         .post(`${path}/locations`)
         .send(nantesBis)
@@ -144,7 +144,7 @@ describe('Test Locations CRUD functions', () => {
         });
     });
 
-    it('it should have been upgraded to nantesBis', (done) => {
+    it('it should have been upgraded to nantesBis', function(done) {
       chai.request(app)
         .get(`${path}/locations/${idObject}`)
         .end((err, res) => {
@@ -162,8 +162,8 @@ describe('Test Locations CRUD functions', () => {
     });
   });
 
-  describe('/DELETE/:id location', () => {
-    it('it should not DELETE a location given a fake id', (done) => {
+  describe('/DELETE/:id location', function() {
+    it('it should not DELETE a location given a fake id', function(done) {
       const idBidon = `${idObject.substring(12, 24)}${idObject.substring(0, 12)}`;
       chai.request(app)
         .delete(`${path}/locations/${idBidon}`)
@@ -173,7 +173,7 @@ describe('Test Locations CRUD functions', () => {
         });
     });
 
-    it('it should DELETE a location given the id', (done) => {
+    it('it should DELETE a location given the id', function(done) {
       chai.request(app)
         .delete(`${path}/locations/${idObject}`)
         .end((err, res) => {

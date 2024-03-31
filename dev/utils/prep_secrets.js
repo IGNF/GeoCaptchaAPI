@@ -1,5 +1,4 @@
-import util from 'node:util';
-import { randomBytes } from 'node:crypto';
+const randomBytes = require('node:crypto');
 
 console.log('calcul d\'un secret de 64 octets :');
 

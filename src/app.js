@@ -18,6 +18,7 @@ import locations from './routes/locations.js';
 import challenges from './routes/challenges.js';
 import health from './routes/health.js';
 import kingpins from './routes/kingpins.js';
+import asyncMiddleware from './utils/async-wrapper.js';
 
 dotenv.config();
 onelogs.setLogLevel(process.env.LOG_LEVEL);
@@ -30,7 +31,9 @@ const corsOptions = {
 
 let openapiSpecification = null;
 try {
-  const data = await fs.readFile('openapi-specification.json');
+  const data = asyncMiddleware(async () => {
+    await fs.readFile('openapi-specification.json');
+  });
   onelogs.msg('debug', data);
   openapiSpecification = JSON.parse(data);
   onelogs.msg('debug', JSON.stringify(openapiSpecification));
@@ -44,7 +47,9 @@ catch (err) {
 const app = express();
 
 try {
-  await mdb.start();
+  asyncMiddleware(async () => {
+    await mdb.start();
+  });
   onelogs.msg('info', 'db available');
 }
 catch (err) {
@@ -53,7 +58,9 @@ catch (err) {
 }
 
 try {
-  await s3gw.start();
+  asyncMiddleware(async () => {
+    await s3gw.start();
+  });
   onelogs.msg('info', 'tiles service available');
 }
 catch (err) {
