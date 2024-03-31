@@ -105,74 +105,80 @@ const challengesSchema = {
  *       500:
  *         description: server error
  */
-challenges.get('/', checkSchema(challengesSchema), asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'challenges.get');
-  let result = {};
-  let status = 500;
+challenges.get(
+  '/',
+  checkSchema(challengesSchema),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'challenges.get');
+    let result = {};
+    let status = 500;
 
-  const validate = validationResult(req);
+    const validate = validationResult(req);
 
-  if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
-    status = 403;
-    result.msg = validate.array()[0].msg;
-    res.status(status).send(result);
-    return true;
-  }
-
-  const { type } = req.query;
-  onelogs.msg('debug', `requesting challenge type ${type}`);
-
-  let chall = null;
-
-  try {
-    if (type === 'puzzle') {
-      chall = await puzzleCaptcha.mkChallenge();
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 403;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
     }
-    else if (type === 'kingpin') {
-      chall = await kingpinCaptcha.mkChallenge();
+    else {
+      onelogs.msg('error', 'ou suis je ?');
     }
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    status = 500;
-    result = 'no challenge available';
-  }
 
-  if (!chall) {
-    status = 500;
-    result = 'no challenge available';
-    onelogs.msg('error', 'mkChallenge error');
-  }
-  else {
-    const payload = {
-      time: Date(),
-      type: 'challenge',
-      captcha: type,
-      challenge: chall,
-    };
+    const { type } = req.query;
+    onelogs.msg('debug', `requesting challenge type ${type}`);
+
+    let chall = null;
 
     try {
-      const token = await tokens.generateToken(payload, process.env.TOKEN_LIFETIME);
-      if (!token) {
-        status = 500;
-        result = 'no tokenization available';
-        onelogs.msg('error', 'tokens.generateToken error');
+      if (type === 'puzzle') {
+        chall = await puzzleCaptcha.mkChallenge();
       }
-
-      status = 200;
-      result.token = token;
+      else if (type === 'kingpin') {
+        chall = await kingpinCaptcha.mkChallenge();
+      }
     }
     catch (err) {
       onelogs.msg('error', err);
       status = 500;
       result = 'no challenge available';
     }
-  }
 
-  res.status(status).send(result);
-  return true;
-}));
+    if (!chall) {
+      status = 500;
+      result = 'no challenge available';
+      onelogs.msg('error', 'mkChallenge error');
+    }
+    else {
+      const payload = {
+        time: Date(),
+        type: 'challenge',
+        captcha: type,
+        challenge: chall,
+      };
+
+      try {
+        const token = await tokens.generateToken(payload, process.env.TOKEN_LIFETIME);
+        if (!token) {
+          status = 500;
+          result = 'no tokenization available';
+          onelogs.msg('error', 'tokens.generateToken error');
+        }
+
+        status = 200;
+        result.token = token;
+      }
+      catch (err) {
+        onelogs.msg('error', err);
+        status = 500;
+        result = 'no challenge available';
+      }
+    }
+
+    res.status(status).send(result);
+    return true;
+  }));
 
 /**
  * @openapi

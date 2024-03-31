@@ -46,15 +46,17 @@ export default [
   {
     ...eslintConfigPrettier,
     plugins: {
-      ...eslintConfigPrettier.plugins,
+      ...eslintConfigPrettier.plugins, // nécessaire avant intégration plugin Prettier
       prettier: eslintPluginPrettier,
     },
     rules: {
-      ...eslintConfigPrettier.rules,
+      ...eslintConfigPrettier.rules, // suppression des règles de style proposées par ESLint
       'prettier/prettier': [
         'error',
         {
           singleQuote: true,
+          plugins: ['prettier-plugin-brace-style'], // ajoute le formatage stroustrup à Prettier
+          braceStyle: 'stroustrup',
         },
       ],
       'arrow-body-style': 'off',
