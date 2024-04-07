@@ -7,7 +7,6 @@ import eslintPluginPrettier from 'eslint-plugin-prettier';
 export default [
   js.configs.recommended,
   mochaPlugin.configs.flat.recommended,
-  // airbnbConfig.extends,
   {
     files: ['**/*.js'],
     languageOptions: {

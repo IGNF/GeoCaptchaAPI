@@ -1,8 +1,6 @@
-/* eslint strict: ["error", "global"] */
-/* global svc */
-
 'use strict';
 
+const svc = window.location.origin;
 const challengeService = `${svc}/api/v1/challenges`;
 const challengeType = 'kingpin';
 let captchaToken = null;

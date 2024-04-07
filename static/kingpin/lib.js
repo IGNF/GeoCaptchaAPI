@@ -1,12 +1,9 @@
-/* eslint strict: ["error", "global"] */
 /* global callback */
 
 'use strict';
 
-// const svc = 'http://localhost:3000';
-var svc = 'https://geocaptcha-api.mut-dev.ign.fr';
-
 function load(filename, type, cb) {
+  const svc = window.location.origin;
   const url = `${svc}/kingpin/assets/${filename}.${type}`;
 
   if (type === 'css') {
