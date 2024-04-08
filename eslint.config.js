@@ -28,7 +28,7 @@ export default [
     },
   },
   {
-    files: ['static/**/*.js'],
+    files: ['static/**/*.js', 'static/**/*.ejs'],
     languageOptions: {
       sourceType: 'script',
       globals: {

@@ -1,6 +1,6 @@
 'use strict';
 
-const svc = window.location.origin;
+const svc = '<%= API_ENDPOINT %>';
 const challengeService = `${svc}/api/v1/challenges`;
 const challengeType = 'kingpin';
 let captchaToken = null;

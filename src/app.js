@@ -5,10 +5,12 @@ import logger from 'morgan';
 import process from 'process';
 import dotenv from 'dotenv';
 import util from 'util';
-import fs from 'fs/promises';
+import { readFileSync } from 'node:fs';
 import cors from 'cors';
 import swaggerJsdoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
+import { dirname, resolve } from 'path';
+import { fileURLToPath } from 'url';
 
 import mdb from './backend/mdb-gw.js';
 import s3gw from './backend/s3-gw.js';
@@ -31,9 +33,7 @@ const corsOptions = {
 
 let openapiSpecification = null;
 try {
-  const data = asyncMiddleware(async () => {
-    await fs.readFile('openapi-specification.json');
-  });
+  const data = readFileSync('openapi-specification.json');
   onelogs.msg('debug', data);
   openapiSpecification = JSON.parse(data);
   onelogs.msg('debug', JSON.stringify(openapiSpecification));
@@ -89,6 +89,21 @@ app.use(
 );
 
 app.use(express.static('static'));
+
+// set the view engine to ejs
+app.set('view engine', 'ejs');
+// specify the views directory
+const __dirname = dirname(fileURLToPath(import.meta.url));
+// set static contents
+app.set('views', resolve(__dirname, '../static'));
+// declare ejs templates
+app.get('/kingpin/lib.js', function(req, res) {
+  res.render('kingpin/lib', { API_ENDPOINT: process.env.API_ENDPOINT });
+});
+app.get('/kingpin/assets/captcha.js', function(req, res) {
+  res.render('kingpin/assets/captcha', { API_ENDPOINT: process.env.API_ENDPOINT });
+});
+
 
 // catch 404 and forward to error handler
 app.use((req, res, next) => {

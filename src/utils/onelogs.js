@@ -1,7 +1,7 @@
 import process from 'process';
 import dotenv from 'dotenv';
 import util from 'util';
-import Console from 'node:console';
+import { Console } from 'node:console';
 
 dotenv.config();
 
@@ -14,15 +14,15 @@ const LogLevels = {
 };
 
 let currentLogLevel = process.env.LOG_LEVEL;
-let console = new Console({ stdout: process.stdout, stderr: process.stderr });
+const logger = new Console({ stdout: process.stdout, stderr: process.stderr });
 
 function setLogLevel(logLevel) {
   if (logLevel in LogLevels) {
     currentLogLevel = logLevel;
-    console.log(`info: loglevel => ${currentLogLevel}`);
+    logger.log(`info: loglevel => ${currentLogLevel}`);
   }
   else {
-    console.log(`error : log level unavailable => ${logLevel}`);
+    logger.log(`error : log level unavailable => ${logLevel}`);
   }
 }
 
@@ -31,7 +31,7 @@ function msg(logLevel, str) {
     logLevel in LogLevels &&
     LogLevels[logLevel] <= LogLevels[currentLogLevel]
   ) {
-    console.log(new Date(Date.now()).toISOString(), ':', logLevel, ':', str);
+    logger.log(new Date(Date.now()).toISOString(), ':', logLevel, ':', str);
   }
 }
 
@@ -40,7 +40,7 @@ function inspect(logLevel, obj) {
     logLevel in LogLevels &&
     LogLevels[logLevel] <= LogLevels[currentLogLevel]
   ) {
-    console.log(util.inspect(obj, true, 5, true));
+    logger.log(util.inspect(obj, true, 5, true));
   }
 }
 

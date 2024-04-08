@@ -45,6 +45,7 @@ MDB_DATABASE_NAME | MongoDB Challenges Database | challenges | prod
 MDB_DATABASE_USER | MongoDB user name | ladmin_mdb | prod
 MDB_DATABASE_PASSWORD | MongoDB user password | N/A | prod
 LOG_LEVEL | niveau des Logs : error, verbose, debug | debug for dev<br>error for prod | prod
+API_ENDPOINT | Endpoint de l'application | https://geocaptcha-api.mut-dev.ign.fr/
 API_PORT | API TCP port | 3000 | prod
 TOKEN_LIFETIME | lifetime captcha | 1h for debug<br>5mn for prod | prod
 JWT_SECRET_KEY | secret key for encrypt challenge tokens with A256CBC-HS512 algorithm | N/A | prod

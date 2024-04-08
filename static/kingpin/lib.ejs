@@ -3,7 +3,7 @@
 'use strict';
 
 function load(filename, type, cb) {
-  const svc = window.location.origin;
+  const svc = '<%= API_ENDPOINT %>';
   const url = `${svc}/kingpin/assets/${filename}.${type}`;
 
   if (type === 'css') {
