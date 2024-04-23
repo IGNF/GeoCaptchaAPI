@@ -5,7 +5,7 @@ services:
     image: bitnami/minio:latest
     container_name: minio-srv
     ports:
-      - "9000:9000"
+      - "${S3_PORT:?err}:${S3_PORT:?err}"
       - "9001:9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?err}
@@ -19,12 +19,12 @@ services:
     container_name: minio-tiler
     environment:
       MINIO_TILES_ENDPOINT: minio-srv
-      MINIO_TILES_PORT: ${MINIO_TILES_PORT:?err}
+      MINIO_TILES_PORT: ${S3_PORT:?err}
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?err}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?err}
-      MINIO_TILES_BUCKET: ${MINIO_TILES_BUCKET:?err}
-      MINIO_TILES_USER: ${MINIO_TILES_USER:?err}
-      MINIO_TILES_PASSWORD: ${MINIO_TILES_PASSWORD:?err}
+      MINIO_TILES_BUCKET: ${S3_TILES_BUCKET:?err}
+      MINIO_TILES_USER: ${S3_TILES_USER:?err}
+      MINIO_TILES_PASSWORD: ${S3_TILES_PASSWORD:?err}
     networks:
       - app-tiers
     volumes:

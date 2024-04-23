@@ -1,6 +1,6 @@
-const randomBytes = require('node:crypto');
+const { randomBytes } = await import('node:crypto');
 
-console.log("calcul d'un secret de 64 octets :");
-
-const secret = randomBytes(64).toString('hex');
-console.log(secret);
+randomBytes(64, (err, buf) => {
+  if (err) throw err;
+  console.log(`${buf.toString('hex')}`);
+});
