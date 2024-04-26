@@ -6,22 +6,51 @@ import onelogs from '../utils/onelogs.js';
 
 dotenv.config();
 
+let BInit = false;
 let LocationsModel = null;
 // let ChallengesModel = null;
 
-const uriMongo = `mongodb+srv://${process.env.MDB_DATABASE_SERVER}/${process.env.MDB_DATABASE_NAME}`;
-const optionsMongo = {
-  auth: {
-    username: process.env.MDB_DATABASE_USER,
-    password: process.env.MDB_DATABASE_PASSWORD,
-  },
-  authSource: 'admin',
-};
+let uriMongo = null;
+let optionsMongo = null;
 
-function getModel(collection) {
-  onelogs.msg('debug', 'mdb-gw.getModel');
+if (process.env.MDB_CLUSTER_CONNECTION === 'NO') {
+  uriMongo = `mongodb://${process.env.MDB_DATABASE_SERVER}:${process.env.MDB_DATABASE_PORT}/${process.env.MDB_DATABASE_NAME}`;
+  optionsMongo = {
+    auth: {
+      username: process.env.MDB_DATABASE_USER,
+      password: process.env.MDB_DATABASE_PASSWORD,
+    },
+  };
+}
+else {
+  uriMongo = `mongodb+srv://${process.env.MDB_DATABASE_SERVER}/${process.env.MDB_DATABASE_NAME}`;
+  optionsMongo = {
+    auth: {
+      username: process.env.MDB_DATABASE_USER,
+      password: process.env.MDB_DATABASE_PASSWORD,
+    },
+    authSource: 'admin',
+  };
+}
+
+async function getModel(collection) {
+  onelogs.msg('verbose', 'mdb-gw / getModel');
+
+  if (BInit === false) {
+    onelogs.msg('info', 'connecting to db...');
+    BInit = await start();
+    if (BInit === true) {
+      onelogs.msg('info', 'db available');
+    }
+    else {
+      onelogs.msg('error', 'db unavailable');
+    }
+  }
 
   if (collection === 'locations') {
+    if (LocationsModel === null) {
+      onelogs.msg('error', 'init db error / LocationsModel is null');
+    }
     return LocationsModel;
   }
 
@@ -29,11 +58,11 @@ function getModel(collection) {
   return null;
 }
 
-const start = async () => {
-  onelogs.msg('debug', `Mongo URI connexion : ${uriMongo}`);
+async function start() {
+  onelogs.msg('debug', `Mongo URI connection : ${uriMongo}`);
   onelogs.msg(
     'debug',
-    `Mongo Options connexion : ${util.inspect(optionsMongo)}`,
+    `Mongo Options connection : ${util.inspect(optionsMongo)}`,
   );
 
   try {
@@ -43,8 +72,7 @@ const start = async () => {
   catch (error) {
     onelogs.msg('error', 'Could not connect to the database');
     onelogs.msg('error', error);
-
-    process.exit(1);
+    return false;
   }
 
   const locationsSchema = new mongoose.Schema({
@@ -74,7 +102,9 @@ const start = async () => {
 
   ChallengesModel = mongoose.model('challenges', challengesSchema);
   */
-};
+
+  return true;
+}
 
 // List all object paths in bucket
 async function findAll(collection, firstObject, nbObjects) {
@@ -97,7 +127,7 @@ async function findAll(collection, firstObject, nbObjects) {
 
   const skipObjects = firstObject - 1;
 
-  const model = getModel(collection);
+  const model = await getModel(collection);
   if (model === null) {
     return null;
   }
@@ -122,7 +152,7 @@ async function getObject(collection, id) {
 
   let obj = null;
 
-  const model = getModel(collection);
+  const model = await getModel(collection);
   if (model === null) {
     return null;
   }
@@ -145,7 +175,7 @@ async function findObject(collection, name) {
 
   let obj = null;
 
-  const model = getModel(collection);
+  const model = await getModel(collection);
   if (model === null) {
     return null;
   }
@@ -168,7 +198,7 @@ async function putObject(collection, infos) {
   onelogs.msg('verbose', 'mdb-gw / putObject');
   let result = null;
 
-  const Model = getModel(collection);
+  const Model = await getModel(collection);
   if (Model === null) {
     return result;
   }
@@ -203,7 +233,7 @@ async function deleteObject(collection, id) {
   onelogs.msg('debug', `collection: ${collection}, id: ${id}`);
   let result = false;
 
-  const Model = getModel(collection);
+  const Model = await getModel(collection);
   if (Model === null) {
     return null;
   }
@@ -231,7 +261,7 @@ async function deleteAllObjects(collection) {
   onelogs.msg('verbose', 'mdb-gw / deleteAllObjects');
   let result = -1;
 
-  const Model = getModel(collection);
+  const Model = await getModel(collection);
   if (Model === null) {
     return result;
   }
@@ -252,7 +282,7 @@ async function getRandomObjects(collection) {
   onelogs.msg('verbose', 'mdb-gw / getRandomObject');
   let objs = null;
 
-  const model = getModel(collection);
+  const model = await getModel(collection);
   if (model === null) {
     return null;
   }
@@ -269,6 +299,26 @@ async function getRandomObjects(collection) {
   return objs;
 }
 
+async function count(collection) {
+  onelogs.msg('verbose', 'mdb-gw / count');
+  let nb = null;
+
+  const model = await getModel(collection);
+  if (model === null) {
+    return null;
+  }
+
+  try {
+    nb = await model.estimatedDocumentCount();
+  }
+  catch (e) {
+    onelogs.msg('debug', e);
+  }
+
+  onelogs.msg('debug', `${collection} / count: ${nb}`);
+  return nb;
+}
+
 export default {
   start,
   findAll,
@@ -278,4 +328,5 @@ export default {
   deleteObject,
   deleteAllObjects,
   getRandomObjects,
+  count,
 };

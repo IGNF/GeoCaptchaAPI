@@ -46,6 +46,7 @@ catch (err) {
 
 const app = express();
 
+/*
 try {
   asyncMiddleware(async () => {
     await mdb.start();
@@ -67,6 +68,7 @@ catch (err) {
   onelogs.msg('error', err);
   process.exit();
 }
+*/
 
 app.use(logger('dev'));
 app.use(express.json());
@@ -97,13 +99,14 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // set static contents
 app.set('views', resolve(__dirname, '../static'));
 // declare ejs templates
-app.get('/kingpin/lib.js', function(req, res) {
+app.get('/kingpin/lib.js', function (req, res) {
   res.render('kingpin/lib', { API_ENDPOINT: process.env.API_ENDPOINT });
 });
-app.get('/kingpin/assets/captcha.js', function(req, res) {
-  res.render('kingpin/assets/captcha', { API_ENDPOINT: process.env.API_ENDPOINT });
+app.get('/kingpin/assets/captcha.js', function (req, res) {
+  res.render('kingpin/assets/captcha', {
+    API_ENDPOINT: process.env.API_ENDPOINT,
+  });
 });
-
 
 // catch 404 and forward to error handler
 app.use((req, res, next) => {

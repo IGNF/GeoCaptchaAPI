@@ -21,7 +21,8 @@ const s3Config = {
 
 const s3Client = new Minio.Client(s3Config);
 
-const start = async () => {
+/*
+async function start() {
   onelogs.msg(
     'debug',
     `s3://${s3Config.endPoint}:${s3Config.port} (${s3Config.accessKey})`,
@@ -30,14 +31,16 @@ const start = async () => {
   try {
     await s3Client.bucketExists(process.env.S3_TILES_BUCKET);
     onelogs.msg('info', `Bucket ${process.env.S3_TILES_BUCKET} available!`);
+    return true;
   }
   catch (error) {
     onelogs.msg('error', 'Could not connect to tiles service');
     onelogs.msg('error', error);
-
-    process.exit();
   }
-};
+
+  return false;
+}
+*/
 
 // List all object paths in bucket
 async function findAll(firstObject, nbObjects) {
@@ -124,10 +127,26 @@ async function deleteObject(id) {
   return true;
 }
 
+async function isBucket(bucketName) {
+  onelogs.msg('verbose', 's3-gw / isBucket');
+  let b = null;
+
+  try {
+    b = await s3Client.bucketExists(bucketName);
+    onelogs.msg('debug', `bucket ${bucketName} exists : ${b}`);
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+    return null;
+  }
+
+  return b;
+}
+
 export default {
-  start,
   findAll,
   getObject,
   putObject,
   deleteObject,
+  isBucket,
 };
