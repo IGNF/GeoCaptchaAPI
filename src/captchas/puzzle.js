@@ -77,7 +77,7 @@ async function mkChallenge() {
   return chall;
 }
 
-async function testChallenge(payload, body) {
+function testChallenge(payload, body) {
   onelogs.msg('verbose', 'puzzle / testChallenge');
 
   if (!body.puzzle || !body.ctx) {

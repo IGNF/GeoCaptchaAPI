@@ -27,7 +27,7 @@
  *           description: service status
  *       example :
  *         health: OK
- *         db: "connection : OK",
+ *         db: "connection : OK"
  *         objects: "connection : OK"
  */
 import express from 'express';

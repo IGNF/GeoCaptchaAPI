@@ -36,7 +36,7 @@ async function mkChallenge() {
   return chall;
 }
 
-async function testChallenge(payload, infos) {
+function testChallenge(payload, infos) {
   onelogs.msg('verbose', 'kingpin / testChallenge');
   let { angle } = infos;
 

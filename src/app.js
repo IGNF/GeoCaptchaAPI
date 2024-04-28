@@ -12,15 +12,13 @@ import swaggerUi from 'swagger-ui-express';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
-import mdb from './backend/mdb-gw.js';
-import s3gw from './backend/s3-gw.js';
 import onelogs from './utils/onelogs.js';
 import tiles from './routes/tiles.js';
 import locations from './routes/locations.js';
 import challenges from './routes/challenges.js';
 import health from './routes/health.js';
 import kingpins from './routes/kingpins.js';
-import asyncMiddleware from './utils/async-wrapper.js';
+import sessions from './routes/sessions.js';
 
 dotenv.config();
 onelogs.setLogLevel(process.env.LOG_LEVEL);
@@ -46,41 +44,21 @@ catch (err) {
 
 const app = express();
 
-/*
-try {
-  asyncMiddleware(async () => {
-    await mdb.start();
-  });
-  onelogs.msg('info', 'db available');
-}
-catch (err) {
-  onelogs.msg('error', err);
-  process.exit();
-}
-
-try {
-  asyncMiddleware(async () => {
-    await s3gw.start();
-  });
-  onelogs.msg('info', 'tiles service available');
-}
-catch (err) {
-  onelogs.msg('error', err);
-  process.exit();
-}
-*/
-
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(cors(corsOptions));
+if (process.env.REVERSE_PROXY === 'true') {
+  app.set('trust proxy', process.env.REVERSE_PROXY_ADDR);
+}
 
 app.use('/api/v1/tiles', tiles);
 app.use('/api/v1/locations', locations);
 app.use('/api/v1/challenges', challenges);
 app.use('/api/v1/health', health);
 app.use('/api/v1/kingpins', kingpins);
+app.use('/api/v1/sessions', sessions);
 
 const openapiSpecs = swaggerJsdoc(openapiSpecification);
 

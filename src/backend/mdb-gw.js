@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 import util from 'util';
 import process from 'process';
 import dotenv from 'dotenv';
@@ -8,7 +8,7 @@ dotenv.config();
 
 let BInit = false;
 let LocationsModel = null;
-// let ChallengesModel = null;
+let SessionsModel = null;
 
 let uriMongo = null;
 let optionsMongo = null;
@@ -54,6 +54,13 @@ async function getModel(collection) {
     return LocationsModel;
   }
 
+  if (collection === 'sessions') {
+    if (SessionsModel === null) {
+      onelogs.msg('error', 'init db error / SessionsModel is null');
+    }
+    return SessionsModel;
+  }
+
   onelogs.msg('error', `no collection : ${collection}`);
   return null;
 }
@@ -92,21 +99,25 @@ async function start() {
 
   LocationsModel = mongoose.model('locations', locationsSchema);
 
-  /*
-  const challengesSchema = new mongoose.Schema({
-    token: String, // token de durée courte (5mn)
-    ids: [String], // 1..4 => puzzle avec pièces tranformées => 3 contextes dont 1 exact
-    hashes: [String], // hash des objets correspondants après transformations
-    location: String, // => location choisie au hasard
+  const sessionsSchema = new mongoose.Schema({
+    payload: {
+      captcha: { type: String, enum: ['kingpin', 'puzzle'] },
+      challenge: Schema.Types.Mixed,
+    },
+    ip: String,
+    success: { type: Boolean, default: false },
+    attempts: { type: Number, default: 0 },
+    available: { type: Boolean, default: true },
+    begin: { type: Date, default: Date.now },
+    end: { type: Date, default: null },
   });
 
-  ChallengesModel = mongoose.model('challenges', challengesSchema);
-  */
+  SessionsModel = mongoose.model('sessions', sessionsSchema);
 
   return true;
 }
 
-// List all object paths in bucket
+// List first objects
 async function findAll(collection, firstObject, nbObjects) {
   onelogs.msg('verbose', 'mdb-gw.findAll');
   onelogs.msg(
