@@ -54,8 +54,6 @@ import { validationResult, checkSchema, matchedData } from 'express-validator';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import tokens from '../utils/tokens.js';
-import puzzleCaptcha from '../captchas/puzzle.js';
-import kingpinCaptcha from '../captchas/kingpin.js';
 import sessions from '../captchas/sessions.js';
 
 dotenv.config();
@@ -108,7 +106,7 @@ const getImageChallengeSchema = {
     matches: { options: /\d\w-\./ },
     errorMessage: 'error parsing image parameter',
   },
-}
+};
 
 /**
  * @openapi
@@ -155,7 +153,7 @@ challenges.get(
       return true;
     }
 
-    const { type } = matchedData(req);
+    const { type } = matchedData(req, { locations: ['query'] });
     onelogs.msg('debug', `requesting challenge type ${type}`);
 
     let currSession = null;
@@ -178,7 +176,7 @@ challenges.get(
       const payload = {
         time: currSession.begin,
         type: 'challenge',
-        challenge: currSession.payload,
+        captcha: currSession.captcha,
         session: currSession._id,
       };
 
@@ -272,7 +270,7 @@ challenges.put(
     onelogs.inspect('debug', payload);
     let test = false;
     if (infos.captcha in ['puzzle', 'kingpin']) {
-      test = await sessions.update(payload.id, req.ip, infos);
+      test = await sessions.update(payload.session, req.ip, infos);
       onelogs.msg('debug', `puzzle challenge test : ${test}`);
     }
     else {
@@ -354,12 +352,7 @@ challenges.get(
     }
 
     try {
-      if (payload.captcha in ['kingpin,'puzzle']) {
-        result = await puzzleCaptcha.getResource(payload, id);
-      }
-      else if (payload.captcha === 'kingpin') {
-        result = await kingpinCaptcha.getResource(payload, id);
-      }
+      result = await sessions.getResource(payload, id);
 
       if (result) {
         res.type('image/png');

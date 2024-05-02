@@ -5,7 +5,7 @@ import diverse from '../utils/diverse.js';
 import Buffer from 'node:buffer';
 
 async function mkChallenge() {
-  onelogs.msg('verbose', 'mkChallenge');
+  onelogs.msg('verbose', 'puzzle / mkChallenge');
   let chall = null;
 
   try {
@@ -120,7 +120,7 @@ function testChallenge(payload, body) {
 }
 
 async function getResource(payload, id) {
-  onelogs.msg('verbose', 'get Resource');
+  onelogs.msg('verbose', 'puzzle / getResource');
 
   let tile = null;
 

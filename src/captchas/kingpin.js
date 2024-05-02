@@ -8,8 +8,8 @@ const KINGPIN_CHALL_WIDTH = 300;
 const KINGPIN_CHALL_HEIGHT = 200;
 
 async function mkChallenge() {
-  onelogs.msg('verbose', 'mkChallenge');
-  let chall = null;
+  onelogs.msg('verbose', 'kingpin / mkChallenge');
+  let challenge = null;
 
   try {
     const objs = await mdb.getRandomObjects('locations');
@@ -22,7 +22,7 @@ async function mkChallenge() {
     // choix de la rotation
     const angle = Math.round(Math.random() * 360);
 
-    chall = {
+    challenge = {
       extract,
       angle,
     };
@@ -32,8 +32,8 @@ async function mkChallenge() {
     return null;
   }
 
-  onelogs.msg('debug', chall);
-  return chall;
+  onelogs.msg('debug', challenge);
+  return challenge;
 }
 
 function testChallenge(payload, infos) {

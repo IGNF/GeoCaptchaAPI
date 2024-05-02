@@ -62,6 +62,7 @@
 import express from 'express';
 import util from 'util';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
+
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import mdb from '../backend/mdb-gw.js';
@@ -74,7 +75,7 @@ sessions.use((req, res, next) => {
   next();
 });
 
-const sessionsGetSchema = {
+const sessionsListSchema = {
   firstObject: {
     notEmpty: {
       errorMessage: 'no parameter firstObject',
@@ -102,52 +103,14 @@ const sessionsGetSchema = {
   },
 };
 
-// session creation
-const sessionsPostSchema = {
-  captcha: {
-    escape: true,
+const sessionsGetSchema = {
+  id: {
     notEmpty: {
-      errorMessage: 'no token parameter',
+      errorMessage: 'no parameter id',
     },
-    iString: true,
-    isIn: {
-      options: [['kingpin', 'puzzle']],
-      errorMessage: 'Invalid captcha',
-    },
-    errorMessage: 'error parsing token parameter',
-  },
-  ip: {
     escape: true,
-    notEmpty: {
-      errorMessage: 'no ip parameter',
-    },
-    isIP: true,
-    errorMessage: 'error parsing source ip',
-  },
-};
-
-const sessionsPutSchema = {
-  token: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no token parameter',
-    },
-    errorMessage: 'error parsing token parameter',
-  },
-  ip: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no ip parameter',
-    },
-    isIP: true,
-    errorMessage: 'error parsing source ip',
-  },
-  success: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no success parameter',
-    },
-    isBoolean: true,
+    isMongoId: true,
+    errorMessage: 'parameter id error',
   },
 };
 
@@ -197,7 +160,7 @@ const sessionsPutSchema = {
  */
 sessions.get(
   '/',
-  checkSchema(sessionsGetSchema),
+  checkSchema(sessionsListSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'sessions.get');
     let status;
@@ -234,97 +197,6 @@ sessions.get(
 
     onelogs.msg('debug', `result sessions.get: ${util.inspect(result)}`);
     res.status(status).send(result);
-    return true;
-  }),
-);
-
-/**
- * @openapi
- * /sessions:
- *   post:
- *     summary: Populate a new session
- *     description: Populate a session with token challenge an ip source
- *     tags: [Session]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/session'
- *     responses:
- *       200:
- *         description: objects listing
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 msg:
- *                   type: string
- *                   enum: ['upload success']
- *                 id:
- *                   type: string
- *                   description: Id of inserted session
- *       500:
- *         description: server error
- *       403:
- *         description: request body empty
- *       404:
- *         description: error in request body
- */
-sessions.post(
-  '/',
-  checkSchema(sessionsPostSchema),
-  asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'sessions.post');
-    let status;
-    const result = {};
-
-    onelogs.msg('debug', onelogs.fmtRequest(req));
-
-    const validate = validationResult(req);
-
-    if (!validate.isEmpty()) {
-      onelogs.msg('error', validate.array());
-      status = 403;
-      result.msg = validate.array()[0].msg;
-      res.status(status).send(result);
-      return true;
-    }
-
-    const { token, ip } = matchedData(req);
-
-    try {
-      const data = {
-        token,
-        ip,
-        begin: Date.now(),
-        end: null,
-        success: false,
-        attempts: 0,
-        available: true,
-      };
-      const id = await mdb.putObject('sessions', data);
-      if (id !== null) {
-        status = 200;
-        result.msg = 'upload success';
-        result.id = id;
-        onelogs.msg('debug', result.msg);
-      }
-      else {
-        status = 500;
-        result.msg = 'upload failed';
-        onelogs.msg('debug', result.msg);
-      }
-    }
-    catch (err) {
-      onelogs.msg('debug', err);
-      status = 500;
-      result.msg = err;
-    }
-
-    onelogs.msg('debug', `result sessions.post: ${util.inspect(result)}`);
-    res.status(status).json(result);
     return true;
   }),
 );
@@ -370,7 +242,7 @@ sessions.post(
  */
 sessions.get(
   '/:id',
-  checkSchema(sessionsSchemaName),
+  checkSchema(sessionsGetSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'sessions.get name');
     let status;
@@ -388,7 +260,7 @@ sessions.get(
       return true;
     }
 
-    const { id } = matchedData(req);
+    const { id } = matchedData(req, { locations: ['query'] });
 
     onelogs.msg('debug', `id : ${id}`);
 
@@ -410,125 +282,6 @@ sessions.get(
     }
 
     onelogs.msg('debug', `result sessions.get id : ${util.inspect(result)}`);
-    res.status(status).send(result);
-    return true;
-  }),
-);
-
-/**
- * @openapi
- * /sessions/{id}:
- *   delete:
- *     summary: Delete a session
- *     description: Delete a session identified by id.
- *     tags: [Session]
- *     parameters:
- *       - in: path
- *         name: id
- *         description: tile Id
- *         schema:
- *           type: string
- *           required: true
- *     responses:
- *       200:
- *         description: object Id deleted
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 id:
- *                   type: string
- *                   description: Id of deleted object
- *                 msg:
- *                   type: string
- *                   enum: ['session deleted']
- *                   description: Id of deleted object
- *       403:
- *         description: error parsing parameters
- *       404:
- *         description: object not found
- *         example:
- *           {
- *              "msg": "deleting session failed",
- *              "id": "Combs-la-ville"
- *           }
- *       500:
- *         description: server error
- */
-sessions.delete(
-  '/:id',
-  checkSchema(sessionsSchemaName),
-  asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'sessions.delete name');
-    let status;
-    const result = {};
-
-    onelogs.msg('debug', onelogs.fmtRequest(req));
-
-    const validate = validationResult(req);
-    if (!validate.isEmpty()) {
-      onelogs.msg('error', validate.array());
-      status = 403;
-      result.msg = validate.array()[0].msg;
-      res.status(status).send(result);
-      return true;
-    }
-
-    const { id } = req.params;
-
-    onelogs.msg('debug', `id : ${id}`);
-    result.id = id;
-
-    try {
-      const delStatus = await mdb.deleteObject('sessions', id);
-      if (delStatus) {
-        status = 200;
-        result.msg = 'session deleted';
-      }
-      else {
-        status = 404;
-        result.msg = 'deleting session failed';
-      }
-    }
-    catch (e) {
-      status = 500;
-      result.msg = e;
-    }
-
-    res.status(status).send(result);
-    return true;
-  }),
-);
-
-sessions.delete(
-  '/',
-  asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'sessions.delete all');
-    onelogs.msg('verbose', 'deactivated');
-    const status = 200;
-    const result = { msg: 'not deleting...' };
-
-    onelogs.msg('debug', onelogs.fmtRequest(req));
-
-    /*
-  try {
-    const delStatus = await mdb.deleteAllObjects('sessions');
-    if (delStatus >= 0) {
-      status = 200;
-      result = { deleted: delStatus };
-    }
-    else {
-      status = 404;
-      result = 'deleting sessions objects failed';
-    }
-  }
-  catch (e) {
-    status = 500;
-    result = e;
-  }
-  */
-
     res.status(status).send(result);
     return true;
   }),

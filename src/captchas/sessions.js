@@ -1,18 +1,24 @@
+import util from 'util';
+
 import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
 import puzzleCaptcha from './puzzle.js';
 import kingpinCaptcha from './kingpin.js';
 
-async function create(captcha, ip) {
+async function create(type, ip) {
   onelogs.msg('verbose', 'create Session');
 
   let challenge = null;
   try {
-    if (captcha === 'puzzle') {
+    if (type === 'puzzle') {
       challenge = await puzzleCaptcha.mkChallenge();
     }
-    else if (captcha === 'kingpin') {
+    else if (type === 'kingpin') {
       challenge = await kingpinCaptcha.mkChallenge();
+    }
+    else {
+      onelogs.msg('error', `captcha ${type} unknown`);
+      return null;
     }
   }
   catch (err) {
@@ -21,8 +27,8 @@ async function create(captcha, ip) {
   }
 
   const data = {
-    payload: {
-      captcha,
+    captcha: {
+      type,
       challenge,
     },
     ip,
@@ -129,6 +135,25 @@ async function read(id) {
   return data;
 }
 
-async function getResource(id, resourceId)
+async function getResource(payload, id) {
+  onelogs.msg('verbose', 'sessions / getResource');
 
-export default { create, update, read };
+  try {
+    if (payload.captcha in ['kingpin', 'puzzle']) {
+      return await puzzleCaptcha.getResource(payload, id);
+    }
+    else if (payload.captcha === 'kingpin') {
+      return await kingpinCaptcha.getResource(payload, id);
+    }
+    else {
+      onelogs.msg('error', `no captcha in ${util.inspect(payload)}`);
+    }
+  }
+  catch (error) {
+    onelogs.msg('error', error);
+  }
+
+  return null;
+}
+
+export default { create, update, read, getResource };
