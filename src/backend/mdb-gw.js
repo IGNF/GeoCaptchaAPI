@@ -226,7 +226,7 @@ async function createObject(collection, infos) {
   return result;
 }
 
-// put an object
+// put (create or update) an object based on field "name"
 async function putObject(collection, infos) {
   onelogs.msg('verbose', 'mdb-gw / putObject');
   let result = null;
@@ -261,6 +261,7 @@ async function putObject(collection, infos) {
   return result;
 }
 
+// delete object based on field "name"
 async function deleteObject(collection, id) {
   onelogs.msg('verbose', 'mdb-gw / deleteObject');
   onelogs.msg('debug', `collection: ${collection}, id: ${id}`);

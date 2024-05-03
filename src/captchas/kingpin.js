@@ -36,14 +36,14 @@ async function mkChallenge() {
   return challenge;
 }
 
-function testChallenge(payload, infos) {
+function testChallenge(challenge, infos) {
   onelogs.msg('verbose', 'kingpin / testChallenge');
   let { angle } = infos;
 
   onelogs.msg('debug', `angle = ${angle}`);
 
   angle %= 360;
-  const ecart = Math.abs(angle - payload.challenge.angle);
+  const ecart = Math.abs(angle - challenge.angle);
   if (ecart > 2) {
     onelogs.msg('error', 'puzzle placement error');
     return false;
@@ -120,16 +120,16 @@ async function mkImage(type, id, angle) {
   return buffer;
 }
 
-async function getResource(payload, id) {
+async function getResource(challenge, id) {
   onelogs.msg('verbose', 'kingpin / getResource');
 
-  const { extract, angle } = payload.challenge;
+  const { extract, angle } = challenge;
 
   if (id === 'base') {
     return mkImage('base', extract, angle);
   }
 
-  onelogs.msg('error', `bad index : ${id}`);
+  onelogs.msg('error', `unknown resource : ${id}`);
   return null;
 }
 

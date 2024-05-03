@@ -51,6 +51,7 @@ import express from 'express';
 import process from 'process';
 import dotenv from 'dotenv';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
+import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import tokens from '../utils/tokens.js';
@@ -85,6 +86,16 @@ const putChallengesSchema = {
     },
     //isJWT: true,
     errorMessage: 'error parsing token parameter',
+  },
+  angle: {
+    escape: true,
+    optional: true,
+    isInt: {
+      options: {
+        min: 0,
+        max: 360,
+      },
+    },
   },
 };
 
@@ -258,6 +269,7 @@ challenges.put(
 
     const { token } = matchedData(req, { locations: ['query'] });
     const infos = matchedData(req, { locations: ['body'] });
+    onelogs.msg('debug', `body : ${util.inspect(infos)}`);
 
     const payload = await tokens.readToken(token);
     if (!payload) {
@@ -267,9 +279,9 @@ challenges.put(
       return res.status(status).send(result);
     }
 
-    onelogs.inspect('debug', payload);
+    onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
     let test = false;
-    if (infos.captcha in ['puzzle', 'kingpin']) {
+    if (['puzzle', 'kingpin'].includes(payload.captcha.type)) {
       test = await sessions.update(payload.session, req.ip, infos);
       onelogs.msg('debug', `puzzle challenge test : ${test}`);
     }
@@ -352,7 +364,7 @@ challenges.get(
     }
 
     try {
-      result = await sessions.getResource(payload, id);
+      result = await sessions.getResource(payload.captcha, id);
 
       if (result) {
         res.type('image/png');

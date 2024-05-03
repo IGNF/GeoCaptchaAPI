@@ -6,7 +6,7 @@ import puzzleCaptcha from './puzzle.js';
 import kingpinCaptcha from './kingpin.js';
 
 async function create(type, ip) {
-  onelogs.msg('verbose', 'create Session');
+  onelogs.msg('verbose', 'Session / create');
   onelogs.msg('debug', `session creation : ${type} from ${ip}`);
 
   let challenge = null;
@@ -52,12 +52,13 @@ async function create(type, ip) {
     return null;
   }
 
-  onelogs.msg('debug', data);
+  onelogs.msg('debug', doc);
   return doc;
 }
 
 async function update(id, ip, infos) {
-  onelogs.msg('verbose', 'update session');
+  onelogs.msg('verbose', 'session / update');
+  let result = false;
 
   let doc = null;
   try {
@@ -77,17 +78,19 @@ async function update(id, ip, infos) {
   // first attempt ?
   if (doc.attempts === 1) {
     doc.ip = ip;
-    if (doc.payload.captcha === 'kingpin') {
-      doc.success = kingpinCaptcha.testChallenge(doc.payload.challenge, infos);
+    if (doc.captcha.type === 'kingpin') {
+      result = kingpinCaptcha.testChallenge(doc.captcha.challenge, infos);
     }
-    else if (doc.payload.captcha === 'puzzle') {
-      doc.success = puzzleCaptcha.testChallenge(doc.payload.challenge, infos);
+    else if (doc.captcha.type === 'puzzle') {
+      result = puzzleCaptcha.testChallenge(doc.captcha.challenge, infos);
     }
     else {
-      onelogs.msg('error', `captcha ${doc.payload.captcha} unknown`);
+      onelogs.msg('error', `captcha ${doc.captcha.type} unknown`);
       return false;
     }
-    if (doc.success === true) {
+
+    if (result) {
+      doc.success === true;
       doc.end = Date.now();
     }
   }
@@ -104,11 +107,12 @@ async function update(id, ip, infos) {
   }
 
   onelogs.msg('debug', doc);
-  return true;
+  return result;
 }
 
+// return public fields to client
 async function read(id) {
-  onelogs.msg('verbose', 'read session');
+  onelogs.msg('verbose', 'session / read');
 
   let doc = null;
   try {
@@ -124,6 +128,7 @@ async function read(id) {
   }
 
   const data = {
+    type: doc.captcha.type,
     ip: doc.ip,
     success: doc.success,
     attempts: doc.attempts,
@@ -140,11 +145,11 @@ async function getResource(payload, id) {
   onelogs.msg('verbose', 'sessions / getResource');
 
   try {
-    if (payload.captcha in ['kingpin', 'puzzle']) {
-      return await puzzleCaptcha.getResource(payload, id);
+    if (payload.captcha.type === 'kingpin') {
+      return await kingpinCaptcha.getResource(payload.captcha.challenge, id);
     }
-    else if (payload.captcha === 'kingpin') {
-      return await kingpinCaptcha.getResource(payload, id);
+    else if (payload.captcha.type === 'puzzle') {
+      return await puzzleCaptcha.getResource(payload.captcha.challenge, id);
     }
     else {
       onelogs.msg('error', `no captcha in ${util.inspect(payload)}`);

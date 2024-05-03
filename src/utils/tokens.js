@@ -14,7 +14,7 @@ const encryptSecret = Uint8Array.from(process.env.JWT_SECRET_KEY).subarray(
 dotenv.config();
 
 function isPayload(payload) {
-  onelogs.msg('debug', 'tokens / isPayload');
+  onelogs.msg('verbose', 'tokens / isPayload');
 
   // JSON ?
   try {
@@ -33,7 +33,7 @@ function isPayload(payload) {
 
 // Generating JWT
 async function generateToken(payload, delay) {
-  onelogs.msg('debug', 'tokens / generateToken');
+  onelogs.msg('verbose', 'tokens / generateToken');
 
   if (!isPayload(payload)) {
     onelogs.msg(
@@ -66,7 +66,7 @@ async function generateToken(payload, delay) {
 
 // Verification of JWT
 async function readToken(token) {
-  onelogs.msg('debug', 'tokens / readToken');
+  onelogs.msg('verbose', 'tokens / readToken');
   onelogs.msg('debug', token);
 
   try {

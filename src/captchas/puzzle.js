@@ -6,7 +6,7 @@ import Buffer from 'node:buffer';
 
 async function mkChallenge() {
   onelogs.msg('verbose', 'puzzle / mkChallenge');
-  let chall = null;
+  let challenge = null;
 
   try {
     const objs = await mdb.getRandomObjects('locations');
@@ -63,7 +63,7 @@ async function mkChallenge() {
       },
     };
 
-    chall = {
+    challenge = {
       puzzle,
       context,
     };
@@ -73,45 +73,45 @@ async function mkChallenge() {
     return null;
   }
 
-  onelogs.msg('debug', chall);
-  return chall;
+  onelogs.msg('debug', challenge);
+  return challenge;
 }
 
-function testChallenge(payload, body) {
+function testChallenge(challenge, infos) {
   onelogs.msg('verbose', 'puzzle / testChallenge');
 
-  if (!body.puzzle || !body.ctx) {
+  if (!infos.puzzle || !infos.ctx) {
     const result = 'unavailable argument(s) in params';
     onelogs.msg('debug', result);
     return false;
   }
 
-  const { puzzle, ctx } = body;
+  const { puzzle, ctx } = infos;
 
   onelogs.msg('debug', `ctx clicked = ${ctx}`);
   onelogs.inspect('debug', puzzle);
 
   if (
-    puzzle.p1.position !== payload.challenge.puzzle.p1.tile ||
-    puzzle.p2.position !== payload.challenge.puzzle.p2.tile ||
-    puzzle.p3.position !== payload.challenge.puzzle.p3.tile ||
-    puzzle.p4.position !== payload.challenge.puzzle.p4.tile
+    puzzle.p1.position !== challenge.puzzle.p1.tile ||
+    puzzle.p2.position !== challenge.puzzle.p2.tile ||
+    puzzle.p3.position !== challenge.puzzle.p3.tile ||
+    puzzle.p4.position !== challenge.puzzle.p4.tile
   ) {
     onelogs.msg('error', 'puzzle placement error');
     return false;
   }
 
   if (
-    (puzzle.p1.rotation + payload.challenge.puzzle.p1.rotation) % 4 !== 0 ||
-    (puzzle.p2.rotation + payload.challenge.puzzle.p2.rotation) % 4 !== 0 ||
-    (puzzle.p3.rotation + payload.challenge.puzzle.p3.rotation) % 4 !== 0 ||
-    (puzzle.p4.rotation + payload.challenge.puzzle.p4.rotation) % 4 !== 0
+    (puzzle.p1.rotation + challenge.puzzle.p1.rotation) % 4 !== 0 ||
+    (puzzle.p2.rotation + challenge.puzzle.p2.rotation) % 4 !== 0 ||
+    (puzzle.p3.rotation + challenge.puzzle.p3.rotation) % 4 !== 0 ||
+    (puzzle.p4.rotation + challenge.puzzle.p4.rotation) % 4 !== 0
   ) {
     onelogs.msg('error', 'puzzle rotation error');
     return false;
   }
 
-  if (ctx !== payload.challenge.context.ctx) {
+  if (ctx !== challenge.context.ctx) {
     onelogs.msg('error', 'bad localization');
     return false;
   }
@@ -119,35 +119,35 @@ function testChallenge(payload, body) {
   return true;
 }
 
-async function getResource(payload, id) {
+async function getResource(challenge, id) {
   onelogs.msg('verbose', 'puzzle / getResource');
 
   let tile = null;
 
   switch (id) {
     case 'p1':
-      tile = payload.challenge.puzzle.p1.url;
+      tile = challenge.puzzle.p1.url;
       break;
     case 'p2':
-      tile = payload.challenge.puzzle.p2.url;
+      tile = challenge.puzzle.p2.url;
       break;
     case 'p3':
-      tile = payload.challenge.puzzle.p3.url;
+      tile = challenge.puzzle.p3.url;
       break;
     case 'p4':
-      tile = payload.challenge.puzzle.p4.url;
+      tile = challenge.puzzle.p4.url;
       break;
     case 'b1':
-      tile = payload.challenge.context.b1.url;
+      tile = challenge.context.b1.url;
       break;
     case 'b2':
-      tile = payload.challenge.context.b2.url;
+      tile = challenge.context.b2.url;
       break;
     case 'b3':
-      tile = payload.challenge.context.b3.url;
+      tile = challenge.context.b3.url;
       break;
     default:
-      onelogs.msg('error', `bad index : ${id}`);
+      onelogs.msg('error', `unknown index : ${id}`);
   }
 
   onelogs.msg('debug', `url tile: ${tile}`);
