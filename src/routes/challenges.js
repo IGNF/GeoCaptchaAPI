@@ -83,7 +83,7 @@ const putChallengesSchema = {
     notEmpty: {
       errorMessage: 'no challenge token',
     },
-    isJWT: true,
+    //isJWT: true,
     errorMessage: 'error parsing token parameter',
   },
 };

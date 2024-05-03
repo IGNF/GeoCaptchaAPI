@@ -6,10 +6,13 @@ import onelogs from '../utils/onelogs.js';
 
 dotenv.config();
 
+// MongoDB instance available
 let BInit = false;
+// Locations Model
 let LocationsModel = null;
+// Sessions Model
 let SessionsModel = null;
-
+// MongoDB connexion
 let uriMongo = null;
 let optionsMongo = null;
 
@@ -99,18 +102,21 @@ async function start() {
 
   LocationsModel = mongoose.model('locations', locationsSchema);
 
-  const sessionsSchema = new mongoose.Schema({
-    payload: {
-      captcha: { type: String, enum: ['kingpin', 'puzzle'] },
-      challenge: Schema.Types.Mixed,
+  const sessionsSchema = new mongoose.Schema(
+    {
+      captcha: {
+        type: { $type: String, enum: ['kingpin', 'puzzle'] },
+        challenge: Schema.Types.Mixed,
+      },
+      ip: String,
+      success: { $type: Boolean, default: false },
+      attempts: { $type: Number, default: 0 },
+      available: { $type: Boolean, default: true },
+      begin: { $type: Date, default: Date.now },
+      end: { $type: Date, default: null },
     },
-    ip: String,
-    success: { type: Boolean, default: false },
-    attempts: { type: Number, default: 0 },
-    available: { type: Boolean, default: true },
-    begin: { type: Date, default: Date.now },
-    end: { type: Date, default: null },
-  });
+    { typeKey: '$type' },
+  );
 
   SessionsModel = mongoose.model('sessions', sessionsSchema);
 
@@ -125,16 +131,6 @@ async function findAll(collection, firstObject, nbObjects) {
     `${collection} : requesting ${nbObjects} objects after ${firstObject} th`,
   );
   let objs = [];
-
-  /*
-  if (typeof firstObject !== 'number' || firstObject < 1) {
-    throw new Error('firstObject unavailable');
-  }
-
-  if (typeof nbObjects !== 'number' || nbObjects < 1) {
-    throw new Error('nbObjects unavailable');
-  }
-  */
 
   const skipObjects = firstObject - 1;
 
@@ -202,6 +198,32 @@ async function findObject(collection, name) {
 
   onelogs.msg('debug', `findObject: ${util.inspect(obj)}`);
   return obj;
+}
+
+// create an object
+async function createObject(collection, infos) {
+  onelogs.msg('verbose', 'mdb-gw / createObject');
+  let result = null;
+
+  const Model = await getModel(collection);
+  if (Model === null) {
+    return result;
+  }
+
+  let obj = '';
+
+  try {
+    const newobj = new Model(infos);
+    obj = await newobj.save();
+    result = obj;
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+    result = null;
+  }
+
+  onelogs.msg('debug', util.inspect(obj));
+  return result;
 }
 
 // put an object
@@ -335,6 +357,7 @@ export default {
   findAll,
   getObject,
   findObject,
+  createObject,
   putObject,
   deleteObject,
   deleteAllObjects,

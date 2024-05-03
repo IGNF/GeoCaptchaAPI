@@ -7,6 +7,7 @@ import kingpinCaptcha from './kingpin.js';
 
 async function create(type, ip) {
   onelogs.msg('verbose', 'create Session');
+  onelogs.msg('debug', `session creation : ${type} from ${ip}`);
 
   let challenge = null;
   try {
@@ -41,7 +42,7 @@ async function create(type, ip) {
 
   let doc = null;
   try {
-    doc = await mdb.putObject('sessions', data);
+    doc = await mdb.createObject('sessions', data);
     if (doc === null) {
       return null;
     }
