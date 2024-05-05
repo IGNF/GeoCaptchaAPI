@@ -2,20 +2,10 @@
  * @openapi
  * components:
  *   schemas:
- *     Payload:
- *       type: object
- *       properties:
- *         captcha:
- *           type: string
- *           enum: [kingpin, puzzle]
- *         infos:
- *           oneof:
- *             - $ref: '#/components/schemas/Kingpin'
- *             - $ref: '#/components/schemas/Puzzle'
  *     Session:
  *       type: object
  *       required:
- *         - payload
+ *         - captcha
  *         - ip
  *         - success
  *         - attempts
@@ -23,8 +13,8 @@
  *         - begin
  *         - end
  *       properties:
- *         payload:
- *           $ref: '#/components/schemas/Payload'
+ *         captcha:
+ *           $ref: '#/components/schemas/ListOfChallenges'
  *         ip:
  *           type: string
  *           format: ipv4
@@ -51,7 +41,6 @@
  *       example:
  *         payload: |
  *           captcha: kinpin
- *           infos: { extract: nantes-extract.png, angle: 270 }
  *         ip: 123.123.123.123
  *         success: false
  *         attempts: 0
@@ -65,7 +54,8 @@ import { validationResult, checkSchema, matchedData } from 'express-validator';
 
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
-import mdb from '../backend/mdb-gw.js';
+import tokens from '../utils/tokens.js';
+import sessionsControler from '../captchas/sessions.js';
 
 const sessions = express.Router();
 
@@ -75,143 +65,32 @@ sessions.use((req, res, next) => {
   next();
 });
 
-const sessionsListSchema = {
-  firstObject: {
-    notEmpty: {
-      errorMessage: 'no parameter firstObject',
-    },
-    escape: true,
-    isInt: {
-      options: {
-        min: 1,
-      },
-      errorMessage: 'parameter firstObject error',
-    },
-  },
-  nbObjects: {
-    notEmpty: {
-      errorMessage: 'no parameter nbObjects',
-    },
-    escape: true,
-    isInt: {
-      options: {
-        min: 1,
-        max: 20,
-      },
-      errorMessage: 'parameter nbObjects not in 1..20',
-    },
-  },
-};
-
 const sessionsGetSchema = {
-  id: {
-    notEmpty: {
-      errorMessage: 'no parameter id',
-    },
+  token: {
     escape: true,
-    isMongoId: true,
-    errorMessage: 'parameter id error',
+    notEmpty: {
+      errorMessage: 'no challenge token',
+    },
+    isString: true,
+    matches: {
+      options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
+    },
+    isLength: { options: { min: 266, max: 266 } },
+    errorMessage: 'error parsing token parameter',
   },
 };
 
 /**
  * @openapi
  * /sessions:
- *   get:
- *     summary: Retrieve a list of sessions
- *     description: Retrieve a list of sessions (array 1-indexed) from firstObject of nbObjects
- *     tags: [Session]
- *     parameters:
- *       - in: query
- *         name: firstObject
- *         description: index of first object (1 indexed array)
- *         schema:
- *           type: integer
- *           minimum: 0
- *           required: true
- *       - in: query
- *         name: nbObjects
- *         description: number of objects to retrieve
- *         schema:
- *           type: integer
- *           minimum: 1
- *           maximum: 20
- *           required: true
- *     responses:
- *       200:
- *         description: sessions listing
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 sessions:
- *                   type: array
- *                   items:
- *                     $ref: '#/components/schemas/session'
- *                 msg:
- *                   type: string
- *                   description: number of objects in listing
- *                   example: 'nbObjects: 1'
- *       500:
- *         description: server error
- *       404:
- *         description: error in parameters
- */
-sessions.get(
-  '/',
-  checkSchema(sessionsListSchema),
-  asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'sessions.get');
-    let status;
-    const result = {};
-
-    const validate = validationResult(req);
-
-    if (!validate.isEmpty()) {
-      onelogs.msg('error', validate.array());
-      status = 403;
-      result.msg = validate.array()[0].msg;
-      res.status(status).send(result);
-      return true;
-    }
-
-    const { firstObject, nbObjects } = matchedData(req);
-    onelogs.msg('debug', `requesting object # ${firstObject} to ${nbObjects}`);
-
-    try {
-      result.sessions = await mdb.findAll('sessions', firstObject, nbObjects);
-      status = 200;
-      if (result.sessions === null) {
-        result.msg = 'no object';
-      }
-      else {
-        result.nbObjects = result.sessions.length;
-      }
-    }
-    catch (err) {
-      status = 500;
-      onelogs.msg('verbose', err);
-      result.msg = 'internal server error';
-    }
-
-    onelogs.msg('debug', `result sessions.get: ${util.inspect(result)}`);
-    res.status(status).send(result);
-    return true;
-  }),
-);
-
-/**
- * @openapi
- * /sessions/{id}:
  *   get :
  *     summary: Retrieve a session
  *     description: Retrieve a session
  *     tags: [Session]
  *     parameters:
- *       - in: path
- *         name: id
- *         description: session Id
+ *       - in: query
+ *         name: token
+ *         description: challenge token
  *         schema:
  *           type: string
  *           required: true
@@ -227,12 +106,7 @@ sessions.get(
  *                   type: object
  *                   description: object description
  *                   $ref: '#/components/schemas/session'
- *                 msg:
- *                   type: string
- *                   enum: ['session deleted']
- *                   description: Id of deleted object
-
-*       500:
+ *       500:
  *         description: server error
  *       403:
  *         description: request body empty
@@ -241,14 +115,12 @@ sessions.get(
  *         example: no object
  */
 sessions.get(
-  '/:id',
+  '/',
   checkSchema(sessionsGetSchema),
   asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'sessions.get name');
+    onelogs.msg('verbose', 'sessions.get');
     let status;
     const result = {};
-
-    onelogs.msg('debug', onelogs.fmtRequest(req));
 
     const validate = validationResult(req);
 
@@ -260,15 +132,23 @@ sessions.get(
       return true;
     }
 
-    const { id } = matchedData(req, { locations: ['query'] });
+    const { token } = matchedData(req, { locations: ['query'] });
 
-    onelogs.msg('debug', `id : ${id}`);
+    const payload = await tokens.readToken(token);
+    if (!payload) {
+      status = 401;
+      result.msg = 'token error';
+      onelogs.msg('error', result);
+      return res.status(status).send(result);
+    }
+
+    onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
 
     try {
-      const loc = await mdb.findObject('sessions', id);
-      onelogs.msg('debug', `findObject result: ${util.inspect(loc)}`);
-      if (loc !== null) {
-        result.session = loc;
+      const doc = await sessionsControler.read(payload.session);
+      onelogs.msg('debug', `session read: ${util.inspect(doc)}`);
+      if (doc !== null) {
+        result.session = doc;
         status = 200;
       }
       else {
@@ -277,11 +157,11 @@ sessions.get(
       }
     }
     catch (error) {
-      result.msg = error;
+      onelogs.msg('error', error);
+      result.msg = 'service unvailable';
       status = 500;
     }
 
-    onelogs.msg('debug', `result sessions.get id : ${util.inspect(result)}`);
     res.status(status).send(result);
     return true;
   }),

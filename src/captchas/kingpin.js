@@ -2,7 +2,7 @@ import Jimp from 'jimp';
 import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
 import s3GW from '../backend/s3-gw.js';
-import Buffer from 'node:buffer';
+import { Buffer } from 'node:buffer';
 
 const KINGPIN_CHALL_WIDTH = 300;
 const KINGPIN_CHALL_HEIGHT = 200;

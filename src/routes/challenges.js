@@ -84,7 +84,11 @@ const putChallengesSchema = {
     notEmpty: {
       errorMessage: 'no challenge token',
     },
-    //isJWT: true,
+    isString: true,
+    matches: {
+      options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
+    },
+    isLength: { options: { min: 266, max: 266 } },
     errorMessage: 'error parsing token parameter',
   },
   angle: {
@@ -105,7 +109,11 @@ const getImageChallengeSchema = {
     notEmpty: {
       errorMessage: 'no challenge token',
     },
-    isJWT: true,
+    isString: true,
+    matches: {
+      options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
+    },
+    isLength: { options: { min: 266, max: 266 } },
     errorMessage: 'error parsing token parameter',
   },
   id: {
@@ -114,7 +122,7 @@ const getImageChallengeSchema = {
       errorMessage: 'no challenge image',
     },
     isString: true,
-    matches: { options: /\d\w-\./ },
+    //matches: { options: /[\d\w-\.]+/ },
     errorMessage: 'error parsing image parameter',
   },
 };
@@ -187,7 +195,7 @@ challenges.get(
       const payload = {
         time: currSession.begin,
         type: 'challenge',
-        captcha: currSession.captcha,
+        //captcha: currSession.captcha,
         session: currSession._id,
       };
 
@@ -280,14 +288,14 @@ challenges.put(
     }
 
     onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
-    let test = false;
-    if (['puzzle', 'kingpin'].includes(payload.captcha.type)) {
-      test = await sessions.update(payload.session, req.ip, infos);
-      onelogs.msg('debug', `puzzle challenge test : ${test}`);
-    }
-    else {
-      onelogs.msg('error', 'no captcha defined in payload');
-    }
+    //let test = false;
+    //if (['puzzle', 'kingpin'].includes(payload.captcha.type)) {
+    const test = await sessions.update(payload.session, req.ip, infos);
+    onelogs.msg('debug', `puzzle challenge test : ${test}`);
+    //}
+    //else {
+    //  onelogs.msg('error', 'no captcha defined in payload');
+    //}
 
     if (!test) {
       status = 401;
@@ -353,7 +361,8 @@ challenges.get(
       return true;
     }
 
-    const { token, id } = matchedData(req, { locations: ['query'] });
+    const { token } = matchedData(req, { locations: ['query'] });
+    const { id } = matchedData(req, { locations: ['params'] });
 
     const payload = await tokens.readToken(token);
     if (!payload) {
@@ -364,20 +373,20 @@ challenges.get(
     }
 
     try {
-      result = await sessions.getResource(payload.captcha, id);
+      result = await sessions.getResource(payload.session, id);
 
       if (result) {
         res.type('image/png');
         status = 200;
       }
       else {
-        result = 'no buffer available from S3 service';
-        status = 500;
+        result = 'no data available';
+        status = 403;
         onelogs.msg('error', result);
       }
     }
     catch (error) {
-      result = error;
+      result = 'service unavailable';
       status = 500;
       onelogs.msg('error', error);
     }

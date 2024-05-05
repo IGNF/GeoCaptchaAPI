@@ -27,16 +27,24 @@ async function create(type, ip) {
     return null;
   }
 
+  // session fields
   const data = {
+    // challenge of captcha type
     captcha: {
       type,
       challenge,
     },
+    // source ip (socket or x-forward if behind a reverse proxy)
     ip,
+    // client has send a good response on first attempt
     success: false,
+    // number of attempts
     attempts: 0,
+    // waiting for client response
     available: true,
+    // creation date of the challenge
     begin: Date.now(),
+    // end of the challenge (on success or failure)
     end: null,
   };
 
@@ -141,18 +149,31 @@ async function read(id) {
   return data;
 }
 
-async function getResource(payload, id) {
+async function getResource(session, id) {
   onelogs.msg('verbose', 'sessions / getResource');
 
+  let doc = null;
   try {
-    if (payload.captcha.type === 'kingpin') {
-      return await kingpinCaptcha.getResource(payload.captcha.challenge, id);
+    doc = await mdb.getObject('sessions', session);
+    if (doc === null) {
+      onelogs.msg('error', `no session id ${session} available`);
+      return null;
     }
-    else if (payload.captcha.type === 'puzzle') {
-      return await puzzleCaptcha.getResource(payload.captcha.challenge, id);
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    return null;
+  }
+
+  try {
+    if (doc.captcha.type === 'kingpin') {
+      return await kingpinCaptcha.getResource(doc.captcha.challenge, id);
+    }
+    else if (doc.captcha.type === 'puzzle') {
+      return await puzzleCaptcha.getResource(doc.captcha.challenge, id);
     }
     else {
-      onelogs.msg('error', `no captcha in ${util.inspect(payload)}`);
+      onelogs.msg('error', `no captcha in ${util.inspect(doc)}`);
     }
   }
   catch (error) {

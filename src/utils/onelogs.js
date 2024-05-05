@@ -51,10 +51,10 @@ function fmtRequest(req) {
     req.url,
     '\nheaders: ',
     util.inspect(req.headers),
-    '\nparams: ',
-    util.inspect(req.params),
     '\nquery: ',
     util.inspect(req.query),
+    '\nparams: ',
+    util.inspect(req.params),
     '\nbody: ',
     util.inspect(req.body),
   ].join(' ');
