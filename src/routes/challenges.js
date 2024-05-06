@@ -133,7 +133,8 @@ const getImageChallengeSchema = {
  *   get :
  *     summary: Compute a challenge
  *     description: Compute a challenge from [ Kingpin, Puzzle ]
- *     tags: [Challenge]
+ *     tags:
+ *       - 'PUBLIC API'
  *     parameters:
  *       - in: query
  *         name: type
@@ -231,7 +232,8 @@ challenges.get(
  *   put :
  *     summary: Test challenge
  *     description: Try to resolve a challenge.
- *     tags: [Challenge]
+ *     tags:
+ *       - 'PUBLIC API'
  *     parameters:
  *       - in: query
  *         name: token
@@ -316,7 +318,8 @@ challenges.put(
  *   get :
  *     summary: Retrieve a tile for a challenge
  *     description: Retrieve a tile for a challenge
- *     tags: [Challenge]
+ *     tags:
+ *       - 'PUBLIC API'
  *     parameters:
  *       - in: path
  *         name: id

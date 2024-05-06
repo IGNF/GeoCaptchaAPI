@@ -1,6 +1,6 @@
 components:
   securitySchemes:
-    apiKey:
+    appKey:
       type: apiKey
       in: header
       name: X-API-KEY
@@ -8,3 +8,13 @@ components:
       type: apiKey
       in: header
       name: X-APP-ID
+tags:
+  - 'PUBLIC API'
+  - 'CLIENT API'
+  - 'ADMIN API'
+  - challenges
+  - health
+  - sessions
+  - tiles
+  - locations
+  - kinpins

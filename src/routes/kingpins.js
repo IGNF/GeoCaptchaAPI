@@ -41,7 +41,11 @@ const createKingpinSchema = {
  *   post:
  *     summary: Create a Kingpin captcha
  *     description: Create a captcha of type kingpin or modify it (name based id of location used)
- *     tags: [Kingpin]
+ *     tags:
+ *       - 'ADMIN API'
+ *     security:
+ *       - appKey: []
+ *         appId:  []
  *     requestBody:
  *       required: true
  *       content:

@@ -122,21 +122,6 @@ const locationsGetSchema = {
   },
 };
 
-/*
-const locationsSchemaId = {
-  id: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no ID parameter',
-    },
-    isLength: { options: { min: 24, max: 24 } },
-    matches: {
-      options: [/^[a-f0-9]*$/],
-    },
-  },
-};
-*/
-
 const locationsSchemaName = {
   id: {
     escape: true,
@@ -232,7 +217,11 @@ const locationsPostSchema = {
  *   get:
  *     summary: Retrieve a list of locations
  *     description: Retrieve a list of location (array 1-indexed) from firstObject of nbObjects
- *     tags: [Location]
+ *     tags:
+ *       - 'ADMIN API'
+ *     security:
+ *       - appKey: []
+ *         appId:  []
  *     parameters:
  *       - in: query
  *         name: firstObject
@@ -319,7 +308,11 @@ locations.get(
  *   post:
  *     summary: Populate or modify a location
  *     description: Populate a location or modify it (name based id of location used)
- *     tags: [Location]
+ *     tags:
+ *       - 'ADMIN API'
+ *     security:
+ *       - appKey: []
+ *         appId:  []
  *     requestBody:
  *       required: true
  *       content:
@@ -399,7 +392,11 @@ locations.post(
  *   get :
  *     summary: Retrieve a location
  *     description: Retrieve a location
- *     tags: [Location]
+ *     tags:
+ *       - 'ADMIN API'
+ *     security:
+ *       - appKey: []
+ *         appId:  []
  *     parameters:
  *       - in: path
  *         name: id
@@ -485,7 +482,11 @@ locations.get(
  *   delete:
  *     summary: Delete a location
  *     description: Delete a location identified by id.
- *     tags: [Location]
+ *     tags:
+ *       - 'ADMIN API'
+ *     security:
+ *       - appKey: []
+ *         appId:  []
  *     parameters:
  *       - in: path
  *         name: id

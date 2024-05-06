@@ -86,9 +86,10 @@ const sessionsGetSchema = {
  *   get :
  *     summary: Retrieve a session
  *     description: Retrieve a session
- *     tags: [Session]
+ *     tags:
+ *       - 'CLIENT API'
  *     security:
- *       - apiKey: []
+ *       - appKey: []
  *         appId:  []
  *     parameters:
  *       - in: query

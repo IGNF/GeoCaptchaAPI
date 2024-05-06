@@ -59,12 +59,12 @@ if (process.env.REVERSE_PROXY === 'true') {
 app.use(apiKeyMiddleware);
 
 // routes middleware
-app.use('/api/v1/tiles', tiles);
-app.use('/api/v1/locations', locations);
-app.use('/api/v1/challenges', challenges);
-app.use('/api/v1/health', health);
-app.use('/api/v1/kingpins', kingpins);
-app.use('/api/v1/sessions', sessions);
+app.use(`${process.env.API_BASE_URL}/tiles`, tiles);
+app.use(`${process.env.API_BASE_URL}/locations`, locations);
+app.use(`${process.env.API_BASE_URL}/challenges`, challenges);
+app.use(`${process.env.API_BASE_URL}/health`, health);
+app.use(`${process.env.API_BASE_URL}/kingpins`, kingpins);
+app.use(`${process.env.API_BASE_URL}/sessions`, sessions);
 
 const openapiSpecs = swaggerJsdoc(openapiSpecification);
 

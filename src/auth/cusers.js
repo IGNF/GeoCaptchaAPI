@@ -1,13 +1,24 @@
 import express from 'express';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
+import process from 'process';
 
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import mdb from '../backend/mdb-gw.js';
 
-const PUBLIC_ROUTES = ['challenges'];
-const PRIVATE_ROUTES = ['health', 'sessions'];
-const ADMIN_ROUTES = ['tiles', 'locations', 'kingpins'];
+const REGEXP_ROUTE = `/^${process.env.API_BASE_URL}/`;
+
+// public routes
+const PUBLIC_ROUTES = ['/challenges', '/api-doc'];
+const PUBLIC_ROLE = 'public';
+
+// application client routes
+const PRIVATE_ROUTES = ['/health', '/sessions'];
+const PRIVATE_ROLE = 'private';
+
+// admin routes
+const ADMIN_ROUTES = ['/tiles', '/locations', '/kingpins'];
+const ADMIN_ROLE = 'admin';
 
 const cusers = express.Router();
 
@@ -48,56 +59,69 @@ cusers.use(
       return true;
     }
 
-    const { appId, appKey } = matchedData(req, { locations: ['headers'] });
-
     // user role for autorization
     let role = null;
 
-    // authentication phase
-    try {
-      role = await mdb.findUser(appId, appKey);
-      // no client
-      if (!role) {
-        //return res.status(401).json({ message: 'Error. Need a client' });
-        role = 'public';
+    const { appId, appKey } = matchedData(req, { locations: ['headers'] });
+    onelogs.msg('debug', `API Keys : ${appId} / ${appKey}`);
+
+    if (appId === undefined && appKey === undefined) {
+      role = PUBLIC_ROLE;
+    }
+    else {
+      // authentication phase
+      try {
+        role = await mdb.findUser(appId, appKey);
+        // no client
+        if (!role) {
+          onelogs.msg('error', `authentication failed : ${appId} / ${appKey}`);
+          return res.status(401).json({ message: 'access forbidden' });
+        }
+      }
+      catch (error) {
+        onelogs.msg('error', error);
+        result.msg = 'service unvailable';
+        status = 500;
       }
     }
-    catch (error) {
-      onelogs.msg('error', error);
-      result.msg = 'service unvailable';
-      status = 500;
-    }
+
+    const route = req.path;
+    route.replace(REGEXP_ROUTE, '');
+    onelogs.msg('debug', `route: ${route}`);
 
     // autorization phase
-    if (ADMIN_ROUTES.includes(req.baseUrl)) {
-      if (role !== 'admin') {
-        onelogs.msg('error', `admin privilege unautorized for ${appId}`);
-        status = 403;
-        result.msg = 'access forbidden';
-        res.status(status).send(result);
-        return true;
+    if (ADMIN_ROUTES.find((elem) => route.search(elem) >= 0)) {
+      if (role === ADMIN_ROLE) {
+        onelogs.msg('debug', 'admin route available');
+        return next();
       }
 
-      return next();
+      onelogs.msg('error', `admin privilege unautorized for ${appId}`);
+      status = 403;
+      result.msg = 'access forbidden';
+      res.status(status).send(result);
+      return true;
     }
 
-    if (PRIVATE_ROUTES.includes(req.baseUrl)) {
-      if (role !== 'client') {
-        onelogs.msg('error', `admin privilege unautorized for ${appId}`);
-        status = 403;
-        result.msg = 'access forbidden';
-        res.status(status).send(result);
-        return true;
+    if (PRIVATE_ROUTES.find((elem) => route.search(elem) >= 0)) {
+      if (role === ADMIN_ROLE || role === PRIVATE_ROLE) {
+        onelogs.msg('debug', 'private route available');
+        return next();
       }
 
+      onelogs.msg('error', `private privilege unautorized for ${appId}`);
+      status = 403;
+      result.msg = 'access forbidden';
+      res.status(status).send(result);
+      return true;
+    }
+
+    if (PUBLIC_ROUTES.find((elem) => route.search(elem) >= 0)) {
+      onelogs.msg('debug', 'public route available');
       return next();
     }
 
-    if (PUBLIC_ROUTES.includes(req.baseUrl)) {
-      return next();
-    }
-
-    onelogs.msg('error', `unknown base URL ${req.baseUrl}`);
+    onelogs.msg('error', `unknown base URL ${req.path}`);
     status = 403;
     result.msg = 'access forbidden';
     res.status(status).send(result);

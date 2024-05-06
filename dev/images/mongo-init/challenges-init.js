@@ -140,12 +140,12 @@ db.cusers.insertMany([
   {
     appId: 'application1',
     appKey: 'pwdApplication1',
-    role: 'client',
+    role: 'private',
   },
   {
     appId: 'application2',
     appKey: 'pwdApplication2',
-    role: 'client',
+    role: 'private',
   },
 ]);
 

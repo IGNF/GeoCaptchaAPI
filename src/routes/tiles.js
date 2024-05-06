@@ -1,8 +1,5 @@
 /**
  * @openapi
- * tags:
- *   name: Tile
- *   description: Image Endpoint
  * components:
  *   schemas:
  *     Tile:
@@ -77,7 +74,11 @@ tiles.use((req, res, next) => {
  *   get:
  *     summary: Retrieve a list of tiles
  *     description: Retrieve a list of tiles from index (zero based array) firstObject of nbObjects.
- *     tags: [Tile]
+ *     tags:
+ *       - 'ADMIN API'
+ *     security:
+ *       - appKey: []
+ *         appId:  []
  *     parameters:
  *       - in: query
  *         name: firstObject
@@ -157,7 +158,11 @@ tiles.get(
  *   post:
  *     summary: Upload a tile
  *     description: Upload a image file to tile
- *     tags: [Tile]
+ *     tags:
+ *       - 'ADMIN API'
+ *     security:
+ *       - appKey: []
+ *         appId:  []
  *     requestBody:
  *       required: true
  *       content:
@@ -260,7 +265,11 @@ tiles.post(
  *   get:
  *     summary: Retrieve a tile
  *     description: Retrieve a tile identified by id.
- *     tags: [Tile]
+ *     tags:
+ *       - 'ADMIN API'
+ *     security:
+ *       - appKey: []
+ *         appId:  []
  *     parameters:
  *       - in: path
  *         name: id
@@ -320,7 +329,11 @@ tiles.get(
  *   delete:
  *     summary: Delete a tile
  *     description: Delete a tile identified by id.
- *     tags: [Tile]
+ *     tags:
+ *       - 'ADMIN API'
+ *     security:
+ *       - appKey: []
+ *         appId:  []
  *     parameters:
  *       - in: path
  *         name: id

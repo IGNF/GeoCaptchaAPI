@@ -1,8 +1,5 @@
 /**
  * @openapi
- * tags:
- *   name: Status
- *   description: Endpoint API status
  * components:
  *   schemas:
  *     Status:
@@ -52,7 +49,11 @@ health.use((req, res, next) => {
  *   get :
  *     summary: API Endpoint status
  *     description: API Endpoint status
- *     tags: [Status]
+ *     tags:
+ *       - 'CLIENT API'
+ *     security:
+ *       - appKey: []
+ *         appId:  []
  *     responses:
  *       200:
  *         description: Endpoint OK
