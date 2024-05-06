@@ -19,6 +19,7 @@ import challenges from './routes/challenges.js';
 import health from './routes/health.js';
 import kingpins from './routes/kingpins.js';
 import sessions from './routes/sessions.js';
+import apiKeyMiddleware from './auth/cusers.js';
 
 dotenv.config();
 onelogs.setLogLevel(process.env.LOG_LEVEL);
@@ -44,6 +45,7 @@ catch (err) {
 
 const app = express();
 
+// application middlewares
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -53,6 +55,10 @@ if (process.env.REVERSE_PROXY === 'true') {
   app.set('trust proxy', process.env.REVERSE_PROXY_ADDR);
 }
 
+// authentication & authorization middleware
+app.use(apiKeyMiddleware);
+
+// routes middleware
 app.use('/api/v1/tiles', tiles);
 app.use('/api/v1/locations', locations);
 app.use('/api/v1/challenges', challenges);

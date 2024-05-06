@@ -125,6 +125,32 @@ db.locations.insertMany([
 
 console.log('locations inserted');
 
+db.createCollection('cusers');
+// add new collection
+
+db.cusers.deleteMany({});
+// on ne sait jamais
+
+db.cusers.insertMany([
+  {
+    appId: 'admin',
+    appKey: 'admin',
+    role: 'admin',
+  },
+  {
+    appId: 'application1',
+    appKey: 'pwdApplication1',
+    role: 'client',
+  },
+  {
+    appId: 'application2',
+    appKey: 'pwdApplication2',
+    role: 'client',
+  },
+]);
+
+console.log('cusers inserted');
+
 console.log(
   'END #################################################################',
 );

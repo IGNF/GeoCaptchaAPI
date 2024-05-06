@@ -12,6 +12,8 @@ let BInit = false;
 let LocationsModel = null;
 // Sessions Model
 let SessionsModel = null;
+// cUsers Model
+let CUsersModel = null;
 // MongoDB connexion
 let uriMongo = null;
 let optionsMongo = null;
@@ -62,6 +64,13 @@ async function getModel(collection) {
       onelogs.msg('error', 'init db error / SessionsModel is null');
     }
     return SessionsModel;
+  }
+
+  if (collection === 'cusers') {
+    if (CUsersModel === null) {
+      onelogs.msg('error', 'init db error / CUsersModel is null');
+    }
+    return CUsersModel;
   }
 
   onelogs.msg('error', `no collection : ${collection}`);
@@ -119,6 +128,17 @@ async function start() {
   );
 
   SessionsModel = mongoose.model('sessions', sessionsSchema);
+
+  const cusersSchema = new mongoose.Schema(
+    {
+      appId: { $type: String },
+      appKey: { $type: String },
+      role: { $type: String },
+    },
+    { typeKey: '$type' },
+  );
+
+  CUsersModel = mongoose.model('cusers', cusersSchema);
 
   return true;
 }
@@ -353,6 +373,31 @@ async function count(collection) {
   return nb;
 }
 
+async function findUser(appId, appKey) {
+  onelogs.msg('verbose', 'mdb-gw / findUser');
+  let obj = null;
+
+  const model = await getModel('cusers');
+  if (model === null) {
+    return null;
+  }
+
+  try {
+    obj = await model.findOne({ appId, appKey });
+    onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
+  }
+  catch (e) {
+    onelogs.msg('debug', e);
+    obj = null;
+  }
+
+  onelogs.msg('debug', `findObject: ${util.inspect(obj)}`);
+  if (!obj) {
+    return null;
+  }
+  return obj.role;
+}
+
 export default {
   start,
   findAll,
@@ -364,4 +409,5 @@ export default {
   deleteAllObjects,
   getRandomObjects,
   count,
+  findUser,
 };

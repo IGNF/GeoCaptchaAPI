@@ -27,5 +27,5 @@
 
     ]
   },
-  "apis": ["./src/routes/*.js"]
+  "apis": ["./openapi-global.yaml", "./src/routes/*.js"]
 }
