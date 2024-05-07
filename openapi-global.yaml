@@ -1,20 +1,43 @@
 components:
   securitySchemes:
-    appKey:
-      type: apiKey
-      in: header
-      name: X-API-KEY
     appId:
       type: apiKey
       in: header
       name: X-APP-ID
+    appKey:
+      type: apiKey
+      in: header
+      name: X-API-KEY
+  schemas:
+    error404:
+      type: string
+      example: |
+        <!DOCTYPE html>
+        <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <title>Error</title>
+          </head>
+          <body>
+            <pre>Not Found</pre>
+          </body>
+        </html>
 tags:
-  - 'PUBLIC API'
-  - 'CLIENT API'
-  - 'ADMIN API'
-  - challenges
-  - health
-  - sessions
-  - tiles
-  - locations
-  - kinpins
+  - name: 'PUBLIC API'
+    description: Client side API for JS library
+  - name: 'CLIENT API'
+    description: Server side API for client application
+  - name: 'ADMIN API'
+    description: API dedicated to administration tasks
+  - name: challenges
+    description: generate & validate challenges from captcha
+  - name: health
+    description: API and backend status (monitoring) for client applications
+  - name: sessions
+    description: status of challenges generated
+  - name: tiles
+    description: images REST API for captcha
+  - name: locations
+    description: locations available for challenges
+  - name: kinpins
+    description: generate kingpins captchas

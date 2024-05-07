@@ -152,6 +152,12 @@ const getImageChallengeSchema = {
  *                 token:
  *                   type: string
  *                   description: encrypted challenge token (A256CBC-HS512 algorithm)
+ *       404:
+ *         description: not found
+ *         content:
+ *           text/html:
+ *             schema:
+ *               $ref: '#/components/schemas/error404'
  *       500:
  *         description: server error
  */

@@ -1,6 +1,7 @@
 import express from 'express';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
 import process from 'process';
+import util from 'util';
 
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
@@ -23,7 +24,7 @@ const ADMIN_ROLE = 'admin';
 const cusers = express.Router();
 
 const cUsersSchema = {
-  appId: {
+  'X-APP-ID': {
     escape: true,
     notEmpty: {
       errorMessage: 'Authentication error',
@@ -32,7 +33,7 @@ const cUsersSchema = {
     optional: true,
     errorMessage: 'error parsing api key parameter',
   },
-  appKey: {
+  'X-API-KEY': {
     escape: true,
     notEmpty: {
       errorMessage: 'Authentication error',
@@ -62,7 +63,11 @@ cusers.use(
     // user role for autorization
     let role = null;
 
-    const { appId, appKey } = matchedData(req, { locations: ['headers'] });
+    //const { appId, appKey } = matchedData(req, { locations: ['headers'] });
+    const headers = matchedData(req, { locations: ['headers'] });
+    onelogs.msg('debug', `headers: ${util.inspect(headers)}`);
+    const appId = matchedData(req, { locations: ['headers'] })['x-app-id'];
+    const appKey = matchedData(req, { locations: ['headers'] })['x-api-key'];
     onelogs.msg('debug', `API Keys : ${appId} / ${appKey}`);
 
     if (appId === undefined && appKey === undefined) {
