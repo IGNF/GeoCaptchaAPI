@@ -19,6 +19,15 @@ export default [
     },
   },
   {
+    files: ['**/*.cjs'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: {
+        console: 'true',
+      },
+    },
+  },
+  {
     files: ['dev/images/mongo-init/**/*.js', 'dev/utils/**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
