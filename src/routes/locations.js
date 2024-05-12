@@ -81,10 +81,18 @@
  */
 import express from 'express';
 import util from 'util';
-import { validationResult, checkSchema } from 'express-validator';
+import { validationResult, checkSchema, matchedData } from 'express-validator';
+
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import mdb from '../backend/mdb-gw.js';
+import kingpin from '../captchas/kingpin.js';
+import geocoding from '../geopf/geocoding.js';
+import Coordinates from '../geopf/coordinates.js';
+import wmts from '../geopf/wmts.js';
+import s3Gw from '../backend/s3-gw.js';
+
+const TILE_MATRIX = 17;
 
 const locations = express.Router();
 
@@ -131,83 +139,6 @@ const locationsSchemaName = {
     matches: {
       options: [/^[\w\d-]*$/],
     },
-  },
-};
-
-const locationsPostSchema = {
-  name: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no name parameter',
-    },
-    errorMessage: 'error parsing name parameter',
-  },
-  x: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no x coordinate parameter',
-    },
-    isFloat: true,
-    errorMessage: 'error parsing x coordinates',
-  },
-  y: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no y coordinate parameter',
-    },
-    isFloat: true,
-    errorMessage: 'error parsing y coordinates',
-  },
-  ids: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no ids parameter',
-    },
-    isArray: {
-      options: { min: 4, max: 4 },
-    },
-  },
-  'ids.*': {
-    escape: true,
-    isString: true,
-  },
-  hashes: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no hashes parameter',
-    },
-    isArray: {
-      options: { min: 4, max: 4 },
-    },
-    errorMessage: 'error parsing hashes parameter',
-  },
-  'hashes.*': {
-    escape: true,
-    // isHash: { algorithm: 'sha256' },
-    isLength: { options: { min: 64, max: 64 } },
-    matches: {
-      options: [/^[a-f0-9]*$/],
-    },
-    errorMessage: 'non SHA256 elements in hashes',
-  },
-  context: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no context parameter',
-    },
-    errorMessage: 'error parsing context parameter',
-  },
-  hashContext: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no hashContext parameter',
-    },
-    // isHash: { options: { algorithm: 'sha256' }},
-    isLength: { options: { min: 64, max: 64 } },
-    matches: {
-      options: [/^[a-f0-9]*$/],
-    },
-    errorMessage: 'non SHA256 in hashContext',
   },
 };
 
@@ -318,7 +249,12 @@ locations.get(
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/Location'
+ *             type: object
+ *             properties:
+ *               msg:
+ *                 name:
+ *                   type: string
+ *                   description: toponym of the location
  *     responses:
  *       200:
  *         description: objects listing
@@ -329,7 +265,7 @@ locations.get(
  *               properties:
  *                 msg:
  *                   type: string
- *                   enum: ['upload success']
+ *                   enum: ['creation or update succeeded']
  *                 id:
  *                   type: string
  *                   description: Id of inserted location
@@ -342,7 +278,7 @@ locations.get(
  */
 locations.post(
   '/',
-  checkSchema(locationsPostSchema),
+  checkSchema(locationsSchemaName),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'locations.post');
     let status;
@@ -360,24 +296,91 @@ locations.post(
       return true;
     }
 
+    const name = matchedData(req, ['body']);
+    result.name = name;
+
+    // geocoding
+    let tileCoord = null;
     try {
-      const id = await mdb.putObject('locations', req.body);
-      if (id !== null) {
-        status = 200;
-        result.msg = 'upload success';
-        result.id = id;
-        onelogs.msg('debug', result.msg);
-      }
-      else {
-        status = 500;
-        result.msg = 'upload failed';
-        onelogs.msg('debug', result.msg);
+      const coord = await geocoding.search(name);
+      if (coord instanceof Coordinates) {
+        tileCoord = wmts.getCR(TILE_MATRIX, coord);
+        if (!Array.isArray(tileCoord) || tileCoord.length !== 2) {
+          onelogs.msg('error', 'Geocoding error');
+          onelogs.msg('debug', `name: ${name} / Coordinates: ${tileCoord}`);
+          tileCoord = null;
+        }
       }
     }
     catch (err) {
-      onelogs.msg('debug', err);
+      onelogs.msg('error', `name: ${name} / Coordinates: ${tileCoord}`);
+      onelogs.msg('error', `Geocoding error: ${err}`);
+      return null;
+    }
+
+    if (tileCoord === null) {
+      result.msg = 'geocoding error';
+      res.status(status).json(result);
+      return true;
+    }
+    else {
+      result.coordinates = { x: tileCoord[0], y: tileCoord[1] };
+    }
+
+    let baseImage = null;
+    try {
+      baseImage = await kingpin.mkBaseImage(name);
+      if (baseImage == null) {
+        status = 500;
+        result.msg = 'WMTS request failed';
+        onelogs.msg('debug', result.msg);
+        res.status(status).json(result);
+        return true;
+      }
+    }
+    catch (err) {
+      onelogs.msg('error', err);
       status = 500;
-      result.msg = err;
+      result.msg = 'WMTS request failed';
+      res.status(status).json(result);
+      return true;
+    }
+
+    const id = `${name}-base.png`;
+    try {
+      const obj = await s3Gw.putObject(id, baseImage);
+      if (obj === null) {
+        status = 500;
+        result.msg = 'Objects service unavailable';
+        res.status(status).json(result);
+        return true;
+      }
+    }
+    catch (err) {
+      onelogs.msg('error', err);
+      status = 500;
+      result.msg = 'Objects service unavailable';
+      res.status(status).json(result);
+      return true;
+    }
+
+    result.kingpin = { extract: id };
+
+    try {
+      const doc = await mdb.putObject('locations', result);
+      if (doc === null) {
+        status = 500;
+        result.msg = 'db service unavailable';
+        res.status(status).json(result);
+        return true;
+      }
+    }
+    catch (err) {
+      onelogs.msg('error', err);
+      status = 500;
+      result.msg = 'db service unavailable';
+      res.status(status).json(result);
+      return true;
     }
 
     onelogs.msg('debug', `result locations.post: ${util.inspect(result)}`);
