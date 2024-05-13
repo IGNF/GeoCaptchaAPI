@@ -13,7 +13,9 @@
     "api-dev": "nodemon src/bin/www.js",
     "cy:open": "cypress open",
     "cy:run": "cypress run",
-    "cy:run:headed": "cypress run --headed"
+    "cy:run:headed": "cypress run --headed",
+    "ui-build": "node src/ui/build.js",
+    "ui-dev": "node src/ui/build.js --watch"
   },
   "author": "mars@ign.fr",
   "license": "CeCILL",
@@ -46,6 +48,8 @@
     "c8": "^9.1.0",
     "chai": "^5.1.0",
     "chai-http": "^4.4.0",
+    "esbuild": "^0.20.2",
+    "esbuild-envfile-plugin": "^1.0.5",
     "eslint": "^9.1.1",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-mocha": "^10.4.3",
