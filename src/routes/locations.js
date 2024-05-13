@@ -281,7 +281,7 @@ locations.post(
   checkSchema(locationsSchemaName),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'locations.post');
-    let status;
+    let status = 500;
     const result = {};
 
     onelogs.msg('debug', onelogs.fmtRequest(req));
@@ -296,24 +296,24 @@ locations.post(
       return true;
     }
 
-    const name = matchedData(req, ['body']);
-    result.name = name;
+    const { id } = matchedData(req, ['body']);
+    result.name = id;
 
     // geocoding
     let tileCoord = null;
     try {
-      const coord = await geocoding.search(name);
+      const coord = await geocoding.search(id);
       if (coord instanceof Coordinates) {
         tileCoord = wmts.getCR(TILE_MATRIX, coord);
         if (!Array.isArray(tileCoord) || tileCoord.length !== 2) {
           onelogs.msg('error', 'Geocoding error');
-          onelogs.msg('debug', `name: ${name} / Coordinates: ${tileCoord}`);
+          onelogs.msg('debug', `name: ${id} / Coordinates: ${tileCoord}`);
           tileCoord = null;
         }
       }
     }
     catch (err) {
-      onelogs.msg('error', `name: ${name} / Coordinates: ${tileCoord}`);
+      onelogs.msg('error', `name: ${id} / Coordinates: ${tileCoord}`);
       onelogs.msg('error', `Geocoding error: ${err}`);
       return null;
     }
@@ -327,28 +327,38 @@ locations.post(
       result.coordinates = { x: tileCoord[0], y: tileCoord[1] };
     }
 
-    let baseImage = null;
-    try {
-      baseImage = await kingpin.mkBaseImage(name);
-      if (baseImage == null) {
+    // kingpin captcha
+    {
+      let baseImage = null;
+      try {
+        baseImage = await kingpin.mkBaseImage(tileCoord);
+      }
+      catch (err) {
+        onelogs.msg('error', err);
+        baseImage = null;
+      }
+
+      const imageId = `${id}-base.png`;
+
+      if (baseImage === null) {
         status = 500;
         result.msg = 'WMTS request failed';
-        onelogs.msg('debug', result.msg);
         res.status(status).json(result);
         return true;
       }
-    }
-    catch (err) {
-      onelogs.msg('error', err);
-      status = 500;
-      result.msg = 'WMTS request failed';
-      res.status(status).json(result);
-      return true;
-    }
+      else {
+        result.kingpin = { extract: imageId };
+      }
 
-    const id = `${name}-base.png`;
-    try {
-      const obj = await s3Gw.putObject(id, baseImage);
+      // store kingpin objects
+      let obj = null;
+      try {
+        obj = await s3Gw.putObject(imageId, baseImage);
+      }
+      catch (err) {
+        onelogs.msg('error', err);
+      }
+
       if (obj === null) {
         status = 500;
         result.msg = 'Objects service unavailable';
@@ -356,16 +366,13 @@ locations.post(
         return true;
       }
     }
-    catch (err) {
-      onelogs.msg('error', err);
-      status = 500;
-      result.msg = 'Objects service unavailable';
-      res.status(status).json(result);
-      return true;
+
+    // puzzle captcha
+    {
+      // TODO
     }
 
-    result.kingpin = { extract: id };
-
+    // store location
     try {
       const doc = await mdb.putObject('locations', result);
       if (doc === null) {
@@ -384,6 +391,8 @@ locations.post(
     }
 
     onelogs.msg('debug', `result locations.post: ${util.inspect(result)}`);
+    status = 200;
+    result.msg = 'location added or updated';
     res.status(status).json(result);
     return true;
   }),

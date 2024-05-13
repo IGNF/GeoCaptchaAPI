@@ -10,6 +10,10 @@ console.log(
 const db = db.getSiblingDB(process.env.MDB_DATABASE_NAME);
 // create and move to your new database
 
+console.log(
+  'Create User #################################################################',
+);
+
 db.createUser({
   user: process.env.MDB_DATABASE_USER,
   pwd: process.env.MDB_DATABASE_PASSWORD,
@@ -22,6 +26,8 @@ db.createUser({
 });
 
 console.log('user created');
+
+/*
 
 db.createCollection('locations');
 // add new collection
@@ -124,6 +130,12 @@ db.locations.insertMany([
 // les localisations sont prêtes
 
 console.log('locations inserted');
+
+*/
+
+console.log(
+  'Create API Users #################################################################',
+);
 
 db.createCollection('cusers');
 // add new collection

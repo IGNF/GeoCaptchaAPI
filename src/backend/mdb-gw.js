@@ -253,10 +253,10 @@ async function putObject(collection, infos) {
 
   const Model = await getModel(collection);
   if (Model === null) {
-    return result;
+    return null;
   }
 
-  let obj = '';
+  let obj = null;
 
   try {
     const currentObj = await findObject(collection, infos.name);
@@ -267,9 +267,12 @@ async function putObject(collection, infos) {
     }
     else {
       onelogs.msg('debug', 'updating object');
-      await currentObj.updateOne(infos);
-      obj = currentObj;
+      for (const [key, value] of Object.entries(currentObj)) {
+        currentObj[key] = value;
+      }
+      obj = currentObj.save();
     }
+
     result = obj.id;
   }
   catch (e) {

@@ -1,8 +1,6 @@
 import Jimp from 'jimp';
 import { Buffer } from 'node:buffer';
 
-import geocoding from '../geopf/geocoding.js';
-import Coordinates from '../geopf/coordinates.js';
 import wmts from '../geopf/wmts.js';
 import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
@@ -143,27 +141,12 @@ async function getResource(challenge, id) {
   return null;
 }
 
-async function mkBaseImage(name) {
+async function mkBaseImage(tileCoord) {
   onelogs.msg('verbose', 'kingpin / mkBaseImage');
 
-  let tileCoord = null;
-  try {
-    const coord = await geocoding.search(name);
-    if (coord instanceof Coordinates) {
-      tileCoord = wmts.getCR(TILE_MATRIX, coord);
-      if (!Array.isArray(tileCoord) || tileCoord.length !== 2) {
-        onelogs.msg('error', 'Geocoding error');
-        onelogs.msg('debug', `name: ${name} / Coordinates: ${tileCoord}`);
-        return null;
-      }
-    }
-    else {
-      return null;
-    }
-  }
-  catch (err) {
-    onelogs.msg('error', `name: ${name} / Coordinates: ${tileCoord}`);
-    onelogs.msg('error', `Geocoding error: ${err}`);
+  if (!Array.isArray(tileCoord) || tileCoord.length !== 2) {
+    onelogs.msg('error', 'captcha generation error');
+    onelogs.msg('error', `type kingpin / Coordinates: ${tileCoord}`);
     return null;
   }
 
@@ -199,12 +182,12 @@ async function mkBaseImage(name) {
 
     if (tiles.length !== 4) {
       onelogs.msg('error', 'WMTS error : tile missing...');
-      onelogs.msg('error', `name: ${name} / Coordinates: ${tileCoord}`);
+      onelogs.msg('error', `type kingpin / Coordinates: ${tileCoord}`);
       return null;
     }
   }
   catch (err) {
-    onelogs.msg('error', `name: ${name} / Coordinates: ${tileCoord}`);
+    onelogs.msg('error', `type kingpin / Coordinates: ${tileCoord}`);
     onelogs.msg('error', `WMTS error: ${err}`);
     return null;
   }
@@ -232,7 +215,7 @@ async function mkBaseImage(name) {
     return await baseImage.getBufferAsync(Jimp.MIME_PNG);
   }
   catch (err) {
-    onelogs.msg('error', `name: ${name} / Coordinates: ${tileCoord}`);
+    onelogs.msg('error', `type kingpin / Coordinates: ${tileCoord}`);
     onelogs.msg('error', `Composition image error: ${err}`);
     return null;
   }

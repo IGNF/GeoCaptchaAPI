@@ -182,6 +182,13 @@ challenges.get(
     const { type } = matchedData(req, { locations: ['query'] });
     onelogs.msg('debug', `requesting challenge type ${type}`);
 
+    if (type !== 'kingpin') {
+      onelogs.msg('error', 'Puzzle capcha not available');
+      status = 500;
+      result.msg = 'Puzzle capcha not available';
+      return true;
+    }
+
     let currSession = null;
 
     try {
