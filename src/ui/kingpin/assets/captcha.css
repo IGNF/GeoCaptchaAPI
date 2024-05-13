@@ -44,7 +44,7 @@
 	position: absolute;
 	width: 150px;
 	height: 150px;
-	top: 28px;
+	top: 25px;
 	left: 0;
 	right: 0;
 	margin: auto;
@@ -65,7 +65,7 @@
 	object-position: 50% 0;
 }
 .geocaptcha .cropped img {
-	object-position: 50% -222px;
+	object-position: 50% -225px;
 }
 .geocaptcha .grab {
 	cursor: grab;
