@@ -1,34 +1,68 @@
-'use strict';
+import { API_ENDPOINT } from 'env';
 
-const svc = '<%= API_ENDPOINT %>';
-const challengeService = `${svc}/api/v1/challenges`;
+let geocaptchaButton = document.querySelector('[data-geocaptcha]');
+if (!geocaptchaButton) {
+  throw new Error('Attribut data-geocaptcha manquant');
+}
+
+// load CSS
+let link = document.createElement('link');
+link.rel = 'stylesheet';
+link.href = `${API_ENDPOINT}/kingpin/assets/captcha.css`;
+document.head.appendChild(link);
+
+const challengeService = `${API_ENDPOINT}/api/v1/challenges`;
 const challengeType = 'kingpin';
 let captchaToken = null;
 
-// eslint-disable-next-line no-unused-vars
-function callback(dialog) {
-  // add specific class
+// what form ?
+let form = geocaptchaButton.form;
+
+// add event to related form
+form.addEventListener('submit', (evt) => {
+  evt.preventDefault();
+
+  // launch geocaptcha
+  let dialog = document.createElement('dialog');
   dialog.classList.add('geocaptcha');
+  document.body.append(dialog);
+
+  // add events
+  // remove dialog when closed (esc key, validate captcha)
+  dialog.addEventListener('close', () => {
+    document.body.removeChild(dialog);
+  });
+
+  // add brand
+  let brand = document.createElement('p');
+  brand.classList.add('brand');
+  brand.innerText = 'GéoCaptcha ⋅ IGN';
+  dialog.appendChild(brand);
+
+  // add card
+  let card = document.createElement('div');
+  card.classList.add('card');
+  dialog.appendChild(card);
 
   // add a title
-  const title = document.createElement('p');
+  let title = document.createElement('p');
   title.classList.add('title');
   title.innerText = 'Pivotez pour reconstituer la carte';
-  dialog.appendChild(title);
+  card.appendChild(title);
 
   // add captcha box
-  const captcha = document.createElement('div');
+  let captcha = document.createElement('div');
   captcha.classList.add('captcha--kingpin');
-  dialog.appendChild(captcha);
+  card.appendChild(captcha);
 
   // add layers
-  const layer1 = document.createElement('div');
+  let layer1 = document.createElement('div');
   layer1.classList.add('layer', 'layer--base');
   captcha.appendChild(layer1);
 
-  const layer2 = document.createElement('div');
+  let layer2 = document.createElement('div');
   layer2.classList.add('layer', 'layer--stacked');
-  const cropped = document.createElement('div');
+  let cropped = document.createElement('div');
   cropped.classList.add('cropped');
   layer2.appendChild(cropped);
   captcha.appendChild(layer2);
@@ -120,35 +154,38 @@ function callback(dialog) {
   const buttonContainer = document.createElement('div');
   buttonContainer.classList.add('button-container');
   buttonContainer.appendChild(button);
-  dialog.appendChild(buttonContainer);
-
-  function validateCaptcha() {
-    const parent = dialog.parentElement;
-    while (parent.firstChild) {
-      parent.removeChild(parent.firstChild);
-    }
-    // add response to form
-    const tokenResponse = document.createElement('input');
-    tokenResponse.type = 'text';
-    tokenResponse.name = 'geocaptchaToken';
-    tokenResponse.value = captchaToken;
-    tokenResponse.hidden = true;
-    parent.appendChild(tokenResponse);
-
-    const angleResponse = document.createElement('input');
-    angleResponse.type = 'text';
-    angleResponse.name = 'geocaptchaResponse';
-    //angleResponse.value = JSON.stringify({ angle: Math.round(angle) });
-    angleResponse.value = btoa(JSON.stringify({ angle: Math.round(angle) }));
-    angleResponse.hidden = true;
-    parent.appendChild(angleResponse);
-
-    dialog.close();
-  }
+  card.appendChild(buttonContainer);
 
   // click
   button.addEventListener('click', (event) => {
     event.preventDefault(); // We don't want to submit this fake form
     validateCaptcha();
   });
-}
+
+  function validateCaptcha() {
+    // add responses to form (only once for each input)
+    let tokenResponse = document.querySelector('[name=geocaptchaToken]');
+    if (!tokenResponse) {
+      tokenResponse = document.createElement('input');
+      tokenResponse.type = 'text';
+      tokenResponse.name = 'geocaptchaToken';
+      tokenResponse.hidden = true;
+      form.appendChild(tokenResponse);
+    }
+    tokenResponse.value = captchaToken;
+
+    let angleResponse = document.querySelector('[name=geocaptchaResponse]');
+    if (!angleResponse) {
+      angleResponse = document.createElement('input');
+      angleResponse.type = 'text';
+      angleResponse.name = 'geocaptchaResponse';
+      angleResponse.hidden = true;
+      form.appendChild(angleResponse);
+    }
+    angleResponse.value = btoa(JSON.stringify({ angle: Math.round(angle) }));
+
+    dialog.close();
+  }
+
+  dialog.showModal();
+});
