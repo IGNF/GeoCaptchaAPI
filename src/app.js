@@ -5,19 +5,20 @@ import logger from 'morgan';
 import process from 'process';
 import dotenv from 'dotenv';
 import util from 'util';
-import fs from 'fs/promises';
+import { readFileSync } from 'node:fs';
 import cors from 'cors';
 import swaggerJsdoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
+import { dirname, resolve } from 'path';
+import { fileURLToPath } from 'url';
 
-import mdb from './backend/mdb-gw.js';
-import s3gw from './backend/s3-gw.js';
 import onelogs from './utils/onelogs.js';
 import tiles from './routes/tiles.js';
 import locations from './routes/locations.js';
 import challenges from './routes/challenges.js';
 import health from './routes/health.js';
-import kingpins from './routes/kingpins.js';
+import sessions from './routes/sessions.js';
+import apiKeyMiddleware from './auth/cusers.js';
 
 dotenv.config();
 onelogs.setLogLevel(process.env.LOG_LEVEL);
@@ -30,7 +31,7 @@ const corsOptions = {
 
 let openapiSpecification = null;
 try {
-  const data = await fs.readFile('openapi-specification.json');
+  const data = readFileSync('openapi-specification.json');
   onelogs.msg('debug', data);
   openapiSpecification = JSON.parse(data);
   onelogs.msg('debug', JSON.stringify(openapiSpecification));
@@ -43,35 +44,28 @@ catch (err) {
 
 const app = express();
 
-try {
-  await mdb.start();
-  onelogs.msg('info', 'db available');
-}
-catch (err) {
-  onelogs.msg('error', err);
-  process.exit();
-}
-
-try {
-  await s3gw.start();
-  onelogs.msg('info', 'tiles service available');
-}
-catch (err) {
-  onelogs.msg('error', err);
-  process.exit();
-}
-
+// application middlewares
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(cors(corsOptions));
+if (process.env.REVERSE_PROXY === 'true') {
+  app.set('trust proxy', process.env.REVERSE_PROXY_ADDR);
+}
 
-app.use('/api/v1/tiles', tiles);
-app.use('/api/v1/locations', locations);
-app.use('/api/v1/challenges', challenges);
-app.use('/api/v1/health', health);
-app.use('/api/v1/kingpins', kingpins);
+// authentication & authorization middleware
+app.use(apiKeyMiddleware);
+
+// routes middleware
+// PUBLIC API
+app.use(`${process.env.API_BASE_URL}/challenges`, challenges);
+// CLIENT API
+app.use(`${process.env.API_BASE_URL}/health`, health);
+app.use(`${process.env.API_BASE_URL}/sessions`, sessions);
+// ADMIN API
+app.use(`${process.env.API_BASE_URL}/locations`, locations);
+app.use(`${process.env.API_BASE_URL}/tiles`, tiles);
 
 const openapiSpecs = swaggerJsdoc(openapiSpecification);
 
@@ -82,6 +76,22 @@ app.use(
 );
 
 app.use(express.static('static'));
+
+// set the view engine to ejs
+app.set('view engine', 'ejs');
+// specify the views directory
+const __dirname = dirname(fileURLToPath(import.meta.url));
+// set static contents
+app.set('views', resolve(__dirname, '../static'));
+// declare ejs templates
+app.get('/kingpin/lib.js', function (req, res) {
+  res.render('kingpin/lib', { API_ENDPOINT: process.env.API_ENDPOINT });
+});
+app.get('/kingpin/assets/captcha.js', function (req, res) {
+  res.render('kingpin/assets/captcha', {
+    API_ENDPOINT: process.env.API_ENDPOINT,
+  });
+});
 
 // catch 404 and forward to error handler
 app.use((req, res, next) => {

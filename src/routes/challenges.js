@@ -50,12 +50,12 @@
 import express from 'express';
 import process from 'process';
 import dotenv from 'dotenv';
-import { validationResult, checkSchema } from 'express-validator';
+import { validationResult, checkSchema, matchedData } from 'express-validator';
+import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import tokens from '../utils/tokens.js';
-import puzzleCaptcha from '../captchas/puzzle.js';
-import kingpinCaptcha from '../captchas/kingpin.js';
+import sessions from '../captchas/sessions.js';
 
 dotenv.config();
 
@@ -67,7 +67,7 @@ challenges.use((req, res, next) => {
   next();
 });
 
-const challengesSchema = {
+const getChallengesSchema = {
   type: {
     escape: true,
     notEmpty: {
@@ -78,13 +78,63 @@ const challengesSchema = {
   },
 };
 
+const putChallengesSchema = {
+  token: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no challenge token',
+    },
+    isString: true,
+    matches: {
+      options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
+    },
+    isLength: { options: { min: 266, max: 266 } },
+    errorMessage: 'error parsing token parameter',
+  },
+  angle: {
+    escape: true,
+    optional: true,
+    isInt: {
+      options: {
+        min: 0,
+        max: 360,
+      },
+    },
+  },
+};
+
+const getImageChallengeSchema = {
+  token: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no challenge token',
+    },
+    isString: true,
+    matches: {
+      options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
+    },
+    isLength: { options: { min: 266, max: 266 } },
+    errorMessage: 'error parsing token parameter',
+  },
+  id: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no challenge image',
+    },
+    isString: true,
+    //matches: { options: /[\d\w-\.]+/ },
+    errorMessage: 'error parsing image parameter',
+  },
+};
+
 /**
  * @openapi
  * /challenges:
  *   get :
  *     summary: Compute a challenge
  *     description: Compute a challenge from [ Kingpin, Puzzle ]
- *     tags: [Challenge]
+ *     tags:
+ *       - 'PUBLIC API'
  *     parameters:
  *       - in: query
  *         name: type
@@ -102,77 +152,92 @@ const challengesSchema = {
  *                 token:
  *                   type: string
  *                   description: encrypted challenge token (A256CBC-HS512 algorithm)
+ *       404:
+ *         description: not found
+ *         content:
+ *           text/html:
+ *             schema:
+ *               $ref: '#/components/schemas/error404'
  *       500:
  *         description: server error
  */
-challenges.get('/', checkSchema(challengesSchema), asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'challenges.get');
-  let result = {};
-  let status = 500;
+challenges.get(
+  '/',
+  checkSchema(getChallengesSchema),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'challenges.get');
+    let result = {};
+    let status = 500;
 
-  const validate = validationResult(req);
+    const validate = validationResult(req);
 
-  if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
-    status = 403;
-    result.msg = validate.array()[0].msg;
-    res.status(status).send(result);
-    return true;
-  }
-
-  const { type } = req.query;
-  onelogs.msg('debug', `requesting challenge type ${type}`);
-
-  let chall = null;
-
-  try {
-    if (type === 'puzzle') {
-      chall = await puzzleCaptcha.mkChallenge();
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 403;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
     }
-    else if (type === 'kingpin') {
-      chall = await kingpinCaptcha.mkChallenge();
-    }
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    status = 500;
-    result = 'no challenge available';
-  }
 
-  if (!chall) {
-    status = 500;
-    result = 'no challenge available';
-    onelogs.msg('error', 'mkChallenge error');
-  }
-  else {
-    const payload = {
-      time: Date(),
-      type: 'challenge',
-      captcha: type,
-      challenge: chall,
-    };
+    const { type } = matchedData(req, { locations: ['query'] });
+    onelogs.msg('debug', `requesting challenge type ${type}`);
+
+    if (type !== 'kingpin') {
+      onelogs.msg('error', 'Puzzle capcha not available');
+      status = 500;
+      result.msg = 'Puzzle capcha not available';
+      return true;
+    }
+
+    let currSession = null;
 
     try {
-      const token = await tokens.generateToken(payload, process.env.TOKEN_LIFETIME);
-      if (!token) {
-        status = 500;
-        result = 'no tokenization available';
-        onelogs.msg('error', 'tokens.generateToken error');
-      }
-
-      status = 200;
-      result.token = token;
+      currSession = await sessions.create(type, req.ip);
     }
     catch (err) {
       onelogs.msg('error', err);
       status = 500;
       result = 'no challenge available';
     }
-  }
 
-  res.status(status).send(result);
-  return true;
-}));
+    if (!currSession) {
+      status = 500;
+      result = 'no challenge available';
+      onelogs.msg('error', 'challenge creation error');
+    }
+    else {
+      const payload = {
+        time: currSession.begin,
+        type: 'challenge',
+        //captcha: currSession.captcha,
+        session: currSession._id,
+      };
+
+      try {
+        const token = await tokens.generateToken(
+          payload,
+          process.env.TOKEN_LIFETIME,
+        );
+        if (!token) {
+          status = 500;
+          result = 'no tokenization available';
+          onelogs.msg('error', 'tokens.generateToken error');
+        }
+
+        status = 200;
+        result.token = token;
+      }
+      catch (err) {
+        onelogs.msg('error', err);
+        status = 500;
+        result = 'no challenge available';
+      }
+    }
+
+    res.status(status).send(result);
+    return true;
+  }),
+);
 
 /**
  * @openapi
@@ -180,7 +245,8 @@ challenges.get('/', checkSchema(challengesSchema), asyncMiddleware(async (req, r
  *   put :
  *     summary: Test challenge
  *     description: Try to resolve a challenge.
- *     tags: [Challenge]
+ *     tags:
+ *       - 'PUBLIC API'
  *     parameters:
  *       - in: query
  *         name: token
@@ -206,55 +272,58 @@ challenges.get('/', checkSchema(challengesSchema), asyncMiddleware(async (req, r
  *       500:
  *         description: server error
  */
-challenges.put('/', asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'challenges.put');
-  let status = 500;
-  let result = null;
+challenges.put(
+  '/',
+  checkSchema(putChallengesSchema),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'challenges.put');
+    let result = {};
+    let status = 500;
 
-  onelogs.msg('debug', onelogs.fmtRequest(req));
+    const validate = validationResult(req);
 
-  if (req.query.token === 'undefined') {
-    status = 401;
-    result = 'no token specified';
-    onelogs.msg('error', result);
-    return res.status(status).send(result);
-  }
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 403;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
 
-  const { token } = req.query;
+    const { token } = matchedData(req, { locations: ['query'] });
+    const infos = matchedData(req, { locations: ['body'] });
+    onelogs.msg('debug', `body : ${util.inspect(infos)}`);
 
-  const payload = await tokens.readToken(token);
-  if (!payload) {
-    status = 401;
-    result = 'token error';
-    onelogs.msg('error', result);
-    return res.status(status).send(result);
-  }
+    const payload = await tokens.readToken(token);
+    if (!payload) {
+      status = 401;
+      result = 'token error';
+      onelogs.msg('error', result);
+      return res.status(status).send(result);
+    }
 
-  onelogs.inspect('debug', payload);
-  let test = false;
-  if (payload.captcha === 'puzzle') {
-    test = await puzzleCaptcha.testChallenge(payload, req.body);
+    onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
+    //let test = false;
+    //if (['puzzle', 'kingpin'].includes(payload.captcha.type)) {
+    const test = await sessions.update(payload.session, req.ip, infos);
     onelogs.msg('debug', `puzzle challenge test : ${test}`);
-  }
-  else if (payload.captcha === 'kingpin') {
-    test = await kingpinCaptcha.testChallenge(payload, req.body);
-    onelogs.msg('debug', `kingpin challenge test : ${test}`);
-  }
-  else {
-    onelogs.msg('error', 'no captcha defined in payload');
-  }
+    //}
+    //else {
+    //  onelogs.msg('error', 'no captcha defined in payload');
+    //}
 
-  if (!test) {
-    status = 401;
-    result = 'not human';
-  }
-  else {
-    status = 200;
-    result = 'is human';
-  }
+    if (!test) {
+      status = 401;
+      result = 'not human';
+    }
+    else {
+      status = 200;
+      result = 'is human';
+    }
 
-  return res.status(status).json(result);
-}));
+    return res.status(status).json(result);
+  }),
+);
 
 /**
  * @openapi
@@ -262,7 +331,8 @@ challenges.put('/', asyncMiddleware(async (req, res) => {
  *   get :
  *     summary: Retrieve a tile for a challenge
  *     description: Retrieve a tile for a challenge
- *     tags: [Challenge]
+ *     tags:
+ *       - 'PUBLIC API'
  *     parameters:
  *       - in: path
  *         name: id
@@ -289,59 +359,56 @@ challenges.put('/', asyncMiddleware(async (req, res) => {
  *       500:
  *         description: server error
  */
-challenges.get('/images/:id', asyncMiddleware(async (req, res) => {
-  onelogs.msg('verbose', 'challenges.get image');
-  let status;
-  let result = null;
+challenges.get(
+  '/images/:id',
+  checkSchema(getImageChallengeSchema),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'challenges.get image');
+    let result = {};
+    let status = 500;
 
-  onelogs.msg('debug', onelogs.fmtRequest(req));
+    const validate = validationResult(req);
 
-  if (req.query.token === 'undefined') {
-    status = 401;
-    result = 'no token specified';
-    onelogs.msg('error', result);
-    return res.status(status).send(result);
-  }
-
-  const { token } = req.query;
-
-  const payload = await tokens.readToken(token);
-  if (!payload) {
-    status = 401;
-    result = 'token error';
-    onelogs.msg('error', result);
-    return res.status(status).send(result);
-  }
-
-  const { id } = req.params;
-  onelogs.msg('debug', `captcha: ${payload.captcha}`);
-  onelogs.msg('debug', `image id : ${id}`);
-
-  try {
-    if (payload.captcha === 'puzzle') {
-      result = await puzzleCaptcha.getResource(payload, id);
-    }
-    else if (payload.captcha === 'kingpin') {
-      result = await kingpinCaptcha.getResource(payload, id);
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 403;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
     }
 
-    if (result) {
-      res.type('image/png');
-      status = 200;
-    }
-    else {
-      result = 'no buffer available from S3 service';
-      status = 500;
+    const { token } = matchedData(req, { locations: ['query'] });
+    const { id } = matchedData(req, { locations: ['params'] });
+
+    const payload = await tokens.readToken(token);
+    if (!payload) {
+      status = 401;
+      result = 'token error';
       onelogs.msg('error', result);
+      return res.status(status).send(result);
     }
-  }
-  catch (error) {
-    result = error;
-    status = 500;
-    onelogs.msg('error', error);
-  }
 
-  return res.status(status).send(result);
-}));
+    try {
+      result = await sessions.getResource(payload.session, id);
+
+      if (result) {
+        res.type('image/png');
+        status = 200;
+      }
+      else {
+        result = 'no data available';
+        status = 403;
+        onelogs.msg('error', result);
+      }
+    }
+    catch (error) {
+      result = 'service unavailable';
+      status = 500;
+      onelogs.msg('error', error);
+    }
+
+    return res.status(status).send(result);
+  }),
+);
 
 export default challenges;

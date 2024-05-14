@@ -18,9 +18,14 @@
     "servers": [
       {
         "url": "http://localhost:3000/api/v1",
-        "description": "Development server"
+        "description": "Local service"
+      },
+      {
+        "url": "https://geocaptcha-api.mut-dev.ign.fr/api/v1",
+        "description": "Development service"
       }
+
     ]
   },
-  "apis": ["./src/routes/*.js"]
+  "apis": ["./openapi-global.yaml", "./src/routes/*.js"]
 }

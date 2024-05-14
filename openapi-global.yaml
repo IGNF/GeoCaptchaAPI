@@ -1,0 +1,31 @@
+components:
+  securitySchemes:
+    appId:
+      type: apiKey
+      in: header
+      name: X-APP-ID
+    appKey:
+      type: apiKey
+      in: header
+      name: X-API-KEY
+  schemas:
+    error404:
+      type: string
+      example: |
+        <!DOCTYPE html>
+        <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <title>Error</title>
+          </head>
+          <body>
+            <pre>Not Found</pre>
+          </body>
+        </html>
+tags:
+  - name: 'PUBLIC API'
+    description: Client side API for JS library
+  - name: 'CLIENT API'
+    description: Server side API for client application
+  - name: 'ADMIN API'
+    description: API dedicated to administration tasks

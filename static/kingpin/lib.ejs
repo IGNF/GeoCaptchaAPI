@@ -1,11 +1,9 @@
-/* eslint strict: ["error", "global"] */
 /* global callback */
 
 'use strict';
 
-const svc = 'http://localhost:3000';
-
 function load(filename, type, cb) {
+  const svc = '<%= API_ENDPOINT %>';
   const url = `${svc}/kingpin/assets/${filename}.${type}`;
 
   if (type === 'css') {

@@ -17,7 +17,7 @@ mc alias set geos3 http://${MINIO_TILES_ENDPOINT}:${MINIO_TILES_PORT}/ ${MINIO_R
 
 ## creation du bucket tiles
 mc mb geos3/${MINIO_TILES_BUCKET}
-mc cp --recursive pngr/ geos3/${MINIO_TILES_BUCKET}
+#mc cp --recursive pngr/ geos3/${MINIO_TILES_BUCKET}
 
 #creation user letiler
 mc admin user add geos3 ${MINIO_TILES_USER} ${MINIO_TILES_PASSWORD} 

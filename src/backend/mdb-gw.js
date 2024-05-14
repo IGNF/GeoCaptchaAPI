@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
 import util from 'util';
 import process from 'process';
 import dotenv from 'dotenv';
@@ -6,44 +6,92 @@ import onelogs from '../utils/onelogs.js';
 
 dotenv.config();
 
+// MongoDB instance available
+let BInit = false;
+// Locations Model
 let LocationsModel = null;
-// let ChallengesModel = null;
+// Sessions Model
+let SessionsModel = null;
+// cUsers Model
+let CUsersModel = null;
+// MongoDB connexion
+let uriMongo = null;
+let optionsMongo = null;
 
-const uri = `mongodb://${process.env.MDB_DATABASE_SERVER}:${process.env.MDB_DATABASE_PORT}/${process.env.MDB_DATABASE_NAME}`;
+if (process.env.MDB_CLUSTER_CONNECTION === 'NO') {
+  uriMongo = `mongodb://${process.env.MDB_DATABASE_SERVER}:${process.env.MDB_DATABASE_PORT}/${process.env.MDB_DATABASE_NAME}`;
+  optionsMongo = {
+    auth: {
+      username: process.env.MDB_DATABASE_USER,
+      password: process.env.MDB_DATABASE_PASSWORD,
+    },
+  };
+}
+else {
+  uriMongo = `mongodb+srv://${process.env.MDB_DATABASE_SERVER}/${process.env.MDB_DATABASE_NAME}`;
+  optionsMongo = {
+    auth: {
+      username: process.env.MDB_DATABASE_USER,
+      password: process.env.MDB_DATABASE_PASSWORD,
+    },
+    authSource: 'admin',
+  };
+}
 
-const options = {
-  auth: {
-    username: process.env.MDB_DATABASE_USER,
-    password: process.env.MDB_DATABASE_PASSWORD,
-  },
-  // authSource: process.env.MDB_AUTH_SOURCE,
-  useNewUrlParser: true,
-};
+async function getModel(collection) {
+  onelogs.msg('verbose', 'mdb-gw / getModel');
 
-function getModel(collection) {
-  onelogs.msg('debug', 'mdb-gw.getModel');
+  if (BInit === false) {
+    onelogs.msg('info', 'connecting to db...');
+    BInit = await start();
+    if (BInit === true) {
+      onelogs.msg('info', 'db available');
+    }
+    else {
+      onelogs.msg('error', 'db unavailable');
+    }
+  }
 
   if (collection === 'locations') {
+    if (LocationsModel === null) {
+      onelogs.msg('error', 'init db error / LocationsModel is null');
+    }
     return LocationsModel;
+  }
+
+  if (collection === 'sessions') {
+    if (SessionsModel === null) {
+      onelogs.msg('error', 'init db error / SessionsModel is null');
+    }
+    return SessionsModel;
+  }
+
+  if (collection === 'cusers') {
+    if (CUsersModel === null) {
+      onelogs.msg('error', 'init db error / CUsersModel is null');
+    }
+    return CUsersModel;
   }
 
   onelogs.msg('error', `no collection : ${collection}`);
   return null;
 }
 
-const start = async () => {
-  onelogs.msg('debug', `Mongo URI connexion : ${uri}`);
-  onelogs.msg('debug', `Mongo Options connexion : ${util.inspect(options)}`);
+async function start() {
+  onelogs.msg('debug', `Mongo URI connection : ${uriMongo}`);
+  onelogs.msg(
+    'debug',
+    `Mongo Options connection : ${util.inspect(optionsMongo)}`,
+  );
 
   try {
-    await mongoose.connect(uri, options);
+    await mongoose.connect(uriMongo, optionsMongo);
     onelogs.msg('info', 'Database Connected Successfully!!');
   }
   catch (error) {
     onelogs.msg('error', 'Could not connect to the database');
     onelogs.msg('error', error);
-
-    process.exit(1);
+    return false;
   }
 
   const locationsSchema = new mongoose.Schema({
@@ -63,43 +111,59 @@ const start = async () => {
 
   LocationsModel = mongoose.model('locations', locationsSchema);
 
-  /*
-  const challengesSchema = new mongoose.Schema({
-    token: String, // token de durée courte (5mn)
-    ids: [String], // 1..4 => puzzle avec pièces tranformées => 3 contextes dont 1 exact
-    hashes: [String], // hash des objets correspondants après transformations
-    location: String, // => location choisie au hasard
-  });
+  const sessionsSchema = new mongoose.Schema(
+    {
+      captcha: {
+        type: { $type: String, enum: ['kingpin', 'puzzle'] },
+        challenge: Schema.Types.Mixed,
+      },
+      ip: String,
+      success: { $type: Boolean, default: false },
+      attempts: { $type: Number, default: 0 },
+      available: { $type: Boolean, default: true },
+      begin: { $type: Date, default: Date.now },
+      end: { $type: Date, default: null },
+    },
+    { typeKey: '$type' },
+  );
 
-  ChallengesModel = mongoose.model('challenges', challengesSchema);
-  */
-};
+  SessionsModel = mongoose.model('sessions', sessionsSchema);
 
-// List all object paths in bucket
+  const cusersSchema = new mongoose.Schema(
+    {
+      appId: { $type: String },
+      appKey: { $type: String },
+      role: { $type: String },
+    },
+    { typeKey: '$type' },
+  );
+
+  CUsersModel = mongoose.model('cusers', cusersSchema);
+
+  return true;
+}
+
+// List first objects
 async function findAll(collection, firstObject, nbObjects) {
   onelogs.msg('verbose', 'mdb-gw.findAll');
-  onelogs.msg('debug', `${collection} : requesting ${nbObjects} objects after ${firstObject} th`);
+  onelogs.msg(
+    'debug',
+    `${collection} : requesting ${nbObjects} objects after ${firstObject} th`,
+  );
   let objs = [];
-
-  /*
-  if (typeof firstObject !== 'number' || firstObject < 1) {
-    throw new Error('firstObject unavailable');
-  }
-
-  if (typeof nbObjects !== 'number' || nbObjects < 1) {
-    throw new Error('nbObjects unavailable');
-  }
-  */
 
   const skipObjects = firstObject - 1;
 
-  const model = getModel(collection);
+  const model = await getModel(collection);
   if (model === null) {
     return null;
   }
 
   try {
-    objs = await model.find({}, '-_id', { limit: nbObjects, skip: skipObjects });
+    objs = await model.find({}, '-_id', {
+      limit: nbObjects,
+      skip: skipObjects,
+    });
   }
   catch (e) {
     onelogs.msg('error', e);
@@ -115,7 +179,7 @@ async function getObject(collection, id) {
 
   let obj = null;
 
-  const model = getModel(collection);
+  const model = await getModel(collection);
   if (model === null) {
     return null;
   }
@@ -138,7 +202,7 @@ async function findObject(collection, name) {
 
   let obj = null;
 
-  const model = getModel(collection);
+  const model = await getModel(collection);
   if (model === null) {
     return null;
   }
@@ -156,17 +220,43 @@ async function findObject(collection, name) {
   return obj;
 }
 
-// put an object
-async function putObject(collection, infos) {
-  onelogs.msg('verbose', 'mdb-gw / putObject');
+// create an object
+async function createObject(collection, infos) {
+  onelogs.msg('verbose', 'mdb-gw / createObject');
   let result = null;
 
-  const Model = getModel(collection);
+  const Model = await getModel(collection);
   if (Model === null) {
     return result;
   }
 
   let obj = '';
+
+  try {
+    const newobj = new Model(infos);
+    obj = await newobj.save();
+    result = obj;
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+    result = null;
+  }
+
+  onelogs.msg('debug', util.inspect(obj));
+  return result;
+}
+
+// put (create or update) an object based on field "name"
+async function putObject(collection, infos) {
+  onelogs.msg('verbose', 'mdb-gw / putObject');
+  let result = null;
+
+  const Model = await getModel(collection);
+  if (Model === null) {
+    return null;
+  }
+
+  let obj = null;
 
   try {
     const currentObj = await findObject(collection, infos.name);
@@ -177,9 +267,12 @@ async function putObject(collection, infos) {
     }
     else {
       onelogs.msg('debug', 'updating object');
-      await currentObj.updateOne(infos);
-      obj = currentObj;
+      for (const [key, value] of Object.entries(currentObj)) {
+        currentObj[key] = value;
+      }
+      obj = currentObj.save();
     }
+
     result = obj.id;
   }
   catch (e) {
@@ -191,12 +284,13 @@ async function putObject(collection, infos) {
   return result;
 }
 
+// delete object based on field "name"
 async function deleteObject(collection, id) {
   onelogs.msg('verbose', 'mdb-gw / deleteObject');
   onelogs.msg('debug', `collection: ${collection}, id: ${id}`);
   let result = false;
 
-  const Model = getModel(collection);
+  const Model = await getModel(collection);
   if (Model === null) {
     return null;
   }
@@ -224,7 +318,7 @@ async function deleteAllObjects(collection) {
   onelogs.msg('verbose', 'mdb-gw / deleteAllObjects');
   let result = -1;
 
-  const Model = getModel(collection);
+  const Model = await getModel(collection);
   if (Model === null) {
     return result;
   }
@@ -241,17 +335,21 @@ async function deleteAllObjects(collection) {
   return result;
 }
 
-async function getRandomObjects(collection) {
+async function getRandomObjects(collection, nbObjects) {
   onelogs.msg('verbose', 'mdb-gw / getRandomObject');
   let objs = null;
 
-  const model = getModel(collection);
+  if (!Number.isInteger(nbObjects) || nbObjects < 1) {
+    return null;
+  }
+
+  const model = await getModel(collection);
   if (model === null) {
     return null;
   }
 
   try {
-    objs = await model.aggregate([{ $sample: { size: 3 } }]);
+    objs = await model.aggregate([{ $sample: { size: nbObjects } }]);
   }
   catch (e) {
     onelogs.msg('debug', e);
@@ -262,13 +360,61 @@ async function getRandomObjects(collection) {
   return objs;
 }
 
+async function count(collection) {
+  onelogs.msg('verbose', 'mdb-gw / count');
+  let nb = null;
+
+  const model = await getModel(collection);
+  if (model === null) {
+    return null;
+  }
+
+  try {
+    nb = await model.estimatedDocumentCount();
+  }
+  catch (e) {
+    onelogs.msg('debug', e);
+  }
+
+  onelogs.msg('debug', `${collection} / count: ${nb}`);
+  return nb;
+}
+
+async function findUser(appId, appKey) {
+  onelogs.msg('verbose', 'mdb-gw / findUser');
+  let obj = null;
+
+  const model = await getModel('cusers');
+  if (model === null) {
+    return null;
+  }
+
+  try {
+    obj = await model.findOne({ appId, appKey });
+    onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
+  }
+  catch (e) {
+    onelogs.msg('debug', e);
+    obj = null;
+  }
+
+  onelogs.msg('debug', `findObject: ${util.inspect(obj)}`);
+  if (!obj) {
+    return null;
+  }
+  return obj.role;
+}
+
 export default {
   start,
   findAll,
   getObject,
   findObject,
+  createObject,
   putObject,
   deleteObject,
   deleteAllObjects,
   getRandomObjects,
+  count,
+  findUser,
 };

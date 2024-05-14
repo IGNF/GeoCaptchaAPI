@@ -6,7 +6,7 @@ services:
     image: mongo
     restart: always
     ports:
-      - "27017:27017"
+      - "${MDB_DATABASE_PORT:?err}:${MDB_DATABASE_PORT:?err}"
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?err} 
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?err}

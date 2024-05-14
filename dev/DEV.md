@@ -2,75 +2,113 @@
 
 ## installation Node.JS
 
-on récupère Latest LTS Version: ex : 18.2.0 (includes npm 8.19.2) :
+on récupère Latest LTS Version:
 
-$ wget https://nodejs.org/dist/v18.12.0/node-v18.12.0-linux-x64.tar.xz
+$ wget https://nodejs.org/dist/v20.12.2/node-v20.12.2-linux-x64.tar.xz
 
 décompresser dans un répertoire local (ex : ~/logiciels/)
+
+$ tar xf node-v20.12.2-linux-x64.tar.xz
 
 dans ~/.profile :
 ```
 # Nodejs
-VERSION=v18.2.0
+VERSION=v20.12.2
 DISTRO=linux-x64
 export PATH=~/logiciels/node-$VERSION-$DISTRO/bin:$PATH
 ```
 
+charger la configuration
+
 $ . ~/.profile
+
+vérifier :
+
+$ node --version
+```
+v20.12.2
+```
 
 ***Proxy pour npm :***
 
-$ npm config set https-proxy=http://proxy.ign.fr:3128/
+$ npm config set https-proxy=http://proxy.ign.fr:3128/ 
 
 
-## installation docker.io + docker-compose
-
-$ sudo apt install docker-compose
-
-
-***ajouter l'utilisateur dans le groupe docker (penser à se déconnecter / reconnecter) :***
-
-$ sudo adduser david docker
-
-$ mkdir ~/.docker/
-
-
-
-$ sudo mkdir -p /etc/systemd/system/docker.service.d
-
-/etc/systemd/system/docker.service.d/proxy.conf
-```
-[Service]
-Environment="HTTP_PROXY=http://proxy.ign.fr:3128"
-Environment="HTTPS_PROXY=https://proxy.ign.fr:3128"
-```
-
-$ sudo systemctl daemon-reload
-
-$ sudo systemctl restart docker
-
-$ systemctl show --property=Environment docker
-```
-Environment=HTTP_PROXY=http://proxy.ign.fr:3128/ HTTPS_PROXY=http://proxy.ign.fr:3128/
-``` 
-
-## on récupère le code :
+## installation de l'application
 
 $ git clone https://github.com/IGNF/GeocaptchaAPI.git
+``` 
+Clonage dans 'GeocaptchaAPI'...
+Username for 'https://github.com': ledav-perso
+Password for 'https://ledav-perso@github.com': 
+remote: Enumerating objects: 1685, done.
+remote: Counting objects: 100% (510/510), done.
+remote: Compressing objects: 100% (261/261), done.
+remote: Total 1685 (delta 255), reused 463 (delta 233), pack-reused 1175
+Réception d'objets: 100% (1685/1685), 16.76 Mio | 25.20 Mio/s, fait.
+Résolution des deltas: 100% (746/746), fait.
+```
 
-copier / coller env.default => .env
+$ git switch dev
+```
+la branche 'dev' est paramétrée pour suivre 'origin/dev'.
+Basculement sur la nouvelle branche 'dev'
+```
 
-remplacer les <TODO> par des clefs et des mots de passe
+$ npm install
+```
+npm WARN deprecated phin@2.9.3: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
-## Créer l'environnement de travail en local :
+added 505 packages, and audited 506 packages in 6s
 
-aller dans le répertoire dev/images
+84 packages are looking for funding
+  run `npm fund` for details
 
-copier le fichier env.default en .env
+8 vulnerabilities (5 moderate, 3 critical)
 
-remplir les informations manquantes (marquées <TODO>)
+To address all issues (including breaking changes), run:
+  npm audit fix --force
 
-### instancier le service MinIO :
+Run `npm audit` for details.
+```
+
+## Configuration de l'application
+
+$ cp env.default .env
+
+- modifier les valeurs : users, endpoints...
+- identifier les 3 secrets "changeme" et positionner les informations adéquates
+
+NB : il est possible de construire des variables d'environnement pour remplacer tout ou partie du fichier .env
+
+## pour générer un secret de 512 bits (JWT_SECRET_KEY): 
+
+$ node dev/utils/prep_secrets.js
+```
+0ea893af9ee35c543dc93b3cebaae58f640c7b6eeeceb4ea65af365581dc5fcaa31aeea39ec729312071a85a969511a922ec923fa16a75f2f9447ae9a033e5b6
+```
+
+***APPLICATION EST PRETE***
+
+
+## Option : construction de l'env. de développement
+
+### Configuration de l'env. de développement
+
+se déplacer dans le répertoire dev/images
+
+$ cp env.default .env
+
+- reporter les mêmes valeurs que celles du .env à la racine du projet
+  - modifier les valeurs : users, endpoints...
+  - identifier les 3 secrets "changeme" et positionner les informations adéquates
+- ajouter les credentials pour les accès ROOT au MinIO 
+- option : supprimer (si vous le voulez), la partie "# Application :" qui n'est pas utilisée pour configurer les instances MinIO et Mongo
+
+
+### Installation de MinIO
+
+NB : attention : lancer la commande dans un terminal à part ou ajouter -d pour passer l'exécution en tâche de fond
 
 $ docker-compose -f minio-standalone.yaml up
 ```
@@ -103,29 +141,9 @@ minio-srv    | Documentation: https://min.io/docs/minio/linux/index.html
 minio-srv    | Warning: The standard parity is set to 0. This can lead to data loss.
 ```
 
-Pour peupler le stockage avec des challenges :
+### Installation MongoDB
 
-$ cd minio-init
-
-$ ./tiles-init.sh
-```
-service MinIO : 127.0.0.1:9000/
-admin MinIO : ladmin_minio
-Bucket tiles, user luser_minio
-Added `geos3` successfully.
-Bucket created successfully `geos3/tiles`.
-...ngr/Nantes-context.png: 7.19 MiB / 7.19 MiB ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.91 MiB/s 0s
-Added user `luser_minio` successfully.
-Created policy `letiler` successfully.
-Attached Policies: [letiler]
-To User: luser_minio
-```
-
-### Instancier le service MongoDB
-
-revenir dans le répertoire dev :
-
-$ cd .. 
+NB : attention : lancer la commande dans un terminal à part ou ajouter -d pour passer l'exécution en tâche de fond
 
 $ docker-compose -f mdb.yaml up
 
@@ -159,15 +177,9 @@ challenges> db.locations.countDocuments()
 challenges> exit()
 
 
-## lancement :
+## lancement de l'application
 
 revenir à la racine du projet :
-
-$ npm run coverage
-
-lancement de l'application (avec nodemon) :
-
-copier le fichier dev/images/.env à la racine du projet 
 
 $ npm run api-dev
 ```
@@ -188,7 +200,14 @@ info: loglevel => debug
 ```
 
 
-$ curl http://127.0.0.1:3000/health
+$ curl http://localhost:3000/api/v1/health
 ```
 {"health":"OK"}
 ```
+
+
+## Vérification du bon fonctionnement 
+
+![Afficher le swagger de l'API](doc/Geocaptcha_api-doc.png)
+
+![télécharger la lib Javascript](doc/geocaptcha_kingpin_libjs.png)
