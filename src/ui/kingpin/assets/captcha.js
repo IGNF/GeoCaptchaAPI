@@ -52,16 +52,16 @@ form.addEventListener('submit', (evt) => {
 
   // add captcha box
   let captcha = document.createElement('div');
-  captcha.classList.add('captcha--kingpin');
+  captcha.classList.add('captcha-kingpin');
   card.appendChild(captcha);
 
   // add layers
   let layer1 = document.createElement('div');
-  layer1.classList.add('layer', 'layer--base');
+  layer1.classList.add('layer', 'layer-base');
   captcha.appendChild(layer1);
 
   let layer2 = document.createElement('div');
-  layer2.classList.add('layer', 'layer--stacked');
+  layer2.classList.add('layer', 'layer-stacked');
   let cropped = document.createElement('div');
   cropped.classList.add('cropped');
   layer2.appendChild(cropped);
