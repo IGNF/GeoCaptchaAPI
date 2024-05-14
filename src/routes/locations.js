@@ -181,10 +181,10 @@ const locationsSchemaName = {
  *                   type: array
  *                   items:
  *                     $ref: '#/components/schemas/Location'
- *                 msg:
- *                   type: string
+ *                 nbObjects:
+ *                   type: integer
  *                   description: number of objects in listing
- *                   example: 'nbObjects: 1'
+ *                   example: 1
  *       500:
  *         description: server error
  *       404:

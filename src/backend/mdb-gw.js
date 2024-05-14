@@ -335,9 +335,13 @@ async function deleteAllObjects(collection) {
   return result;
 }
 
-async function getRandomObjects(collection) {
+async function getRandomObjects(collection, nbObjects) {
   onelogs.msg('verbose', 'mdb-gw / getRandomObject');
   let objs = null;
+
+  if (!Number.isInteger(nbObjects) || nbObjects < 1) {
+    return null;
+  }
 
   const model = await getModel(collection);
   if (model === null) {
@@ -345,7 +349,7 @@ async function getRandomObjects(collection) {
   }
 
   try {
-    objs = await model.aggregate([{ $sample: { size: 3 } }]);
+    objs = await model.aggregate([{ $sample: { size: nbObjects } }]);
   }
   catch (e) {
     onelogs.msg('debug', e);

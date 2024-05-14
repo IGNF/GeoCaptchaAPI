@@ -20,8 +20,9 @@ async function mkChallenge() {
   let challenge = null;
 
   try {
-    const objs = await mdb.getRandomObjects('locations');
-    if (objs === null) {
+    const objs = await mdb.getRandomObjects('locations', 1);
+    if (!Array.isArray(objs) || objs.length !== 1) {
+      onelogs.msg('error', 'No location available');
       return null;
     }
 

@@ -29,15 +29,3 @@ tags:
     description: Server side API for client application
   - name: 'ADMIN API'
     description: API dedicated to administration tasks
-  - name: challenges
-    description: generate & validate challenges from captcha
-  - name: health
-    description: API and backend status (monitoring) for client applications
-  - name: sessions
-    description: status of challenges generated
-  - name: tiles
-    description: images REST API for captcha
-  - name: locations
-    description: locations available for challenges
-  - name: kinpins
-    description: generate kingpins captchas

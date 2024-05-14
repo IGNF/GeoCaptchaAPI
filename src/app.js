@@ -17,7 +17,6 @@ import tiles from './routes/tiles.js';
 import locations from './routes/locations.js';
 import challenges from './routes/challenges.js';
 import health from './routes/health.js';
-import kingpins from './routes/kingpins.js';
 import sessions from './routes/sessions.js';
 import apiKeyMiddleware from './auth/cusers.js';
 
@@ -59,12 +58,14 @@ if (process.env.REVERSE_PROXY === 'true') {
 app.use(apiKeyMiddleware);
 
 // routes middleware
-app.use(`${process.env.API_BASE_URL}/tiles`, tiles);
-app.use(`${process.env.API_BASE_URL}/locations`, locations);
+// PUBLIC API
 app.use(`${process.env.API_BASE_URL}/challenges`, challenges);
+// CLIENT API
 app.use(`${process.env.API_BASE_URL}/health`, health);
-app.use(`${process.env.API_BASE_URL}/kingpins`, kingpins);
 app.use(`${process.env.API_BASE_URL}/sessions`, sessions);
+// ADMIN API
+app.use(`${process.env.API_BASE_URL}/locations`, locations);
+app.use(`${process.env.API_BASE_URL}/tiles`, tiles);
 
 const openapiSpecs = swaggerJsdoc(openapiSpecification);
 
