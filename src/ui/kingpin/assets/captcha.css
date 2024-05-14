@@ -11,6 +11,19 @@
 .geocaptcha::backdrop {
 	background: hsla(199, 33%, 21%, 0.5);
 }
+.geocaptcha[open] {
+	animation: show 300ms ease 1;
+}
+@keyframes show{
+	from {
+			transform: scale(0.9) translateY(20px);
+			opacity: 0;
+	}
+	to {
+			transform: scale(1);
+			opacity: 1;
+	}
+}
 .geocaptcha .card {
 	background: white;
 	border-radius: 6px;
