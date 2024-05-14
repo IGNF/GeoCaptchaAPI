@@ -1,30 +1,39 @@
-swagger: "2.0"
-info:
-  description: "This is a ChallengeStore server."
-  version: "1.0.0"
-  title: "Swagger Geocaptcha API"
-  termsOfService: "blah blah blah..."
-  contact:
-    email: "msq-tech@ign.fr"
-  license:
-    name: "CECILL-B"
-    url: "https://cecill.info/licences/Licence_CeCILL-B_V1-fr.html"
-host: "localhost:3000"
-basePath: "/v1"
+components:
+  securitySchemes:
+    appId:
+      type: apiKey
+      in: header
+      name: X-APP-ID
+    appKey:
+      type: apiKey
+      in: header
+      name: X-API-KEY
+  schemas:
+    error404:
+      type: string
+      example: |
+        <!DOCTYPE html>
+        <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <title>Error</title>
+          </head>
+          <body>
+            <pre>Not Found</pre>
+          </body>
+        </html>
 tags:
-- name: "geocaptcha"
-  description: "Are you a bot or human ?"
-- name: "challenge"
-  description: "try to guess it"
-- name: "admin"
-  description: "Management of geocaptcha"
-schemes:
-- "https"
+- name: 'CHALLENGE CLIENT'
+  description: Javascript client library
+- name: 'CHALLENGE API'
+  description: Captcha based challenge
+- name: 'ADMIN API'
+  description: API dedicated to administration tasks
 paths:
   /:
     get:
       tags:
-      - "geocaptcha"
+      - "CHALLENGE CLIENT"
       summary: "Get geocaptcha resources"
       description:  "Get geocaptcha resources"
       produces:
@@ -35,9 +44,9 @@ paths:
   /challenge:
     get:
       tags:
-      - "challenge"
+      - "CHALLENGE API"
       summary: "Get a new challenge"
-      description: "Get a new challenge"
+      description: Compute a challenge from [ Kingpin, Puzzle ]
       produces:
       - "application/json"
       parameters:  
@@ -54,6 +63,31 @@ paths:
             $ref: "#/definitions/challenge"
         "404":
           description: "No available challenge"
+ *     parameters:
+ *       - in: query
+ *         name: type
+ *         description: ask a challenge
+ *         schema:
+ *           $ref: '#/components/schemas/ListOfChallenges'
+ *         required: true
+ *     responses:
+ *       200:
+ *         description: challenge Token
+ *         content:
+ *           application/json:
+ *             schema:
+ *               properties:
+ *                 token:
+ *                   type: string
+ *                   description: encrypted challenge token (A256CBC-HS512 algorithm)
+ *       404:
+ *         description: not found
+ *         content:
+ *           text/html:
+ *             schema:
+ *               $ref: '#/components/schemas/error404'
+ *       500:
+ *         description: server error
   /challenge/{challengeId}:
     get:
       tags:
@@ -280,7 +314,52 @@ paths:
         - "write:challenges"
         - "read:challenges"
 
-
+components:
+  schemas:
+    ListOfChallenges:
+      type: string
+      enum: [kingpin, puzzle]
+    PieceOfPuzzle:
+      type: object
+      properties:
+        position:
+          type: string
+          enum: [01, 02, 03, 04]
+        rotation:
+          type: string
+          enum: [00, 01, 02, 03]
+    Challenge:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          $ref: '#/components/schemas/ListOfChallenges'
+    PuzzleChallenge:
+      type: object
+      properties:
+        puzzle:
+          type: object
+          properties:
+            p1:
+              $ref: '#/components/schemas/PieceOfPuzzle'
+            p2:
+              $ref: '#/components/schemas/PieceOfPuzzle'
+            p3:
+              $ref: '#/components/schemas/PieceOfPuzzle'
+            p4:
+              $ref: '#/components/schemas/PieceOfPuzzle'
+        context:
+          type: string
+          enum: [b1, b2, b3]
+    KingpinChallenge:
+      type: object
+      properties:
+        angle:
+          type: number
+          min: 0
+          max: 360
+          exclusiveMaximum: true
 
 securityDefinitions:
   challengestore_auth:
