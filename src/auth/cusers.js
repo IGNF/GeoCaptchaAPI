@@ -10,7 +10,7 @@ import mdb from '../backend/mdb-gw.js';
 const REGEXP_ROUTE = `/^${process.env.API_BASE_URL}/`;
 
 // public routes
-const PUBLIC_ROUTES = ['/challenges', '/api-doc'];
+const PUBLIC_ROUTES = ['/challenges', '/api-doc', '/kingpin'];
 const PUBLIC_ROLE = 'public';
 
 // application client routes
