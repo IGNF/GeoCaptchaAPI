@@ -24,8 +24,7 @@
         "url": "https://geocaptcha-api.mut-dev.ign.fr/api/v1",
         "description": "Development service"
       }
-
     ]
   },
-  "apis": ["./dev/doc/api-spec-v1.yaml"]
+  "apis": ["./dev/doc/api-spec-v2.yaml"]
 }

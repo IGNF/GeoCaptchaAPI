@@ -1,3 +1,411 @@
+tags:
+- name: 'geocaptcha'
+  description: 'Are you a bot or human ?'
+- name: 'challenge'
+  description: 'try to guess it'
+- name: 'admin'
+  description: 'Management of geocaptcha'
+
+paths:
+  /kingpin:
+    get:
+      tags:
+      - 'geocaptcha'
+      summary: 'Get kingpin captcha'
+      description:  'Get kingpin geocaptcha resources (JS client libs, CSS, HTML...)'
+      responses:
+        '200':
+          description: 'successful operation'
+          content:
+            application/js:
+              schema:
+                type: string
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/404'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/500'
+
+  /puzzle:
+    get:
+      tags:
+      - 'geocaptcha'
+      summary: 'Get puzzle captcha'
+      description:  'Get puzzle geocaptcha resources (JS client libs, CSS, HTML...)'
+      responses:
+        '200':
+          description: 'successful operation'
+          content:
+            application/js:
+              schema:
+                type: string
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/404'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/500'
+
+  /challenge:
+    get:
+      tags:
+      - 'challenge'
+      summary: 'Get a new challenge'
+      description: 'Get a new challenge from [ Kingpin, Puzzle ]'
+      parameters:  
+      - in: query
+        name: type
+        description: 'Type of challenge to return'
+        schema:
+          $ref: '#/components/schemas/ListOfChallenges'
+        required: true
+      responses:
+        '200':
+          description: challenge Token
+          content:
+            application/json:
+              schema:
+                properties:
+                  challengeId:
+                    type: string
+                    description: encrypted challenge token (A256CBC-HS512 algorithm)
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/404'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/500'
+
+
+  /challenge/{challengeId}/image/{imageId}:
+    get:
+      tags:
+      - 'challenge'
+      summary: 'Get bitmap Data for this challenge'
+      parameters: 
+      - name: challengeId
+        in: 'path'
+        required: true
+        description: 'The Id of the challenge we want the bitmap'
+        type: 'string'
+      - name: imageId
+        in: 'path'
+        required: true
+        description: 'The Id of the image'
+        type: 'string'
+      responses:
+        '200':
+          description: 'Buffer of PNG image'
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: error parsing challengeId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/401'
+        '404':
+          description: 'No available challenge'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/404'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/500'
+  
+  /challenge/{challengeId}/attempt:
+    post:
+      tags:
+      - 'challenge'
+      summary: 'Attempt to resolve a challenge'
+      description: 'Attempt to resolve a challenge'
+      parameters:  
+      - name: challengeId
+        in: 'path'
+        description: 'The challenge ID'
+        required: true
+        type: 'string'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              anyOf:
+                - $ref: '#/components/schemas/PuzzleChallenge'
+                - $ref: '#/components/schemas/KingpinChallenge'
+      responses:
+        '200':
+          description: 'Challenge resolving result'
+          schema:
+            $ref: '#/components/schemas/challengeAttempt'
+        '401':
+          description: error parsing challengeId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/401'
+        '404':
+          description: 'No available challenge'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/404'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/500'
+
+  /challenge/{challengeId}/validation:
+    get:
+      tags:
+      - 'challenge'
+      summary: 'Validate a challenge attempt'
+      description: 'Validate a challenge attempt'
+      security:
+      - appKey: []
+        appId:  []
+      parameters:
+      - name: challengeId
+        in: 'path'
+        description: 'The challenge ID'
+        required: true
+        type: 'string'
+      responses:
+        '200':
+          description: 'Challenge resolving result'
+          schema:
+            $ref: '#/components/schemas/challengeValidation'
+        '401':
+          description: error parsing challengeId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/401'
+        '403':
+          description: 'Validation prohibited'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/403'
+        '404':
+          description: 'No available challenge'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/404'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/500'
+
+  /admin/captcha:
+    get:
+      tags:
+      - 'admin'
+      summary: 'get all pre-calculated captchas'
+      description: 'get all pre-calculated challenges from captcha types : Kingpin, Puzzles...'
+      operationId: 'getCaptchas'
+      security:
+      - appKey: []
+        appId:  []
+      parameters:
+      - in: query
+        name: firstObject
+        description: index of first object (1 indexed array)
+        schema:
+          type: integer
+          minimum: 0
+          required: true
+      - in: query
+        name: nbObjects
+        description: number of objects to retrieve
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 20
+          required: true
+      responses:
+        '200':
+          description: locations listing
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  locations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Captcha'
+                  nbObjects:
+                    type: integer
+                    description: number of objects in listing
+                    example: 1
+        '403':
+          description: 'access forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/403'
+        '405':
+          description: 'invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/405'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors/500'
+    post:
+      tags:
+      - 'admin'
+      summary: 'Add a new pre-calculated captcha'
+      description: 'Add a new pre-calculated captcha of type Kingpin or Puzzle'
+      operationId: 'addCaptcha'
+      security:
+      - appKey: []
+        appId:  []
+      parameters:
+      - name: 'type'
+        in: 'query'
+        description: 'Type of challenges to return'
+        required: true
+        type: 'string'
+        enum: [kingpin,puzzle]
+      - in: 'body'
+        name: 'body'
+        description: 'Challenge object that needs to be added to the store'
+        required: true
+        schema:
+          $ref: '#/definitions/challenge'
+      responses:
+        '201':
+          description: 'Successful added'
+        '405':
+          description: 'Invalid input'
+  /admin/challenge/{challengeId}:
+    delete:
+      tags:
+      - 'admin'
+      summary: 'Delete a pre-calculated challenge'
+      description: 'Delete a pre-calculated challenge'
+      operationId: 'deleteChallenge'
+      security:
+      - appKey: []
+        appId:  []
+      produces:
+      - 'application/json'
+      parameters:
+      - name: challengeId
+        in: 'path'
+        required: true
+        description: 'The Id of the challenge to delete'
+        type: 'string'
+      responses:
+        '204':
+          description: 'challenge deleted'
+        '400':
+          description: 'Invalid ID supplied'
+        '404':
+          description: 'Challenge not found'
+  /admin/challengeType:
+    get:
+      tags:
+      - 'admin'
+      summary: 'get all challenge Types'
+      description: 'get all challenge Types'
+      operationId: 'getChallengesTypes'
+      security:
+      - appKey: []
+        appId:  []
+      produces:
+      - 'application/json'
+      responses:
+        '200':
+          description: 'Successful operation'
+    post:
+      tags:
+      - 'admin'
+      summary: 'Add a new challengeType'
+      description: 'Add a new challengeType'
+      operationId: 'addChallengeType'
+      security:
+      - appKey: []
+        appId:  []
+      consumes:
+      - 'application/json'
+      produces:
+      - 'application/json'
+      parameters:
+      - in: 'body'
+        name: 'body'
+        description: 'ChallengeType object that needs to be added '
+        required: true
+        schema:
+          $ref: '#/definitions/challengeType'
+      responses:
+        '201':
+          description: 'Successful added'
+        '405':
+          description: 'Invalid input'
+  /admin/challengeType/{challengeTypeId}:
+    delete:
+      tags:
+      - 'admin'
+      summary: 'Delete a challengeType'
+      description: 'Delete a challengeType'
+      operationId: 'deleteChallengeType'
+      security:
+      - appKey: []
+        appId:  []
+      produces:
+      - 'application/json'
+      parameters:
+      - name: challengeTypeId
+        in: 'path'
+        required: true
+        description: 'The Id of the challengeType to delete'
+        type: 'string'
+      responses:
+        '204':
+          description: 'challengeType deleted'
+        '400':
+          description: 'Invalid ID supplied'
+        '404':
+          description: 'ChallengeType not found'
+
 components:
   securitySchemes:
     appId:
@@ -9,318 +417,55 @@ components:
       in: header
       name: X-API-KEY
   schemas:
-    error404:
-      type: string
-      example: |
-        <!DOCTYPE html>
-        <html lang="en">
-          <head>
-            <meta charset="utf-8">
-            <title>Error</title>
-          </head>
-          <body>
-            <pre>Not Found</pre>
-          </body>
-        </html>
-tags:
-- name: 'CHALLENGE CLIENT'
-  description: Javascript client library
-- name: 'CHALLENGE API'
-  description: Captcha based challenge
-- name: 'ADMIN API'
-  description: API dedicated to administration tasks
-paths:
-  /:
-    get:
-      tags:
-      - "CHALLENGE CLIENT"
-      summary: "Get geocaptcha resources"
-      description:  "Get geocaptcha resources"
-      produces:
-      - "application/js"
-      responses:
-        "200":
-          description: "successful operation"
-  /challenge:
-    get:
-      tags:
-      - "CHALLENGE API"
-      summary: "Get a new challenge"
-      description: Compute a challenge from [ Kingpin, Puzzle ]
-      produces:
-      - "application/json"
-      parameters:  
-      - name: "type"
-        in: "query"
-        description: "Type of challenge to return"
-        required: true
-        type: "string"
-        enum: [kingpin,puzzle]
-      responses:
-        "200":
-          description: "Successful operation"
-          schema:
-            $ref: "#/definitions/challenge"
-        "404":
-          description: "No available challenge"
- *     parameters:
- *       - in: query
- *         name: type
- *         description: ask a challenge
- *         schema:
- *           $ref: '#/components/schemas/ListOfChallenges'
- *         required: true
- *     responses:
- *       200:
- *         description: challenge Token
- *         content:
- *           application/json:
- *             schema:
- *               properties:
- *                 token:
- *                   type: string
- *                   description: encrypted challenge token (A256CBC-HS512 algorithm)
- *       404:
- *         description: not found
- *         content:
- *           text/html:
- *             schema:
- *               $ref: '#/components/schemas/error404'
- *       500:
- *         description: server error
-  /challenge/{challengeId}:
-    get:
-      tags:
-      - "challenge"
-      summary: "Get bitmap Data for this challenge"
-      produces:
-      - image/png 
-      parameters: 
-      - name: challengeId
-        in: "path"
-        required: true
-        description: "The Id of the challenge we want the bitmap"
-        type: "string"
-      responses:
-        "200":
-          description: "Successful operation"
-        "404":
-          description: "No available challenge"
-  /challenge/{challengeId}/attempt:
-    get:
-      tags:
-      - "challenge"
-      summary: "Attempt to resolve a challenge"
-      description: "Attempt to resolve a challenge"
-      produces:
-      - "application/json"
-      parameters:  
-      - name: challengeId
-        in: "path"
-        description: "The challenge ID"
-        required: true
-        type: "string"
-      - name: "value"
-        in: "query"
-        description: "The value to resolve the challenge"
-        required: true
-        type: "string"
-      responses:
-        "200":
-          description: "Challenge resolving result"
-          schema:
-            $ref: "#/definitions/challengeAttempt"
-        "404":
-          description: "No available challenge"
-  /challenge/{challengeId}/validation:
-    get:
-      tags:
-      - "challenge"
-      summary: "Validate a challenge attempt"
-      description: "Validate a challenge attempt"
-      produces:
-      - "application/json"
-      parameters:
-      - name: challengeId
-        in: "path"
-        description: "The challenge ID"
-        required: true
-        type: "string"
-      - name: "siteKey"
-        in: "query"
-        description: "The siteKey to identify the validating action"
-        required: true
-        type: "string"
-      responses:
-        "200":
-          description: "Challenge resolving result"
-          schema:
-            $ref: "#/definitions/challengeAttempt"
-        "403":
-          description: "Validation prohibited"
-        "404":
-          description: "No available challenge"
-
-  /admin/challenge:
-    get:
-      tags:
-      - "admin"
-      summary: "get all pre-calculated challenge of a type"
-      description: "get all pre-calculated challenge of a type"
-      operationId: "getChallenges"
-      produces:
-      - "application/json"
-      parameters:
-      - name: "type"
-        in: "query"
-        description: "Type of challenges to return"
-        required: true
-        type: "string"
-        enum: [kingpin,puzzle]
-      responses:
-        "200":
-          description: "Successful operation"
-        "405":
-          description: "Invalid input"
-      security:
-      - challengestore_auth:
-        - "write:challenges"
-        - "read:challenges"
-    post:
-      tags:
-      - "admin"
-      summary: "Add a new pre-calculated challenge of a type to the store"
-      description: "Add a new pre-calculated challenge of a type to the store"
-      operationId: "addChallenge"
-      consumes:
-      - "application/json"
-      produces:
-      - "application/json"
-      parameters:
-      - name: "type"
-        in: "query"
-        description: "Type of challenges to return"
-        required: true
-        type: "string"
-        enum: [kingpin,puzzle]
-      - in: "body"
-        name: "body"
-        description: "Challenge object that needs to be added to the store"
-        required: true
-        schema:
-          $ref: "#/definitions/challenge"
-      responses:
-        "201":
-          description: "Successful added"
-        "405":
-          description: "Invalid input"
-      security:
-      - challengestore_auth:
-        - "write:challenges"
-        - "read:challenges"
-  /admin/challenge/{challengeId}:
-    delete:
-      tags:
-      - "admin"
-      summary: "Delete a pre-calculated challenge"
-      description: "Delete a pre-calculated challenge"
-      operationId: "deleteChallenge"
-      produces:
-      - "application/json"
-      parameters:
-      - name: challengeId
-        in: "path"
-        required: true
-        description: "The Id of the challenge to delete"
-        type: "string"
-      responses:
-        "204":
-          description: "challenge deleted"
-        "400":
-          description: "Invalid ID supplied"
-        "404":
-          description: "Challenge not found"
-      security:
-      - challengestore_auth:
-        - "write:challenges"
-        - "read:challenges"
-
-  /admin/challengeType:
-    get:
-      tags:
-      - "admin"
-      summary: "get all challenge Types"
-      description: "get all challenge Types"
-      operationId: "getChallengesTypes"
-      produces:
-      - "application/json"
-      responses:
-        "200":
-          description: "Successful operation"
-      security:
-      - challengestore_auth:
-        - "write:challenges"
-        - "read:challenges"
-    post:
-      tags:
-      - "admin"
-      summary: "Add a new challengeType"
-      description: "Add a new challengeType"
-      operationId: "addChallengeType"
-      consumes:
-      - "application/json"
-      produces:
-      - "application/json"
-      parameters:
-      - in: "body"
-        name: "body"
-        description: "ChallengeType object that needs to be added "
-        required: true
-        schema:
-          $ref: "#/definitions/challengeType"
-      responses:
-        "201":
-          description: "Successful added"
-        "405":
-          description: "Invalid input"
-      security:
-      - challengestore_auth:
-        - "write:challenges"
-        - "read:challenges"
-  /admin/challengeType/{challengeTypeId}:
-    delete:
-      tags:
-      - "admin"
-      summary: "Delete a challengeType"
-      description: "Delete a challengeType"
-      operationId: "deleteChallengeType"
-      produces:
-      - "application/json"
-      parameters:
-      - name: challengeTypeId
-        in: "path"
-        required: true
-        description: "The Id of the challengeType to delete"
-        type: "string"
-      responses:
-        "204":
-          description: "challengeType deleted"
-        "400":
-          description: "Invalid ID supplied"
-        "404":
-          description: "ChallengeType not found"
-      security:
-      - challengestore_auth:
-        - "write:challenges"
-        - "read:challenges"
-
-components:
-  schemas:
+    errors:
+      '401':
+        type: 'object'
+        properties:
+          msg: string
+        example:
+          msg: 'Challenge ID parsing error'
+      '403':
+        type: 'object'
+        properties:
+          msg: string
+        example:
+          msg: 'Access forbidden'
+      '404':
+        type: 'object'
+        properties:
+          msg: string
+        example:
+          msg: 'Not found'
+      '405':
+        type: 'object'
+        properties:
+          msg: string
+        example:
+          msg: 'Invalid input'
+      '500':
+        type: 'object'
+        properties:
+          msg: string
+        example:
+          msg: 'Internal server error'
     ListOfChallenges:
       type: string
       enum: [kingpin, puzzle]
+    challenge:
+      type: 'object'
+      properties:
+        challengeId:
+          type: 'string'
+          description: encrypted challenge token (A256CBC-HS512 algorithm)
+        type:
+          type: 'object'
+          schema:
+            $ref: '#/components/schemas/ListOfChallenges'
     PieceOfPuzzle:
       type: object
+      required:
+      - position
+      - rotation
       properties:
         position:
           type: string
@@ -328,7 +473,7 @@ components:
         rotation:
           type: string
           enum: [00, 01, 02, 03]
-    Challenge:
+    ChallengeType:
       type: object
       required:
         - type
@@ -337,63 +482,113 @@ components:
           $ref: '#/components/schemas/ListOfChallenges'
     PuzzleChallenge:
       type: object
+      required:
+      - p1
+      - p2
+      - p3
+      - p4
       properties:
-        puzzle:
-          type: object
-          properties:
-            p1:
-              $ref: '#/components/schemas/PieceOfPuzzle'
-            p2:
-              $ref: '#/components/schemas/PieceOfPuzzle'
-            p3:
-              $ref: '#/components/schemas/PieceOfPuzzle'
-            p4:
-              $ref: '#/components/schemas/PieceOfPuzzle'
-        context:
-          type: string
-          enum: [b1, b2, b3]
+        p1:
+          $ref: '#/components/schemas/PieceOfPuzzle'
+        p2:
+          $ref: '#/components/schemas/PieceOfPuzzle'
+        p3:
+          $ref: '#/components/schemas/PieceOfPuzzle'
+        p4:
+          $ref: '#/components/schemas/PieceOfPuzzle'
     KingpinChallenge:
       type: object
+      required:
+      - angle
       properties:
         angle:
           type: number
           min: 0
           max: 360
           exclusiveMaximum: true
-
-securityDefinitions:
-  challengestore_auth:
-    type: "oauth2"
-    authorizationUrl: "http://challengestore.swagger.io/oauth/dialog"
-    flow: "implicit"
-    scopes:
-      write:challenges: "modify challenges"
-      read:challenges: "read your challenges"
-      write:challengeTypes: "modify challengeTypes"
-      read:challengeTypes: "read your challengeTypes"
-  api_key:
-    type: "apiKey"
-    name: "api_key"
-    in: "header"
-definitions:
-  challenge:
-    type: "object"
-    properties:
-      challengeId:
-        type: "string"
-      type:
-        type: "string"
-        enum: [kingpin,puzzle]
-  challengeAttempt:
-    type: "object"
-    properties:
-      id:
-        type: "string"
-      result:
-        type: "string"
-        enum: [kingpin,puzzle]
-  challengeType:
-    type: "object"
-    properties:
-      challengeTypeId:
-        type: "string"
+    ChallengeAttempt:
+      type: 'object'
+      required:
+      - result
+      properties:
+        result:
+          type: boolean
+    ChallengeValidation:
+      type: 'object'
+      required:
+      - result
+      properties:
+        result:
+          type: boolean
+    Coordinates:
+      type: object
+      required:
+        - x
+        - y
+      properties:
+        x:
+          type: number
+          format: double
+          description: Longitude (decimals formatted) in WGS84 system (https://epsg.io/4326)
+        y:
+          type: number
+          format: double
+          description: Latitude (decimals formatted) in WGS84 system (https://epsg.io/4326)
+    Puzzle:
+      type: object
+      description: puzzle captcha
+      required:
+        - pieces
+      properties:
+        pieces:
+          type: array
+          items:
+            type: string
+          minItems: 4
+          maxItems: 4
+          description: paths of puzzle pieces
+    Kingpin:
+      type: object
+      description: kingpin captcha
+      required:
+        - extract
+      properties:
+        extract:
+          type: string
+          description: path of extract image of location
+    Captcha:
+      type: object
+      required:
+        - name
+        - coordinates
+        - puzzle
+        - kingpin
+      properties:
+        name:
+          type: string
+          description: Location name
+        coordinates:
+          description: Location coordinates
+          type: object
+          schema:
+            $ref: '#/components/schemas/Coordinates'
+        puzzle:
+          description: Location puzzle captcha
+          type: object
+          schema:
+            $ref: '#/components/schemas/Puzzle'
+        kingpin:
+          description: Location kingpin captcha
+          type: object
+          schema:
+            $ref: '#/components/schemas/Kingpin'
+      example:
+        name: Nantes
+        coordinates:
+          x: 47.216595
+          y: -1.553642
+        puzzle:
+          pieces: ['Nantes-01.png', 'Nantes-02.png', 'Nantes-03.png', 'Nantes-04.png']
+          context: 'Nantes-context.png'
+        kingpin:
+          extract: 'Nantes-base.png'
