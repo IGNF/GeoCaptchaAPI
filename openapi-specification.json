@@ -4,7 +4,7 @@
     "info": {
       "title": "Geocaptcha API",
       "version": "0.1.0",
-      "description": "API gestion des challenges du Géocaptcha",
+      "description": "Geographic based captcha API",
       "license": {
         "name": "MIT",
         "url": "https://spdx.org/licenses/MIT.html"
@@ -12,7 +12,7 @@
       "contact": {
         "name": "MARS",
         "url": "https://github.com/IGNF",
-        "email": "msq@ign.fr"
+        "email": "mars@ign.fr"
       }
     },
     "servers": [
@@ -24,8 +24,7 @@
         "url": "https://geocaptcha-api.mut-dev.ign.fr/api/v1",
         "description": "Development service"
       }
-
     ]
   },
-  "apis": ["./openapi-global.yaml", "./src/routes/*.js"]
+  "apis": ["./dev/doc/api-spec-v2.yaml"]
 }

@@ -9,8 +9,8 @@ async function mkChallenge() {
   let challenge = null;
 
   try {
-    const objs = await mdb.getRandomObjects('locations');
-    if (objs === null) {
+    const objs = await mdb.getRandomObjects('locations', 3);
+    if (!Array.isArray(objs) || objs.length !== 3) {
       return null;
     }
 

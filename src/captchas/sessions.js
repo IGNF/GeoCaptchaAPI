@@ -27,6 +27,11 @@ async function create(type, ip) {
     return null;
   }
 
+  if (challenge === null) {
+    onelogs.msg('error', 'mkChallenge error, returning null');
+    return null;
+  }
+
   // session fields
   const data = {
     // challenge of captcha type

@@ -1,32 +1,3 @@
-/**
- * @openapi
- * components:
- *   schemas:
- *     Status:
- *       type: object
- *       description: Endpoint API status
- *       required:
- *         - health
- *         - nb_tiles
- *         - nb_locations
- *       properties:
- *         health:
- *           type: string
- *           enum: OK
- *           description: service status
- *         nb_tiles:
- *           type: integer
- *           format: int64
- *           description: service status
- *         nb_locations:
- *           type: integer
- *           format: int64
- *           description: service status
- *       example :
- *         health: OK
- *         db: "connection : OK"
- *         objects: "connection : OK"
- */
 import express from 'express';
 import process from 'process';
 import util from 'util';
@@ -43,30 +14,6 @@ health.use((req, res, next) => {
   next();
 });
 
-/**
- * @openapi
- * /health:
- *   get :
- *     summary: API Endpoint status
- *     description: API Endpoint status
- *     tags:
- *       - 'CLIENT API'
- *     security:
- *       - appKey: []
- *         appId:  []
- *     responses:
- *       200:
- *         description: Endpoint OK
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Status'
- *       500:
- *         description: Endpoint Error
- *       404:
- *         description: Not Found
- *         example: 'Error: Not Found'
- */
 health.get(
   '/',
   asyncMiddleware(async (req, res) => {

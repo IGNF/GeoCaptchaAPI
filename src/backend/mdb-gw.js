@@ -253,10 +253,10 @@ async function putObject(collection, infos) {
 
   const Model = await getModel(collection);
   if (Model === null) {
-    return result;
+    return null;
   }
 
-  let obj = '';
+  let obj = null;
 
   try {
     const currentObj = await findObject(collection, infos.name);
@@ -267,9 +267,12 @@ async function putObject(collection, infos) {
     }
     else {
       onelogs.msg('debug', 'updating object');
-      await currentObj.updateOne(infos);
-      obj = currentObj;
+      for (const [key, value] of Object.entries(currentObj)) {
+        currentObj[key] = value;
+      }
+      obj = currentObj.save();
     }
+
     result = obj.id;
   }
   catch (e) {
@@ -332,9 +335,13 @@ async function deleteAllObjects(collection) {
   return result;
 }
 
-async function getRandomObjects(collection) {
+async function getRandomObjects(collection, nbObjects) {
   onelogs.msg('verbose', 'mdb-gw / getRandomObject');
   let objs = null;
+
+  if (!Number.isInteger(nbObjects) || nbObjects < 1) {
+    return null;
+  }
 
   const model = await getModel(collection);
   if (model === null) {
@@ -342,7 +349,7 @@ async function getRandomObjects(collection) {
   }
 
   try {
-    objs = await model.aggregate([{ $sample: { size: 3 } }]);
+    objs = await model.aggregate([{ $sample: { size: nbObjects } }]);
   }
   catch (e) {
     onelogs.msg('debug', e);
@@ -398,6 +405,30 @@ async function findUser(appId, appKey) {
   return obj.role;
 }
 
+async function distinctValues(collection, field) {
+  onelogs.msg('verbose', 'mdb-gw / distinct field values');
+
+  const model = await getModel(collection);
+  if (model === null) {
+    return null;
+  }
+
+  let distinct = null;
+  try {
+    distinct = await model.distinct(field);
+  }
+  catch (e) {
+    onelogs.msg('debug', e);
+  }
+
+  onelogs.msg(
+    'debug',
+    `${collection} / ${field} => distinct values: ${distinct}`,
+  );
+
+  return distinct;
+}
+
 export default {
   start,
   findAll,
@@ -410,4 +441,5 @@ export default {
   getRandomObjects,
   count,
   findUser,
+  distinctValues,
 };

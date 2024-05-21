@@ -1,0 +1,375 @@
+import express from 'express';
+import util from 'util';
+import { validationResult, checkSchema, matchedData } from 'express-validator';
+
+import onelogs from '../utils/onelogs.js';
+import asyncMiddleware from '../utils/async-wrapper.js';
+import mdb from '../backend/mdb-gw.js';
+import kingpin from '../captchas/kingpin.js';
+import geocoding from '../geopf/geocoding.js';
+import Coordinates from '../geopf/coordinates.js';
+import wmts from '../geopf/wmts.js';
+import s3Gw from '../backend/s3-gw.js';
+
+const TILE_MATRIX = 17;
+
+const captcha = express.Router();
+
+captcha.use((req, res, next) => {
+  onelogs.msg('debug', onelogs.fmtRequest(req));
+
+  next();
+});
+
+const captchaGetSchema = {
+  firstObject: {
+    notEmpty: {
+      errorMessage: 'no parameter firstObject',
+    },
+    escape: true,
+    isInt: {
+      options: {
+        min: 1,
+      },
+      errorMessage: 'parameter firstObject error',
+    },
+  },
+  nbObjects: {
+    notEmpty: {
+      errorMessage: 'no parameter nbObjects',
+    },
+    escape: true,
+    isInt: {
+      options: {
+        min: 1,
+        max: 20,
+      },
+      errorMessage: 'parameter nbObjects not in 1..20',
+    },
+  },
+};
+
+const captchaSchemaName = {
+  captchaId: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no name parameter',
+    },
+    matches: {
+      options: [/^[\w-]*$/],
+    },
+  },
+};
+
+const captchaPostSchema = {
+  name: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no name parameter',
+    },
+    matches: {
+      options: [/^[\w-]*$/],
+    },
+  },
+  toponym: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no toponym parameter',
+    },
+    matches: {
+      options: [/^[\w- ]*$/],
+    },
+  },
+};
+
+captcha.get(
+  '/',
+  checkSchema(captchaGetSchema),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'captcha.get');
+    let status;
+    const result = {};
+
+    const validate = validationResult(req);
+
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 403;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { firstObject, nbObjects } = req.query;
+    onelogs.msg('debug', `requesting object # ${firstObject} to ${nbObjects}`);
+
+    try {
+      result.captcha = await mdb.findAll('locations', firstObject, nbObjects);
+      status = 200;
+      if (result.captcha === null) {
+        result.msg = 'no object';
+      }
+      else {
+        result.nbObjects = result.captcha.length;
+      }
+    }
+    catch (err) {
+      status = 500;
+      onelogs.msg('verbose', err);
+      result.msg = 'internal server error';
+    }
+
+    onelogs.msg('debug', `result captcha.get: ${util.inspect(result)}`);
+    res.status(status).send(result);
+    return true;
+  }),
+);
+
+captcha.post(
+  '/',
+  checkSchema(captchaPostSchema),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'captcha.post');
+    let status = 500;
+    const result = {};
+
+    onelogs.msg('debug', onelogs.fmtRequest(req));
+
+    const validate = validationResult(req);
+
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 403;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { name, toponym } = matchedData(req, ['body']);
+    result.name = name;
+
+    // geocoding
+    let tileCoord = null;
+    try {
+      const coord = await geocoding.search(toponym);
+      if (coord instanceof Coordinates) {
+        tileCoord = wmts.getCR(TILE_MATRIX, coord);
+        if (!Array.isArray(tileCoord) || tileCoord.length !== 2) {
+          onelogs.msg('error', 'Geocoding error');
+          onelogs.msg('debug', `name: ${name} / Coordinates: ${tileCoord}`);
+          tileCoord = null;
+        }
+      }
+    }
+    catch (err) {
+      onelogs.msg('error', `name: ${name} / Coordinates: ${tileCoord}`);
+      onelogs.msg('error', `Geocoding error: ${err}`);
+      return null;
+    }
+
+    if (tileCoord === null) {
+      result.msg = 'geocoding error';
+      res.status(status).json(result);
+      return true;
+    }
+    else {
+      result.coordinates = { x: tileCoord[0], y: tileCoord[1] };
+    }
+
+    // kingpin captcha
+    {
+      let baseImage = null;
+      try {
+        baseImage = await kingpin.mkBaseImage(tileCoord);
+      }
+      catch (err) {
+        onelogs.msg('error', err);
+        baseImage = null;
+      }
+
+      const imageId = `${name}-base.png`;
+
+      if (baseImage === null) {
+        status = 500;
+        result.msg = 'WMTS request failed';
+        res.status(status).json(result);
+        return true;
+      }
+      else {
+        result.kingpin = { extract: imageId };
+      }
+
+      // store kingpin objects
+      let obj = null;
+      try {
+        obj = await s3Gw.putObject(imageId, baseImage);
+      }
+      catch (err) {
+        onelogs.msg('error', err);
+      }
+
+      if (obj === null) {
+        status = 500;
+        result.msg = 'Objects service unavailable';
+        res.status(status).json(result);
+        return true;
+      }
+    }
+
+    // puzzle captcha
+    {
+      // TODO
+    }
+
+    // store location
+    try {
+      const doc = await mdb.putObject('locations', result);
+      if (doc === null) {
+        status = 500;
+        result.msg = 'db service unavailable';
+        res.status(status).json(result);
+        return true;
+      }
+    }
+    catch (err) {
+      onelogs.msg('error', err);
+      status = 500;
+      result.msg = 'db service unavailable';
+      res.status(status).json(result);
+      return true;
+    }
+
+    onelogs.msg('debug', `result captcha.post: ${util.inspect(result)}`);
+    status = 201;
+    result.msg = 'location added or updated';
+    res.status(status).json(result);
+    return true;
+  }),
+);
+
+captcha.get(
+  '/:captchaId',
+  checkSchema(captchaSchemaName),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'captcha.get name');
+    let status;
+    const result = {};
+
+    onelogs.msg('debug', onelogs.fmtRequest(req));
+
+    const validate = validationResult(req);
+
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 403;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { captchaId } = matchedData(req, { locations: ['params'] });
+
+    onelogs.msg('debug', `id : ${captchaId}`);
+
+    try {
+      const loc = await mdb.findObject('locations', captchaId);
+      onelogs.msg('debug', `findObject result: ${util.inspect(loc)}`);
+      if (loc !== null) {
+        result.location = loc;
+        status = 200;
+      }
+      else {
+        result.msg = 'no object';
+        status = 404;
+      }
+    }
+    catch (error) {
+      result.msg = error;
+      status = 500;
+    }
+
+    onelogs.msg('debug', `result captcha.get id : ${util.inspect(result)}`);
+    res.status(status).send(result);
+    return true;
+  }),
+);
+
+captcha.delete(
+  '/:captchaId',
+  checkSchema(captchaSchemaName),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'captcha.delete name');
+    let status;
+    const result = {};
+
+    onelogs.msg('debug', onelogs.fmtRequest(req));
+
+    const validate = validationResult(req);
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 403;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { captchaId } = matchedData(req, { locations: ['params'] });
+
+    onelogs.msg('debug', `id : ${captchaId}`);
+    result.captchaId = captchaId;
+
+    try {
+      const delStatus = await mdb.deleteObject('locations', captchaId);
+      if (delStatus) {
+        status = 204;
+        result.msg = 'captcha deleted';
+      }
+      else {
+        status = 404;
+        result.msg = 'captcha deletion failed';
+      }
+    }
+    catch (e) {
+      status = 500;
+      onelogs.msg('error', e);
+      result.msg = 'Internal server error';
+    }
+
+    return res.status(status).send(result);
+  }),
+);
+
+captcha.delete(
+  '/',
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'captcha.delete all');
+    onelogs.msg('verbose', 'deactivated');
+    const status = 200;
+    const result = { msg: 'not deleting...' };
+
+    onelogs.msg('debug', onelogs.fmtRequest(req));
+
+    /*
+  try {
+    const delStatus = await mdb.deleteAllObjects('locations');
+    if (delStatus >= 0) {
+      status = 200;
+      result = { deleted: delStatus };
+    }
+    else {
+      status = 404;
+      result = 'deleting captcha objects failed';
+    }
+  }
+  catch (e) {
+    status = 500;
+    result = e;
+  }
+  */
+
+    res.status(status).send(result);
+    return true;
+  }),
+);
+
+export default captcha;

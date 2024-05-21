@@ -20,10 +20,11 @@
 
 //            EPSG 4326 (WGS84) <=> EPSG:3857 WGS 84 / Pseudo-Mercator
 //  [-1.554329723,47.218402166] <=> [355522.68235231173,6689726.526291472]
-
+import process from 'process';
 import fetch from 'node-fetch';
-import Buffer from 'node:buffer';
+import { Buffer } from 'node:buffer';
 import util from 'util';
+import { HttpsProxyAgent } from 'https-proxy-agent';
 import onelogs from '../utils/onelogs.js';
 import Coordinates from './coordinates.js';
 
@@ -100,7 +101,15 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
   onelogs.msg('debug', `map url : ${url}`);
 
   try {
-    const response = await fetch(url);
+    let response = null;
+    if (process.env.HTTPS_PROXY === 'true') {
+      response = await fetch(url, {
+        agent: new HttpsProxyAgent(process.env.HTTPS_PROXY_URL),
+      });
+    }
+    else {
+      response = await fetch(url);
+    }
 
     if (response.ok) {
       const data = await response.arrayBuffer();
