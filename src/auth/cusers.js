@@ -7,18 +7,23 @@ import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import mdb from '../backend/mdb-gw.js';
 
-const REGEXP_ROUTE = `/^${process.env.API_BASE_URL}/`;
+const API_BASE_URL_SIZE = process.env.API_BASE_URL.length;
 
 // public routes
-const PUBLIC_ROUTES = ['/challenges', '/api-doc'];
+const PUBLIC_ROUTES = [
+  '^/kingpin/.*',
+  '^/puzzle/.*',
+  '^/challenge',
+  '^/api-doc',
+];
 const PUBLIC_ROLE = 'public';
 
 // application client routes
-const PRIVATE_ROUTES = ['/health', '/sessions'];
+const PRIVATE_ROUTES = ['^/challenge/.*/validation'];
 const PRIVATE_ROLE = 'private';
 
 // admin routes
-const ADMIN_ROUTES = ['/tiles', '/locations', '/kingpins'];
+const ADMIN_ROUTES = ['^/admin'];
 const ADMIN_ROLE = 'admin';
 
 const cusers = express.Router();
@@ -90,8 +95,7 @@ cusers.use(
       }
     }
 
-    const route = req.path;
-    route.replace(REGEXP_ROUTE, '');
+    const route = req.path.substring(API_BASE_URL_SIZE);
     onelogs.msg('debug', `route: ${route}`);
 
     // autorization phase

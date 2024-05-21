@@ -15,7 +15,7 @@ import { fileURLToPath } from 'url';
 import onelogs from './utils/onelogs.js';
 import tiles from './routes/tiles.js';
 import locations from './routes/locations.js';
-import challenges from './routes/challenges.js';
+import challenge from './routes/challenge.js';
 import health from './routes/health.js';
 import sessions from './routes/sessions.js';
 import apiKeyMiddleware from './auth/cusers.js';
@@ -59,7 +59,7 @@ app.use(apiKeyMiddleware);
 
 // routes middleware
 // PUBLIC API
-app.use(`${process.env.API_BASE_URL}/challenges`, challenges);
+app.use(`${process.env.API_BASE_URL}/challenge`, challenge);
 // CLIENT API
 app.use(`${process.env.API_BASE_URL}/health`, health);
 app.use(`${process.env.API_BASE_URL}/sessions`, sessions);
@@ -70,7 +70,7 @@ app.use(`${process.env.API_BASE_URL}/tiles`, tiles);
 const openapiSpecs = swaggerJsdoc(openapiSpecification);
 
 app.use(
-  '/api-doc',
+  '/api/v1/api-doc',
   swaggerUi.serve,
   swaggerUi.setup(openapiSpecs, { explorer: true }),
 );
@@ -84,14 +84,17 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // set static contents
 app.set('views', resolve(__dirname, '../static'));
 // declare ejs templates
-app.get('/kingpin/lib.js', function (req, res) {
-  res.render('kingpin/lib', { API_ENDPOINT: process.env.API_ENDPOINT });
+app.get(`${process.env.API_BASE_URL}/kingpin`, function (req, res) {
+  res.render('/kingpin/lib.js', { API_ENDPOINT: process.env.API_ENDPOINT });
 });
-app.get('/kingpin/assets/captcha.js', function (req, res) {
-  res.render('kingpin/assets/captcha', {
-    API_ENDPOINT: process.env.API_ENDPOINT,
-  });
-});
+app.get(
+  `${process.env.API_BASE_URL}/kingpin/assets/captcha.js`,
+  function (req, res) {
+    res.render('kingpin/assets/captcha.js', {
+      API_ENDPOINT: process.env.API_ENDPOINT,
+    });
+  },
+);
 
 // catch 404 and forward to error handler
 app.use((req, res, next) => {
