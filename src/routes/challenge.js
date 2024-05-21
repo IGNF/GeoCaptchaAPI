@@ -50,6 +50,21 @@ const challengeAttemptSchema = {
   },
 };
 
+const challengeValidationSchema = {
+  challengeId: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no challenge ID',
+    },
+    isString: true,
+    matches: {
+      options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
+    },
+    isLength: { options: { min: 266, max: 266 } },
+    errorMessage: 'error parsing token parameter',
+  },
+};
+
 const getImagechallengechema = {
   challengeId: {
     escape: true,
@@ -155,7 +170,7 @@ challenge.get(
   '/:challengeId/attempt',
   checkSchema(challengeAttemptSchema),
   asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'challenge.put');
+    onelogs.msg('verbose', 'challenge.attempt');
     let result = {};
     let status = 500;
 
@@ -177,31 +192,78 @@ challenge.get(
     const infos = JSON.parse(stringBase64Decoded);
     onelogs.msg('debug', `infos : ${util.inspect(infos)}`);
 
-    const payload = await tokens.readToken(challengeId);
-    if (!payload) {
-      status = 401;
-      result = 'token error';
-      onelogs.msg('error', result);
-      return res.status(status).send(result);
+    try {
+      const payload = await tokens.readToken(challengeId);
+      if (!payload) {
+        status = 401;
+        result.msg = 'token error';
+        onelogs.msg('error', result);
+        return res.status(status).send(result);
+      }
+
+      onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
+
+      const test = await sessions.update(payload.session, req.ip, infos);
+      onelogs.msg('debug', `puzzle challenge test : ${test}`);
+
+      if (!test) {
+        status = 401;
+        result = 'not human';
+      }
+      else {
+        status = 200;
+        result = 'is human';
+      }
+    }
+    catch (err) {
+      onelogs.msg('error', err);
+      status = 500;
+      result = 'no challenge available';
     }
 
-    onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
-    //let test = false;
-    //if (['puzzle', 'kingpin'].includes(payload.captcha.type)) {
-    const test = await sessions.update(payload.session, req.ip, infos);
-    onelogs.msg('debug', `puzzle challenge test : ${test}`);
-    //}
-    //else {
-    //  onelogs.msg('error', 'no captcha defined in payload');
-    //}
+    return res.status(status).json(result);
+  }),
+);
 
-    if (!test) {
-      status = 401;
-      result = 'not human';
+challenge.get(
+  '/:challengeId/validation',
+  checkSchema(challengeValidationSchema),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'challenge.validation');
+    let result = {};
+    let status = 500;
+
+    const validate = validationResult(req);
+
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 403;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
     }
-    else {
+
+    const { challengeId } = matchedData(req, { locations: ['params'] });
+
+    try {
+      const payload = await tokens.readToken(challengeId);
+      if (!payload) {
+        status = 401;
+        result.msg = 'token error';
+        onelogs.msg('error', result);
+        return res.status(status).send(result);
+      }
+
+      onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
+
+      const session = await sessions.read(payload.session);
+      result = { ...session };
       status = 200;
-      result = 'is human';
+    }
+    catch (err) {
+      onelogs.msg('error', err);
+      status = 500;
+      result = 'no challenge available';
     }
 
     return res.status(status).json(result);

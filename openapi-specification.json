@@ -26,5 +26,6 @@
       }
     ]
   },
-  "apis": ["./dev/doc/api-spec-v2.yaml"]
+  "apis": ["./dev/doc/api-spec-v2.yaml"],
+  "failOnErrors": true
 }

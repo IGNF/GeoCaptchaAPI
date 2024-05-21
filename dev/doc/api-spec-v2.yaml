@@ -5,6 +5,8 @@ tags:
   description: 'Client API for GEO CAPTCHA'
 - name: 'ADMIN API'
   description: 'GEO CAPTCHA Management API'
+- name: 'STATUS API'
+  description: 'GEO CAPTCHA status API'
 
 paths:
   /kingpin:
@@ -257,7 +259,6 @@ paths:
       - 'CHALLENGE API'
       summary: 'get all challenge Types'
       description: 'get all challenge Types'
-      operationId: 'getChallengesTypes'
       responses:
         '200':
           description: List of captcha types available
@@ -292,7 +293,6 @@ paths:
       - 'ADMIN API'
       summary: 'get all pre-calculated captchas'
       description: 'get all pre-calculated challenges from captcha types : Kingpin, Puzzles...'
-      operationId: 'getCaptchas'
       security:
       - appKey: []
         appId:  []
@@ -346,12 +346,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/responses/500'
+
     post:
       tags:
       - 'ADMIN API'
       summary: 'Add a new pre-calculated captcha'
       description: 'Add a new pre-calculated captcha of type Kingpin or Puzzle'
-      operationId: 'addCaptcha'
       security:
       - appKey: []
         appId:  []
@@ -398,12 +398,9 @@ paths:
       - 'ADMIN API'
       summary: 'get a pre-calculated captcha'
       description: 'get a pre-calculated captcha'
-      operationId: 'getCaptcha'
       security:
       - appKey: []
         appId:  []
-      produces:
-      - 'application/json'
       parameters:
       - name: captchaId
         in: 'path'
@@ -441,12 +438,9 @@ paths:
       - 'ADMIN API'
       summary: 'Delete a pre-calculated captcha'
       description: 'Delete a pre-calculated captcha'
-      operationId: 'deleteCaptcha'
       security:
       - appKey: []
         appId:  []
-      produces:
-      - 'application/json'
       parameters:
       - name: captchaId
         in: 'path'
@@ -494,7 +488,6 @@ paths:
       - 'ADMIN API'
       summary: 'get all tiles stored'
       description: 'get all tiles stored in object storage'
-      operationId: 'getTiles'
       security:
       - appKey: []
         appId:  []
@@ -522,7 +515,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  captcha:
+                  tiles:
                     type: array
                     items:
                       $ref: '#/components/schemas/Tile'
@@ -565,13 +558,13 @@ paths:
         description: 'The tile id'
         type: 'string'
       responses:
-        200:
-        description: tile image in PNG format
-        content:
-          image/png:
-            schema:
-              type: string
-              format: binary
+        '200':
+          description: 'Buffer of PNG image'
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
         '403':
           description: 'access forbidden'
           content:
@@ -607,15 +600,15 @@ paths:
         type: 'string'
       responses:
         '204':
-          description: 'tile deleted'
+          description: 'captcha deleted'
           content:
             application/json:
               schema:
                 type: object
                 required:
-                - tileId
+                - captchaId
                 properties:
-                  tileId:
+                  captchaId:
                     type: string
                     description: deleted captcha ID
                   msg:
@@ -691,6 +684,7 @@ components:
       type: apiKey
       in: header
       name: X-API-KEY
+
   responses:
     '401':
       type: 'object'
@@ -722,10 +716,13 @@ components:
         msg: string
       example:
         msg: 'Internal server error'
+
   schemas:
     ChallengeType:
       type: string
-      enum: [kingpin, puzzle]
+      enum: 
+      - kingpin
+      - puzzle
     Challenge:
       type: 'object'
       properties:
@@ -799,8 +796,8 @@ components:
     Coordinates:
       type: object
       required:
-        - x
-        - y
+      - x
+      - y
       properties:
         x:
           type: number
@@ -814,7 +811,7 @@ components:
       type: object
       description: puzzle captcha
       required:
-        - pieces
+      - pieces
       properties:
         pieces:
           type: array
@@ -827,7 +824,7 @@ components:
       type: object
       description: kingpin captcha
       required:
-        - extract
+      - extract
       properties:
         extract:
           type: string
@@ -835,10 +832,10 @@ components:
     Captcha:
       type: object
       required:
-        - name
-        - coordinates
-        - puzzle
-        - kingpin
+      - name
+      - coordinates
+      - puzzle
+      - kingpin
       properties:
         name:
           type: string
@@ -872,9 +869,9 @@ components:
       type: object
       description: Endpoint API status
       required:
-        - health
-        - db
-        - objects
+      - health
+      - db
+      - objects
       properties:
         health:
           type: string
@@ -895,10 +892,10 @@ components:
     Tile:
       type: object
       required:
-        - name
-        - lastModified
-        - etag
-        - size
+      - name
+      - lastModified
+      - etag
+      - size
       properties:
         name:
           type: string
@@ -929,16 +926,18 @@ components:
     Session:
       type: object
       required:
-        - captcha
-        - ip
-        - success
-        - attempts
-        - available
-        - begin
-        - end
+      - captcha
+      - ip
+      - success
+      - attempts
+      - available
+      - begin
+      - end
       properties:
         captcha:
-          $ref: '#/components/schemas/ChallengeType'
+          type: object
+          schema:
+            $ref: '#/components/schemas/ChallengeType'
         ip:
           type: string
           format: ipv4

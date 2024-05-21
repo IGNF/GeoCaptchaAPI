@@ -33,39 +33,53 @@ tile.get(
   '/',
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'tiles.get');
-    let status;
-    let result;
+    let status = 500;
+    const result = {};
     let firstObject = 0;
     let nbObjects = 0;
 
     if (req.query.firstObject !== 'undefined') {
       firstObject = req.query.firstObject;
     }
+    else {
+      status = 404;
+      result.msg = 'firstObject undefined';
+      onelogs.msg('verbose', result.msg);
+      return res.status(status).send(result);
+    }
 
     if (req.query.nbObjects !== 'undefined') {
       nbObjects = req.query.nbObjects;
     }
+    else {
+      status = 404;
+      result.msg = 'nbObjects undefined';
+      onelogs.msg('verbose', result.msg);
+      return res.status(status).send(result);
+    }
 
     if (nbObjects > 20) {
-      result = 404;
-      status = 'nbObjects not between 1 and 20';
-      onelogs.msg('verbose', status);
-      res.status(status).send(result);
+      status = 404;
+      result.msg = 'nbObjects not between 1 and 20';
+      onelogs.msg('verbose', result.msg);
+      return res.status(status).send(result);
     }
 
     try {
       const theTiles = await s3GW.findAll(firstObject, nbObjects);
       if (theTiles !== null) {
-        result = theTiles;
+        result.tiles = theTiles;
+        result.nbObjects = theTiles.length;
         status = 200;
       }
       else {
-        result = 'unknown error';
+        result.msg = 'unknown error';
         status = 500;
       }
     }
     catch (error) {
-      result = error;
+      onelogs.msg('error', error);
+      result.msg = 'Internal server error';
       status = 500;
     }
 
