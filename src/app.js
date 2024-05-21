@@ -13,12 +13,13 @@ import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
 import onelogs from './utils/onelogs.js';
-import tiles from './routes/tiles.js';
-import locations from './routes/locations.js';
+import tile from './routes/tile.js';
+import captcha from './routes/captcha.js';
 import challenge from './routes/challenge.js';
 import health from './routes/health.js';
-import sessions from './routes/sessions.js';
 import apiKeyMiddleware from './auth/cusers.js';
+import challengeType from './routes/challengetype.js';
+import session from './routes/session.js';
 
 dotenv.config();
 onelogs.setLogLevel(process.env.LOG_LEVEL);
@@ -58,14 +59,20 @@ if (process.env.REVERSE_PROXY === 'true') {
 app.use(apiKeyMiddleware);
 
 // routes middleware
-// PUBLIC API
+////////////////////
+// CHALLENGE API
+app.use(`${process.env.API_BASE_URL}/challengeTypes`, challengeType);
 app.use(`${process.env.API_BASE_URL}/challenge`, challenge);
-// CLIENT API
+
+// STATUS API
 app.use(`${process.env.API_BASE_URL}/health`, health);
-app.use(`${process.env.API_BASE_URL}/sessions`, sessions);
+
 // ADMIN API
-app.use(`${process.env.API_BASE_URL}/locations`, locations);
-app.use(`${process.env.API_BASE_URL}/tiles`, tiles);
+app.use(`${process.env.API_BASE_URL}/admin/captcha`, captcha);
+app.use(`${process.env.API_BASE_URL}/admin/tile`, tile);
+app.use(`${process.env.API_BASE_URL}/admin/session`, session);
+
+// app.use(`${process.env.API_BASE_URL}/sessions`, sessions);
 
 const openapiSpecs = swaggerJsdoc(openapiSpecification);
 

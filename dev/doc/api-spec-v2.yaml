@@ -225,16 +225,39 @@ paths:
               schema:
                 $ref: '#/components/responses/500'
 
-  /admin/challengeTypes:
+  /health:
     get:
       tags:
-      - 'ADMIN API'
+      - 'STATUS API'
+      summary: 'application status'
+      description: 'application status: Endpoint, database and objects storage'
+      responses:
+        '200':
+          description: Endpoint OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '401':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/401'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/500'
+
+  /challengeTypes:
+    get:
+      tags:
+      - 'CHALLENGE API'
       summary: 'get all challenge Types'
       description: 'get all challenge Types'
       operationId: 'getChallengesTypes'
-      security:
-      - appKey: []
-        appId:  []
       responses:
         '200':
           description: List of captcha types available
@@ -297,7 +320,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  locations:
+                  captcha:
                     type: array
                     items:
                       $ref: '#/components/schemas/Captcha'
@@ -370,6 +393,49 @@ paths:
                 $ref: '#/components/responses/500'
 
   /admin/captcha/{captchaId}:
+    get:
+      tags:
+      - 'ADMIN API'
+      summary: 'get a pre-calculated captcha'
+      description: 'get a pre-calculated captcha'
+      operationId: 'getCaptcha'
+      security:
+      - appKey: []
+        appId:  []
+      produces:
+      - 'application/json'
+      parameters:
+      - name: captchaId
+        in: 'path'
+        required: true
+        description: 'The captcha name'
+        type: 'string'
+      responses:
+        '200':
+          description: 'captcha'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Captcha'
+        '403':
+          description: 'access forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/403'
+        '404':
+          description: 'Captcha not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/405'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/500'
+
     delete:
       tags:
       - 'ADMIN API'
@@ -393,7 +459,209 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Captcha'
+                type: object
+                required:
+                - captchaId
+                properties:
+                  captchaId:
+                    type: string
+                    description: deleted captcha ID
+                  msg:
+                    type: string
+                    description: optional string
+        '403':
+          description: 'access forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/403'
+        '404':
+          description: 'Captcha not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/405'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/500'
+
+  /admin/tile:
+    get:
+      tags:
+      - 'ADMIN API'
+      summary: 'get all tiles stored'
+      description: 'get all tiles stored in object storage'
+      operationId: 'getTiles'
+      security:
+      - appKey: []
+        appId:  []
+      parameters:
+      - in: query
+        name: firstObject
+        description: index of first object (1 indexed array)
+        schema:
+          type: integer
+          minimum: 0
+          required: true
+      - in: query
+        name: nbObjects
+        description: number of objects to retrieve
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 20
+          required: true
+      responses:
+        '200':
+          description: tiles listing
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  captcha:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Tile'
+                  nbObjects:
+                    type: integer
+                    description: number of objects in listing
+                    example: 1
+        '403':
+          description: 'access forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/403'
+        '405':
+          description: 'invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/405'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/500'
+
+  /admin/tile/{tileId}:
+    get:
+      tags:
+      - 'ADMIN API'
+      summary: 'get a stored tile'
+      description: 'get a stored tile from object storage'
+      security:
+      - appKey: []
+        appId:  []
+      parameters:
+      - name: tileId
+        in: 'path'
+        required: true
+        description: 'The tile id'
+        type: 'string'
+      responses:
+        200:
+        description: tile image in PNG format
+        content:
+          image/png:
+            schema:
+              type: string
+              format: binary
+        '403':
+          description: 'access forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/403'
+        '404':
+          description: 'Captcha not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/405'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/500'
+
+    delete:
+      tags:
+      - 'ADMIN API'
+      summary: 'Delete a a stored tile'
+      description: 'Delete a a stored tile'
+      security:
+      - appKey: []
+        appId:  []
+      parameters:
+      - name: tileId
+        in: 'path'
+        required: true
+        description: 'The Id of the tile to delete'
+        type: 'string'
+      responses:
+        '204':
+          description: 'tile deleted'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - tileId
+                properties:
+                  tileId:
+                    type: string
+                    description: deleted captcha ID
+                  msg:
+                    type: string
+                    description: optional string
+        '403':
+          description: 'access forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/403'
+        '404':
+          description: 'Captcha not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/405'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/500'
+
+  /admin/session:
+    get:
+      tags:
+      - 'ADMIN API'
+      summary: 'get the challengeID current session'
+      description: 'get the challengeID current session'
+      security:
+      - appKey: []
+        appId:  []
+      parameters:
+      - name: challengeId
+        in: 'query'
+        required: true
+        description: 'The challenge ID'
+        type: 'string'
+      responses:
+        '200':
+          description: 'session'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
         '403':
           description: 'access forbidden'
           content:
@@ -600,3 +868,106 @@ components:
           context: 'Nantes-context.png'
         kingpin:
           extract: 'Nantes-base.png'
+    Health:
+      type: object
+      description: Endpoint API status
+      required:
+        - health
+        - db
+        - objects
+      properties:
+        health:
+          type: string
+          enum: ["OK", "KO"]
+          description: service status
+        db:
+          type: string
+          format: ["OK", "KO"]
+          description: database status
+        objects:
+          type: string
+          enum: ["OK", "KO"]
+          description: Objects storage status
+      example :
+        health: "OK"
+        db: "OK"
+        objects: "OK"
+    Tile:
+      type: object
+      required:
+        - name
+        - lastModified
+        - etag
+        - size
+      properties:
+        name:
+          type: string
+          description: |
+            the S3 object name \
+            captcha type Puzzle : \
+              formatted like name-{01, 02, 03, 04}-{00, 01, 02, 03} \
+              1/ name: location
+              2/ position of tile: 01 Top-Left, 02 Top-Right, 03 Bottom-Right, 04 Bottom-Left
+              3/ clockwise rotated by 90° => 00 = 0°, 01 = 90°, 02 = 180°, 03 = 270°
+            captcha type Kingpin : \
+              formatted like name-extract.png
+        lastModified:
+          type: string
+          format: date-time
+          description: last modified timestamp
+        etag:
+          type: string
+          description: MD5 checksum Object
+        size:
+          type: number
+          description: object size in octets
+      example:
+        name: Combs-la-ville-01-00.png
+        lastModified: 2024-01-22T10:14:50.868Z
+        etag: a553f3c8bf467f5aac76a910e1209572
+        size: 66142
+    Session:
+      type: object
+      required:
+        - captcha
+        - ip
+        - success
+        - attempts
+        - available
+        - begin
+        - end
+      properties:
+        captcha:
+          $ref: '#/components/schemas/ChallengeType'
+        ip:
+          type: string
+          format: ipv4
+          description: ip source
+        success:
+          type: boolean
+          description: result of first session attempt (another ones are not saved)
+        attempts:
+          type: number
+          description: number of attempts
+          format: int64
+          minimum: 0
+        available:
+          type: boolean
+          description: avaibility of current session, if false, something wrong has happened (multiple ips sources for example)
+        begin:
+          type: string
+          description: session beginning timestamp
+          format: date-time
+        end:
+          type: string
+          description: session end timestamp
+          format: date-time
+      example:
+        payload: |
+          captcha: kinpin
+          ip: 123.123.123.123
+          success: false
+          attempts: 0
+          available: true
+          begin: 2020-05-12T23:50:21.817Z
+          end: 2020-05-12T23:53:12.543Z

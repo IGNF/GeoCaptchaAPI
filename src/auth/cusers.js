@@ -15,6 +15,8 @@ const PUBLIC_ROUTES = [
   '^/puzzle/.*',
   '^/challenge',
   '^/api-doc',
+  '^/health',
+  '^/challengeTypes',
 ];
 const PUBLIC_ROLE = 'public';
 

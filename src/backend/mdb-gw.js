@@ -405,6 +405,30 @@ async function findUser(appId, appKey) {
   return obj.role;
 }
 
+async function distinctValues(collection, field) {
+  onelogs.msg('verbose', 'mdb-gw / distinct field values');
+
+  const model = await getModel(collection);
+  if (model === null) {
+    return null;
+  }
+
+  let distinct = null;
+  try {
+    distinct = await model.distinct(field);
+  }
+  catch (e) {
+    onelogs.msg('debug', e);
+  }
+
+  onelogs.msg(
+    'debug',
+    `${collection} / ${field} => distinct values: ${distinct}`,
+  );
+
+  return distinct;
+}
+
 export default {
   start,
   findAll,
@@ -417,4 +441,5 @@ export default {
   getRandomObjects,
   count,
   findUser,
+  distinctValues,
 };
