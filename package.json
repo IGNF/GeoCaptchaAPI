@@ -9,7 +9,10 @@
     "test": "mocha ./test",
     "coverage": "c8 npm run test",
     "api-start": "node src/bin/www.js",
-    "api-dev": "nodemon src/bin/www.js"
+    "api-dev": "nodemon src/bin/www.js",
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "cy:run:headed": "cypress run --headed"
   },
   "author": "mars@ign.fr",
   "license": "CeCILL",
@@ -50,6 +53,6 @@
     "mocha": "^10.4.0",
     "nodemon": "^3.1.0",
     "prettier": "^3.2.5",
-    "prettier-plugin-brace-style": "^0.6.0"
-  }
-}
+    "prettier-plugin-brace-style": "^0.6.0",
+    "cypress": "^13.9.0"
+  }}

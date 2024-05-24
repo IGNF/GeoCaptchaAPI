@@ -7,7 +7,7 @@ yarn-error.log*
 lerna-debug.log*
 
 # vi file backup
-*.swp 
+*.swp
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
@@ -108,3 +108,8 @@ dist
 
 # reporting
 /qa/
+
+# Cypress
+/cypress/screenshots
+/cypress/videos
+/cypress/downloads
