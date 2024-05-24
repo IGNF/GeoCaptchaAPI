@@ -10,26 +10,7 @@ dans le répertoire racine du Projet git :
 $ npm ci --omit-dev
 
 créer .env (à créer à partir de env.default) :
-```
-# S3 :
-S3_ENDPOINT=127.0.0.1
-S3_PORT=9000
-S3_USESSL=false
-S3_TILES_USER=luser_s3
-S3_TILES_PASSWORD=poaiupohoiyhnquoinuhyciue
-S3_TILES_BUCKET=tiles
-# MONGODB :
-MDB_DATABASE_SERVER=127.0.0.1
-MDB_DATABASE_PORT=27017
-MDB_DATABASE_NAME=challenges
-MDB_DATABASE_USER=luser_mdb
-MDB_DATABASE_PASSWORD=clkuhgrzoirhzcgniurhcgrueizcghrueizcgh
-# Application :
-LOG_LEVEL=debug
-API_PORT=3000
-TOKEN_LIFETIME=1h
-JWT_SECRET_KEY=lcskirgczogirjuoicghrezcgniruezhcgrueihcgruiesdflkijhoihuzoerghqsdfqsdfqsdf
-```
+
 
 variable | description | default | prod ou dev
 ----- | ----- | ----- | ----- 

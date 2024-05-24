@@ -119,8 +119,10 @@ function testChallenge(challenge, infos) {
   return true;
 }
 
-async function getResource(challenge, id) {
+async function getResource(challenge) {
   onelogs.msg('verbose', 'puzzle / getResource');
+  const id = 'p1';
+  onelogs.msg('error', 'puzzle / getResource NOT AVAILABLE');
 
   let tile = null;
 

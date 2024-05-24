@@ -14,8 +14,8 @@ const s3Config = {
   endPoint: process.env.S3_ENDPOINT,
   port: parseInt(process.env.S3_PORT, 10),
   useSSL: bUseSSL,
-  accessKey: process.env.S3_TILES_USER,
-  secretKey: process.env.S3_TILES_PASSWORD,
+  accessKey: process.env.S3_TILES_KEY_ID,
+  secretKey: process.env.S3_TILES_KEY_SECRET,
   region: process.env.S3_REGION,
 };
 

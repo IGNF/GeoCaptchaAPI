@@ -23,8 +23,8 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?err}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?err}
       MINIO_TILES_BUCKET: ${S3_TILES_BUCKET:?err}
-      MINIO_TILES_USER: ${S3_TILES_USER:?err}
-      MINIO_TILES_PASSWORD: ${S3_TILES_PASSWORD:?err}
+      MINIO_TILES_USER: ${S3_TILES_KEY_ID:?err}
+      MINIO_TILES_PASSWORD: ${S3_TILES_KEY_SECRET:?err}
     networks:
       - app-tiers
     volumes:

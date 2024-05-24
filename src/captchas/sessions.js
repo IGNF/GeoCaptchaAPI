@@ -103,12 +103,13 @@ async function update(id, ip, infos) {
     }
 
     if (result) {
-      doc.success === true;
+      doc.success = true;
       doc.end = Date.now();
     }
   }
   else {
     doc.available = false;
+    result.msg = 'too much attempts';
   }
 
   try {
@@ -154,7 +155,7 @@ async function read(id) {
   return data;
 }
 
-async function getResource(session, id) {
+async function getResource(session) {
   onelogs.msg('verbose', 'sessions / getResource');
 
   let doc = null;
@@ -172,10 +173,10 @@ async function getResource(session, id) {
 
   try {
     if (doc.captcha.type === 'kingpin') {
-      return await kingpinCaptcha.getResource(doc.captcha.challenge, id);
+      return await kingpinCaptcha.getResource(doc.captcha.challenge);
     }
     else if (doc.captcha.type === 'puzzle') {
-      return await puzzleCaptcha.getResource(doc.captcha.challenge, id);
+      return await puzzleCaptcha.getResource(doc.captcha.challenge);
     }
     else {
       onelogs.msg('error', `no captcha in ${util.inspect(doc)}`);

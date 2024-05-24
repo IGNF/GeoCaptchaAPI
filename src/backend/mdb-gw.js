@@ -18,7 +18,7 @@ let CUsersModel = null;
 let uriMongo = null;
 let optionsMongo = null;
 
-if (process.env.MDB_CLUSTER_CONNECTION === 'NO') {
+if (process.env.MDB_CLUSTER_CONNECTION === 'false') {
   uriMongo = `mongodb://${process.env.MDB_DATABASE_SERVER}:${process.env.MDB_DATABASE_PORT}/${process.env.MDB_DATABASE_NAME}`;
   optionsMongo = {
     auth: {

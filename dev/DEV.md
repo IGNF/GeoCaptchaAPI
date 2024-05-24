@@ -110,7 +110,7 @@ $ cp env.default .env
 
 NB : attention : lancer la commande dans un terminal à part ou ajouter -d pour passer l'exécution en tâche de fond
 
-$ docker-compose -f minio-standalone.yaml up
+$ docker-compose -f minio-only.yaml up
 ```
 dcaudrelier@LNV1908P031-WSL:/mnt/d/david/sources/Geocaptcha/IGNF/GeocaptchaAPI/dev/images$ docker-compose  -f minio-standalone.yaml  up
 Creating network "images_app-tiers" with driver "bridge"
@@ -141,6 +141,25 @@ minio-srv    | Documentation: https://min.io/docs/minio/linux/index.html
 minio-srv    | Warning: The standard parity is set to 0. This can lead to data loss.
 ```
 
+à ce stade, MinIO est UP
+
+initialisation d'un Bucket et compte utilisateur :
+
+$ minio-init/tiles-init.sh
+```
+entrypoint.sh: ligne 9 : cd: minio-init: Aucun fichier ou dossier de ce nom
+service MinIO : 127.0.0.1:9000/
+admin MinIO : root_minio
+Bucket tiles, user luser_minio
+Added `geos3` successfully.
+Bucket created successfully `geos3/tiles`.
+Added user `luser_minio` successfully.
+Created policy `letiler` successfully.
+Attached Policies: [letiler]
+To User: luser_minio
+```
+
+
 ### Installation MongoDB
 
 NB : attention : lancer la commande dans un terminal à part ou ajouter -d pour passer l'exécution en tâche de fond
@@ -149,7 +168,7 @@ $ docker-compose -f mdb.yaml up
 
 ...
 
-à ce stade, la base est initialisée avec 5 challenges et UP
+à ce stade, la base est initialisée avec comptes utilisateur test (admin, application1 et application2) et UP
 
 
 pour vérifier (penser à mettre le mot de passe => yyy) :
@@ -200,9 +219,9 @@ info: loglevel => debug
 ```
 
 
-$ curl http://localhost:3000/api/v1/health
+$ curl --noproxy '*' http://localhost:3000/api/v1/health
 ```
-{"health":"OK"}
+{"health":"OK","db":"connection : OK","objects":"connection : OK"}
 ```
 
 

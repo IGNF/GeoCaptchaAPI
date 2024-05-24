@@ -65,7 +65,7 @@ const challengeValidationSchema = {
   },
 };
 
-const getImagechallengechema = {
+const challengeImageSchema = {
   challengeId: {
     escape: true,
     notEmpty: {
@@ -77,14 +77,6 @@ const getImagechallengechema = {
     },
     isLength: { options: { min: 266, max: 266 } },
     errorMessage: 'error parsing token parameter',
-  },
-  imageId: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no challenge image',
-    },
-    isString: true,
-    errorMessage: 'error parsing image parameter',
   },
 };
 
@@ -271,8 +263,8 @@ challenge.get(
 );
 
 challenge.get(
-  '/:challengeId/image/:imageId',
-  checkSchema(getImagechallengechema),
+  '/:challengeId',
+  checkSchema(challengeImageSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'challenge.get image');
     let result = {};
@@ -288,7 +280,7 @@ challenge.get(
       return true;
     }
 
-    const { challengeId, imageId } = matchedData(req, {
+    const { challengeId } = matchedData(req, {
       locations: ['params'],
     });
 
@@ -301,7 +293,7 @@ challenge.get(
     }
 
     try {
-      result = await sessions.getResource(payload.session, imageId);
+      result = await sessions.getResource(payload.session);
 
       if (result) {
         res.type('image/png');

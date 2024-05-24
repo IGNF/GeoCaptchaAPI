@@ -61,20 +61,15 @@ function testChallenge(challenge, infos) {
   return true;
 }
 
-async function mkImage(type, id, angle) {
-  onelogs.msg('verbose', 'kingpin / mkImage');
-  onelogs.msg('debug', `type: ${type}, id: ${id}, angle: ${angle}`);
+async function getResource(challenge) {
+  onelogs.msg('verbose', 'kingpin / getResource');
 
-  if (type !== 'base') {
-    onelogs.msg('error', 'unknwown image type selected...');
-    return null;
-  }
-
-  angle = Math.round(angle % 360);
+  const { extract, angle } = challenge;
+  onelogs.msg('debug', `type: kingpin, imageId: ${extract}, angle: ${angle}`);
 
   let buffer = null;
   try {
-    const bufferArray = await s3GW.getObject(id);
+    const bufferArray = await s3GW.getObject(extract);
     if (bufferArray !== null) {
       buffer = Buffer.concat(bufferArray);
     }
@@ -127,19 +122,6 @@ async function mkImage(type, id, angle) {
   }
 
   return buffer;
-}
-
-async function getResource(challenge, id) {
-  onelogs.msg('verbose', 'kingpin / getResource');
-
-  const { extract, angle } = challenge;
-
-  if (id === 'base') {
-    return mkImage('base', extract, angle);
-  }
-
-  onelogs.msg('error', `unknown resource : ${id}`);
-  return null;
 }
 
 async function mkBaseImage(tileCoord) {
