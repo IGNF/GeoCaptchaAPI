@@ -1,0 +1,89 @@
+{
+  "captchas":
+  [
+    {
+      "name": "<(change me : ID of catpcha)>",
+      "toponym": "<(change me : captcha toponym for geocoding)>"
+    },
+    {
+      "name": "chateau-versaille",
+      "toponym": "Château de Versailles"
+    },
+    {
+      "name": "abbaye-mont-saint-michel",
+      "toponym": "Abbaye Mont Saint-Michel"
+    },
+    {
+      "name": "cathedrale-notre-dame-strasbourg",
+      "toponym": "Cathédrale Notre Dame de Strasbourg"
+    },
+    {
+      "name": "basilique-notre-dame-garde",
+      "toponym": "Basilique Notre-Dame de la Garde, Marseille"
+    },
+    {
+      "name": "palais-des-papes",
+      "toponyme": "Palais des Papes, Avignon"
+    },
+    {
+      "name": "pont-du-gard",
+      "toponym": "Pont du Gard, Nîmes"
+    },
+    {
+      "name": "sainte-chapelle",
+      "toponym": "La Sainte Chapelle, Paris"
+    },
+    {
+      "name": "chateau-ducs-bretagne",
+      "toponym": "Château des Ducs de Bretagne"
+    },
+    {
+      "name": "cathedrale-saint-nicolas",
+      "toponym": "Cathédrale Saint-Nicolas, Nice"
+    },
+    {
+      "name": "amphitheatre-arles",
+      "toponym": "Amphithéâtre, Arles"
+    },
+    {
+      "name": "arc-triomphe",
+      "toponym": "Arc de Triomphe, Paris"
+    },
+    {
+      "name": "cite-carcassonne",
+      "toponym": "Cité de Carcassonne"
+    },
+    {
+      "name": "hospices-beaune",
+      "toponym": "Hospices de Beaune"
+    },
+    {
+      "name": "place-stanislas",
+      "toponym": "La Place Stanislas, Nancy"
+    },
+    {
+      "name": "opera-garnier-paris",
+      "toponym": "L’Opéra Garnier de Paris"
+    },
+    {
+      "name": "villa-ephrussi-cap-ferret",
+      "toponym": "Villa Ephrussi de Rothschild, Saint-Jean–Cap-Ferrat"
+    },
+    {
+      "name": "tour-eiffel",
+      "toponym": "Tour Eiffel, Paris"
+    },
+    {
+      "name": "chateau-chambord",
+      "toponym": "Château de Chambord"
+    },
+    {
+      "name": "notre-dame-reims",
+      "toponym": "Notre-Dame de Reims"
+    },
+    {
+      "name": "chateau-haut-koenigsbourg",
+      "toponym": "Château de Haut-Koenigsbourg"
+    }
+  ]
+}

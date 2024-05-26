@@ -350,17 +350,21 @@ paths:
       security:
       - appKey: []
         appId:  []
-      parameters:
-      - name: 'toponym'
-        in: 'query'
-        description: 'toponym for geocoding location'
-        required: true
-        type: 'string'
-      - name: 'name'
-        in: 'query'
-        description: 'capcha created name'
-        required: true
-        type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                toponym:
+                  type: string
+                  description: 'toponym for geocoding location'
+                name:
+                  type: string
+                  description: 'capcha created name'
+              example:
+                toponym: Tour Eiffel, Paris
+                name: tour-eiffel
       responses:
         '201':
           description: 'Successful added'

@@ -7,7 +7,7 @@ import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import mdb from '../backend/mdb-gw.js';
 
-const API_BASE_URL_SIZE = process.env.API_BASE_URL.length;
+const API_BASE_URL_SIZE = process.env.API_BASE_URL.length + 1;
 
 // public routes
 const PUBLIC_ROUTES = [
@@ -70,11 +70,7 @@ cusers.use(
     // user role for autorization
     let role = null;
 
-    //const { appId, appKey } = matchedData(req, { locations: ['headers'] });
-    const headers = matchedData(req, { locations: ['headers'] });
-    onelogs.msg('debug', `headers: ${util.inspect(headers)}`);
-    const appId = matchedData(req, { locations: ['headers'] })['x-app-id'];
-    const appKey = matchedData(req, { locations: ['headers'] })['x-api-key'];
+    const { appId, appKey } = matchedData(req, { locations: ['header'] });
     onelogs.msg('debug', `API Keys : ${appId} / ${appKey}`);
 
     if (appId === undefined && appKey === undefined) {

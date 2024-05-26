@@ -270,7 +270,7 @@ async function putObject(collection, infos) {
       for (const [key, value] of Object.entries(currentObj)) {
         currentObj[key] = value;
       }
-      obj = currentObj.save();
+      obj = await currentObj.save();
     }
 
     result = obj.id;

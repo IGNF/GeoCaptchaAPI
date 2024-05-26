@@ -7,6 +7,7 @@
   "scripts": {
     "lint": "ESLINT_USE_FLAT_CONFIG=true npx eslint . --format html -o ./qa/report-eslint.html",
     "test": "mocha ./test",
+    "populates": "node dev/utils/populates.mjs",
     "coverage": "c8 npm run test",
     "api-start": "node src/bin/www.js",
     "api-dev": "nodemon src/bin/www.js",

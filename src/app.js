@@ -17,7 +17,7 @@ import tile from './routes/tile.js';
 import captcha from './routes/captcha.js';
 import challenge from './routes/challenge.js';
 import health from './routes/health.js';
-import apiKeyMiddleware from './auth/cusers.js';
+import apiKeyMiddleware from './routes/cusers.js';
 import challengeType from './routes/challengetype.js';
 import session from './routes/session.js';
 
