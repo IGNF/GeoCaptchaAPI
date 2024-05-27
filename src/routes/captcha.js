@@ -76,9 +76,7 @@ const captchaPostSchema = {
     notEmpty: {
       errorMessage: 'no toponym parameter',
     },
-    matches: {
-      options: [/^[\w- ]*$/],
-    },
+    isLength: { options: { min: 10, max: 100 } },
   },
 };
 

@@ -145,6 +145,16 @@ minio-srv    | Warning: The standard parity is set to 0. This can lead to data l
 
 initialisation d'un Bucket et compte utilisateur :
 
+déployer le client Minio : mc
+
+$ wget https://dl.min.io/client/mc/release/linux-amd64/mc
+
+$ sudo cp mc /usr/local/bin
+
+$ sudo chmod a+x /usr/local/bin/mc
+
+lancer le script d'initialisation (bucket + compte applicatif + policy)
+
 $ minio-init/tiles-init.sh
 ```
 entrypoint.sh: ligne 9 : cd: minio-init: Aucun fichier ou dossier de ce nom
@@ -164,36 +174,48 @@ To User: luser_minio
 
 NB : attention : lancer la commande dans un terminal à part ou ajouter -d pour passer l'exécution en tâche de fond
 
-$ docker-compose -f mdb.yaml up
+$ docker-compose -f mdb-only.yaml up
 
-...
+à ce stade, Mongo est UP mais les collections sont vides :
 
-à ce stade, la base est initialisée avec comptes utilisateur test (admin, application1 et application2) et UP
+- cusers : utilisateurs de l'application
+- locations : captchas pré-générés
+- sessions : challenges initiés par des appels à l'API
 
 
-pour vérifier (penser à mettre le mot de passe => yyy) :
+## Peuplement de l'application 
 
-$ docker exec -it mongo-srv mongosh "mongodb://ladmin_mdb:xxxx@127.0.0.1:27017/admin"
+se déplacer dans le répertoire dev/utils
 
-admin> show databases;
-```
-admin       100.00 KiB
-challenges   40.00 KiB
-config       72.00 KiB
-local        72.00 KiB
-```
+$ mkdir .cache
 
-admin> use challenges
-```
-switched to db challenges
-```
+$ cd .cache
 
-challenges> db.locations.countDocuments()
-```
-5
-```
+$ cp ../captchas.default.json .captchas.json
 
-challenges> exit()
+$ cp ../cusers.default.json .cusers.json
+
+modifier les fichiers :
+
+.cusers.json :
+
+- prévoir au moins un compte avec le rôle admin : les appID et apiKey peuvent être changés
+- prévoir un compte pour chaque développeur d'application avec le rôle private
+
+.captchas.json :
+
+- les 20 plus beaux sites touristiques de France sont pré-rentrés
+- ajoutez / modifiez à loisir... Il faut en laisser 1 au minimum...
+
+Lancer la création des objets en BDD et sur S3:
+
+$ npm run populates
+
+$ echo $? 
+
+doit renvoyer 0 si tout s'est bien passé, 1 sinon
+
+NB : populates reprend par défaut le .env de l'application Geocaptcha, il est possible de les surcharger... => par exemple "$ HTTPS_PROXY=false npm run populates"
 
 
 ## lancement de l'application

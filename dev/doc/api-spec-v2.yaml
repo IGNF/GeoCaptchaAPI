@@ -358,7 +358,7 @@ paths:
               properties:
                 toponym:
                   type: string
-                  description: 'toponym for geocoding location'
+                  description: 'toponym for geocoding location (10 characters min and 100 caracters max)'
                 name:
                   type: string
                   description: 'capcha created name'
@@ -678,11 +678,11 @@ components:
     appId:
       type: apiKey
       in: header
-      name: X-APP-ID
+      name: x-app-id
     appKey:
       type: apiKey
       in: header
-      name: X-API-KEY
+      name: x-api-key
 
   responses:
     '401':

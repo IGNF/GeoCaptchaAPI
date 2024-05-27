@@ -7,7 +7,7 @@ import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import mdb from '../backend/mdb-gw.js';
 
-const API_BASE_URL_SIZE = process.env.API_BASE_URL.length + 1;
+const API_BASE_URL_SIZE = process.env.API_BASE_URL.length;
 
 // public routes
 const PUBLIC_ROUTES = [
@@ -31,7 +31,7 @@ const ADMIN_ROLE = 'admin';
 const cusers = express.Router();
 
 const cUsersSchema = {
-  'X-APP-ID': {
+  'x-app-id': {
     escape: true,
     notEmpty: {
       errorMessage: 'Authentication error',
@@ -40,7 +40,7 @@ const cUsersSchema = {
     optional: true,
     errorMessage: 'error parsing api key parameter',
   },
-  'X-API-KEY': {
+  'x-api-key': {
     escape: true,
     notEmpty: {
       errorMessage: 'Authentication error',
@@ -58,6 +58,8 @@ cusers.use(
     let status;
     const result = {};
 
+    onelogs.msg('debug', onelogs.fmtRequest(req));
+
     const validate = validationResult(req);
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
@@ -67,17 +69,19 @@ cusers.use(
       return true;
     }
 
-    // user role for autorization
-    let role = null;
-
-    const { appId, appKey } = matchedData(req, { locations: ['header'] });
+    // get credentials
+    const appId = matchedData(req, { locations: ['headers'] })['x-app-id'];
+    const appKey = matchedData(req, { locations: ['headers'] })['x-api-key'];
     onelogs.msg('debug', `API Keys : ${appId} / ${appKey}`);
+
+    // get role
+    let role = null;
 
     if (appId === undefined && appKey === undefined) {
       role = PUBLIC_ROLE;
     }
     else {
-      // authentication phase
+      // bond on db / cusers
       try {
         role = await mdb.findUser(appId, appKey);
         // no client
