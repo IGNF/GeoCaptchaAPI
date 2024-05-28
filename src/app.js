@@ -82,7 +82,7 @@ app.use(
   swaggerUi.setup(openapiSpecs, { explorer: true }),
 );
 
-app.use(express.static('static'));
+app.use(`${process.env.API_BASE_URL}`, express.static('static'));
 
 // catch 404 and forward to error handler
 app.use((req, res, next) => {
