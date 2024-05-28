@@ -88,10 +88,53 @@ $ node dev/utils/prep_secrets.js
 0ea893af9ee35c543dc93b3cebaae58f640c7b6eeeceb4ea65af365581dc5fcaa31aeea39ec729312071a85a969511a922ec923fa16a75f2f9447ae9a033e5b6
 ```
 
+
+## Lancement de l'application
+
+à la racine du projet :
+
+$ npm run api-dev
+```
+> geocaptcha@1.0.0 api-dev
+> nodemon src/bin/www
+
+[nodemon] 3.0.2
+[nodemon] to restart at any time, enter `rs`
+[nodemon] watching path(s): *.*
+[nodemon] watching extensions: js,mjs,cjs,json
+[nodemon] starting `node src/bin/www.js`
+
+info: loglevel => debug
+
+...
+
+2024-01-19T13:43:17.536Z : debug : end of start : on the road again...
+```
+
+**tester l'application avec curl :**
+
+$ curl --noproxy '*' http://localhost:3000/api/v1/health
+```
+{"health":"OK","db":"connection : KO","objects":"connection : KO"}
+```
+
+**tester l'application avec Swagger :**
+
+dans le navigateur : http://localhost:3000/api/v1/api-doc
+
+
+![Afficher le swagger de l'API](doc/Geocaptcha_api-doc.png)
+
+
+
 ***APPLICATION EST PRETE***
 
 
 ## Option : construction de l'env. de développement
+
+- NB 1 :  les données stockées dans les instances Mongo et MinIO ne sont pas persistantes. Il faudra repeupler les données à chaque lancement des instances
+- NB 2 : avec chaque commande 'docker-compose -f ... up', lancer une commande docker-composer-f ... down pour détruire toutes les ressources et être certain de repartir avec un instance vierge !!!
+
 
 ### Configuration de l'env. de développement
 
@@ -109,6 +152,8 @@ $ cp env.default .env
 ### Installation de MinIO
 
 NB : attention : lancer la commande dans un terminal à part ou ajouter -d pour passer l'exécution en tâche de fond
+
+$ docker-compose -f minio-only.yaml down
 
 $ docker-compose -f minio-only.yaml up
 ```
@@ -141,11 +186,11 @@ minio-srv    | Documentation: https://min.io/docs/minio/linux/index.html
 minio-srv    | Warning: The standard parity is set to 0. This can lead to data loss.
 ```
 
-à ce stade, MinIO est UP
+**à ce stade, MinIO est UP**
 
 initialisation d'un Bucket et compte utilisateur :
 
-déployer le client Minio : mc
+**déployer le client Minio : mc**
 
 $ wget https://dl.min.io/client/mc/release/linux-amd64/mc
 
@@ -153,7 +198,8 @@ $ sudo cp mc /usr/local/bin
 
 $ sudo chmod a+x /usr/local/bin/mc
 
-lancer le script d'initialisation (bucket + compte applicatif + policy)
+
+**lancer le script d'initialisation (bucket + compte applicatif + policy) :**
 
 $ minio-init/tiles-init.sh
 ```
@@ -169,14 +215,19 @@ Attached Policies: [letiler]
 To User: luser_minio
 ```
 
+**à ce stade, MinIO est UP, contient un bucket (S3_TILES_BUCKET) et un user (S3_TILES_KEY_ID / S3_TILES_KEY_SECRET) en lecture / écriture sur ce bucket**
+
 
 ### Installation MongoDB
 
 NB : attention : lancer la commande dans un terminal à part ou ajouter -d pour passer l'exécution en tâche de fond
 
+$ docker-compose -f mdb-only.yaml down
+
 $ docker-compose -f mdb-only.yaml up
 
-à ce stade, Mongo est UP mais les collections sont vides :
+
+**à ce stade, Mongo est UP mais les collections sont vides :**
 
 - cusers : utilisateurs de l'application
 - locations : captchas pré-générés
@@ -184,6 +235,11 @@ $ docker-compose -f mdb-only.yaml up
 
 
 ## Peuplement de l'application 
+
+Pré-requis :
+- il faut que l'application soit lancée (API),
+- ses deux backends accessibles (Mongo et MinIO),
+- et les services Géoplateforme accessibles (Géocodage et WMTS).
 
 se déplacer dans le répertoire dev/utils
 
@@ -197,15 +253,17 @@ $ cp ../cusers.default.json .cusers.json
 
 modifier les fichiers :
 
-.cusers.json :
+**.cusers.json :**
 
 - prévoir au moins un compte avec le rôle admin : les appID et apiKey peuvent être changés
 - prévoir un compte pour chaque développeur d'application avec le rôle private
 
-.captchas.json :
+
+**.captchas.json :**
 
 - les 20 plus beaux sites touristiques de France sont pré-rentrés
 - ajoutez / modifiez à loisir... Il faut en laisser 1 au minimum...
+
 
 Lancer la création des objets en BDD et sur S3:
 
@@ -215,40 +273,5 @@ $ echo $?
 
 doit renvoyer 0 si tout s'est bien passé, 1 sinon
 
-NB : populates reprend par défaut le .env de l'application Geocaptcha, il est possible de les surcharger... => par exemple "$ HTTPS_PROXY=false npm run populates"
+NB 1 : populates reprend par défaut le .env de l'application Geocaptcha, il est possible de les surcharger... => par exemple "$ HTTPS_PROXY=false npm run populates"
 
-
-## lancement de l'application
-
-revenir à la racine du projet :
-
-$ npm run api-dev
-```
-> geocaptcha@1.0.0 api-dev
-> nodemon src/bin/www
-
-[nodemon] 3.0.2
-[nodemon] to restart at any time, enter `rs`
-[nodemon] watching path(s): *.*
-[nodemon] watching extensions: js,mjs,cjs,json
-[nodemon] starting `node src/bin/www.js`
-
-info: loglevel => debug
-
-...
-
-2024-01-19T13:43:17.536Z : debug : end of start : on the road again...
-```
-
-
-$ curl --noproxy '*' http://localhost:3000/api/v1/health
-```
-{"health":"OK","db":"connection : OK","objects":"connection : OK"}
-```
-
-
-## Vérification du bon fonctionnement 
-
-![Afficher le swagger de l'API](doc/Geocaptcha_api-doc.png)
-
-![télécharger la lib Javascript](doc/geocaptcha_kingpin_libjs.png)

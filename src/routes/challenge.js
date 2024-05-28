@@ -163,7 +163,7 @@ challenge.get(
   checkSchema(challengeAttemptSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'challenge.attempt');
-    let result = {};
+    const result = {};
     let status = 500;
 
     const validate = validationResult(req);
@@ -200,17 +200,19 @@ challenge.get(
 
       if (!test) {
         status = 401;
-        result = 'not human';
+        result.result = false;
+        result.msg = 'not human';
       }
       else {
         status = 200;
-        result = 'is human';
+        result.result = true;
+        result.msg = 'is human';
       }
     }
     catch (err) {
       onelogs.msg('error', err);
       status = 500;
-      result = 'no challenge available';
+      result.msg = 'no challenge available';
     }
 
     return res.status(status).json(result);
@@ -222,7 +224,7 @@ challenge.get(
   checkSchema(challengeValidationSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'challenge.validation');
-    let result = {};
+    const result = {};
     let status = 500;
 
     const validate = validationResult(req);
@@ -249,13 +251,14 @@ challenge.get(
       onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
 
       const session = await sessions.read(payload.session);
-      result = { ...session };
+      result.result = session.success;
+      result.msg = session;
       status = 200;
     }
     catch (err) {
       onelogs.msg('error', err);
       status = 500;
-      result = 'no challenge available';
+      result.msg = 'no challenge available';
     }
 
     return res.status(status).json(result);

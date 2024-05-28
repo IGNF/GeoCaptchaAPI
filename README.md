@@ -3,40 +3,49 @@
 Captcha geographic data based
 
 
-## installation de l'application :
+## Configuration :
 
-dans le répertoire racine du Projet git :
+.env (example: env.default) :
+
+variable | description | default
+----- | ----- | ----- | ----- 
+S3_ENDPOINT | S3 Endpoint | 127.0.0.1
+S3_PORT | S3 TCP Port | 9000
+S3_USESSL | TLS | false for debug<br>true for prod
+S3_TILES_KEY_ID | user name S3 | luser_minio
+S3_TILES_KEY_SECRET | user password S3 | <changeme(RW bucket access)> | 
+S3_TILES_BUCKET | tiles bucket | tiles
+MDB_DATABASE_SERVER | MongoDB server hostname | 127.0.0.1
+MDB_DATABASE_PORT | MongoDB serveur TCP Port | 27017
+MDB_DATABASE_NAME | MongoDB Challenges Database | challenges
+MDB_DATABASE_USER | MongoDB user name | ladmin_mdb
+MDB_DATABASE_PASSWORD | MongoDB user password | <changeme(RW collections access)> | 
+MDB_CLUSTER_CONNECTION | MongoDB connection rule (Mongo+srv:// or mongodb://) | false for debug<br>true for <prod> 
+LOG_LEVEL | niveau des Logs : error, verbose, debug | debug for dev<br>error for prod
+API_ENDPOINT | API Endpoint | http://127.0.0.1:3000
+API_PORT | API TCP port | 3000
+API_BASE_URL | default path for Endpoint API | /api/v1
+API_USE_SSL | false for debug<br>true for prod | false
+TOKEN_LIFETIME | lifetime captcha | 1h for debug<br>5mn for prod
+JWT_SECRET_KEY | secret key for encrypt challenge tokens with A256CBC-HS512 algorithm | <changeme(512 bits at least / alphanumeric caracters only)>
+NODE_ENV | node environnement | production 
+REVERSE_PROXY | not used for technical matters | false | 
+REVERSE_PROXY_ADDR | not used for technical matters | 123.123.123.123
+HTTPS_PROXY | false | true for HTTPS_PROXY_URL use in HTTPS calls (geocoding for example)
+HTTPS_PROXY_URL | HTTPS Proxy URL for HTTPS requests (geocoding for example) | N/A | 
+
+## Installation
 
 $ npm ci --omit-dev
 
-créer .env (à créer à partir de env.default) :
 
-
-variable | description | default | prod ou dev
------ | ----- | ----- | ----- 
-S3_ENDPOINT | S3 Endpoint | 127.0.0.1 | prod
-S3_PORT | S3 TCP Port | 9000 | port
-S3_USESSL | TLS | false | prod
-S3_TILES_USER | user name S3 | luser_s3 | prod
-S3_TILES_PASSWORD | user password S3 | N/A | prod
-S3_TILES_BUCKET | tiles bucket | tiles | prod 
-MDB_DATABASE_SERVER | MongoDB server hostname | 127.0.0.1 | prod
-MDB_DATABASE_PORT | MongoDB serveur TCP Port | 27017 | prod 
-MDB_DATABASE_NAME | MongoDB Challenges Database | challenges | prod
-MDB_DATABASE_USER | MongoDB user name | ladmin_mdb | prod
-MDB_DATABASE_PASSWORD | MongoDB user password | N/A | prod
-LOG_LEVEL | niveau des Logs : error, verbose, debug | debug for dev<br>error for prod | prod
-API_ENDPOINT | Endpoint de l'application | https://geocaptcha-api.mut-dev.ign.fr/
-API_PORT | API TCP port | 3000 | prod
-TOKEN_LIFETIME | lifetime captcha | 1h for debug<br>5mn for prod | prod
-JWT_SECRET_KEY | secret key for encrypt challenge tokens with A256CBC-HS512 algorithm | N/A | prod
-
-
-## pour générer un secret de 512 bits (JWT_SECRET_KEY): 
+## 512 bits secret generation for JWT_SECRET_KEY: 
 
 $ node dev/utils/prep_secrets.js
 
 
-## Pour contribuer à l'application :
+## for developpers :
 
-soutien à la construction de l'env. de développement : dev/DEV.md
+development environnement installation on local computer (Linx / Debian)
+
+[dev environment](dev/DEV.md)

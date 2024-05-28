@@ -1,8 +1,22 @@
 const { Buffer } = require('buffer');
 const util = require('util');
+const process = require('process');
+
+if (process.argv.length !== 3) {
+  console.error('Expected at least one argument!');
+  process.exit(1);
+}
+
+const arg = process.argv[2];
+const value = parseInt(arg);
+
+if (!Number.isInteger(value) || value < 0 || value > 359) {
+  console.error('Expected an integer argument between 0 and 359!');
+  process.exit(1);
+}
 
 const infos = {
-  angle: 108,
+  angle: value,
 };
 
 const stringJson = JSON.stringify(infos);
