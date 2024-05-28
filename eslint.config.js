@@ -49,7 +49,7 @@ export default [
     },
   },
   {
-    ignores: ['node_modules/**', 'qa/**'],
+    ignores: ['node_modules/**', 'qa/**', 'static/**'],
   },
   {
     ...eslintConfigPrettier,
