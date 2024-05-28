@@ -4,14 +4,14 @@ import envFilePlugin from 'esbuild-envfile-plugin';
 
 let opts = {
   entryPoints: [
-    './src/ui/kingpin/lib.js',
-    './src/ui/kingpin/assets/captcha.js',
-    './src/ui/kingpin/assets/captcha.css',
+    './src/ui/lib/lib.js',
+    './src/ui/lib/captcha.js',
+    './src/ui/lib/captcha.css',
   ],
   bundle: true,
   minify: true,
   target: ['chrome58', 'firefox57', 'safari11', 'edge16'],
-  outdir: './static/kingpin',
+  outdir: './static',
   plugins: [envFilePlugin],
 };
 
