@@ -1,5 +1,5 @@
 import { API_ENDPOINT, API_BASE_URL } from 'env';
-import { kingpin } from './kingpin';
+import { kingpin } from '../kingpin/kingpin';
 
 const API_URL = `${API_ENDPOINT}${API_BASE_URL}`;
 const API_CHALLENGE = `${API_URL}/challenge`;
