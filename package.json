@@ -48,6 +48,7 @@
     "c8": "^9.1.0",
     "chai": "^5.1.0",
     "chai-http": "^4.4.0",
+    "chokidar": "^3.6.0",
     "cypress": "^13.9.0",
     "esbuild": "^0.20.2",
     "esbuild-envfile-plugin": "^1.0.5",

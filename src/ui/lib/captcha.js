@@ -1,6 +1,8 @@
 import { API_ENDPOINT, API_BASE_URL } from 'env';
 import { kingpin } from '../kingpin/kingpin';
 
+import css from './captcha.css';
+
 const API_URL = `${API_ENDPOINT}${API_BASE_URL}`;
 const API_CHALLENGE = `${API_URL}/challenge`;
 const CHALLENGE_TYPE = 'kingpin';
@@ -68,10 +70,20 @@ function eventFn(evt) {
 }
 
 function createGeoCaptcha(opts) {
+  // add shadow dom
+  let dialogShadowElement = document.createElement('div');
+  document.body.appendChild(dialogShadowElement);
+  let dialogShadow = dialogShadowElement.attachShadow({ mode: 'closed' });
+
+  // add styles
+  let style = document.createElement('style');
+  style.textContent = css;
+  dialogShadow.appendChild(style);
+
   // the dialog
   let dialog = document.createElement('dialog');
   dialog.classList.add('geocaptcha');
-  document.body.append(dialog);
+  dialogShadow.append(dialog);
 
   // add events
   // when cancel (esc key)
@@ -84,7 +96,7 @@ function createGeoCaptcha(opts) {
   });
   // when closed
   dialog.addEventListener('close', () => {
-    document.body.removeChild(dialog);
+    document.body.removeChild(dialogShadowElement);
   });
 
   // add wrapper

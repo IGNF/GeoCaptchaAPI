@@ -1,0 +1,63 @@
+.captcha-kingpin {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+
+  .layer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+
+  .layer-stacked {
+    cursor: grab;
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    top: 25px;
+    left: 0;
+    right: 0;
+    margin: auto;
+  }
+
+  .cropped {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow:
+      0 0 1px 3px,
+      0 0 0 15px hsl(199deg 33% 21% / 25%);
+  }
+
+  img {
+    user-select: none;
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+
+  .cropped img {
+    object-position: 50% -225px;
+  }
+
+  .grab {
+    cursor: grab;
+    position: absolute;
+    z-index: 1;
+    right: -10px;
+    top: 60px;
+    width: 20px;
+    height: 30px;
+    border-radius: 3px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30'%3E%3Cpath d='m5,10h10M5,15h10M5,20h10' stroke='white' stroke-width='2'/%3E%3C/svg%3E");
+    background-color: hsl(199deg 33% 21%);
+  }
+
+  .grab:hover {
+    background-color: hsl(199deg 73% 53%);
+  }
+}
