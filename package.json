@@ -48,6 +48,7 @@
     "c8": "^9.1.0",
     "chai": "^5.1.0",
     "chai-http": "^4.4.0",
+    "cypress": "^13.9.0",
     "esbuild": "^0.20.2",
     "esbuild-envfile-plugin": "^1.0.5",
     "eslint": "^9.1.1",
@@ -59,7 +60,6 @@
     "nodemon": "^3.1.0",
     "prettier": "^3.2.5",
     "prettier-plugin-brace-style": "^0.6.0",
-    "cypress": "^13.9.0",
     "stylelint": "^16.5.0",
     "stylelint-config-standard": "^36.0.0",
     "stylelint-prettier": "^5.0.0"
