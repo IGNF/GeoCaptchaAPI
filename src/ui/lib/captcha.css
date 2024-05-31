@@ -1,3 +1,5 @@
+@import url("../kingpin/kingpin.css");
+
 .geocaptcha {
   position: fixed;
   overflow: visible;
@@ -15,21 +17,21 @@
 
   /* close */
   transition: box-shadow 250ms;
+
+  &.open {
+    /* open */
+    transition-duration: 250ms;
+    box-shadow:
+      inset 0 100vmax hsl(199deg 33% 21% / 80%),
+      0 0 0 100vmax hsl(199deg 33% 21% / 80%);
+  }
+
+  &::backdrop {
+    background: none;
+  }
 }
 
-.geocaptcha.open {
-  /* open */
-  transition-duration: 250ms;
-  box-shadow:
-    inset 0 100vmax hsl(199deg 33% 21% / 80%),
-    0 0 0 100vmax hsl(199deg 33% 21% / 80%);
-}
-
-.geocaptcha::backdrop {
-  background: none;
-}
-
-.geocaptcha .geocaptcha-wrapper {
+.geocaptcha-wrapper {
   transform: translateY(20px);
   opacity: 0;
 
@@ -37,23 +39,23 @@
   transition: transform, opacity;
   transition-duration: 150ms;
   transition-timing-function: ease;
+
+  .geocaptcha.open & {
+    transform: translateY(0);
+    opacity: 1;
+
+    /* open */
+    transition: transform, opacity;
+    transition-duration: 250ms;
+  }
+
+  .geocaptcha.valid & {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
 }
 
-.geocaptcha.open .geocaptcha-wrapper {
-  transform: translateY(0);
-  opacity: 1;
-
-  /* open */
-  transition: transform, opacity;
-  transition-duration: 250ms;
-}
-
-.geocaptcha.valid .geocaptcha-wrapper {
-  transform: translateY(-50px);
-  opacity: 0;
-}
-
-.geocaptcha .card {
+.card {
   background: white;
   border-radius: 6px;
   border-top: solid 6px hsl(163deg 100% 45%);
@@ -65,7 +67,7 @@
   color: hsl(199deg 33% 21%);
 }
 
-.geocaptcha .header {
+.header {
   position: absolute;
   width: 100%;
   margin-top: -30px;
@@ -85,7 +87,7 @@
   font-size: 0.8em;
 }
 
-.geocaptcha .button-close {
+.button-close {
   display: flex;
   align-items: center;
   padding: 2px 4px;
@@ -96,12 +98,12 @@
   border-radius: 3px;
 }
 
-.geocaptcha .button-close:hover,
-.geocaptcha .button-close:focus {
+.button-close:hover,
+.button-close:focus {
   background: hsl(199deg 33% 31%);
 }
 
-.geocaptcha .button-close-icon {
+.button-close-icon {
   display: inline-block;
   width: 18px;
   height: 18px;
@@ -114,83 +116,19 @@
   border-radius: 50%;
 }
 
-.geocaptcha .title {
+.title {
   font-weight: bold;
   margin: 0 0 1.5em;
   text-align: center;
 }
 
-.geocaptcha .captcha {
+.captcha {
   min-height: 200px;
   box-shadow: 0 0 0 1px;
   background: lightgray;
 }
 
-.geocaptcha .captcha-kingpin {
-  position: relative;
-  width: 100%;
-  height: 200px;
-  overflow: hidden;
-}
-
-.geocaptcha .layer {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-}
-
-.geocaptcha .layer-stacked {
-  cursor: grab;
-  position: absolute;
-  width: 150px;
-  height: 150px;
-  top: 25px;
-  left: 0;
-  right: 0;
-  margin: auto;
-}
-
-.geocaptcha .cropped {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  overflow: hidden;
-  box-shadow:
-    0 0 1px 3px,
-    0 0 0 15px hsl(199deg 33% 21% / 25%);
-}
-
-.geocaptcha img {
-  user-select: none;
-  width: 100%;
-  height: 400px;
-  object-fit: cover;
-  object-position: 50% 0;
-}
-
-.geocaptcha .cropped img {
-  object-position: 50% -225px;
-}
-
-.geocaptcha .grab {
-  cursor: grab;
-  position: absolute;
-  z-index: 1;
-  right: -10px;
-  top: 60px;
-  width: 20px;
-  height: 30px;
-  border-radius: 3px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30'%3E%3Cpath d='m5,10h10M5,15h10M5,20h10' stroke='white' stroke-width='2'/%3E%3C/svg%3E");
-  background-color: hsl(199deg 33% 21%);
-}
-
-.geocaptcha .grab:hover {
-  background-color: hsl(199deg 73% 53%);
-}
-
-.geocaptcha .verification {
+.verification {
   position: absolute;
   z-index: 1;
   inset: 0;
@@ -201,7 +139,7 @@
   border-radius: 6px;
 }
 
-.geocaptcha .verification-open {
+.verification-open {
   background-color: rgb(200 200 200 / 95%);
   box-shadow:
     0 0 0 5px,
@@ -209,11 +147,11 @@
   pointer-events: all;
 }
 
-.geocaptcha .verification-text {
+.verification-text {
   font-weight: bold;
 }
 
-.geocaptcha .verification-text::before {
+.verification-text::before {
   content: "";
   display: inline-block;
   width: 1.3em;
@@ -228,42 +166,42 @@
   border-radius: 50%;
 }
 
-.geocaptcha .verification-valid,
-.geocaptcha .verification-invalid {
+.verification-valid,
+.verification-invalid {
   transition: background-color 350ms;
 }
 
-.geocaptcha .verification-valid {
+.verification-valid {
   background: hsl(163deg 100% 45% / 95%);
   color: hsl(163deg 100% 15%);
 }
 
-.geocaptcha .verification-valid .verification-text::before,
-.geocaptcha .verification-invalid .verification-text::before {
+.verification-valid .verification-text::before,
+.verification-invalid .verification-text::before {
   background-color: currentcolor;
   margin-left: 0;
 }
 
-.geocaptcha .verification-valid .verification-text::before {
+.verification-valid .verification-text::before {
   background-image: url("data:image/svg+xml,%3Csvg version='1.1' xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='hsl(163,100%,45%)' d='M27 4l-15 15-7-7-5 5 12 12 20-20z'%3E%3C/path%3E%3C/svg%3E");
 }
 
-.geocaptcha .verification-invalid {
+.verification-invalid {
   background: hsl(348deg 63% 54% / 95%);
   color: hsl(348deg 63% 15%);
 }
 
-.geocaptcha .verification-invalid .verification-text::before {
+.verification-invalid .verification-text::before {
   background-image: url("data:image/svg+xml,%3Csvg version='1.1' xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='hsl(348,63%,54%)' d='M31.708 25.708c-0-0-0-0-0-0l-9.708-9.708 9.708-9.708c0-0 0-0 0-0 0.105-0.105 0.18-0.227 0.229-0.357 0.133-0.356 0.057-0.771-0.229-1.057l-4.586-4.586c-0.286-0.286-0.702-0.361-1.057-0.229-0.13 0.048-0.252 0.124-0.357 0.228 0 0-0 0-0 0l-9.708 9.708-9.708-9.708c-0-0-0-0-0-0-0.105-0.104-0.227-0.18-0.357-0.228-0.356-0.133-0.771-0.057-1.057 0.229l-4.586 4.586c-0.286 0.286-0.361 0.702-0.229 1.057 0.049 0.13 0.124 0.252 0.229 0.357 0 0 0 0 0 0l9.708 9.708-9.708 9.708c-0 0-0 0-0 0-0.104 0.105-0.18 0.227-0.229 0.357-0.133 0.355-0.057 0.771 0.229 1.057l4.586 4.586c0.286 0.286 0.702 0.361 1.057 0.229 0.13-0.049 0.252-0.124 0.357-0.229 0-0 0-0 0-0l9.708-9.708 9.708 9.708c0 0 0 0 0 0 0.105 0.105 0.227 0.18 0.357 0.229 0.356 0.133 0.771 0.057 1.057-0.229l4.586-4.586c0.286-0.286 0.362-0.702 0.229-1.057-0.049-0.13-0.124-0.252-0.229-0.357z'%3E%3C/path%3E%3C/svg%3E");
 }
 
-.geocaptcha .button-container {
+.button-container {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.geocaptcha .button {
+.button {
   display: inline-block;
   min-width: 100px;
   line-height: 1.5;
@@ -286,7 +224,7 @@
     box-shadow 0.15s ease-in-out;
 }
 
-.geocaptcha .button-reload {
+.button-reload {
   min-width: 38px;
   text-indent: -9999px;
   border: none;
@@ -296,7 +234,7 @@
   background-size: 20px;
 }
 
-.geocaptcha .button-reload:hover,
-.geocaptcha .button-reload:focus {
+.button-reload:hover,
+.button-reload:focus {
   background-color: rgb(0 0 0 / 10%);
 }

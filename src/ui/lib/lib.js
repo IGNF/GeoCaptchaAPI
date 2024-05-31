@@ -17,9 +17,3 @@ let script = document.createElement('script');
 script.src = `${API_URL}/captcha.js`;
 script.async = true;
 document.head.appendChild(script);
-
-// load CSS
-let link = document.createElement('link');
-link.rel = 'stylesheet';
-link.href = `${API_URL}/captcha.css`;
-document.head.appendChild(link);
