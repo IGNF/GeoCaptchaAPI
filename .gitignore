@@ -113,3 +113,6 @@ dist
 /cypress/screenshots
 /cypress/videos
 /cypress/downloads
+
+# statics for ui
+/static/
