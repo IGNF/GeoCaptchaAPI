@@ -17,6 +17,7 @@ let opts = {
 
 // build or watch
 if (process.argv[2] && process.argv[2] === '--watch') {
+  opts.sourcemap = true;
   let ctx = await esbuild.context(opts);
   await ctx.watch();
 }
