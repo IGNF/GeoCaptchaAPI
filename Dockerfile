@@ -32,8 +32,7 @@ WORKDIR /home/node/app
 COPY package*.json openapi-specification.json ./
 COPY src src/
 COPY static static/
-
-RUN npm ci --omit=dev
+RUN npm install && npm ci --omit=dev
 
 USER node
 EXPOSE ${API_PORT}
