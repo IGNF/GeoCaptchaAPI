@@ -29,7 +29,7 @@ RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
 
 WORKDIR /home/node/app
 
-COPY package*.json openapi-specification.json ./
+COPY package.json openapi-specification.json ./
 COPY src src/
 COPY static static/
 RUN npm install && npm ci --omit=dev
