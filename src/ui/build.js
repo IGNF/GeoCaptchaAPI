@@ -2,7 +2,7 @@ import path from 'path';
 import chokidar from 'chokidar';
 import process from 'process';
 import * as esbuild from 'esbuild';
-import envFilePlugin from 'esbuild-envfile-plugin';
+import 'dotenv/config';
 
 // modified "esbuild-css-as-string" plugin
 const cssAsStringPlugin = {
@@ -43,7 +43,11 @@ let opts = {
   minify: true,
   target: ['chrome58', 'firefox57', 'safari11', 'edge16'],
   outdir: './static',
-  plugins: [envFilePlugin, cssAsStringPlugin],
+  plugins: [cssAsStringPlugin],
+  define: {
+    API_ENDPOINT: JSON.stringify(process.env.API_ENDPOINT),
+    API_BASE_URL: JSON.stringify(process.env.API_BASE_URL),
+  },
 };
 
 // build or watch

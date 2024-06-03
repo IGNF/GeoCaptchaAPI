@@ -1,4 +1,4 @@
-import { API_ENDPOINT, API_BASE_URL } from 'env';
+/* global API_ENDPOINT, API_BASE_URL */
 
 window.geoCaptcha = {
   captchas: [],
