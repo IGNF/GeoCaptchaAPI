@@ -1,4 +1,19 @@
-FROM node:iron
+FROM node:iron as builder
+
+
+WORKDIR /app
+
+RUN mkdir /static
+
+COPY package.json .
+
+RUN npm install
+
+COPY src/ui src/ui
+
+RUN npm run ui-build
+
+FROM node:iron as image
 
 ENV S3_ENDPOINT: ${S3_ENDPOINT}
 ENV S3_PORT: ${S3_PORT}
@@ -14,9 +29,7 @@ ENV MDB_DATABASE_USER: ${MDB_DATABASE_USER}
 ENV MDB_DATABASE_PASSWORD: ${MDB_DATABASE_PASSWORD}
 ENV MDB_CLUSTER_CONNECTION: ${MDB_CLUSTER_CONNECTION}
 ENV LOG_LEVEL: ${LOG_LEVEL}
-ENV API_ENDPOINT: ${API_ENDPOINT}
 ENV API_PORT: ${API_PORT}
-ENV API_BASE_URL: ${API_BASE_URL}
 ENV TOKEN_LIFETIME: ${TOKEN_LIFETIME}
 ENV JWT_SECRET_KEY: ${JWT_SECRET_KEY}
 ENV NODE_ENV: ${NODE_ENV}
@@ -29,9 +42,11 @@ RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
 
 WORKDIR /home/node/app
 
+
 COPY package*.json openapi-specification.json ./
-COPY src src/
-COPY static static/
+# soucis on copie tout pas ouf
+COPY src src/ 
+COPY --from=builder /app/static static/
 
 RUN npm ci --omit=dev
 
