@@ -22,19 +22,9 @@ function create(image) {
   layer2.appendChild(cropped);
   captcha.appendChild(layer2);
 
-  // clone image
-  let image2 = image.cloneNode();
-
-  // remove drag event
-  [image, image2].forEach((img) => {
-    img.addEventListener('dragstart', (e) => {
-      e.preventDefault();
-    });
-  });
-
-  // add images
-  layer1.appendChild(image);
-  cropped.appendChild(image2);
+  // set image as background
+  layer1.style.backgroundImage = `url(${image.src})`;
+  cropped.style.backgroundImage = `url(${image.src})`;
 
   // build interaction
   let startAngle = 0;
