@@ -1,3 +1,4 @@
+@import url("dialog-polyfill/dist/dialog-polyfill.css");
 @import url("../kingpin/kingpin.css");
 
 .geocaptcha {
@@ -27,6 +28,11 @@
   }
 
   &::backdrop {
+    background: none;
+  }
+
+  /* polyfill */
+  & + .backdrop {
     background: none;
   }
 }

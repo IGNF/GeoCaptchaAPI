@@ -1,5 +1,6 @@
 /* global API_ENDPOINT, API_BASE_URL */
 
+import dialogPolyfill from 'dialog-polyfill';
 import { kingpin } from '../kingpin/kingpin';
 
 import css from './captcha.css';
@@ -85,6 +86,9 @@ function createGeoCaptcha(opts) {
   let dialog = document.createElement('dialog');
   dialog.classList.add('geocaptcha');
   dialogShadow.append(dialog);
+
+  // polyfill
+  dialogPolyfill.registerDialog(dialog);
 
   // add events
   // when cancel (esc key)
