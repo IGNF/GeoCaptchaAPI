@@ -1,4 +1,6 @@
-import { API_ENDPOINT, API_BASE_URL } from 'env';
+/* global API_ENDPOINT, API_BASE_URL */
+
+import dialogPolyfill from 'dialog-polyfill';
 import { kingpin } from '../kingpin/kingpin';
 
 import css from './captcha.css';
@@ -85,6 +87,9 @@ function createGeoCaptcha(opts) {
   dialog.classList.add('geocaptcha');
   dialogShadow.append(dialog);
 
+  // polyfill
+  dialogPolyfill.registerDialog(dialog);
+
   // add events
   // when cancel (esc key)
   dialog.addEventListener('cancel', (evt) => {
@@ -103,46 +108,6 @@ function createGeoCaptcha(opts) {
   let dialogWrapper = document.createElement('div');
   dialogWrapper.classList.add('geocaptcha-wrapper');
   dialog.append(dialogWrapper);
-
-  // add header (brand + close button)
-  let dialogHeader = document.createElement('div');
-  dialogHeader.classList.add('header');
-  dialogWrapper.appendChild(dialogHeader);
-
-  // add brand
-  let brand = document.createElement('p');
-  brand.classList.add('brand');
-  brand.innerText = 'GéoCaptcha ⋅ IGN';
-  dialogHeader.appendChild(brand);
-
-  // set autofocus before close button
-  let autofocus = document.createElement('a');
-  autofocus.href = '#';
-  autofocus.classList.add('autofocus');
-  autofocus.setAttribute('autofocus', true);
-  dialogHeader.appendChild(autofocus);
-
-  // add close button
-  let buttonClose = document.createElement('button');
-  buttonClose.classList.add('button-close');
-  buttonClose.setAttribute('role', 'button');
-  buttonClose.addEventListener('click', () => {
-    dialog.classList.remove('open');
-    dialog.ontransitionend = () => {
-      dialog.close();
-    };
-  });
-
-  let escText = document.createElement('span');
-  escText.classList.add('button-close-esc');
-  escText.innerText = 'ESC';
-  buttonClose.appendChild(escText);
-
-  let closeIcon = document.createElement('span');
-  closeIcon.classList.add('button-close-icon');
-  buttonClose.appendChild(closeIcon);
-
-  dialogHeader.appendChild(buttonClose);
 
   // add card
   let card = document.createElement('div');
@@ -188,6 +153,39 @@ function createGeoCaptcha(opts) {
   buttonContainer.appendChild(buttonVerify);
 
   card.appendChild(buttonContainer);
+
+  // add header (brand + close button)
+  let dialogHeader = document.createElement('div');
+  dialogHeader.classList.add('header');
+  dialogWrapper.appendChild(dialogHeader);
+
+  // add brand
+  let brand = document.createElement('p');
+  brand.classList.add('brand');
+  brand.innerText = 'GéoCaptcha ⋅ IGN';
+  dialogHeader.appendChild(brand);
+
+  // add close button
+  let buttonClose = document.createElement('button');
+  buttonClose.classList.add('button-close');
+  buttonClose.setAttribute('role', 'button');
+  buttonClose.addEventListener('click', () => {
+    dialog.classList.remove('open');
+    dialog.ontransitionend = () => {
+      dialog.close();
+    };
+  });
+
+  let escText = document.createElement('span');
+  escText.classList.add('button-close-esc');
+  escText.innerText = 'ESC';
+  buttonClose.appendChild(escText);
+
+  let closeIcon = document.createElement('span');
+  closeIcon.classList.add('button-close-icon');
+  buttonClose.appendChild(closeIcon);
+
+  dialogHeader.appendChild(buttonClose);
 
   // add verification
   let verification = document.createElement('div');
@@ -286,12 +284,16 @@ function createCaptchaByType(captcha) {
       let image = new Image();
       image.src = `${API_CHALLENGE}/${captchaToken}`;
       image.onload = () => {
-        let captchaType = null;
+        let captchaBox = null;
         if (CHALLENGE_TYPE === 'kingpin') {
-          captchaType = kingpin.create(image);
+          captchaBox = kingpin.create(image);
         }
         // append
-        captcha.appendChild(captchaType);
+        captcha.appendChild(captchaBox.captcha);
+        // onAppend hook
+        if (captchaBox.onAppend) {
+          captchaBox.onAppend();
+        }
       };
     });
 }
