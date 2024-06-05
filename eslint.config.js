@@ -37,9 +37,9 @@ export default [
     },
   },
   {
-    files: ['static/**/*.js', 'static/**/*.ejs'],
+    files: ['src/ui/**/*.js'],
     languageOptions: {
-      sourceType: 'script',
+      sourceType: 'module',
       globals: {
         ...globals.browser,
       },
@@ -49,7 +49,7 @@ export default [
     },
   },
   {
-    ignores: ['node_modules/**', 'qa/**'],
+    ignores: ['node_modules/**', 'qa/**', 'static/**'],
   },
   {
     ...eslintConfigPrettier,

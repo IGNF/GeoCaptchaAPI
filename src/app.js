@@ -82,26 +82,7 @@ app.use(
   swaggerUi.setup(openapiSpecs, { explorer: true }),
 );
 
-app.use(express.static('static'));
-
-// set the view engine to ejs
-app.set('view engine', 'ejs');
-// specify the views directory
-const __dirname = dirname(fileURLToPath(import.meta.url));
-// set static contents
-app.set('views', resolve(__dirname, '../static'));
-// declare ejs templates
-app.get(`${process.env.API_BASE_URL}/kingpin`, function (req, res) {
-  res.render('/kingpin/lib.js', { API_ENDPOINT: process.env.API_ENDPOINT });
-});
-app.get(
-  `${process.env.API_BASE_URL}/kingpin/assets/captcha.js`,
-  function (req, res) {
-    res.render('kingpin/assets/captcha.js', {
-      API_ENDPOINT: process.env.API_ENDPOINT,
-    });
-  },
-);
+app.use(`${process.env.API_BASE_URL}`, express.static('static'));
 
 // catch 404 and forward to error handler
 app.use((req, res, next) => {

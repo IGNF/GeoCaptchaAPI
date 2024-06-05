@@ -1,0 +1,122 @@
+let kingpin = {
+  title: 'Pivotez pour reconstituez la carte',
+  angle: 0,
+  create,
+  createVerifyValue,
+};
+
+function create(image) {
+  // add captcha
+  let captcha = document.createElement('div');
+  captcha.classList.add('captcha-kingpin');
+
+  // add "hidden" input range
+  let inputGrab = document.createElement('input');
+  inputGrab.classList.add('input-hidden');
+  inputGrab.type = 'range';
+  // from -360 to 360 (allow user to turn full circle in both directions)
+  inputGrab.min = -360;
+  inputGrab.max = 360;
+  inputGrab.value = 0;
+  captcha.appendChild(inputGrab);
+
+  // events
+  inputGrab.addEventListener('input', () => {
+    angle = Number(inputGrab.value);
+
+    // angle is from -360 to 360
+    if (angle < 0) {
+      angle = 360 + angle;
+    }
+
+    applyAngle(angle);
+  });
+
+  // add layers
+  let layer1 = document.createElement('div');
+  layer1.classList.add('layer', 'layer-base');
+  captcha.appendChild(layer1);
+
+  let layer2 = document.createElement('div');
+  layer2.classList.add('layer', 'layer-stacked');
+  let cropped = document.createElement('div');
+  cropped.classList.add('cropped');
+  layer2.appendChild(cropped);
+  captcha.appendChild(layer2);
+
+  // set image as background
+  layer1.style.backgroundImage = `url(${image.src})`;
+  cropped.style.backgroundImage = `url(${image.src})`;
+
+  // build interaction
+  let startAngle = 0;
+  let angle = 0;
+  kingpin.angle = 0;
+  let bboxCenter = {};
+
+  function getAngle(evt) {
+    return -(
+      (Math.atan2(bboxCenter.y - evt.clientY, bboxCenter.x - evt.clientX) *
+        180) /
+      Math.PI
+    );
+  }
+
+  function move(evt) {
+    angle = (getAngle(evt) - startAngle + 720) % 360;
+    applyAngle(angle, true);
+  }
+
+  function down(evt) {
+    let bbox = captcha.getBoundingClientRect();
+    bboxCenter = {
+      x: bbox.left + bbox.width / 2,
+      y: bbox.top + bbox.height / 2,
+    };
+    captcha.addEventListener('pointermove', move);
+    startAngle = (getAngle(evt) - angle + 720) % 360;
+  }
+
+  function up() {
+    captcha.removeEventListener('pointermove', move);
+  }
+
+  function applyAngle(angle, fromGrab) {
+    // set angle for kingpin
+    kingpin.angle = angle;
+    // transform layer
+    layer2.style.transform = `rotate(-${angle}deg)`;
+
+    // sync angle if using grab
+    if (fromGrab) {
+      inputGrab.value = angle;
+    }
+  }
+
+  // add grab
+  let grab = document.createElement('div');
+  grab.classList.add('grab');
+  layer2.appendChild(grab);
+
+  // events
+  captcha.addEventListener('pointerdown', down);
+  captcha.addEventListener('pointerup', up);
+
+  return {
+    captcha,
+    onAppend() {
+      // set focus on input
+      inputGrab.focus();
+    },
+  };
+}
+
+function createVerifyValue(angle) {
+  return btoa(
+    JSON.stringify({
+      angle: Math.round(Math.abs(angle - 360)),
+    }),
+  );
+}
+
+export { kingpin };
