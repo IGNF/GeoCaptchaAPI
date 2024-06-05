@@ -109,46 +109,6 @@ function createGeoCaptcha(opts) {
   dialogWrapper.classList.add('geocaptcha-wrapper');
   dialog.append(dialogWrapper);
 
-  // add header (brand + close button)
-  let dialogHeader = document.createElement('div');
-  dialogHeader.classList.add('header');
-  dialogWrapper.appendChild(dialogHeader);
-
-  // add brand
-  let brand = document.createElement('p');
-  brand.classList.add('brand');
-  brand.innerText = 'GéoCaptcha ⋅ IGN';
-  dialogHeader.appendChild(brand);
-
-  // set autofocus before close button
-  let autofocus = document.createElement('a');
-  autofocus.href = '#';
-  autofocus.classList.add('autofocus');
-  autofocus.setAttribute('autofocus', true);
-  dialogHeader.appendChild(autofocus);
-
-  // add close button
-  let buttonClose = document.createElement('button');
-  buttonClose.classList.add('button-close');
-  buttonClose.setAttribute('role', 'button');
-  buttonClose.addEventListener('click', () => {
-    dialog.classList.remove('open');
-    dialog.ontransitionend = () => {
-      dialog.close();
-    };
-  });
-
-  let escText = document.createElement('span');
-  escText.classList.add('button-close-esc');
-  escText.innerText = 'ESC';
-  buttonClose.appendChild(escText);
-
-  let closeIcon = document.createElement('span');
-  closeIcon.classList.add('button-close-icon');
-  buttonClose.appendChild(closeIcon);
-
-  dialogHeader.appendChild(buttonClose);
-
   // add card
   let card = document.createElement('div');
   card.classList.add('card');
@@ -193,6 +153,39 @@ function createGeoCaptcha(opts) {
   buttonContainer.appendChild(buttonVerify);
 
   card.appendChild(buttonContainer);
+
+  // add header (brand + close button)
+  let dialogHeader = document.createElement('div');
+  dialogHeader.classList.add('header');
+  dialogWrapper.appendChild(dialogHeader);
+
+  // add brand
+  let brand = document.createElement('p');
+  brand.classList.add('brand');
+  brand.innerText = 'GéoCaptcha ⋅ IGN';
+  dialogHeader.appendChild(brand);
+
+  // add close button
+  let buttonClose = document.createElement('button');
+  buttonClose.classList.add('button-close');
+  buttonClose.setAttribute('role', 'button');
+  buttonClose.addEventListener('click', () => {
+    dialog.classList.remove('open');
+    dialog.ontransitionend = () => {
+      dialog.close();
+    };
+  });
+
+  let escText = document.createElement('span');
+  escText.classList.add('button-close-esc');
+  escText.innerText = 'ESC';
+  buttonClose.appendChild(escText);
+
+  let closeIcon = document.createElement('span');
+  closeIcon.classList.add('button-close-icon');
+  buttonClose.appendChild(closeIcon);
+
+  dialogHeader.appendChild(buttonClose);
 
   // add verification
   let verification = document.createElement('div');
@@ -291,12 +284,16 @@ function createCaptchaByType(captcha) {
       let image = new Image();
       image.src = `${API_CHALLENGE}/${captchaToken}`;
       image.onload = () => {
-        let captchaType = null;
+        let captchaBox = null;
         if (CHALLENGE_TYPE === 'kingpin') {
-          captchaType = kingpin.create(image);
+          captchaBox = kingpin.create(image);
         }
         // append
-        captcha.appendChild(captchaType);
+        captcha.appendChild(captchaBox.captcha);
+        // onAppend hook
+        if (captchaBox.onAppend) {
+          captchaBox.onAppend();
+        }
       };
     });
 }

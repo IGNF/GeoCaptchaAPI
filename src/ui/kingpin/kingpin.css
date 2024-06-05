@@ -33,6 +33,18 @@
     background-position: 50% -225px;
   }
 
+  .input-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
   .grab {
     cursor: grab;
     position: absolute;
@@ -48,5 +60,9 @@
 
   .grab:hover {
     background-color: hsl(199deg 73% 53%);
+  }
+
+  .input-hidden:focus ~ .layer .grab {
+    outline: 1px auto;
   }
 }
