@@ -1,4 +1,19 @@
-FROM node:iron
+FROM node:iron as builder
+
+
+WORKDIR /app
+
+RUN mkdir /static
+
+COPY package.json .
+
+RUN npm install
+
+COPY src/ui src/ui
+
+RUN npm run ui-build
+
+FROM node:iron as image
 
 ARG API_ENDPOINT
 ARG API_BASE_URL
@@ -31,6 +46,7 @@ ENV HTTPS_PROXY_URL=${HTTPS_PROXY_URL}
 RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
 
 WORKDIR /home/node/app
+
 
 COPY package.json openapi-specification.json ./
 RUN npm install

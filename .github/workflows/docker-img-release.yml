@@ -1,4 +1,4 @@
-name: Docker-frontend
+name: Build API captcha / prod
 
 # This workflow uses actions that are not certified by GitHub.
 # They are provided by a third-party and are governed by
@@ -20,6 +20,7 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
+    environment: prod
     permissions:
       contents: read
       packages: write
@@ -57,6 +58,9 @@ jobs:
         uses: docker/build-push-action@v3
         with:
           context: ./
+          build-args: |
+            API_ENDPOINT: ${{secrets.API_ENDPOINT}}
+            API_BASE_URL: ${{secrets.API_BASE_URL}}
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
