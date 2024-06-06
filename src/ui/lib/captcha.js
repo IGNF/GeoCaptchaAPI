@@ -288,6 +288,8 @@ function createCaptchaByType(captcha) {
         if (CHALLENGE_TYPE === 'kingpin') {
           captchaBox = kingpin.create(image);
         }
+        // be sure to remove
+        captcha.innerText = '';
         // append
         captcha.appendChild(captchaBox.captcha);
         // onAppend hook
