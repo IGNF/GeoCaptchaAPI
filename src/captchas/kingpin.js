@@ -99,7 +99,9 @@ async function getResource(challenge) {
   baseImage.crop(x0, y0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
 
   const rotatedImage = extractedImage.clone();
+  rotatedImage.scale(4);
   rotatedImage.rotate(angle);
+  rotatedImage.scale(0.25);
   const xr0 = (rotatedImage.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
   const yr0 = (rotatedImage.getHeight() - KINGPIN_CHALL_HEIGHT) / 2;
   rotatedImage.crop(xr0, yr0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
