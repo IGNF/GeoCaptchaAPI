@@ -32,6 +32,8 @@
     "express-validator": "^7.0.1",
     "http-errors": "^2.0.0",
     "https-proxy-agent": "^7.0.4",
+    "imagemin": "^9.0.0",
+    "imagemin-pngquant": "^10.0.0",
     "jimp": "^0.22.12",
     "jose": "^5.2.4",
     "minio": "^7.1.3",
