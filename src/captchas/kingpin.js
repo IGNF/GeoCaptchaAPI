@@ -1,5 +1,7 @@
 import Jimp from 'jimp';
 import { Buffer } from 'node:buffer';
+import imagemin from 'imagemin';
+import imageminPngquant from 'imagemin-pngquant';
 
 import wmts from '../geopf/wmts.js';
 import onelogs from '../utils/onelogs.js';
@@ -82,6 +84,7 @@ async function getResource(challenge) {
   // base image
   let extractedImage = null;
   try {
+    onelogs.msg('debug', 'loading image in Jimp');
     extractedImage = await Jimp.read(buffer);
     onelogs.msg(
       'debug',
@@ -93,11 +96,13 @@ async function getResource(challenge) {
     return null;
   }
 
+  onelogs.msg('debug', 'preparing base image : clone + crop');
   const baseImage = extractedImage.clone();
   const x0 = (baseImage.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
   const y0 = (baseImage.getHeight() - KINGPIN_CHALL_HEIGHT) / 2;
   baseImage.crop(x0, y0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
 
+  onelogs.msg('debug', 'preparing rotated image: clone, rotate, crop, hue');
   const rotatedImage = extractedImage.clone();
   rotatedImage.rotate(angle);
   const xr0 = (rotatedImage.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
@@ -105,6 +110,7 @@ async function getResource(challenge) {
   rotatedImage.crop(xr0, yr0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
   rotatedImage.color([{ apply: 'hue', params: [20] }]);
 
+  onelogs.msg('debug', 'composing base and rotated images');
   const challengeImage = new Jimp(
     KINGPIN_CHALL_WIDTH,
     2 * KINGPIN_CHALL_HEIGHT,
@@ -113,15 +119,22 @@ async function getResource(challenge) {
   challengeImage.composite(baseImage, 0, 0);
   challengeImage.composite(rotatedImage, 0, KINGPIN_CHALL_HEIGHT);
 
+  onelogs.msg('debug', 'preparing minified buffer');
   try {
-    buffer = await challengeImage.getBufferAsync(Jimp.MIME_PNG);
+    const bufferTemp = await challengeImage.getBufferAsync(Jimp.MIME_PNG);
+    const arr = await imagemin.buffer(bufferTemp, {
+      plugins: [
+        imageminPngquant({
+          quality: [0.6, 0.8],
+        }),
+      ],
+    });
+    return Buffer.from(arr);
   }
   catch (error) {
     onelogs.msg('error', `error writing image to buffer: ${error}`);
     return null;
   }
-
-  return buffer;
 }
 
 async function mkBaseImage(tileCoord) {
