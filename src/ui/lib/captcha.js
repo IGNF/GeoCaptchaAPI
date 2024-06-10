@@ -31,7 +31,7 @@ if (!geoCaptcha) {
 }
 
 // overwrite launch function
-geoCaptcha.launch = (opts) => {
+geoCaptcha.launch = (opts = {}) => {
   // TODO: how to deal with already launched geocaptcha => handle by dev?
   let dialogGeoCaptcha = createGeoCaptcha(opts);
   dialogGeoCaptcha.showModal();
@@ -311,7 +311,7 @@ function verifyCaptcha(verifyValue) {
 }
 
 function validateCaptcha(opts) {
-  if (opts.form) {
+  if (opts?.form) {
     let form = opts.form;
     // add responses to form (only once for each input)
     let tokenResponse = form.querySelector('[name=geocaptchaToken]');
@@ -330,7 +330,7 @@ function validateCaptcha(opts) {
     }
   }
   // if callback, execute and pass token
-  if (opts.submit) {
+  if (opts?.submit) {
     opts.submit(captchaToken);
   }
 }
