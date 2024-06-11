@@ -2,6 +2,8 @@
 @import url("../kingpin/kingpin.css");
 
 .geocaptcha {
+  /* prevent unwanted gesture */
+  touch-action: none;
   position: fixed;
   inset: 0;
   overflow: visible;

@@ -127,6 +127,10 @@ function createGeoCaptcha(opts) {
   let captcha = document.createElement('div');
   captcha.classList.add('captcha');
   card.appendChild(captcha);
+  // prevent unwanted gesture (on mobile)
+  captcha.addEventListener('touchstart', evt => {
+    evt.preventDefault();
+  });
 
   // create specific captcha
   createCaptchaByType(captcha);
