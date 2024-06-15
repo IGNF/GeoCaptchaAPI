@@ -31,7 +31,7 @@ async function mkChallenge() {
     // choix de l'image
     const { extract } = objs[0].kingpin;
     // choix de la rotation
-    const angle = Math.round(Math.random() * 360);
+    const angle = 20 + Math.round(Math.random() * 340);
 
     challenge = {
       extract,
