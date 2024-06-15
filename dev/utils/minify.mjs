@@ -3,14 +3,16 @@ import imageminPngquant from 'imagemin-pngquant';
 import fs from 'fs/promises';
 import { Buffer } from 'buffer';
 import Jimp from 'jimp';
+import util from 'util';
 
 import s3GW from '../../src/backend/s3-gw.js';
+import onelogs from '../../src/utils/onelogs.js';
 
 {
-  console.log('imagemin/ files');
+  onelogs.msg('info', 'imagemin / files');
 
-  const files = await imagemin(['./temp/source/test.png'], {
-    destination: './temp/destination',
+  const files = await imagemin(['.temp/source/test.png'], {
+    destination: '.temp/destination',
     plugins: [
       imageminPngquant({
         quality: [0.6, 0.8],
@@ -18,14 +20,14 @@ import s3GW from '../../src/backend/s3-gw.js';
     ],
   });
 
-  console.log(files);
+  onelogs.msg('info', util.inspect(files));
   //=> [{data: <Uint8Array 89 50 4e …>, destinationPath: 'build/images/foo.jpg'}, …]
 }
 
 {
-  console.log('imagemin / buffer');
+  onelogs.msg('info', 'imagemin / buffer');
 
-  const buffer = await fs.readFile('./temp/source/test.png');
+  const buffer = await fs.readFile('.temp/source/test.png');
 
   const data = await imagemin.buffer(buffer, {
     plugins: [
@@ -35,11 +37,11 @@ import s3GW from '../../src/backend/s3-gw.js';
     ],
   });
 
-  console.log(data);
+  onelogs.msg('info', util.inspect(data));
 }
 
 {
-  console.log('imagemin / buffer / S3');
+  onelogs.msg('info', 'imagemin / buffer / S3');
 
   const bufferArray = await s3GW.getObject('notre-dame-reims-base.png');
   if (bufferArray !== null) {
@@ -53,12 +55,12 @@ import s3GW from '../../src/backend/s3-gw.js';
       ],
     });
 
-    console.log(data);
+    onelogs.msg('info', util.inspect(data));
   }
 }
 
 {
-  console.log('imagemin / buffer / S3 / Jimp');
+  onelogs.msg('info', 'imagemin / buffer / S3 / Jimp');
 
   const bufferArray = await s3GW.getObject('notre-dame-reims-base.png');
   if (bufferArray !== null) {
@@ -73,6 +75,6 @@ import s3GW from '../../src/backend/s3-gw.js';
       ],
     });
 
-    console.log(data);
+    onelogs.msg('info', util.inspect(data));
   }
 }
