@@ -9,17 +9,17 @@ tags:
   description: 'GEO CAPTCHA status API'
 
 paths:
-  /kingpin:
+  /:
     get:
       tags:
       - 'GEO CAPTCHA'
-      summary: 'Get kingpin captcha'
-      description:  'Get kingpin geocaptcha resources (JS client libs, CSS, HTML...)'
+      summary: 'User guide'
+      description:  'User guide to integrate GEO CAPTCHA in your forms'
       responses:
         '200':
           description: 'successful operation'
           content:
-            application/js:
+            text/html:
               schema:
                 type: string
         '404':
@@ -35,17 +35,18 @@ paths:
               schema:
                 $ref: '#/components/responses/500'
 
-  /puzzle:
+
+  /lib.js:
     get:
       tags:
       - 'GEO CAPTCHA'
-      summary: 'Get puzzle captcha'
-      description:  'Get puzzle geocaptcha resources (JS client libs, CSS, HTML...)'
+      summary: 'Get kingpin captcha'
+      description:  'Get kingpin geocaptcha resources (JS client libs, CSS, HTML...)'
       responses:
         '200':
           description: 'successful operation'
           content:
-            application/js:
+            text/javascript:
               schema:
                 type: string
         '404':
