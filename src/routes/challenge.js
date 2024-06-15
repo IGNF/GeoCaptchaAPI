@@ -170,7 +170,7 @@ challenge.get(
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 403;
+      status = 405;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
@@ -188,7 +188,7 @@ challenge.get(
       const payload = await tokens.readToken(challengeId);
       if (!payload) {
         status = 401;
-        result.msg = 'token error';
+        result.msg = 'Challenge ID parsing error';
         onelogs.msg('error', result);
         return res.status(status).send(result);
       }
@@ -198,13 +198,12 @@ challenge.get(
       const test = await sessions.update(payload.session, req.ip, infos);
       onelogs.msg('debug', `puzzle challenge test : ${test}`);
 
+      status = 200;
       if (!test) {
-        status = 401;
         result.result = false;
         result.msg = 'not human';
       }
       else {
-        status = 200;
         result.result = true;
         result.msg = 'is human';
       }
@@ -231,7 +230,7 @@ challenge.get(
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 403;
+      status = 405;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
@@ -243,7 +242,7 @@ challenge.get(
       const payload = await tokens.readToken(challengeId);
       if (!payload) {
         status = 401;
-        result.msg = 'token error';
+        result.msg = 'Challenge ID parsing error';
         onelogs.msg('error', result);
         return res.status(status).send(result);
       }
@@ -270,14 +269,14 @@ challenge.get(
   checkSchema(challengeImageSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'challenge.get image');
-    let result = {};
+    const result = {};
     let status = 500;
 
     const validate = validationResult(req);
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 403;
+      status = 401;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
@@ -290,26 +289,27 @@ challenge.get(
     const payload = await tokens.readToken(challengeId);
     if (!payload) {
       status = 401;
-      result = 'token error';
-      onelogs.msg('error', result);
+      result.msg = 'Challenge ID parsing error';
+      onelogs.msg('error', result.msg);
       return res.status(status).send(result);
     }
 
     try {
-      result = await sessions.getResource(payload.session);
+      const buffer = await sessions.getResource(payload.session);
 
-      if (result) {
+      if (buffer) {
         res.type('image/png');
         status = 200;
+        return res.status(status).send(buffer);
       }
       else {
-        result = 'no data available';
+        result.msg = 'no data available';
         status = 403;
         onelogs.msg('error', result);
       }
     }
     catch (error) {
-      result = 'service unavailable';
+      result.msg = 'service unavailable';
       status = 500;
       onelogs.msg('error', error);
     }

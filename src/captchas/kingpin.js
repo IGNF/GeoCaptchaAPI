@@ -129,6 +129,7 @@ async function getResource(challenge) {
         }),
       ],
     });
+    onelogs.msg('debug', 'end of kingpin / getresource');
     return Buffer.from(arr);
   }
   catch (error) {
