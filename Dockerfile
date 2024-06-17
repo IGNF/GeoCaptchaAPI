@@ -51,7 +51,8 @@ WORKDIR /home/node/app
 COPY package.json openapi-specification.json ./
 RUN npm install
 COPY src src/
-RUN npm run ui-build
+RUN mkdir /static
+COPY --from=builder  /app/static static/
 RUN npm ci --omit=dev
 
 USER node
