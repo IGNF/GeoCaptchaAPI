@@ -1,6 +1,9 @@
 FROM node:iron as builder
 
 
+ARG API_ENDPOINT
+ARG API_BASE_URL
+
 WORKDIR /app
 
 RUN mkdir /static
@@ -15,8 +18,6 @@ RUN npm run ui-build
 
 FROM node:iron as image
 
-ARG API_ENDPOINT
-ARG API_BASE_URL
 
 ENV S3_ENDPOINT=${S3_ENDPOINT}
 ENV S3_PORT=${S3_PORT}
