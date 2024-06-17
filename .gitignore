@@ -116,3 +116,5 @@ dist
 
 # statics for ui
 /static/
+
+.temp/

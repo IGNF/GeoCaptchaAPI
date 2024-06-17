@@ -1,6 +1,5 @@
 FROM node:iron as builder
 
-
 ARG API_ENDPOINT
 ARG API_BASE_URL
 
