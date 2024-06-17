@@ -17,6 +17,7 @@ const PUBLIC_ROUTES = [
   '^/api-doc',
   '^/health',
   '^/challengeTypes',
+  '^/'   
 ];
 const PUBLIC_ROLE = 'public';
 
