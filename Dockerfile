@@ -3,6 +3,9 @@ FROM node:iron as builder
 ARG API_ENDPOINT
 ARG API_BASE_URL
 
+ENV API_ENDPOINT=${API_ENDPOINT}
+ENV API_BASE_URL=${API_BASE_URL}
+
 WORKDIR /app
 
 RUN mkdir /static
@@ -14,6 +17,7 @@ RUN npm install
 COPY src/ui src/ui
 
 RUN npm run ui-build
+RUN touch /static/index.html
 
 FROM node:iron as image
 
@@ -57,4 +61,4 @@ RUN npm ci --omit=dev
 
 USER node
 EXPOSE ${API_PORT}
-CMD ["node","src/bin/www.js"]
+CMD ["npm", "run", "api-start"]
