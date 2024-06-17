@@ -1,7 +1,7 @@
 /* global API_ENDPOINT, API_BASE_URL */
 
 import dialogPolyfill from 'dialog-polyfill';
-import { kingpin } from '../kingpin/kingpin';
+import { kingpin } from './kingpin/kingpin';
 
 import css from './captcha.css';
 

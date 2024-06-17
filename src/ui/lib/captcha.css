@@ -1,5 +1,5 @@
 @import url("dialog-polyfill/dist/dialog-polyfill.css");
-@import url("../kingpin/kingpin.css");
+@import url("./kingpin/kingpin.css");
 
 .geocaptcha {
   /* prevent unwanted gesture */
