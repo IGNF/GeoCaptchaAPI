@@ -12,11 +12,10 @@ describe('GET challenge', function () {
         .expect('Content-Type', /json/)
         .expect(200)
         .end(function (err, res) {
-          onelogs.msg('debug', res.challengeId);
+          onelogs.msg('none', res.challengeId);
           if (err) return done(err);
           return done();
         });
     });
   });
 });
-
