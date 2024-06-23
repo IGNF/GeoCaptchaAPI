@@ -75,6 +75,10 @@ async function getResource(challenge) {
     if (bufferArray !== null) {
       buffer = Buffer.concat(bufferArray);
     }
+    else {
+      onelogs.msg('error', 'returning error from S3');
+      return null;
+    }
   }
   catch (error) {
     onelogs.msg('error', error);

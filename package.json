@@ -6,7 +6,7 @@
   "main": "index.js",
   "scripts": {
     "lint": "ESLINT_USE_FLAT_CONFIG=true npx eslint . --format html -o ./qa/report-eslint.html & npx stylelint ./src/ui/**/*.css",
-    "test": "LOG_LEVEL='none' mocha --recursive ./test",
+    "test": "LOG_LEVEL='none' mocha ./test/tests.js",
     "populates": "node dev/utils/populates.mjs",
     "coverage": "c8 npm run test",
     "api-start": "node src/bin/www.js",
