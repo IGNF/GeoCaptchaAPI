@@ -11,7 +11,7 @@ import s3GW from '../../src/backend/s3-gw.js';
 import onelogs from '../../src/utils/onelogs.js';
 import sessions from '../../src/captchas/sessions.js';
 
-onelogs.setLogLevel('debug');
+//onelogs.setLogLevel('debug');
 
 const _user = {
   appId: 'admin-test',
@@ -21,14 +21,15 @@ const _user = {
 
 const _location = {
   toponym: 'Zoo de Beauval, 41110 Saint-Aignan',
-  name: `zoo_de_beauval---${Date.now()}`,
+  name: 'zoo-de-beauval',
 };
 
 describe('ADMIN / CAPTCHA TEST SUITE', function () {
   before(
-    'generate admin authentication tokens',
-    async function mk_auth_tokens() {
+    'generate admin tokens && delete data tests',
+    async function prep_admin_captcha_tests() {
       await mdb.createObject('cusers', _user);
+      await mdb.deleteObject('locations', _location.name);
     },
   );
 
@@ -127,33 +128,36 @@ describe('ADMIN / CAPTCHA TEST SUITE', function () {
     context('with available parameters', function () {
       it('responds with success', function (done) {
         request(app)
-          .get(`/api/v1/admin/captcha/${_location.name}̀`)
+          .get('/api/v1/admin/captcha/zoo-de-beauval')
           .set('x-app-id', _user.appId)
           .set('x-api-key', _user.appKey)
           .expect(200)
           .expect('Content-Type', /application\/json/)
           .end(async (err, response) => {
             if (err) return done(err);
-            if (response.body.name !== _location.name) {
+            if (response.body.location.name !== 'zoo-de-beauval') {
               return done(new Error('no name'));
             }
             if (
               !(
-                'x' in response.body.coordinates &&
-                'y' in response.body.coordinates
+                'x' in response.body.location.coordinates &&
+                'y' in response.body.location.coordinates
               )
             ) {
-              return done(new Error('no name'));
+              return done(new Error('no coordinates'));
             }
             if (
-              response.body.kingpin.extract !== `${_location.name}-base.png`
+              response.body.location.kingpin.extract !==
+              'zoo-de-beauval-base.png'
             ) {
               return done(new Error('no base image'));
             }
-            if ((await mdb.findObject('locations', _location.name)) === null) {
+            if (
+              (await mdb.findObject('locations', 'zoo-de-beauval')) === null
+            ) {
               return done(new Error('location not in db'));
             }
-            if ((await s3GW.getObject(`${_location.name}-base.png`)) === null) {
+            if ((await s3GW.getObject('zoo-de-beauval-base.png')) === null) {
               return done(new Error('image not in S3'));
             }
             return done();
@@ -164,7 +168,7 @@ describe('ADMIN / CAPTCHA TEST SUITE', function () {
     context('with inexistant captcha name', function () {
       it('should return a code HTTP 404', function (done) {
         request(app)
-          .get(`/api/v1/admin/captcha/${_location.name}̀`)
+          .get('/api/v1/admin/captcha/zoo-de-beauval---45325432')
           .set('x-app-id', _user.appId)
           .set('x-api-key', _user.appKey)
           .query({ firstObject: 1, nbObjects: 21 })
@@ -179,13 +183,10 @@ describe('ADMIN / CAPTCHA TEST SUITE', function () {
     context('with available parameters', function () {
       it('responds with ', function (done) {
         request(app)
-          .del(`/api/v1/admin/captcha/${_location.name}̀`)
+          .del('/api/v1/admin/captcha/zoo-de-beauval')
           .set('x-app-id', _user.appId)
           .set('x-api-key', _user.appKey)
-          .expect(204)
-          .expect('Content-Type', /application\/json/)
-          .expect(/"captchaId":"${_location.name}"/)
-          .expect(/"msg":".*"/, done);
+          .expect(204, done);
       });
     });
 
