@@ -1,4 +1,4 @@
-FROM node:iron as builder
+FROM node:iron AS builder
 
 ARG API_ENDPOINT
 ARG API_BASE_URL
@@ -19,7 +19,7 @@ COPY src/ui src/ui
 RUN npm run ui-build
 RUN touch /static/index.html
 
-FROM node:iron as image
+FROM node:iron AS image
 
 
 ENV S3_ENDPOINT=${S3_ENDPOINT}
