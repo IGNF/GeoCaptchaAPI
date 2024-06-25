@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Démo GéoCaptcha</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="hero">
+    <div class="hero-inner inner">
+      <div class="hero-left">
+        <h1 class="text-white">Besoin d’un Captcha ?
+          <span>On a mieux.</span>
+          <span>Un <b>GéoCaptcha</b> !</span>
+        </h1>
+      </div>
+      <div class="hero-right">
+        <p class="testez-moi">Live démo</p>
+        <form action="#" method="post">
+          <div class="mb-3">
+            <label for="username" class="form-label">Pseudo</label>
+            <input type="email" class="form-control" id="username" placeholder="Zorg" disabled>
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">Mot de passe</label>
+            <input type="password" class="form-control" id="password" placeholder="*****" disabled>
+          </div>
+          <button type="submit" class="btn btn-primary" id="bouton">Testez</button>
+          <p class="form-text" id="validation">Pour obtenir le token</p>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="features">
+    <div class="inner">
+      <!--
+      <ul class="cards">
+        <%
+          let features = [
+            { icon: 'map-fill', text: 'Cartes IGN'},
+            { icon: 'cookie', text: 'Sans traçeurs, ni cookies'},
+            { icon: 'shield-fill-check', text: 'Pas de données personnelles'},
+            { icon: 'file-binary-fill', text: 'Libre et open-source'},
+            { icon: 'universal-access', text: 'Accessible', subtext: 'Pas encore parfait, mais on y travaille'},
+          ];
+        %>
+        <% for (feature of features) { %>
+        <li>
+          <img src="../../../node_modules/bootstrap-icons/icons/<%= feature.icon %>.svg" alt="" width="24" height="24">
+          <p>
+          <%= feature.text %>
+          <% if (feature.subtext) { %>
+            <span><%= feature.subtext %></span>
+          <% } %>
+          </p>
+        </li>
+        <% } %>
+      </ul>
+      -->
+      <!-- tmp -->
+      <ul class="cards">
+        <li>
+          <img src="../../../node_modules/bootstrap-icons/icons/map-fill.svg" alt="" width="24" height="24">
+          <p>
+            Cartes IGN
+          </p>
+        </li>
+        <li>
+          <img src="../../../node_modules/bootstrap-icons/icons/cookie.svg" alt="" width="24" height="24">
+          <p>
+            Sans traçeurs, ni cookies
+          </p>
+        </li>
+        <li>
+          <img src="../../../node_modules/bootstrap-icons/icons/shield-fill-check.svg" alt="" width="24" height="24">
+          <p>
+            Pas de données personnelles
+          </p>
+        </li>
+        <li>
+          <img src="../../../node_modules/bootstrap-icons/icons/file-binary-fill.svg" alt="" width="24" height="24">
+          <p>
+            Libre et open-source
+          </p>
+        </li>
+        <li>
+          <img src="../../../node_modules/bootstrap-icons/icons/universal-access.svg" alt="" width="24" height="24">
+          <p>
+            Accessible
+            <span>Pas encore parfait, mais on y travaille</span>
+          </p>
+        </li>
+      </ul>
+
+    </div>
+  </div>
+  <div class="how-to">
+    <div class="inner">
+      <h2>Guide développeur</h2>
+
+      <p>Il existe deux solutions pour faire appel au GéoCaptcha coté client, en fonction de vos besoins. Ensuite, demandez la validation du GéoCaptcha coté serveur.</p>
+
+      <h3>Intégration client : mode simple</h3>
+
+      <p>Chargez l’API JavaScript</p>
+
+      <pre><code class="language-html">&lt;script src="https://geocaptcha-api.mut-dev.ign.fr/api/v1/lib.js">&lt;/script></code></pre>
+
+      <p>Ajoutez un attribut <code class="language-html">data-geocaptcha</code> au bouton du formulaire à contrôler, et passez une fonction de <em>callback</em> (ici <code class="language-js">onSubmit</code>)</p>
+
+      <pre><code class="language-html">&lt;form action="/route" id="form">
+  &lt;!-- plein de champs HTML -->
+  &lt;button <mark>data-geocaptcha</mark>="onSubmit">Valider&lt;/button>
+&lt;/form></code></pre>
+
+      <p>Créez votre fonction de <em>callback</em> et appliquez votre logique après vérification (validation automatique du formulaire, appel API, etc.)</p>
+
+      <pre><code class="language-js">// exemples
+// validation du formulaire
+function onSubmit() {
+  document.getElementById('form').submit();
+}
+
+// appel API et gestion du token
+function onSubmit(token) {
+  fetch('/register?token=' + token)
+}</code></pre>
+
+      <p><strong>Note :</strong> Il est possible de créer plusieurs GéoCaptcha par page. Chaque bouton de validation doit avoir son propre attribut <code class="language-html">data-geocaptcha</code>.</p>
+
+      <p>Après vérification du GéoCaptcha, le champ <code class="language-html">&lt;input name="geocaptchaToken"></code> (qui contient le token de session) est automatiquement ajouté au formulaire, ce qui permet la validation classique (en HTML ou en JS).</p>
+
+      <h3>Intégration client : mode avancé</h3>
+
+      <p>Pour un contrôle avancé, il est possible de déclencher le GéoCaptcha au moment voulu. Par exemple :</p>
+
+      <pre><code class="language-html">&lt;form action="/route" id="form">
+  &lt;!-- plein de champs HTML -->
+  &lt;button>Valider&lt;/button>
+&lt;/form>
+</code></pre>
+<pre><code class="language-js">form.addEventListener('submit', evt => {
+  evt.preventDefault();
+  <mark>geoCaptcha.launch</mark>({
+    submit(token){
+      // handle token
+    }
+  });
+});</code></pre>
+
+      <p>Dans ce cas, le token ne sera pas ajouté au formulaire. Si vous souhaitez quand même l’ajouter automatiquement, passez l’objet formulaire dans l’option <code class="language-js">form</code> du GéoCaptcha.</p>
+
+      <pre><code class="language-js">form.addEventListener('submit', evt => {
+  evt.preventDefault();
+  geoCaptcha.launch({
+    form: form,
+    submit(){
+      form.submit();
+    }
+  });
+});</code></pre>
+
+      <h3>Coté serveur : vérification du token</h3>
+
+      <p>Faites une requête pour vérifier la validité du GéoCaptcha</p>
+      <ul>
+        <li>URL : <code class="language-html">/challenge/{token}/validation</code></li>
+        <li>Méthode : <code class="language-html">GET</code></li>
+      </ul>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script src="lib.js"></script>
+</body>
+</html>
