@@ -1,5 +1,5 @@
 let kingpin = {
-  title: 'Pivotez pour reconstituez la carte',
+  title: 'Pivotez pour reconstituer la carte',
   angle: 0,
   create,
   createVerifyValue,
