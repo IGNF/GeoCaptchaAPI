@@ -128,7 +128,7 @@ function createGeoCaptcha(opts) {
   captcha.classList.add('captcha');
   card.appendChild(captcha);
   // prevent unwanted gesture (on mobile)
-  captcha.addEventListener('touchstart', evt => {
+  captcha.addEventListener('touchstart', (evt) => {
     evt.preventDefault();
   });
 
