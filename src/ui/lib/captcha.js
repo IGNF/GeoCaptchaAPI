@@ -286,6 +286,7 @@ function createCaptchaByType(captcha) {
     .then(() => {
       // add images
       let image = new Image();
+      image.crossOrigin = 'anonymous';
       image.src = `${API_CHALLENGE}/${captchaToken}`;
       image.onload = () => {
         let captchaBox = null;

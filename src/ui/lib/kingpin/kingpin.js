@@ -45,8 +45,15 @@ function create(image) {
   captcha.appendChild(layer2);
 
   // set image as background
-  layer1.style.backgroundImage = `url(${image.src})`;
-  cropped.style.backgroundImage = `url(${image.src})`;
+  // first, convert image to data-url (no more http request)
+  let canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  canvas.getContext('2d').drawImage(image, 0, 0);
+  let dataUrl = canvas.toDataURL();
+  // set backgrounds
+  layer1.style.backgroundImage = `url(${dataUrl})`;
+  cropped.style.backgroundImage = `url(${dataUrl})`;
 
   // build interaction
   let startAngle = 0;
