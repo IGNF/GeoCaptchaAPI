@@ -128,7 +128,7 @@ function createGeoCaptcha(opts) {
   captcha.classList.add('captcha');
   card.appendChild(captcha);
   // prevent unwanted gesture (on mobile)
-  captcha.addEventListener('touchstart', evt => {
+  captcha.addEventListener('touchstart', (evt) => {
     evt.preventDefault();
   });
 
@@ -286,6 +286,7 @@ function createCaptchaByType(captcha) {
     .then(() => {
       // add images
       let image = new Image();
+      image.crossOrigin = 'anonymous';
       image.src = `${API_CHALLENGE}/${captchaToken}`;
       image.onload = () => {
         let captchaBox = null;
