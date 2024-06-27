@@ -64,6 +64,10 @@
   }
 
   .input-hidden:focus ~ .layer .grab {
+    outline: 2px solid hsl(199deg 73% 53%);
+  }
+
+  .input-hidden:focus-visible ~ .layer .grab {
     outline: 1px auto;
   }
 }
