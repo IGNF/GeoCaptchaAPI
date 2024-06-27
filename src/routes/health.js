@@ -26,16 +26,16 @@ health.get(
       const nb = await mdb.count('locations');
       onelogs.msg(`locations / count : ${util.inspect(nb)}`);
       if (nb === null) {
-        result.db = 'connection : KO';
+        result.db = 'KO';
         status = 500;
       }
       else {
-        result.db = 'connection : OK';
+        result.db = 'OK';
       }
     }
     catch (err) {
       onelogs.msg('error', err);
-      result.db = 'connection : KO';
+      result.db = 'KO';
       status = 500;
     }
 
@@ -43,16 +43,16 @@ health.get(
     try {
       const b = await s3Gw.isBucket(process.env.S3_TILES_BUCKET);
       if (b === null) {
-        result.objects = 'connection : KO';
+        result.objects = 'KO';
         status = 500;
       }
       else {
-        result.objects = 'connection : OK';
+        result.objects = 'OK';
       }
     }
     catch (err) {
       onelogs.msg('error', err);
-      result.db = 'connection : KO';
+      result.db = 'KO';
       status = 500;
     }
 

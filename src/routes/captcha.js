@@ -92,7 +92,7 @@ captcha.get(
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 403;
+      status = 405;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;

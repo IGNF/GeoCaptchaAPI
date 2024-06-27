@@ -198,14 +198,21 @@ challenge.get(
       const test = await sessions.update(payload.session, req.ip, infos);
       onelogs.msg('debug', `puzzle challenge test : ${test}`);
 
-      status = 200;
-      if (!test) {
-        result.result = false;
-        result.msg = 'not human';
+      if (test === null) {
+        status = 405;
+        result.result = 'no result available';
+        result.msg = 'no challenge available';
       }
       else {
-        result.result = true;
-        result.msg = 'is human';
+        status = 200;
+        if (!test) {
+          result.result = false;
+          result.msg = 'not human';
+        }
+        else {
+          result.result = true;
+          result.msg = 'is human';
+        }
       }
     }
     catch (err) {
@@ -304,7 +311,7 @@ challenge.get(
       }
       else {
         result.msg = 'no data available';
-        status = 403;
+        status = 500;
         onelogs.msg('error', result);
       }
     }

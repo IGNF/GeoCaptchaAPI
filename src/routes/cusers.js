@@ -11,13 +11,13 @@ const API_BASE_URL_SIZE = process.env.API_BASE_URL.length;
 
 // public routes
 const PUBLIC_ROUTES = [
-  '^/kingpin/.*',
-  '^/puzzle/.*',
+  '^/lib.js',
+  '^/captcha.js',
   '^/challenge',
   '^/api-doc',
   '^/health',
   '^/challengeTypes',
-  '^/'   
+  '^/',
 ];
 const PUBLIC_ROLE = 'public';
 

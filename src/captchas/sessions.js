@@ -78,12 +78,12 @@ async function update(id, ip, infos) {
     doc = await mdb.getObject('sessions', id);
     if (doc === null) {
       onelogs.msg('error', `no session id ${id} available`);
-      return false;
+      return null;
     }
   }
   catch (err) {
     onelogs.msg('error', err);
-    return false;
+    return null;
   }
 
   doc.attempts += 1;
@@ -95,11 +95,12 @@ async function update(id, ip, infos) {
       result = kingpinCaptcha.testChallenge(doc.captcha.challenge, infos);
     }
     else if (doc.captcha.type === 'puzzle') {
-      result = puzzleCaptcha.testChallenge(doc.captcha.challenge, infos);
+      //result = puzzleCaptcha.testChallenge(doc.captcha.challenge, infos);
+      result = null;
     }
     else {
       onelogs.msg('error', `captcha ${doc.captcha.type} unknown`);
-      return false;
+      return null;
     }
 
     if (result) {
@@ -109,7 +110,8 @@ async function update(id, ip, infos) {
   }
   else {
     doc.available = false;
-    result.msg = 'too much attempts';
+    onelogs.msg('too much attempts');
+    result = null;
   }
 
   try {
@@ -117,7 +119,7 @@ async function update(id, ip, infos) {
   }
   catch (err) {
     onelogs.msg('error', err);
-    return false;
+    return null;
   }
 
   onelogs.msg('debug', doc);
