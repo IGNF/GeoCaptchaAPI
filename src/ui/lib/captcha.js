@@ -274,6 +274,11 @@ function createCaptchaByType(captcha) {
   // remove
   captcha.innerText = '';
 
+  // loader
+  let loader = document.createElement('div');
+  loader.classList.add('loader');
+  captcha.appendChild(loader);
+
   // fetch new image
   fetch(`${API_CHALLENGE}?type=${CHALLENGE_TYPE}`)
     .then((response) => {
