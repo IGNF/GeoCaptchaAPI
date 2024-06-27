@@ -142,6 +142,24 @@
   background: lightgray;
 }
 
+.loader {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: solid 5px gray;
+  border-top-color: transparent;
+  animation: spin 750ms infinite linear;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .verification {
   position: absolute;
   z-index: 1;
