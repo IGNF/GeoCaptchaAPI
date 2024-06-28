@@ -85,6 +85,8 @@ async function getResource(challenge) {
     return null;
   }
 
+  onelogs.msg('debug', 'image extraced from S3');
+
   // base image
   let extractedImage = null;
   try {
@@ -100,21 +102,37 @@ async function getResource(challenge) {
     return null;
   }
 
+  onelogs.msg('debug', 'buffer charged in Jimp instance');
+
   onelogs.msg('debug', 'preparing base image : clone + crop');
   const baseImage = extractedImage.clone();
+  onelogs.msg('debug', 'Jimp instance cloned');
+
   const x0 = (baseImage.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
   const y0 = (baseImage.getHeight() - KINGPIN_CHALL_HEIGHT) / 2;
   baseImage.crop(x0, y0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
+  onelogs.msg('debug', 'Jimp instance cropped');
 
   onelogs.msg('debug', 'preparing rotated image: clone, rotate, crop, hue');
   const rotatedImage = extractedImage.clone();
-  rotatedImage.scale(4);
+  onelogs.msg('debug', 'Jimp instance cloned');
+
   rotatedImage.rotate(angle);
-  rotatedImage.scale(0.25);
+  onelogs.msg('debug', 'Jimp instance rotated');
+
+  rotatedImage.scale(2);
+  onelogs.msg('debug', 'Jimp instance scaled *2');
+
+  rotatedImage.scale(0.5);
+  onelogs.msg('debug', 'Jimp instance scaled *0.5');
+
   const xr0 = (rotatedImage.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
   const yr0 = (rotatedImage.getHeight() - KINGPIN_CHALL_HEIGHT) / 2;
   rotatedImage.crop(xr0, yr0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
+  onelogs.msg('debug', 'Jimp instance cropped');
+
   rotatedImage.color([{ apply: 'hue', params: [20] }]);
+  onelogs.msg('debug', 'Jimp instance hued');
 
   onelogs.msg('debug', 'composing base and rotated images');
   const challengeImage = new Jimp(
@@ -122,8 +140,12 @@ async function getResource(challenge) {
     2 * KINGPIN_CHALL_HEIGHT,
     0x00000000,
   );
+  onelogs.msg('debug', 'New empty Jimp instance created for sprite');
+
   challengeImage.composite(baseImage, 0, 0);
+  onelogs.msg('debug', 'Jimp instance composed / base Image');
   challengeImage.composite(rotatedImage, 0, KINGPIN_CHALL_HEIGHT);
+  onelogs.msg('debug', 'Jimp instance composed / rotatedImage');
 
   onelogs.msg('debug', 'preparing minified buffer');
   try {
@@ -135,6 +157,7 @@ async function getResource(challenge) {
         }),
       ],
     });
+    onelogs.msg('debug', 'Jimp instance minified');
     onelogs.msg('debug', 'end of kingpin / getresource');
     return Buffer.from(arr);
   }

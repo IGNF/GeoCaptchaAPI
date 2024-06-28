@@ -584,6 +584,56 @@ paths:
               schema:
                 $ref: '#/components/responses/500'
 
+  /admin/tile/{tileId}/rotate/{angle}:
+    get:
+      tags:
+      - 'ADMIN API'
+      summary: 'get a stored tile rotated'
+      description: 'get a stored tile from object storage, rotated by angle'
+      security:
+      - appKey: []
+        appId:  []
+      parameters:
+      - name: tileId
+        in: 'path'
+        required: true
+        description: 'The tile id'
+        type: 'string'
+      - name: angle
+        in: 'path'
+        required: true
+        description: 'angle of rotation'
+        type: integer
+        minimum: 0
+        maximum: 360
+      responses:
+        '200':
+          description: 'Buffer of PNG image'
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '403':
+          description: 'access forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/403'
+        '404':
+          description: 'Captcha not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/405'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/500'
+
+
     delete:
       tags:
       - 'ADMIN API'
