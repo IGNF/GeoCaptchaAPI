@@ -226,11 +226,11 @@ tile.get(
       return null;
     }
 
-    image.rotate(parseInt(angle));
-    onelogs.msg('debug', 'Jimp instance rotated');
-
     image.scale(2);
     onelogs.msg('debug', 'Jimp instance scaled *2');
+
+    image.rotate(parseInt(angle));
+    onelogs.msg('debug', 'Jimp instance rotated');
 
     image.scale(0.5);
     onelogs.msg('debug', 'Jimp instance scaled *0.5');
