@@ -2,9 +2,12 @@ import express from 'express';
 import util from 'util';
 import { Buffer } from 'buffer';
 import multer from 'multer';
+import jimp from 'jimp';
+
 import s3GW from '../backend/s3-gw.js';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
+//import onerotate from '../utils/onerotate.js';
 
 const tile = express.Router();
 
@@ -176,6 +179,78 @@ tile.get(
 
     onelogs.msg('debug', `result tiles.getone: ${util.inspect(result)}`);
     return res.status(status).send(result);
+  }),
+);
+
+tile.get(
+  '/:id/rotate/:angle',
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'tiles.get tile');
+    let status = 500;
+    const result = {};
+    let buffer = null;
+
+    onelogs.msg('debug', onelogs.fmtRequest(req));
+
+    const { id, angle } = req.params;
+    onelogs.msg('debug', `GET id ${id} with rotation ${angle}`);
+
+    try {
+      const bufferArray = await s3GW.getObject(id);
+      if (bufferArray !== null) {
+        buffer = Buffer.concat(bufferArray);
+      }
+      else {
+        result.msg = 'unknown error';
+        status = 500;
+        return res.status(status).send(result);
+      }
+    }
+    catch (error) {
+      result.msg = error;
+      status = 500;
+      return res.status(status).send(result);
+    }
+
+    let image = null;
+    try {
+      onelogs.msg('debug', 'loading image in Jimp');
+      image = await jimp.read(buffer);
+      onelogs.msg(
+        'debug',
+        `Jimp Image read: [${image.getWidth()}, ${image.getHeight()}]`,
+      );
+    }
+    catch (error) {
+      onelogs.msg('error', `buffer parsing error: ${error}`);
+      return null;
+    }
+
+    image.scale(2);
+    onelogs.msg('debug', 'Jimp instance scaled *2');
+
+    image.rotate(parseInt(angle));
+    onelogs.msg('debug', 'Jimp instance rotated');
+
+    image.scale(0.5);
+    onelogs.msg('debug', 'Jimp instance scaled *0.5');
+
+    //image.rotate(parseInt(angle));
+    //onerotate.advancedRotate(image, angle);
+    onelogs.msg('debug', 'Jimp instance rotated');
+
+    try {
+      buffer = await image.getBufferAsync(jimp.MIME_PNG);
+      onelogs.msg('debug', 'buffer of rotated image extracted');
+    }
+    catch (error) {
+      onelogs.msg('error', `error writing image to buffer: ${error}`);
+      return null;
+    }
+
+    res.type('image/png');
+    status = 200;
+    return res.status(status).send(Buffer.from(buffer));
   }),
 );
 
