@@ -257,6 +257,7 @@ tile.get(
         plugins: [
           imageminPngquant({
             quality: [0.6, 0.8],
+            speed: 10,
           }),
         ],
       });

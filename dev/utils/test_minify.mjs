@@ -9,25 +9,8 @@ import onelogs from '../../src/utils/onelogs.js';
 
 const speeds = [1, 4, 7, 10, 11];
 
-const asyncs = await Promise.allSettled([
-  tile1Promise,
-  tile2Promise,
-  tile3Promise,
-  tile4Promise,
-]);
-onelogs.msg('debug', 'WMTS passed');
-
-asyncs.forEach((tileResult) => {
-  if (tileResult.status === 'fulfilled') {
-    tiles.push(tileResult.value);
-  }
-  else {
-    onelogs.msg('error', tileResult.reason);
-  }
-});
-
-speeds.forEach(async (speed) => {
-  const image = await Jimp.read('.temp/source/test.png');
+for (const speed of speeds) {
+  const image = await Jimp.read('.temp/source/strasb-338.png');
   onelogs.msg('debug', `Jimp minify / speed : ${speed}`);
   try {
     const bufferTemp = await image.getBufferAsync(Jimp.MIME_PNG);
@@ -40,10 +23,9 @@ speeds.forEach(async (speed) => {
       ],
     });
     onelogs.msg('debug', 'Jimp instance minified');
-    fs.writeFile(`.temp/destination/test-speed-${speed}.png`, buffer);
+    fs.writeFile(`.temp/destination/strasb-338-speed-${speed}.png`, buffer);
   }
   catch (error) {
-    onelogs.msg('error', `error writing image to buffer: ${error}`);
-    return null;
+    onelogs.msg('error', `error writing image to file: ${error}`);
   }
-});
+}

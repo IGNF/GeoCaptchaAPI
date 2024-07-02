@@ -154,6 +154,7 @@ async function getResource(challenge) {
       plugins: [
         imageminPngquant({
           quality: [0.6, 0.8],
+          speed: 10,
         }),
       ],
     });
