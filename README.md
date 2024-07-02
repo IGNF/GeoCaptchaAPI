@@ -33,6 +33,11 @@ REVERSE_PROXY | not used for technical matters | false |
 REVERSE_PROXY_ADDR | not used for technical matters | 123.123.123.123
 HTTPS_PROXY | false | true for HTTPS_PROXY_URL use in HTTPS calls (geocoding for example)
 HTTPS_PROXY_URL | HTTPS Proxy URL for HTTPS requests (geocoding for example) | N/A | 
+TEST_API | Endpoint API is "remote" (aka instancied) or "expressjs"  (aka Supertest executes Endpoint) | remote or expressjs
+TEST_ENDPOINT | Endpoint API (ex: https://geocaptcha-api.mut-dev.ign.fr) or undefined (if TEST_API == 'expressjs') | undefined
+TEST_BASE_URL | base path | /api/v1 
+TEST_PROXY | true if HTTPS proxy or false | false
+TEST_PROXY_URL | Proxy URL (ex: http://proxy.ign.fr:3128/) or undefined (be careful : Mocha / Supertest not using https_proxy env variable) | undefined 
 
 ## Installation
 

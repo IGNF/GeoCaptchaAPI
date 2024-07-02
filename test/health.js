@@ -1,12 +1,11 @@
-import request from 'supertest';
-
-import app from '../src/app.js';
+import api from './api.js';
 
 describe('HEALTH TEST SUITE', function () {
   describe('Backends available', function () {
     it('responds backends OK', function (done) {
-      request(app)
-        .get('/api/v1/health')
+      api.endpoint
+        .get('/health')
+        .proxy(api.proxy)
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"health":"OK"/)
