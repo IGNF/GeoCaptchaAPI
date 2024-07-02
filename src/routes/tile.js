@@ -9,7 +9,7 @@ import imageminPngquant from 'imagemin-pngquant';
 import s3GW from '../backend/s3-gw.js';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
-//import onerotate from '../utils/onerotate.js';
+import onerotate from '../utils/onerotate.js';
 
 const KINGPIN_CHALL_WIDTH = 300;
 const KINGPIN_CHALL_HEIGHT = 200;
@@ -239,7 +239,8 @@ tile.get(
     image.scale(2, jimp.RESIZE_BICUBIC);
     onelogs.msg('debug', 'Jimp instance scaled *2');
 
-    image.rotate(parseInt(angle));
+    //image.rotate(parseInt(angle));
+    onerotate.advancedRotate(image, parseInt(angle), true);
     onelogs.msg('debug', 'Jimp instance rotated');
 
     image.scale(0.5, jimp.RESIZE_BICUBIC);
@@ -247,9 +248,6 @@ tile.get(
 
     //image.color([{ apply: 'hue', params: [20] }]);
     //onelogs.msg('debug', 'Jimp instance hued');
-
-    //image.rotate(parseInt(angle));
-    //onerotate.advancedRotate(image, angle);
 
     try {
       const bufferTemp = await image.getBufferAsync(jimp.MIME_PNG);
