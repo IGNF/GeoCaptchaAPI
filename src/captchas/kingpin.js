@@ -117,11 +117,11 @@ async function getResource(challenge) {
   const rotatedImage = extractedImage.clone();
   onelogs.msg('debug', 'Jimp instance cloned');
 
-  rotatedImage.rotate(angle);
-  onelogs.msg('debug', 'Jimp instance rotated');
-
   rotatedImage.scale(2);
   onelogs.msg('debug', 'Jimp instance scaled *2');
+
+  rotatedImage.rotate(angle);
+  onelogs.msg('debug', 'Jimp instance rotated');
 
   rotatedImage.scale(0.5);
   onelogs.msg('debug', 'Jimp instance scaled *0.5');

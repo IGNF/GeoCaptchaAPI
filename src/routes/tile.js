@@ -3,11 +3,16 @@ import util from 'util';
 import { Buffer } from 'buffer';
 import multer from 'multer';
 import jimp from 'jimp';
+import imagemin from 'imagemin';
+import imageminPngquant from 'imagemin-pngquant';
 
 import s3GW from '../backend/s3-gw.js';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 //import onerotate from '../utils/onerotate.js';
+
+const KINGPIN_CHALL_WIDTH = 300;
+const KINGPIN_CHALL_HEIGHT = 200;
 
 const tile = express.Router();
 
@@ -226,22 +231,36 @@ tile.get(
       return null;
     }
 
-    image.scale(2);
+    const x0 = (image.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
+    const y0 = (image.getHeight() - KINGPIN_CHALL_HEIGHT) / 2;
+    image.crop(x0, y0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
+    onelogs.msg('debug', 'Jimp instance cropped');
+
+    image.scale(2, jimp.RESIZE_BICUBIC);
     onelogs.msg('debug', 'Jimp instance scaled *2');
 
     image.rotate(parseInt(angle));
     onelogs.msg('debug', 'Jimp instance rotated');
 
-    image.scale(0.5);
+    image.scale(0.5, jimp.RESIZE_BICUBIC);
     onelogs.msg('debug', 'Jimp instance scaled *0.5');
+
+    //image.color([{ apply: 'hue', params: [20] }]);
+    //onelogs.msg('debug', 'Jimp instance hued');
 
     //image.rotate(parseInt(angle));
     //onerotate.advancedRotate(image, angle);
-    onelogs.msg('debug', 'Jimp instance rotated');
 
     try {
-      buffer = await image.getBufferAsync(jimp.MIME_PNG);
-      onelogs.msg('debug', 'buffer of rotated image extracted');
+      const bufferTemp = await image.getBufferAsync(jimp.MIME_PNG);
+      buffer = await imagemin.buffer(bufferTemp, {
+        plugins: [
+          imageminPngquant({
+            quality: [0.6, 0.8],
+          }),
+        ],
+      });
+      onelogs.msg('debug', 'Jimp instance minified');
     }
     catch (error) {
       onelogs.msg('error', `error writing image to buffer: ${error}`);
