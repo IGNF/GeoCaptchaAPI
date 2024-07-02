@@ -30,4 +30,4 @@ COPY src src/
 
 USER node
 EXPOSE ${API_PORT}
-CMD ["node","dev/utils/populates.mjs"]
+CMD ["npm","run", "populates"]

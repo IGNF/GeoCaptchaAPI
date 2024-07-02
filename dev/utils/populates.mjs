@@ -33,6 +33,7 @@ async function init() {
     );
     for (const elem of cusersData.users) {
       onelogs.msg('debug', `importing: ${util.inspect(elem)}`);
+      // recherche d'un compte admin pour utiliser les fonctions admin de l'API par la suite
       if (!appId && elem.role === 'admin') {
         appId = elem.appId;
         appKey = elem.appKey;
