@@ -7,8 +7,8 @@ import https from 'https';
 import http from 'http';
 import util from 'util';
 
-import mdb from '../../src/backend/mdb-gw.js';
-import onelogs from '../../src/utils/onelogs.js';
+import mdb from '../backend/mdb-gw.js';
+import onelogs from '../utils/onelogs.js';
 
 dotenv.config();
 onelogs.msg('debug', util.inspect(process.env));
@@ -25,7 +25,7 @@ async function init() {
     let appId = null;
     let appKey = null;
 
-    const cusersDataString = fs.readFileSync('./dev/utils/.cache/.cusers.json');
+    const cusersDataString = fs.readFileSync('./src/jobs/.cache/.cusers.json');
     const cusersData = JSON.parse(cusersDataString);
     onelogs.msg(
       'verbose',
@@ -54,7 +54,7 @@ async function init() {
 
       onelogs.msg('verbose', 'import captchas...');
       const captchasDataString = fs.readFileSync(
-        './dev/utils/.cache/.captchas.json',
+        './src/jobs/.cache/.captchas.json',
       );
       const captchasData = JSON.parse(captchasDataString);
       onelogs.msg(
