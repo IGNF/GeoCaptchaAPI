@@ -25,7 +25,7 @@ async function init() {
     let appId = null;
     let appKey = null;
 
-    const cusersDataString = fs.readFileSync('./src/jobs/.cache/.cusers.json');
+    const cusersDataString = fs.readFileSync(process.env.POPULATES_CUSERS_PATH);
     const cusersData = JSON.parse(cusersDataString);
     onelogs.msg(
       'verbose',
@@ -54,7 +54,7 @@ async function init() {
 
       onelogs.msg('verbose', 'import captchas...');
       const captchasDataString = fs.readFileSync(
-        './src/jobs/.cache/.captchas.json',
+        process.env.POPULATES_CAPTCHAS_PATH,
       );
       const captchasData = JSON.parse(captchasDataString);
       onelogs.msg(

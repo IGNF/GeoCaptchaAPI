@@ -25,7 +25,6 @@ WORKDIR /home/node/app
 
 COPY package.json ./
 RUN npm install
-COPY dev/utils dev/utils/
 COPY src src/
 
 USER node

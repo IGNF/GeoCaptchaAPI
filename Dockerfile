@@ -46,6 +46,8 @@ ENV REVERSE_PROXY=${REVERSE_PROXY}
 ENV REVERSE_PROXY_ADDR=${REVERSE_PROXY_ADDR}
 ENV HTTPS_PROXY=${HTTPS_PROXY}
 ENV HTTPS_PROXY_URL=${HTTPS_PROXY_URL}
+ENV POPULATES_CAPTCHAS_PATH='./src/jobs/.cache/.captchas.json'
+ENV POPULATES_CUSERS_PATH='./src/jobs/.cache/.cusers.json'
 
 RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
 
