@@ -6,46 +6,35 @@ import onelogs from '../utils/onelogs.js';
 dotenv.config();
 
 let bUseSSL = true;
-if (process.env.MINIO_TILES_USESSL === 'false') {
+if (process.env.S3_USESSL === 'false') {
   bUseSSL = false;
 }
 
 const s3Config = {
-  endPoint: process.env.MINIO_TILES_ENDPOINT,
-  port: parseInt(process.env.MINIO_TILES_PORT, 10),
+  endPoint: process.env.S3_ENDPOINT,
+  port: parseInt(process.env.S3_PORT, 10),
   useSSL: bUseSSL,
-  accessKey: process.env.MINIO_TILES_USER,
-  secretKey: process.env.MINIO_TILES_PASSWORD,
+  accessKey: process.env.S3_TILES_KEY_ID,
+  secretKey: process.env.S3_TILES_KEY_SECRET,
+  region: process.env.S3_REGION,
 };
 
 const s3Client = new Minio.Client(s3Config);
 
-const start = async () => {
-  onelogs.msg('debug', `s3://${s3Config.endPoint}:${s3Config.port} (${s3Config.accessKey})`);
-
-  try {
-    await s3Client.bucketExists(process.env.MINIO_TILES_BUCKET);
-    onelogs.msg('info', `Bucket ${process.env.MINIO_TILES_BUCKET} available!`);
-  }
-  catch (error) {
-    onelogs.msg('error', 'Could not connect to tiles service');
-    onelogs.msg('error', error);
-
-    process.exit();
-  }
-};
-
 // List all object paths in bucket
 async function findAll(firstObject, nbObjects) {
   onelogs.msg('verbose', 's3-gw.findAll');
-  onelogs.msg('verbose', `requesting ${nbObjects} objects after ${firstObject} th`);
+  onelogs.msg(
+    'verbose',
+    `requesting ${nbObjects} objects after ${firstObject} th`,
+  );
   const objs = [];
   let count = 0;
   let readObjects = 0;
   let passed = 0;
 
   try {
-    const listing = await s3Client.listObjectsV2(process.env.MINIO_TILES_BUCKET);
+    const listing = await s3Client.listObjectsV2(process.env.S3_TILES_BUCKET);
     await listing.every(async (obj) => {
       passed += 1;
       if (count < firstObject) {
@@ -74,7 +63,7 @@ async function getObject(id) {
   const data = [];
 
   try {
-    const stream = await s3Client.getObject(process.env.MINIO_TILES_BUCKET, id);
+    const stream = await s3Client.getObject(process.env.S3_TILES_BUCKET, id);
     await stream.forEach(async (chunk) => {
       data.push(chunk);
     });
@@ -91,7 +80,7 @@ async function putObject(id, buffer) {
   let objInfo = null;
 
   try {
-    objInfo = await s3Client.putObject(process.env.MINIO_TILES_BUCKET, id, buffer);
+    objInfo = await s3Client.putObject(process.env.S3_TILES_BUCKET, id, buffer);
   }
   catch (e) {
     onelogs.msg('error', e);
@@ -105,7 +94,7 @@ async function deleteObject(id) {
   onelogs.msg('verbose', 's3-gw / deleteObject');
 
   try {
-    await s3Client.removeObject(process.env.MINIO_TILES_BUCKET, id);
+    await s3Client.removeObject(process.env.S3_TILES_BUCKET, id);
     // removeObject not returning anything, but throwing if error
     onelogs.msg('debug', `remove object ok : ${id}`);
   }
@@ -117,10 +106,26 @@ async function deleteObject(id) {
   return true;
 }
 
+async function isBucket(bucketName) {
+  onelogs.msg('verbose', 's3-gw / isBucket');
+  let b = null;
+
+  try {
+    b = await s3Client.bucketExists(bucketName);
+    onelogs.msg('debug', `bucket ${bucketName} exists : ${b}`);
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+    return null;
+  }
+
+  return b;
+}
+
 export default {
-  start,
   findAll,
   getObject,
   putObject,
   deleteObject,
+  isBucket,
 };

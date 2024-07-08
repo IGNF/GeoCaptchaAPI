@@ -20,9 +20,11 @@
 
 //            EPSG 4326 (WGS84) <=> EPSG:3857 WGS 84 / Pseudo-Mercator
 //  [-1.554329723,47.218402166] <=> [355522.68235231173,6689726.526291472]
-
+import process from 'process';
 import fetch from 'node-fetch';
+import { Buffer } from 'node:buffer';
 import util from 'util';
+import { HttpsProxyAgent } from 'https-proxy-agent';
 import onelogs from '../utils/onelogs.js';
 import Coordinates from './coordinates.js';
 
@@ -41,7 +43,7 @@ const refTileMatrix = [
   },
   {
     id: 17,
-    resolution: 1.1943285670,
+    resolution: 1.194328567,
     x0: -20037508.3427891992032528,
     y0: 20037508.3427891992032528,
   },
@@ -54,7 +56,8 @@ const refTileMatrix = [
 ];
 
 const baseUrl = 'https://data.geopf.fr/wmts';
-const basePath = 'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM';
+const basePath =
+  'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM';
 
 function getCR(tileMatrix, coord) {
   onelogs.msg('debug', 'function WMTS / getCR (coord Lon/Lat => tile Col/Row)');
@@ -73,14 +76,21 @@ function getCR(tileMatrix, coord) {
     }
     if (infos !== null) {
       const c = coord.transformFromEPSG4326ToEPSG3857();
-      const tileCol = Math.round((c.get()[0] - infos.x0) / (256 * infos.resolution));
-      const tileRow = Math.round((infos.y0 - c.get()[1]) / (256 * infos.resolution));
+      const tileCol = Math.round(
+        (c.get()[0] - infos.x0) / (256 * infos.resolution),
+      );
+      const tileRow = Math.round(
+        (infos.y0 - c.get()[1]) / (256 * infos.resolution),
+      );
       onelogs.msg('debug', `TO Tile: [${tileCol}, ${tileRow}]`);
       return [tileCol, tileRow];
     }
   }
 
-  onelogs.msg('error', `Coord error: tileMatrix: ${tileMatrix} / coord: ${util.inspect(coord)}]`);
+  onelogs.msg(
+    'error',
+    `Coord error: tileMatrix: ${tileMatrix} / coord: ${util.inspect(coord)}]`,
+  );
   return null;
 }
 
@@ -91,7 +101,15 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
   onelogs.msg('debug', `map url : ${url}`);
 
   try {
-    const response = await fetch(url);
+    let response = null;
+    if (process.env.HTTPS_PROXY === 'true') {
+      response = await fetch(url, {
+        agent: new HttpsProxyAgent(process.env.HTTPS_PROXY_URL),
+      });
+    }
+    else {
+      response = await fetch(url);
+    }
 
     if (response.ok) {
       const data = await response.arrayBuffer();

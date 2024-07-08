@@ -1,0 +1,157 @@
+@import url("bootstrap");
+@import url("prismjs/themes/prism-tomorrow.css");
+
+:root {
+  font-size: 1.1em;
+
+  --gc-color: #00e6a4;
+}
+
+.inner {
+  margin: auto;
+  max-width: 1000px;
+  padding: 50px 10px;
+}
+
+.hero {
+  background: radial-gradient(#004, black);
+  border-top: 4px solid var(--gc-color);
+}
+
+.hero-inner {
+  display: flex;
+  align-items: center;
+  min-height: 500px;
+  padding-top: 20px;
+  padding-left: 20px;
+}
+
+@media (width <= 767px) {
+  .hero-inner {
+    flex-direction: column;
+    padding-left: 10px;
+  }
+
+  .hero-left {
+    padding: 20px;
+    text-align: center;
+  }
+}
+
+@media (width <= 380px) {
+  .hero-left {
+    padding: 10px;
+  }
+}
+
+.hero-left,
+.hero-right {
+  flex: 1;
+}
+
+.hero-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+form {
+  width: 300px;
+  background: white;
+  padding: 20px;
+  border-radius: 5px;
+}
+
+h1 {
+  font-size: calc(1rem + 1.2vw);
+}
+
+h1 span {
+  font-size: calc(2rem + 1.4vw);
+  font-weight: bold;
+  display: block;
+}
+
+@media (width >= 1200px) {
+  h1 {
+    font-size: 2rem;
+  }
+
+  h1 span {
+    font-size: 1.5em;
+  }
+}
+
+h1 span b {
+  box-shadow: inset 0 -15px var(--gc-color);
+  padding-bottom: 2px;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 50%);
+}
+
+h2 {
+  margin-top: 1em;
+}
+
+h3 {
+  margin-top: 2em;
+}
+
+p {
+  margin-top: 1rem;
+}
+
+.testez-moi {
+  color: var(--gc-color);
+}
+
+.features {
+  background: var(--gc-color);
+  border-bottom: solid 3px #065d40;
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0;
+}
+
+.cards li {
+  flex: 0 0 240px;
+  min-height: 100px;
+  list-style-type: none;
+  margin: 10px;
+  padding: 10px;
+  background: rgb(0 0 0 / 10%);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  box-shadow:
+    inset 0 1px rgb(0 0 0 / 20%),
+    0 1px rgb(255 255 255 / 20%),
+    inset 0 -2px 2px rgb(0 0 0 / 20%);
+}
+
+.cards li img {
+  margin-right: 0.75em;
+  opacity: 0.75;
+}
+
+.cards p {
+  margin: 0;
+}
+
+.cards span {
+  display: block;
+  font-size: 0.7em;
+  opacity: 0.75;
+}
+
+mark {
+  background: var(--gc-color);
+}
+
+mark * {
+  color: black !important;
+}

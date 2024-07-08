@@ -47,10 +47,12 @@
     ]
   }
 */
+import process from 'process';
 import fetch from 'node-fetch';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import Coordinates from './coordinates.js';
+import { HttpsProxyAgent } from 'https-proxy-agent';
 
 const baseUrl = 'https://data.geopf.fr/geocodage/search';
 const basePath = 'index=poi&limit=10&returntruegeometry=false';
@@ -61,13 +63,27 @@ async function search(name) {
   onelogs.msg('debug', url);
 
   try {
-    const response = await fetch(url);
+    let response = null;
+    if (process.env.HTTPS_PROXY === 'true') {
+      response = await fetch(url, {
+        agent: new HttpsProxyAgent(process.env.HTTPS_PROXY_URL),
+      });
+    }
+    else {
+      response = await fetch(url);
+    }
+
     if (response.ok) {
       const data = await response.json();
-      if (data.type === 'FeatureCollection'
-      && data.features.length > 0
-      && data.features[0].geometry.type === 'Point') {
-        onelogs.msg('debug', `Coordinates founded => ${util.inspect(data.features[0].geometry)}`);
+      if (
+        data.type === 'FeatureCollection' &&
+        data.features.length > 0 &&
+        data.features[0].geometry.type === 'Point'
+      ) {
+        onelogs.msg(
+          'debug',
+          `Coordinates founded => ${util.inspect(data.features[0].geometry)}`,
+        );
         const coord = data.features[0].geometry.coordinates;
         if (Array.isArray(coord) && coord.length === 2) {
           return new Coordinates(coord[0], coord[1]);
