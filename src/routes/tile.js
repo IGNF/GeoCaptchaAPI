@@ -2,14 +2,11 @@ import express from 'express';
 import util from 'util';
 import { Buffer } from 'buffer';
 import multer from 'multer';
-import jimp from 'jimp';
-import imagemin from 'imagemin';
-import imageminPngquant from 'imagemin-pngquant';
+import sharp from 'sharp';
 
 import s3GW from '../backend/s3-gw.js';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
-import onerotate from '../utils/onerotate.js';
 
 const KINGPIN_CHALL_WIDTH = 300;
 const KINGPIN_CHALL_HEIGHT = 200;
@@ -190,7 +187,7 @@ tile.get(
 tile.get(
   '/:id/rotate/:angle',
   asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'tiles.get tile');
+    onelogs.msg('verbose', 'tiles.get tile with rotation');
     let status = 500;
     const result = {};
     let buffer = null;
@@ -200,75 +197,119 @@ tile.get(
     const { id, angle } = req.params;
     onelogs.msg('debug', `GET id ${id} with rotation ${angle}`);
 
+    // clockwise angle
+    const deg = (360 - parseInt(angle)) % 360;
+
     try {
       const bufferArray = await s3GW.getObject(id);
       if (bufferArray !== null) {
         buffer = Buffer.concat(bufferArray);
       }
       else {
-        result.msg = 'unknown error';
-        status = 500;
-        return res.status(status).send(result);
+        onelogs.msg('error', 'returning error from S3');
+        return null;
       }
     }
     catch (error) {
-      result.msg = error;
-      status = 500;
-      return res.status(status).send(result);
+      onelogs.msg('error', error);
+      return null;
     }
 
-    let image = null;
+    onelogs.msg('debug', 'image extracted from S3');
+
+    // base image
+    let baseBuffer = null;
+    // metadata image
+    let w = null;
+    let h = null;
     try {
-      onelogs.msg('debug', 'loading image in Jimp');
-      image = await jimp.read(buffer);
-      onelogs.msg(
-        'debug',
-        `Jimp Image read: [${image.getWidth()}, ${image.getHeight()}]`,
-      );
+      const baseImage = sharp(buffer);
+      const md = await baseImage.metadata();
+      w = md.width;
+      h = md.height;
+      baseBuffer = await baseImage
+        .extract({
+          left: parseInt((w - KINGPIN_CHALL_WIDTH) / 2),
+          top: parseInt((h - KINGPIN_CHALL_HEIGHT) / 2),
+          width: KINGPIN_CHALL_WIDTH,
+          height: KINGPIN_CHALL_HEIGHT,
+        })
+        .toBuffer();
     }
     catch (error) {
       onelogs.msg('error', `buffer parsing error: ${error}`);
       return null;
     }
 
-    const x0 = (image.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
-    const y0 = (image.getHeight() - KINGPIN_CHALL_HEIGHT) / 2;
-    image.crop(x0, y0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
-    onelogs.msg('debug', 'Jimp instance cropped');
+    onelogs.msg('debug', 'buffer charged in base image');
 
-    image.scale(2, jimp.RESIZE_BICUBIC);
-    onelogs.msg('debug', 'Jimp instance scaled *2');
-
-    //image.rotate(parseInt(angle));
-    onerotate.advancedRotate(image, parseInt(angle), true);
-    onelogs.msg('debug', 'Jimp instance rotated');
-
-    image.scale(0.5, jimp.RESIZE_BICUBIC);
-    onelogs.msg('debug', 'Jimp instance scaled *0.5');
-
-    //image.color([{ apply: 'hue', params: [20] }]);
-    //onelogs.msg('debug', 'Jimp instance hued');
-
+    // rotated image
+    let rotatedBuffer = null;
     try {
-      const bufferTemp = await image.getBufferAsync(jimp.MIME_PNG);
-      buffer = await imagemin.buffer(bufferTemp, {
-        plugins: [
-          imageminPngquant({
-            quality: [0.6, 0.8],
-            speed: 10,
-          }),
-        ],
-      });
-      onelogs.msg('debug', 'Jimp instance minified');
+      const rad = (deg * Math.PI) / 180;
+      const cosine = Math.cos(rad);
+      const sine = Math.sin(rad);
+
+      // http://stackoverflow.com/questions/3231176/how-to-get-size-of-a-rotated-rectangle
+      // Plus 1 border pixel to ensure to show all rotated result for some cases.
+      const wr =
+        Math.ceil(
+          Math.abs(w * cosine) +
+          Math.abs(h * sine),
+        ) + 1;
+      const hr =
+        Math.ceil(
+          Math.abs(w * sine) +
+          Math.abs(h * cosine),
+        ) + 1;
+      rotatedBuffer = await sharp(buffer)
+        .rotate(deg, {
+          background: { r: 255, g: 255, b: 255, alpha: 0 },
+        })
+        .extract({
+          left: parseInt((wr - KINGPIN_CHALL_WIDTH) / 2),
+          top: parseInt((hr - KINGPIN_CHALL_HEIGHT) / 2),
+          width: KINGPIN_CHALL_WIDTH,
+          height: KINGPIN_CHALL_HEIGHT,
+        })
+        .modulate({ hue: 20 })
+        .toBuffer();
     }
     catch (error) {
-      onelogs.msg('error', `error writing image to buffer: ${error}`);
+      onelogs.msg('error', `buffer parsing error: ${error}`);
       return null;
     }
 
-    res.type('image/png');
-    status = 200;
-    return res.status(status).send(Buffer.from(buffer));
+    onelogs.msg('debug', 'instance rotated, cropped, hued');
+
+    try {
+      onelogs.msg('debug', 'composing :');
+      buffer = await sharp({
+        create: {
+          width: KINGPIN_CHALL_WIDTH,
+          height: 2 * KINGPIN_CHALL_HEIGHT,
+          channels: 4,
+          background: { r: 0, g: 0, b: 0, alpha: 0 },
+        }})
+        .composite([
+          { input: baseBuffer, top: 0, left: 0 },
+          { input: rotatedBuffer, top: KINGPIN_CHALL_HEIGHT, left: 0 },
+        ])
+        .png({ palette: true })
+        .toBuffer();
+
+      onelogs.msg('debug', 'instances composed in one sprite');
+
+      res.type('image/png');
+      status = 200;
+      return res.status(status).send(Buffer.from(buffer));
+    }
+    catch (error) {
+      onelogs.msg('error', `error composing image: ${error}`);
+      status = 500;
+      result.msg = error;
+      return res.status(status).send(result);
+    }
   }),
 );
 

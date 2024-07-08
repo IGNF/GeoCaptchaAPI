@@ -1,7 +1,5 @@
-import Jimp from 'jimp';
 import { Buffer } from 'node:buffer';
-import imagemin from 'imagemin';
-import imageminPngquant from 'imagemin-pngquant';
+import sharp from 'sharp';
 
 import wmts from '../geopf/wmts.js';
 import onelogs from '../utils/onelogs.js';
@@ -31,7 +29,7 @@ async function mkChallenge() {
     // choix de l'image
     const { extract } = objs[0].kingpin;
     // choix de la rotation
-    const angle = 20 + Math.round(Math.random() * 340);
+    const angle = 20 + Math.round(Math.random() * 320);
 
     challenge = {
       extract,
@@ -69,6 +67,9 @@ async function getResource(challenge) {
   const { extract, angle } = challenge;
   onelogs.msg('debug', `type: kingpin, imageId: ${extract}, angle: ${angle}`);
 
+  // clockwise angle
+  const deg = (360 - parseInt(angle)) % 360;
+
   let buffer = null;
   try {
     const bufferArray = await s3GW.getObject(extract);
@@ -85,85 +86,93 @@ async function getResource(challenge) {
     return null;
   }
 
-  onelogs.msg('debug', 'image extraced from S3');
+  onelogs.msg('debug', 'image extracted from S3');
 
   // base image
-  let extractedImage = null;
+  let baseBuffer = null;
+  // metadata image
+  let w = null;
+  let h = null;
   try {
-    onelogs.msg('debug', 'loading image in Jimp');
-    extractedImage = await Jimp.read(buffer);
-    onelogs.msg(
-      'debug',
-      `Jimp Image read: [${extractedImage.getWidth()}, ${extractedImage.getHeight()}]`,
-    );
+    const baseImage = sharp(buffer);
+    const md = await baseImage.metadata();
+    w = md.width;
+    h = md.height;
+    baseBuffer = await baseImage
+      .extract({
+        left: parseInt((w - KINGPIN_CHALL_WIDTH) / 2),
+        top: parseInt((h - KINGPIN_CHALL_HEIGHT) / 2),
+        width: KINGPIN_CHALL_WIDTH,
+        height: KINGPIN_CHALL_HEIGHT,
+      })
+      .toBuffer();
   }
   catch (error) {
     onelogs.msg('error', `buffer parsing error: ${error}`);
     return null;
   }
 
-  onelogs.msg('debug', 'buffer charged in Jimp instance');
+  onelogs.msg('debug', 'buffer charged in base image');
 
-  onelogs.msg('debug', 'preparing base image : clone + crop');
-  const baseImage = extractedImage.clone();
-  onelogs.msg('debug', 'Jimp instance cloned');
-
-  const x0 = (baseImage.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
-  const y0 = (baseImage.getHeight() - KINGPIN_CHALL_HEIGHT) / 2;
-  baseImage.crop(x0, y0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
-  onelogs.msg('debug', 'Jimp instance cropped');
-
-  onelogs.msg('debug', 'preparing rotated image: clone, rotate, crop, hue');
-  const rotatedImage = extractedImage.clone();
-  onelogs.msg('debug', 'Jimp instance cloned');
-
-  rotatedImage.scale(2);
-  onelogs.msg('debug', 'Jimp instance scaled *2');
-
-  rotatedImage.rotate(angle);
-  onelogs.msg('debug', 'Jimp instance rotated');
-
-  rotatedImage.scale(0.5);
-  onelogs.msg('debug', 'Jimp instance scaled *0.5');
-
-  const xr0 = (rotatedImage.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
-  const yr0 = (rotatedImage.getHeight() - KINGPIN_CHALL_HEIGHT) / 2;
-  rotatedImage.crop(xr0, yr0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
-  onelogs.msg('debug', 'Jimp instance cropped');
-
-  rotatedImage.color([{ apply: 'hue', params: [20] }]);
-  onelogs.msg('debug', 'Jimp instance hued');
-
-  onelogs.msg('debug', 'composing base and rotated images');
-  const challengeImage = new Jimp(
-    KINGPIN_CHALL_WIDTH,
-    2 * KINGPIN_CHALL_HEIGHT,
-    0x00000000,
-  );
-  onelogs.msg('debug', 'New empty Jimp instance created for sprite');
-
-  challengeImage.composite(baseImage, 0, 0);
-  onelogs.msg('debug', 'Jimp instance composed / base Image');
-  challengeImage.composite(rotatedImage, 0, KINGPIN_CHALL_HEIGHT);
-  onelogs.msg('debug', 'Jimp instance composed / rotatedImage');
-
-  onelogs.msg('debug', 'preparing minified buffer');
+  // rotated image
+  let rotatedBuffer = null;
   try {
-    const bufferTemp = await challengeImage.getBufferAsync(Jimp.MIME_PNG);
-    const arr = await imagemin.buffer(bufferTemp, {
-      plugins: [
-        imageminPngquant({
-          quality: [0.6, 0.8],
-          speed: 10,
-        }),
-      ],
-    });
-    onelogs.msg('debug', 'Jimp instance minified');
-    onelogs.msg('debug', 'end of kingpin / getresource');
-    return Buffer.from(arr);
+    const rad = (deg * Math.PI) / 180;
+    const cosine = Math.cos(rad);
+    const sine = Math.sin(rad);
+
+    // http://stackoverflow.com/questions/3231176/how-to-get-size-of-a-rotated-rectangle
+    // Plus 1 border pixel to ensure to show all rotated result for some cases.
+    const wr =
+      Math.ceil(
+        Math.abs(w * cosine) +
+        Math.abs(h * sine),
+      ) + 1;
+    const hr =
+      Math.ceil(
+        Math.abs(w * sine) +
+        Math.abs(h * cosine),
+      ) + 1;
+    rotatedBuffer = await sharp(buffer)
+      .rotate(deg, {
+        background: { r: 255, g: 255, b: 255, alpha: 0 },
+      })
+      .extract({
+        left: parseInt((wr - KINGPIN_CHALL_WIDTH) / 2),
+        top: parseInt((hr - KINGPIN_CHALL_HEIGHT) / 2),
+        width: KINGPIN_CHALL_WIDTH,
+        height: KINGPIN_CHALL_HEIGHT,
+      })
+      .modulate({ hue: 20 })
+      .toBuffer();
   }
   catch (error) {
-    onelogs.msg('error', `error writing image to buffer: ${error}`);
+    onelogs.msg('error', `buffer parsing error: ${error}`);
+    return null;
+  }
+
+  onelogs.msg('debug', 'rotated instance cropped, hued');
+
+  try {
+    onelogs.msg('debug', 'composing :');
+    buffer = await sharp({
+      create: {
+        width: KINGPIN_CHALL_WIDTH,
+        height: 2 * KINGPIN_CHALL_HEIGHT,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      }})
+      .composite([
+        { input: baseBuffer, top: 0, left: 0 },
+        { input: rotatedBuffer, top: KINGPIN_CHALL_HEIGHT, left: 0 },
+      ])
+      .png({ palette: true })
+      .toBuffer();
+
+    return buffer;
+  }
+  catch (error) {
+    onelogs.msg('error', `error composing image: ${error}`);
     return null;
   }
 }
@@ -220,26 +229,33 @@ async function mkBaseImage(tileCoord) {
   }
 
   try {
-    const baseImage = new Jimp(
-      2 * TILE_PIXEL_SIZE,
-      2 * TILE_PIXEL_SIZE,
-      0x00000000,
-    );
+    const x0 = (2 * TILE_PIXEL_SIZE - KINGPIN_WIDTH) / 2;
+    const y0 = (2 * TILE_PIXEL_SIZE - KINGPIN_HEIGHT) / 2;
 
-    const tile1Img = await Jimp.read(tiles[0]);
-    baseImage.composite(tile1Img, 0, 0);
-    const tile2Img = await Jimp.read(tiles[1]);
-    baseImage.composite(tile2Img, TILE_PIXEL_SIZE, 0);
-    const tile3Img = await Jimp.read(tiles[2]);
-    baseImage.composite(tile3Img, 0, TILE_PIXEL_SIZE);
-    const tile4Img = await Jimp.read(tiles[3]);
-    baseImage.composite(tile4Img, TILE_PIXEL_SIZE, TILE_PIXEL_SIZE);
+    const buffer = await sharp({
+      create: {
+        width: 2 * TILE_PIXEL_SIZE,
+        height: 2 * TILE_PIXEL_SIZE,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    })
+      .composite([
+        { input: tiles[0], left: 0, top: 0 },
+        { input: tiles[1], left: TILE_PIXEL_SIZE, top: 0 },
+        { input: tiles[2], left: 0, top: TILE_PIXEL_SIZE },
+        { input: tiles[3], left: TILE_PIXEL_SIZE, top: TILE_PIXEL_SIZE },
+      ])
+      .extract({
+        left: parseInt(x0),
+        top: parseInt(y0),
+        width: KINGPIN_WIDTH,
+        height: KINGPIN_HEIGHT,
+      })
+      .png({ palette: true })
+      .toBuffer();
 
-    const x0 = (baseImage.getWidth() - KINGPIN_WIDTH) / 2;
-    const y0 = (baseImage.getHeight() - KINGPIN_HEIGHT) / 2;
-    baseImage.crop(x0, y0, KINGPIN_WIDTH, KINGPIN_HEIGHT);
-
-    return await baseImage.getBufferAsync(Jimp.MIME_PNG);
+    return buffer;
   }
   catch (err) {
     onelogs.msg('error', `type kingpin / Coordinates: ${tileCoord}`);
