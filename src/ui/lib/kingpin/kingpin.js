@@ -18,6 +18,8 @@ function create(image, dialog) {
   inputGrab.min = -360;
   inputGrab.max = 360;
   inputGrab.value = 0;
+  // a11y
+  inputGrab.setAttribute('aria-label', kingpin.title);
   captcha.appendChild(inputGrab);
 
   // events

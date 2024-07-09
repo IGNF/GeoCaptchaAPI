@@ -20,7 +20,7 @@ const TXTS = {
   validationSubmit: 'En cours de vérification…',
   validationSuccess: 'Vérification réussie',
   validationFail: 'Vérification échouée',
-  reloadButton: 'Nouveau captcha',
+  reloadButton: 'Demandez un nouveau captcha',
 };
 
 // get geocaptcha
@@ -141,6 +141,7 @@ function createGeoCaptcha(opts) {
 
   // add reload button
   let buttonReload = document.createElement('button');
+  buttonReload.type = 'button';
   buttonReload.classList.add('button', 'button-reload');
   buttonReload.innerText = TXTS.reloadButton;
   buttonReload.title = TXTS.reloadButton;
@@ -171,8 +172,10 @@ function createGeoCaptcha(opts) {
 
   // add close button
   let buttonClose = document.createElement('button');
+  buttonClose.type = 'button';
   buttonClose.classList.add('button-close');
   buttonClose.setAttribute('role', 'button');
+  buttonClose.setAttribute('aria-label', 'Fermer');
   buttonClose.addEventListener('click', () => {
     dialog.classList.remove('open');
     dialog.ontransitionend = () => {
@@ -194,6 +197,8 @@ function createGeoCaptcha(opts) {
   // add verification
   let verification = document.createElement('div');
   verification.classList.add('verification');
+  verification.setAttribute('aria-live', 'assertive');
+
   let verificationText = document.createElement('p');
   verificationText.classList.add('verification-text');
   verification.appendChild(verificationText);
