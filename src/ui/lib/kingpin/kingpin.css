@@ -12,7 +12,7 @@
   }
 
   .layer-stacked {
-    cursor: grab;
+    user-select: none;
     position: absolute;
     width: 150px;
     height: 150px;

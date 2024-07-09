@@ -133,7 +133,7 @@ function createGeoCaptcha(opts) {
   });
 
   // create specific captcha
-  createCaptchaByType(captcha);
+  createCaptchaByType(dialog);
 
   // add buttons container
   let buttonContainer = document.createElement('div');
@@ -145,7 +145,7 @@ function createGeoCaptcha(opts) {
   buttonReload.innerText = TXTS.reloadButton;
   buttonReload.title = TXTS.reloadButton;
   buttonReload.addEventListener('click', () => {
-    createCaptchaByType(captcha);
+    createCaptchaByType(dialog);
   });
   buttonContainer.appendChild(buttonReload);
 
@@ -262,7 +262,7 @@ function createGeoCaptcha(opts) {
         verification.classList.remove('verification-invalid');
 
         // create specific captcha
-        createCaptchaByType(captcha);
+        createCaptchaByType(dialog);
       }, 1000);
     }
   }
@@ -270,7 +270,9 @@ function createGeoCaptcha(opts) {
   return dialog;
 }
 
-function createCaptchaByType(captcha) {
+function createCaptchaByType(dialog) {
+  let captcha = dialog.querySelector('.captcha');
+
   // remove
   captcha.innerText = '';
 
@@ -296,7 +298,7 @@ function createCaptchaByType(captcha) {
       image.onload = () => {
         let captchaBox = null;
         if (CHALLENGE_TYPE === 'kingpin') {
-          captchaBox = kingpin.create(image);
+          captchaBox = kingpin.create(image, dialog);
         }
         // be sure to remove
         captcha.innerText = '';
