@@ -38,10 +38,6 @@
   & + .backdrop {
     background: none;
   }
-
-  &.start-events {
-    user-select: none;
-  }
 }
 
 .geocaptcha-wrapper {
