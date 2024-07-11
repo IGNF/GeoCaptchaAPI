@@ -65,7 +65,6 @@ let demoOpts = {
   entryNames: 'index', // html file
   chunkNames: 'assets/[name]', // js, css files
   assetNames: 'assets/[name]', // other files (imgs, etc.)
-  loader: { '.png': 'file' },
   plugins: [
     cssImportPlugin(),
     htmlPlugin({
