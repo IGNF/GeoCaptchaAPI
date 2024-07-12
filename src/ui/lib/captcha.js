@@ -20,7 +20,7 @@ const TXTS = {
   validationSubmit: 'En cours de vérification…',
   validationSuccess: 'Vérification réussie',
   validationFail: 'Vérification échouée',
-  reloadButton: 'Nouveau captcha',
+  reloadButton: 'Demandez un nouveau captcha',
 };
 
 // get geocaptcha
@@ -133,7 +133,7 @@ function createGeoCaptcha(opts) {
   });
 
   // create specific captcha
-  createCaptchaByType(captcha);
+  createCaptchaByType(dialog);
 
   // add buttons container
   let buttonContainer = document.createElement('div');
@@ -141,11 +141,12 @@ function createGeoCaptcha(opts) {
 
   // add reload button
   let buttonReload = document.createElement('button');
+  buttonReload.type = 'button';
   buttonReload.classList.add('button', 'button-reload');
   buttonReload.innerText = TXTS.reloadButton;
   buttonReload.title = TXTS.reloadButton;
   buttonReload.addEventListener('click', () => {
-    createCaptchaByType(captcha);
+    createCaptchaByType(dialog);
   });
   buttonContainer.appendChild(buttonReload);
 
@@ -171,8 +172,10 @@ function createGeoCaptcha(opts) {
 
   // add close button
   let buttonClose = document.createElement('button');
+  buttonClose.type = 'button';
   buttonClose.classList.add('button-close');
   buttonClose.setAttribute('role', 'button');
+  buttonClose.setAttribute('aria-label', 'Fermer');
   buttonClose.addEventListener('click', () => {
     dialog.classList.remove('open');
     dialog.ontransitionend = () => {
@@ -194,6 +197,8 @@ function createGeoCaptcha(opts) {
   // add verification
   let verification = document.createElement('div');
   verification.classList.add('verification');
+  verification.setAttribute('aria-live', 'assertive');
+
   let verificationText = document.createElement('p');
   verificationText.classList.add('verification-text');
   verification.appendChild(verificationText);
@@ -262,7 +267,7 @@ function createGeoCaptcha(opts) {
         verification.classList.remove('verification-invalid');
 
         // create specific captcha
-        createCaptchaByType(captcha);
+        createCaptchaByType(dialog);
       }, 1000);
     }
   }
@@ -270,7 +275,9 @@ function createGeoCaptcha(opts) {
   return dialog;
 }
 
-function createCaptchaByType(captcha) {
+function createCaptchaByType(dialog) {
+  let captcha = dialog.querySelector('.captcha');
+
   // remove
   captcha.innerText = '';
 
@@ -296,7 +303,7 @@ function createCaptchaByType(captcha) {
       image.onload = () => {
         let captchaBox = null;
         if (CHALLENGE_TYPE === 'kingpin') {
-          captchaBox = kingpin.create(image);
+          captchaBox = kingpin.create(image, dialog);
         }
         // be sure to remove
         captcha.innerText = '';
