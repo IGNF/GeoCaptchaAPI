@@ -18,6 +18,7 @@ const PUBLIC_ROUTES = [
   '^/health',
   '^/challengeTypes',
   '^/',
+  '',
 ];
 const PUBLIC_ROLE = 'public';
 

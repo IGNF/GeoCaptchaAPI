@@ -1,7 +1,6 @@
 import api from './api.js';
 
 import { Buffer } from 'node:buffer';
-import Jimp from 'jimp';
 import util from 'util';
 
 import onelogs from '../src/utils/onelogs.js';

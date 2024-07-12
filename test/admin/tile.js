@@ -2,7 +2,6 @@ import request from 'supertest';
 import { expect, assert } from 'chai';
 import { Buffer } from 'node:buffer';
 import util from 'util';
-import Jimp from 'jimp';
 import fs from 'fs/promises';
 
 import app from '../../src/app.js';

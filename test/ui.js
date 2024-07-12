@@ -1,17 +1,24 @@
 import api from './api.js';
 import process from 'process';
 
-//import onelogs from '../src/utils/onelogs.js';
-
-//onelogs.setLogLevel('debug');
-
 const API_URL = `${process.env.TEST_ENDPOINT}${process.env.TEST_BASE_URL}`;
 
 describe('UI TEST SUITE', function () {
   describe('Web interface available', function () {
     it('responds Démo GéoCaptcha !', function (done) {
       api.endpoint
-        .get('/')
+        .get(`${api.base_path}/`)
+        .proxy(api.proxy)
+        .expect(200)
+        .expect('Content-Type', /text\/html/)
+        .expect(/<title>Démo GéoCaptcha<\/title>/, done);
+    });
+  });
+
+  describe('Web interface available', function () {
+    it('responds Démo GéoCaptcha !', function (done) {
+      api.endpoint
+        .get(`${api.base_path}/`)
         .proxy(api.proxy)
         .expect(200)
         .expect('Content-Type', /text\/html/)
@@ -22,7 +29,7 @@ describe('UI TEST SUITE', function () {
   describe('Javascript library available', function () {
     it('responds lib.js !', function (done) {
       api.endpoint
-        .get('/lib.js')
+        .get(`${api.base_path}/lib.js`)
         .proxy(api.proxy)
         .expect(200)
         .expect('Content-Type', /application\/javascript/)
