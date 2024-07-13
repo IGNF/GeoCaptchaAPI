@@ -18,7 +18,6 @@ const PUBLIC_ROUTES = [
   '^/health',
   '^/challengeTypes',
   '^/',
-  '',
 ];
 const PUBLIC_ROLE = 'public';
 
@@ -129,7 +128,7 @@ cusers.use(
       return true;
     }
 
-    if (PUBLIC_ROUTES.find((elem) => route.search(elem) >= 0)) {
+    if (route === '' || PUBLIC_ROUTES.find((elem) => route.search(elem) >= 0)) {
       onelogs.msg('debug', 'public route available');
       return next();
     }

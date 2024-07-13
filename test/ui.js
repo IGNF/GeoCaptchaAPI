@@ -18,11 +18,11 @@ describe('UI TEST SUITE', function () {
   describe('Web interface available', function () {
     it('responds Démo GéoCaptcha !', function (done) {
       api.endpoint
-        .get(`${api.base_path}/`)
+        .get(`${api.base_path}`)
         .proxy(api.proxy)
-        .expect(200)
+        .expect(301)
         .expect('Content-Type', /text\/html/)
-        .expect(/<title>Démo GéoCaptcha<\/title>/, done);
+        .expect(/href="\/api\/v1\//, done);
     });
   });
 
