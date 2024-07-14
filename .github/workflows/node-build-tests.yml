@@ -63,8 +63,7 @@ jobs:
 
     # tests fonctionnels : nécessitent un backend (S3 / MongoDB) fonctionnel
     - name: run tests
-      #run: npm run test
-      run: LOG_LEVEL='debug' mocha ./test/tests.js
+      run: npm run test
       env:
         # S3 :
         S3_ENDPOINT: 127.0.0.1
