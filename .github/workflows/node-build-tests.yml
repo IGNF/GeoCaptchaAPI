@@ -99,6 +99,7 @@ jobs:
         HTTPS_PROXY: false
         # Tests :
         TEST_API: expressjs
+        TEST_ENDPOINT: http://127.0.0.1:3000
         TEST_BASE_URL: /api/v1
         TEST_PROXY: false
 

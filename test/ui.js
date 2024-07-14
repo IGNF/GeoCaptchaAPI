@@ -35,7 +35,6 @@ describe('UI TEST SUITE', function () {
         .expect('Content-Type', /application\/javascript/)
         .end((err, response) => {
           if (err) return done(err);
-          console.log(`lib.js: ${response.text}`)
           if (response.text.includes(API_URL)) {
             return done();
           }
