@@ -11,7 +11,7 @@ describe('UI TEST SUITE', function () {
         .proxy(api.proxy)
         .expect(200)
         .expect('Content-Type', /text\/html/)
-        .expect(/<title>Démo GéoCaptcha<\/title>/, done);
+        .expect(/<title>GéoCaptcha - Démo<\/title>/, done);
     });
   });
 
