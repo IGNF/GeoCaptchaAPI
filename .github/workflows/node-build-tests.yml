@@ -31,29 +31,30 @@ jobs:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
 
-    - name: Start MongoDB
-      uses: supercharge/mongodb-github-action@1.11.0
-      with:
-        mongodb-version: ${{ matrix.mongodb-version }}
-        mongodb-username: luser_mdb
-        mongodb-password: secret
-        mongodb-db: challenges
+    - name: Setup MongoDB
+      run: >
+        docker run -d -p 27017:27017 --name mongo-srv
+        -e "MONGO_INITDB_ROOT_USERNAME=luser_mdb"
+        -e "MONGO_INITDB_ROOT_PASSWORD=secret"
+        -e "MDB_DATABASE_NAME=challenges"
+        -e "MDB_DATABASE_USER=luser_mdb"
+        -e"MDB_DATABASE_PASSWORD=secret"
+        -v ./dev/images/mongo-init:/docker-entrypoint-initdb.d
+        mongo
 
-    - name: Setup minio
+    - name: Setup MinIO
+      run: >
+        docker run -d -p 9000:9000 --name minio
+        -e "MINIO_ACCESS_KEY=luser_minio"
+        -e "MINIO_SECRET_KEY=secret_minio"
+        minio/minio server /data
+
+    - name: init MinIO Bucket 
       run: |
-        docker run -d -p 9000:9000 --name minio -e "MINIO_ACCESS_KEY=luser_minio" -e "MINIO_SECRET_KEY=secret_minio" minio/minio server /data
-
-    - name: download minio/mc 
-      run: wget https://dl.min.io/client/mc/release/linux-amd64/mc
-
-    - name: set mc executable
-      run: chmod +x ./mc
-
-    - name: set mc alias available
-      run: ./mc alias set minio http://127.0.0.1:9000 luser_minio secret_minio
-
-    - name: create tiles bucket
-      run: ./mc mb --ignore-existing minio/tiles
+        wget https://dl.min.io/client/mc/release/linux-amd64/mc
+        chmod +x ./mc
+        ./mc alias set minio http://127.0.0.1:9000 luser_minio secret_minio
+        ./mc mb --ignore-existing minio/tiles
                    
     - name: install dependencies
       run: npm install
