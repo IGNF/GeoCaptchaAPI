@@ -118,3 +118,6 @@ dist
 /static/
 
 .temp/
+
+# Mocha repoter
+/mochawesome-report/

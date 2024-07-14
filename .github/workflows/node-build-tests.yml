@@ -59,9 +59,6 @@ jobs:
     - name: install dependencies
       run: npm install
 
-    # - run: npm run lint
-    # - run: npm run coverage
-
     - name: build statics
       run: npm run ui-build
       env:
@@ -103,9 +100,16 @@ jobs:
         TEST_BASE_URL: /api/v1
         TEST_PROXY: false
 
-    #- name: Archive code coverage results
-    #  uses: actions/upload-artifact@v4
-    #  with:
-    #    name: code-coverage-report
-    #    path:  |
-    #      qa/report-eslint.html
+    - name: lint reporting
+      run: npm run lint
+
+    # - run: npm run coverage
+
+    - name: Archive code coverage results
+      uses: actions/upload-artifact@v4
+      with:
+        name: tests-report
+        path:  |
+          qa/report-eslint.html
+          mochawesome-report/
+
