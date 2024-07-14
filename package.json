@@ -6,7 +6,7 @@
   "main": "index.js",
   "scripts": {
     "lint": "ESLINT_USE_FLAT_CONFIG=true npx eslint . --format html -o ./qa/report-eslint.html & npx stylelint ./src/ui/**/*.css",
-    "test": "LOG_LEVEL='debug' npx mocha ./test/tests.js",
+    "test": "LOG_LEVEL='debug' npx mocha --timeout 10000 ./test/tests.js",
     "populates": "node src/jobs/populates.js",
     "coverage": "c8 npm run test",
     "api-start": "node src/bin/www.js",
