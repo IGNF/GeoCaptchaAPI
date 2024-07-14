@@ -62,6 +62,12 @@ jobs:
     # - run: npm run lint
     # - run: npm run coverage
 
+    - name: build statics
+      run: npm run ui-build
+      env:
+        API_ENDPOINT: http://127.0.0.1:3000
+        API_BASE_URL: /api/v1      
+
     # tests fonctionnels : nécessitent un backend (S3 / MongoDB) fonctionnel
     - name: run tests
       run: npm run test
