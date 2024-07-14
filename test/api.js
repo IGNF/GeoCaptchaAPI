@@ -4,6 +4,7 @@ import request from 'supertest-with-proxy';
 import app from '../src/app.js';
 import onelogs from '../src/utils/onelogs.js';
 
+const currentLogLevel = onelogs.getLogLevel();
 onelogs.setLogLevel('debug');
 onelogs.msg('debug', 'TEST SUITE : initialization');
 
@@ -44,6 +45,6 @@ else {
   process.exit(1);
 }
 
-onelogs.setLogLevel('none');
+onelogs.setLogLevel(currentLogLevel);
 
 export default { endpoint, base_path, proxy, internal_tests };
