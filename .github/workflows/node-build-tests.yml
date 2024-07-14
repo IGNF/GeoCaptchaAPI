@@ -19,25 +19,88 @@ jobs:
         # node-version: [14.x, 16.x, 18.x]
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
         node-version: [20.x]
+        mongodb-version: [7.0]
 
     steps:
-    - uses: actions/checkout@v3
+    - name: Git checkout
+      uses: actions/checkout@v4
+
     - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v3
+      uses: actions/setup-node@v4
       with:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
-    - run: npm ci
-    - run: npm run lint
-    # - run: npm run coverage
-    # tests fonctionnels : nécessitent un backend (S3 / MongoDB) fonctionnel
-    # - run: npm run test
 
-    - name: Archive code coverage results
-      uses: actions/upload-artifact@v4
+    - name: Start MongoDB
+      uses: supercharge/mongodb-github-action@1.11.0
       with:
-        name: code-coverage-report
-        path:  |
-          qa/report-eslint.html
+        mongodb-version: ${{ matrix.mongodb-version }}
+        mongodb-username: luser_mdb
+        mongodb-password: secret
+        mongodb-db: challenges
 
+    - name: Setup minio
+      run: |
+        docker run -d -p 9000:9000 --name minio 
+                   -e "MINIO_ACCESS_KEY=luser_minio" 
+                   -e "MINIO_SECRET_KEY=secret_minio" 
+                   minio/minio server /data
+    
+    - name: download minio/mc 
+      run: wget https://dl.min.io/client/mc/release/linux-amd64/mc
 
+    - name: set mc executable
+      run: chmod +x ./mc
+
+    - name: set mc alias available
+      run: ./mc alias set minio http://127.0.0.1:9000 luser_minio secret_minio
+
+    - name: create tiles bucket
+      run: ./mc mb --ignore-existing minio/tiles
+                   
+    - name: install dependencies
+      run: npm ci
+
+    # - run: npm run lint
+    # - run: npm run coverage
+
+    # tests fonctionnels : nécessitent un backend (S3 / MongoDB) fonctionnel
+    - name: run tests
+      run: npm run test
+      env:
+        # S3 :
+        S3_ENDPOINT: 127.0.0.1
+        S3_PORT: 9000
+        S3_USESSL: false
+        S3_TILES_KEY_ID: luser_minio
+        S3_TILES_KEY_SECRET: secret_minio
+        S3_TILES_BUCKET: tiles
+        # MONGODB :
+        MDB_DATABASE_SERVER: 127.0.0.1
+        MDB_DATABASE_PORT: 27017
+        MDB_DATABASE_NAME: challenges
+        MDB_DATABASE_USER: luser_mdb
+        MDB_DATABASE_PASSWORD: secret
+        MDB_CLUSTER_CONNECTION: false
+        # Application :
+        LOG_LEVEL: debug
+        API_ENDPOINT: http://127.0.0.1:3000
+        API_PORT: 3000
+        API_BASE_URL: /api/v1
+        API_USE_SSL: false
+        TOKEN_LIFETIME: 1h
+        JWT_SECRET_KEY: jshdgbfsjhdbgfxjhdvgxfzhjgvxzhjgvzhjgzjhcgxdxzjhgxzjhdexgzjhxdfgzvjhfzgj543543543543543543543hfgzx
+        NODE_ENV: production
+        REVERSE_PROXY: false
+        HTTPS_PROXY: false
+        # Tests :
+        TEST_API: expressjs
+        TEST_BASE_URL: /api/v1
+        TEST_PROXY: false
+
+    #- name: Archive code coverage results
+    #  uses: actions/upload-artifact@v4
+    #  with:
+    #    name: code-coverage-report
+    #    path:  |
+    #      qa/report-eslint.html
