@@ -41,11 +41,8 @@ jobs:
 
     - name: Setup minio
       run: |
-        docker run -d -p 9000:9000 --name minio 
-                   -e "MINIO_ACCESS_KEY=luser_minio" 
-                   -e "MINIO_SECRET_KEY=secret_minio" 
-                   minio/minio server /data
-    
+        docker run -d -p 9000:9000 --name minio -e "MINIO_ACCESS_KEY=luser_minio" -e "MINIO_SECRET_KEY=secret_minio" minio/minio server /data
+
     - name: download minio/mc 
       run: wget https://dl.min.io/client/mc/release/linux-amd64/mc
 
