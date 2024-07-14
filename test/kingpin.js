@@ -23,8 +23,25 @@ const _application_user = {
   role: 'private',
 };
 
+const _one_filename = './test/data_tests/test.png';
+const _one_id = 'test-base.png';
+const _one_location = {
+  name: "one test",
+  coordinates: {
+    x: 47.216595,
+    y: -1.553642,
+  },
+  kingpin: {
+    extract: _one_id,
+  },
+}
+
 describe('KINGPIN CHALLENGE TEST SUITE', function () {
   describe('GET one challenge', function () {
+    before('generate one captcha', async function create_captcha() {
+      await utils.create_location(_one_location);
+      await utils.upload_s3(_one_filename, _one_id);
+    });
     context('with type kingpin', function () {
       it('responds with challenge ID', function (done) {
         api.endpoint
