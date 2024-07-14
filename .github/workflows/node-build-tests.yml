@@ -100,16 +100,19 @@ jobs:
         TEST_BASE_URL: /api/v1
         TEST_PROXY: false
 
-    - name: lint reporting
-      run: npm run lint
-
-    # - run: npm run coverage
-
-    - name: Archive code coverage results
+    - name: store tests report artefact
       uses: actions/upload-artifact@v4
       with:
         name: tests-report
-        path:  |
-          qa/report-eslint.html
-          mochawesome-report/
+        path: mochawesome-report
 
+    - name: lint reporting
+      run: npm run lint
+
+    - name: store lint report artefacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: lint-report
+        path: qa/report-eslint.html
+
+    # - run: npm run coverage
