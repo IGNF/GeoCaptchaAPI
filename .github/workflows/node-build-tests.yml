@@ -108,6 +108,7 @@ jobs:
         path: mochawesome-report
 
     - name: lint reporting
+      if: ${{ always() }}
       run: npm run lint
 
     - name: store lint report artefacts
