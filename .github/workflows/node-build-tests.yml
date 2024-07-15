@@ -66,8 +66,8 @@ jobs:
         API_BASE_URL: /api/v1
 
     # tests fonctionnels : nécessitent un backend (S3 / MongoDB) fonctionnel
-    - name: run tests
-      run: npm run test
+    - name: run tests & code coverage
+      run: npm run coverage
       env:
         # S3 :
         S3_ENDPOINT: 127.0.0.1
@@ -100,43 +100,18 @@ jobs:
         TEST_BASE_URL: /api/v1
         TEST_PROXY: false
 
-    - name: store tests report artefact
-      if: ${{ always() }}
-      uses: actions/upload-artifact@v4
-      with:
-        name: tests-report
-        path: mochawesome-report
-
     - name: lint reporting
       if: ${{ always() }}
       run: npm run lint
-
-    - name: store lint report artefacts
-      if: ${{ always() }}
-      uses: actions/upload-artifact@v4
-      with:
-        name: lint-report
-        path: qa/report-eslint.html
 
     - name: stylelint reporting
       id: stylelint_reporting
       if: ${{ always() }}
       run: npm run stylelint
 
-    - name: store stylelint report artefacts
-      if: ${{ always() && steps.stylelint_reporting.conclusion == 'failure' }}
-      uses: actions/upload-artifact@v4
-      with:
-        name: stylelint-report
-        path: qa/report-stylelint.txt
-
-    - name: code coverage reporting
-      if: ${{ always() }}
-      run: npm run coverage
-
-    - name: store code coverage report artefacts
+    - name: store tests & code coverage & lint & stylelint reports
       if: ${{ always() }}
       uses: actions/upload-artifact@v4
       with:
-        name: code-coverage-report
-        path: qa/coverage
+        name: qa-reports
+        path: qa
