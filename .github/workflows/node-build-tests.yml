@@ -130,4 +130,13 @@ jobs:
         name: stylelint-report
         path: qa/report-stylelint.txt
 
-    # - run: npm run coverage
+    - name: code coverage reporting
+      if: ${{ always() }}
+      run: npm run coverage
+
+    - name: store code coverage report artefacts
+      if: ${{ always() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: code-coverage-report
+        path: qa/coverage
