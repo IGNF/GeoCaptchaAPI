@@ -101,6 +101,7 @@ jobs:
         TEST_PROXY: false
 
     - name: store tests report artefact
+      if: ${{ failure() }}
       uses: actions/upload-artifact@v4
       with:
         name: tests-report
@@ -110,6 +111,7 @@ jobs:
       run: npm run lint
 
     - name: store lint report artefacts
+      if: ${{ failure() }}
       uses: actions/upload-artifact@v4
       with:
         name: lint-report
