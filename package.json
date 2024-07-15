@@ -6,7 +6,7 @@
   "main": "index.js",
   "scripts": {
     "lint": "ESLINT_USE_FLAT_CONFIG=true npx eslint src test --format html -o ./qa/report-eslint.html",
-    "stylelint": "npx stylelint ./src/ui/**/*.css",
+    "stylelint": "npx stylelint --output-file qa/report-stylelint.txt ./src/ui/**/*.css",
     "test": "LOG_LEVEL='none' npx mocha --timeout 10000 --reporter mochawesome ./test/tests.js",
     "populates": "node src/jobs/populates.js",
     "coverage": "c8 npm run test",
