@@ -107,9 +107,7 @@ jobs:
         path: mochawesome-report
 
     - name: lint reporting
-      run: |
-        npm run lint
-        exit 0
+      run: npm run lint
 
     - name: store lint report artefacts
       uses: actions/upload-artifact@v4
