@@ -1,0 +1,15 @@
+{
+  "quiz":
+  [
+    {
+      "name": "la base",
+      "question": "quel est la couleur du cheval blanc d'Henry IV",
+      "response": "blanc"
+    },
+    {
+      "name": "emoji #1",
+      "question": "Is it a Happy face : String.fromCodePoint(0x1F621) ?",
+      "response": "no"
+    }
+  ]
+}
