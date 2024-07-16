@@ -67,7 +67,7 @@ paths:
       tags:
       - 'CHALLENGE API'
       summary: 'Get a new challenge'
-      description: 'Get a new challenge from [ Kingpin, Puzzle ]'
+      description: 'Get a new challenge from [ Kingpin, Quiz ]'
       parameters:  
       - in: query
         name: type
@@ -136,7 +136,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/responses/500'
-  
+
+  /challenge/{challengeId}/question:
+    get:
+      tags:
+      - 'CHALLENGE API'
+      summary: 'Get challenge question'
+      parameters: 
+      - name: challengeId
+        in: 'path'
+        required: true
+        description: 'The challenge ID'
+        type: 'string'
+      responses:
+        '200':
+          description: challenge question
+          content:
+            application/json:
+              schema:
+                properties:
+                  question:
+                    type: string
+                    description: challenge question from the quiz
+        '401':
+          description: challengeId unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/401'
+        '404':
+          description: 'No image available'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/404'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/500'
+
   /challenge/{challengeId}/attempt:
     get:
       tags:
@@ -772,7 +812,7 @@ components:
       type: string
       enum: 
       - kingpin
-      - puzzle
+      - quiz
     Challenge:
       type: 'object'
       properties:

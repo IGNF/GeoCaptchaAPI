@@ -104,7 +104,44 @@ async function init() {
           onelogs.msg('verbose', `${elem.name} imported`);
         }
       }
+
+      // captchas
+      onelogs.msg('verbose', 'deleting existing quiz...');
+      await mdb.deleteAllObjects('quiz');
+
+      onelogs.msg('verbose', 'import quiz...');
+      const quizDataString = fs.readFileSync(
+        process.env.POPULATES_QUIZ_PATH,
+      );
+      const quizData = JSON.parse(quizDataString);
+      onelogs.msg(
+        'verbose',
+        `number of quiz found : ${quizData.quiz.length}`,
+      );
+
+      for (const elem of quizData.quiz) {
+        onelogs.msg('debug', `importing ${util.inspect(elem)}`);
+        const url = `${process.env.API_ENDPOINT}${process.env.API_BASE_URL}/admin/quiz`;
+        const response = await fetch(url, {
+          method: 'post',
+          body: JSON.stringify(elem),
+          headers: headers,
+          agent: agent,
+        });
+
+        if (!response.ok) {
+          onelogs.msg(
+            'verbose',
+            `response error on ${elem.name}: ${response.statusText}`,
+          );
+          bOk = false;
+        }
+        else {
+          onelogs.msg('verbose', `${elem.name} imported`);
+        }
+      }
     }
+
   }
   catch (err) {
     onelogs.msg('error', err.message);

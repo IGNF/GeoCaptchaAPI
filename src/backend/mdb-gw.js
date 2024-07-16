@@ -10,6 +10,8 @@ dotenv.config();
 let BInit = false;
 // Locations Model
 let LocationsModel = null;
+// Quiz Model
+let QuizModel = null;
 // Sessions Model
 let SessionsModel = null;
 // cUsers Model
@@ -57,6 +59,13 @@ async function getModel(collection) {
       onelogs.msg('error', 'init db error / LocationsModel is null');
     }
     return LocationsModel;
+  }
+
+  if (collection === 'quiz') {
+    if (QuizModel === null) {
+      onelogs.msg('error', 'init db error / QuizModel is null');
+    }
+    return QuizModel;  
   }
 
   if (collection === 'sessions') {
@@ -110,6 +119,14 @@ async function start() {
   });
 
   LocationsModel = mongoose.model('locations', locationsSchema);
+
+  const quizSchema = new mongoose.Schema({
+    name: String,
+    question: String,
+    response: String,
+  });
+
+  QuizModel = mongoose.model('quiz', quizSchema);
 
   const sessionsSchema = new mongoose.Schema(
     {

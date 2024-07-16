@@ -65,7 +65,7 @@ const challengeValidationSchema = {
   },
 };
 
-const challengeImageSchema = {
+const challengeResourceSchema = {
   challengeId: {
     escape: true,
     notEmpty: {
@@ -273,7 +273,7 @@ challenge.get(
 
 challenge.get(
   '/:challengeId',
-  checkSchema(challengeImageSchema),
+  checkSchema(challengeResourceSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'challenge.get image');
     const result = {};
@@ -308,6 +308,60 @@ challenge.get(
         res.type('image/png');
         status = 200;
         return res.status(status).send(buffer);
+      }
+      else {
+        result.msg = 'no data available';
+        status = 500;
+        onelogs.msg('error', result);
+      }
+    }
+    catch (error) {
+      result.msg = 'service unavailable';
+      status = 500;
+      onelogs.msg('error', error);
+    }
+
+    return res.status(status).send(result);
+  }),
+);
+
+challenge.get(
+  '/:challengeId/question',
+  checkSchema(challengeResourceSchema),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'challenge.get question');
+    const result = {};
+    let status = 500;
+
+    const validate = validationResult(req);
+
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 401;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { challengeId } = matchedData(req, {
+      locations: ['params'],
+    });
+
+    const payload = await tokens.readToken(challengeId);
+    if (!payload) {
+      status = 401;
+      result.msg = 'Challenge ID parsing error';
+      onelogs.msg('error', result.msg);
+      return res.status(status).send(result);
+    }
+
+    try {
+      const question = await sessions.getResource(payload.session);
+
+      if (question.length > 1) {
+        res.type('application/json');
+        status = 200;
+        return res.status(status).send({ question });
       }
       else {
         result.msg = 'no data available';
