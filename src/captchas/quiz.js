@@ -48,7 +48,7 @@ async function getResource(challenge) {
   onelogs.msg('debug', `type: quiz, question: ${question}`);
 
   if (question in challenge && challenge.question.length > 1) {
-    return question;
+    return { question };
   }  
   return null;
 }

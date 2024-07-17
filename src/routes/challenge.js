@@ -25,7 +25,7 @@ const getchallengeSchema = {
     notEmpty: {
       errorMessage: 'no challenge type',
     },
-    isIn: { options: [['kingpin', 'puzzle']] },
+    isIn: { options: [['kingpin', 'quiz']] },
     errorMessage: 'error parsing type parameter',
   },
 };
@@ -92,7 +92,7 @@ challenge.get(
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 403;
+      status = 400;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
@@ -100,14 +100,6 @@ challenge.get(
 
     const { type } = matchedData(req, { locations: ['query'] });
     onelogs.msg('debug', `requesting challenge type ${type}`);
-
-    if (type !== 'kingpin') {
-      onelogs.msg('error', 'only captcha Kingpin available yet');
-      status = 500;
-      result.msg = 'captcha unavailable';
-      res.status(status).send(result);
-      return true;
-    }
 
     let currSession = null;
 
@@ -302,66 +294,18 @@ challenge.get(
     }
 
     try {
-      const buffer = await sessions.getResource(payload.session);
-
-      if (buffer) {
+      const resource = await sessions.getResource(payload.session);
+      if (Buffer.isBuffer(resource)) {
+        // png image
         res.type('image/png');
         status = 200;
-        return res.status(status).send(buffer);
+        return res.status(status).send(resource);
       }
-      else {
-        result.msg = 'no data available';
-        status = 500;
-        onelogs.msg('error', result);
-      }
-    }
-    catch (error) {
-      result.msg = 'service unavailable';
-      status = 500;
-      onelogs.msg('error', error);
-    }
-
-    return res.status(status).send(result);
-  }),
-);
-
-challenge.get(
-  '/:challengeId/question',
-  checkSchema(challengeResourceSchema),
-  asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'challenge.get question');
-    const result = {};
-    let status = 500;
-
-    const validate = validationResult(req);
-
-    if (!validate.isEmpty()) {
-      onelogs.msg('error', validate.array());
-      status = 401;
-      result.msg = validate.array()[0].msg;
-      res.status(status).send(result);
-      return true;
-    }
-
-    const { challengeId } = matchedData(req, {
-      locations: ['params'],
-    });
-
-    const payload = await tokens.readToken(challengeId);
-    if (!payload) {
-      status = 401;
-      result.msg = 'Challenge ID parsing error';
-      onelogs.msg('error', result.msg);
-      return res.status(status).send(result);
-    }
-
-    try {
-      const question = await sessions.getResource(payload.session);
-
-      if (question.length > 1) {
+      else if (typeof resource === 'object') {
+        // png image
         res.type('application/json');
         status = 200;
-        return res.status(status).send({ question });
+        return res.status(status).send(resource);
       }
       else {
         result.msg = 'no data available';
@@ -378,5 +322,6 @@ challenge.get(
     return res.status(status).send(result);
   }),
 );
+
 
 export default challenge;

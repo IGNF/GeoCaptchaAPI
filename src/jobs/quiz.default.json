@@ -10,6 +10,16 @@
       "name": "emoji #1",
       "question": "Is it a Happy face : String.fromCodePoint(0x1F621) ?",
       "response": "no"
+    },
+    {
+      "name": "tous ces i",
+      "question": "combien de i dans entourloupe ?",
+      "response": 0
+    },
+    {
+      "name": "faut le faire",
+      "question": "est-ce qu'abradacabra est une formule magique ?",
+      "response": "oui"
     }
   ]
 }
