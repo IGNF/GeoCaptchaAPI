@@ -2,7 +2,7 @@ import util from 'util';
 
 import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
-import puzzleCaptcha from './puzzle.js';
+import quizCaptcha from './quiz.js';
 import kingpinCaptcha from './kingpin.js';
 
 async function create(type, ip) {
@@ -11,8 +11,8 @@ async function create(type, ip) {
 
   let challenge = null;
   try {
-    if (type === 'puzzle') {
-      challenge = await puzzleCaptcha.mkChallenge();
+    if (type === 'quiz') {
+      challenge = await quizCaptcha.mkChallenge();
     }
     else if (type === 'kingpin') {
       challenge = await kingpinCaptcha.mkChallenge();
@@ -177,8 +177,8 @@ async function getResource(session) {
     if (doc.captcha.type === 'kingpin') {
       return await kingpinCaptcha.getResource(doc.captcha.challenge);
     }
-    else if (doc.captcha.type === 'puzzle') {
-      return await puzzleCaptcha.getResource(doc.captcha.challenge);
+    else if (doc.captcha.type === 'quiz') {
+      return await quizCaptcha.getResource(doc.captcha.challenge);
     }
     else {
       onelogs.msg('error', `no captcha in ${util.inspect(doc)}`);

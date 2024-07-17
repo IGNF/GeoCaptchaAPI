@@ -141,7 +141,6 @@ async function init() {
         }
       }
     }
-
   }
   catch (err) {
     onelogs.msg('error', err.message);

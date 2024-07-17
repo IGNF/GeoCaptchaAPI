@@ -85,12 +85,12 @@ paths:
                   challengeId:
                     type: string
                     description: encrypted challenge token (A256CBC-HS512 algorithm)
-        '401':
+        '400':
           description: invalid request
           content:
             application/json:
               schema:
-                $ref: '#/components/responses/401'
+                $ref: '#/components/responses/400'
         '500':
           description: server error
           content:
@@ -112,12 +112,25 @@ paths:
         type: 'string'
       responses:
         '200':
-          description: 'Buffer of PNG image'
+          description: challenge resource for test
           content:
             image/png:
+              description: Kingpin sprite
               schema:
                 type: string
                 format: binary
+            application/json:
+              description: challenge question
+              schema:
+                properties:
+                  question:
+                    type: string
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '401':
           description: challengeId unavailable
           content:
@@ -125,7 +138,7 @@ paths:
               schema:
                 $ref: '#/components/responses/401'
         '404':
-          description: 'No image available'
+          description: 'No resource available'
           content:
             application/json:
               schema:
@@ -158,6 +171,12 @@ paths:
                   question:
                     type: string
                     description: challenge question from the quiz
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '401':
           description: challengeId unavailable
           content:
@@ -203,6 +222,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ChallengeAttempt'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '404':
           description: 'No available challenge'
           content:
@@ -244,6 +269,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ChallengeValidation'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'Access forbidden'
           content:
@@ -276,18 +307,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Health'
-        '401':
-          description: invalid request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/401'
         '500':
           description: server error
           content:
             application/json:
               schema:
-                $ref: '#/components/responses/500'
+                $ref: '#/components/schemas/Health'
 
   /challengeTypes:
     get:
@@ -309,13 +334,7 @@ paths:
                 example:
                   challengeTypes:
                   - kingpin
-                  - puzzle
-        '403':
-          description: 'access forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/403'
+                  - quiz
         '500':
           description: server error
           content:
@@ -364,6 +383,12 @@ paths:
                     type: integer
                     description: number of objects in listing
                     example: 1
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -413,6 +438,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Captcha'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -454,6 +485,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Captcha'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -503,6 +540,12 @@ paths:
                   msg:
                     type: string
                     description: optional string
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -563,6 +606,12 @@ paths:
                     type: integer
                     description: number of objects in listing
                     example: 1
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -605,6 +654,12 @@ paths:
               schema:
                 type: string
                 format: binary
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -654,6 +709,12 @@ paths:
               schema:
                 type: string
                 format: binary
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -704,6 +765,12 @@ paths:
                   msg:
                     type: string
                     description: optional string
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -745,6 +812,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Session'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -776,7 +849,7 @@ components:
       name: x-api-key
 
   responses:
-    '401':
+    '400':
       type: 'object'
       properties:
         msg: string
