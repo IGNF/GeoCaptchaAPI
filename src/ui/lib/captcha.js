@@ -2,12 +2,14 @@
 
 import dialogPolyfill from 'dialog-polyfill';
 import { kingpin } from './kingpin/kingpin';
+import { a11y } from './a11y/a11y';
 
 import css from './captcha.css';
 
 const API_URL = `${API_ENDPOINT}${API_BASE_URL}`;
 const API_CHALLENGE = `${API_URL}/challenge`;
 const CHALLENGE_TYPE = 'kingpin';
+let askForA11y = false;
 
 let captchaToken = null;
 
@@ -21,6 +23,7 @@ const TXTS = {
   validationSuccess: 'Vérification réussie',
   validationFail: 'Vérification échouée',
   reloadButton: 'Demandez un nouveau captcha',
+  a11yButton: 'Demandez un nouveau captcha accessible',
 };
 
 // get geocaptcha
@@ -117,10 +120,6 @@ function createGeoCaptcha(opts) {
   // add a title
   let title = document.createElement('p');
   title.classList.add('title');
-  // create specific title
-  if (CHALLENGE_TYPE === 'kingpin') {
-    title.innerText = kingpin.title;
-  }
   card.appendChild(title);
 
   // add captcha box
@@ -132,23 +131,39 @@ function createGeoCaptcha(opts) {
     evt.preventDefault();
   });
 
-  // create specific captcha
-  createCaptchaByType(dialog);
-
   // add buttons container
   let buttonContainer = document.createElement('div');
   buttonContainer.classList.add('button-container');
 
+  // left container
+  let buttonLeftContainer = document.createElement('div');
+  buttonContainer.appendChild(buttonLeftContainer);
+
   // add reload button
   let buttonReload = document.createElement('button');
   buttonReload.type = 'button';
-  buttonReload.classList.add('button', 'button-reload');
+  buttonReload.classList.add('button', 'button-icon', 'button-reload');
   buttonReload.innerText = TXTS.reloadButton;
   buttonReload.title = TXTS.reloadButton;
   buttonReload.addEventListener('click', () => {
+    // when user click on classic captcha
+    askForA11y = false;
     createCaptchaByType(dialog);
   });
-  buttonContainer.appendChild(buttonReload);
+  buttonLeftContainer.appendChild(buttonReload);
+
+  // add a11y button
+  let buttonA11y = document.createElement('button');
+  buttonA11y.type = 'button';
+  buttonA11y.classList.add('button', 'button-icon', 'button-a11y');
+  buttonA11y.innerText = TXTS.a11yButton;
+  buttonA11y.title = TXTS.a11yButton;
+  buttonA11y.addEventListener('click', () => {
+    // when user click on a11y captcha
+    askForA11y = true;
+    createCaptchaByType(dialog);
+  });
+  buttonLeftContainer.appendChild(buttonA11y);
 
   // add verify button
   let buttonVerify = document.createElement('button');
@@ -236,6 +251,9 @@ function createGeoCaptcha(opts) {
     });
   });
 
+  // create specific captcha
+  createCaptchaByType(dialog);
+
   function handleResult(result) {
     if (result) {
       verificationText.innerText = TXTS.validationSuccess;
@@ -276,6 +294,7 @@ function createGeoCaptcha(opts) {
 }
 
 function createCaptchaByType(dialog) {
+  let title = dialog.querySelector('.title');
   let captcha = dialog.querySelector('.captcha');
 
   // remove
@@ -286,35 +305,64 @@ function createCaptchaByType(dialog) {
   loader.classList.add('loader');
   captcha.appendChild(loader);
 
-  // fetch new image
-  fetch(`${API_CHALLENGE}?type=${CHALLENGE_TYPE}`)
-    .then((response) => {
-      return response.json();
-    })
-    .then((data) => {
-      captchaToken = data.challengeId;
-      return true;
-    })
-    .then(() => {
-      // add images
-      let image = new Image();
-      image.crossOrigin = 'anonymous';
-      image.src = `${API_CHALLENGE}/${captchaToken}`;
-      image.onload = () => {
-        let captchaBox = null;
-        if (CHALLENGE_TYPE === 'kingpin') {
-          captchaBox = kingpin.create(image, dialog);
-        }
-        // be sure to remove
-        captcha.innerText = '';
-        // append
-        captcha.appendChild(captchaBox.captcha);
-        // onAppend hook
-        if (captchaBox.onAppend) {
-          captchaBox.onAppend();
-        }
-      };
-    });
+  // switch challenge type if asking for a11y
+  let challengeType = CHALLENGE_TYPE;
+  if (askForA11y) {
+    challengeType = 'a11y';
+  }
+
+  // if challenge is a11y
+  if (challengeType === 'a11y') {
+    //set title
+    title.innerText = a11y.title;
+    // tmp: wait
+    (async function () {
+      await new Promise((resolve) => setTimeout(resolve, Math.random() * 1000));
+      let captchaBox = a11y.create();
+      // be sure to remove
+      captcha.innerText = '';
+      // append
+      captcha.appendChild(captchaBox.captcha);
+      // onAppend hook
+      if (captchaBox.onAppend) {
+        captchaBox.onAppend();
+      }
+    })();
+  }
+  // other challenges
+  else {
+    // set title for challenge
+    if (CHALLENGE_TYPE === 'kingpin') {
+      title.innerText = kingpin.title;
+    }
+    // fetch new image
+    fetch(`${API_CHALLENGE}?type=${challengeType}`)
+      .then((response) => {
+        return response.json();
+      })
+      .then((data) => {
+        captchaToken = data.challengeId;
+        // add images
+        let image = new Image();
+        image.crossOrigin = 'anonymous';
+        image.src = `${API_CHALLENGE}/${captchaToken}`;
+        image.onload = () => {
+          let captchaBox = null;
+          if (CHALLENGE_TYPE === 'kingpin') {
+            captchaBox = kingpin.create(image, dialog);
+          }
+          // be sure to remove
+          captcha.innerText = '';
+          // append
+          captcha.appendChild(captchaBox.captcha);
+          // onAppend hook
+          if (captchaBox.onAppend) {
+            captchaBox.onAppend();
+          }
+        };
+      })
+      ;
+  }
 }
 
 function verifyCaptcha(verifyValue) {
