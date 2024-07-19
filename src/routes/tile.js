@@ -272,7 +272,6 @@ tile.get(
           width: KINGPIN_CHALL_WIDTH,
           height: KINGPIN_CHALL_HEIGHT,
         })
-        .modulate({ hue: 20 })
         .toBuffer();
     }
     catch (error) {
@@ -280,7 +279,7 @@ tile.get(
       return null;
     }
 
-    onelogs.msg('debug', 'instance rotated, cropped, hued');
+    onelogs.msg('debug', 'instance rotated, cropped');
 
     try {
       onelogs.msg('debug', 'composing :');

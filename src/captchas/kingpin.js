@@ -143,7 +143,6 @@ async function getResource(challenge) {
         width: KINGPIN_CHALL_WIDTH,
         height: KINGPIN_CHALL_HEIGHT,
       })
-      .modulate({ hue: 20 })
       .toBuffer();
   }
   catch (error) {
@@ -151,7 +150,7 @@ async function getResource(challenge) {
     return null;
   }
 
-  onelogs.msg('debug', 'rotated instance cropped, hued');
+  onelogs.msg('debug', 'rotated instance cropped');
 
   try {
     onelogs.msg('debug', 'composing :');
