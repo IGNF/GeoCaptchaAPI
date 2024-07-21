@@ -80,24 +80,24 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
       });
     });
 
-    context('with type not kingpin', function () {
-      it('should return a code HTTP 403', function (done) {
+    context('with unavailable type', function () {
+      it('should return a code HTTP 400', function (done) {
         api.endpoint
           .get(`${api.base_path}/challenge`)
           .query({ type: 'dddd' })
           .proxy(api.proxy)
-          .expect(403)
+          .expect(400)
           .expect('Content-Type', /application\/json/)
           .expect(/{"msg":".*"}/, done);
       });
     });
 
     context('with no type', function () {
-      it('should return a code HTTP 403', function (done) {
+      it('should return a code HTTP 400', function (done) {
         api.endpoint
           .get(`${api.base_path}/challenge`)
           .proxy(api.proxy)
-          .expect(403)
+          .expect(400)
           .expect('Content-Type', /application\/json/)
           .expect(/{"msg":".*"}/, done);
       });
@@ -210,14 +210,14 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
             .expect(/"result":true/, done);
         });
 
-        it('responds error at second try', function (done) {
+        it('responds not human at second try', function (done) {
           api.endpoint
             .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
             .query({ value: _challenge.value })
             .proxy(api.proxy)
-            .expect(405)
+            .expect(200)
             .expect('Content-Type', /application\/json/)
-            .expect(/"msg":".*"/, done);
+            .expect(/"result":false/, done);
         });
       });
     });

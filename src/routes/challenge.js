@@ -179,7 +179,7 @@ challenge.get(
     try {
       const payload = await tokens.readToken(challengeId);
       if (!payload) {
-        status = 401;
+        status = 400;
         result.msg = 'Challenge ID parsing error';
         onelogs.msg('error', result);
         return res.status(status).send(result);
@@ -188,23 +188,22 @@ challenge.get(
       onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
 
       const test = await sessions.update(payload.session, req.ip, infos);
-      onelogs.msg('debug', `puzzle challenge test : ${test}`);
+      onelogs.msg('debug', `challenge test : ${test}`);
 
-      if (test === null) {
-        status = 405;
-        result.result = 'no result available';
-        result.msg = 'no challenge available';
+      if (test === true) {
+        status = 200;
+        result.result = true;
+        result.msg = 'is human';
+      }
+      else if (test === false) {
+        status = 200;
+        result.result = false;
+        result.msg = 'not human';
       }
       else {
-        status = 200;
-        if (!test) {
-          result.result = false;
-          result.msg = 'not human';
-        }
-        else {
-          result.result = true;
-          result.msg = 'is human';
-        }
+        // test === null or undefined
+        status = 400;
+        result.msg = 'challenge attempt not possible';
       }
     }
     catch (err) {
