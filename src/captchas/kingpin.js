@@ -54,7 +54,7 @@ function testChallenge(challenge, infos) {
   angle %= 360;
   const ecart = Math.abs(angle - challenge.angle);
   if (ecart > 2) {
-    onelogs.msg('error', 'puzzle placement error');
+    onelogs.msg('error', 'kingpin placement error');
     return false;
   }
 

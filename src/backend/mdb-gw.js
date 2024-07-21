@@ -131,7 +131,7 @@ async function start() {
   const sessionsSchema = new mongoose.Schema(
     {
       captcha: {
-        type: { $type: String, enum: ['kingpin', 'puzzle'] },
+        type: { $type: String, enum: ['kingpin', 'quiz'] },
         challenge: Schema.Types.Mixed,
       },
       ip: String,
