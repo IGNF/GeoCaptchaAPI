@@ -149,7 +149,7 @@ async function start() {
   const cusersSchema = new mongoose.Schema(
     {
       appId: { $type: String },
-      appKey: { $type: String },
+      apiKey: { $type: String },
       role: { $type: String },
     },
     { typeKey: '$type' },
@@ -397,7 +397,7 @@ async function count(collection) {
   return nb;
 }
 
-async function findUser(appId, appKey) {
+async function findUser(appId, apiKey) {
   onelogs.msg('verbose', 'mdb-gw / findUser');
   let obj = null;
 
@@ -407,7 +407,7 @@ async function findUser(appId, appKey) {
   }
 
   try {
-    obj = await model.findOne({ appId, appKey });
+    obj = await model.findOne({ appId, apiKey });
     onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
   }
   catch (e) {

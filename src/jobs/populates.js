@@ -23,7 +23,7 @@ async function init() {
 
     onelogs.msg('verbose', 'import cusers...');
     let appId = null;
-    let appKey = null;
+    let apiKey = null;
 
     const cusersDataString = fs.readFileSync(process.env.POPULATES_CUSERS_PATH);
     const cusersData = JSON.parse(cusersDataString);
@@ -36,7 +36,7 @@ async function init() {
       // recherche d'un compte admin pour utiliser les fonctions admin de l'API par la suite
       if (!appId && elem.role === 'admin') {
         appId = elem.appId;
-        appKey = elem.appKey;
+        apiKey = elem.apiKey;
       }
       const id = await mdb.createObject('cusers', elem);
       onelogs.msg('debug', `id: ${id}`);
@@ -65,7 +65,7 @@ async function init() {
       const headersInfo = {
         'Content-Type': 'application/json',
         'x-app-id': appId,
-        'x-api-key': appKey,
+        'x-api-key': apiKey,
       };
       const headers = new Headers(headersInfo);
 

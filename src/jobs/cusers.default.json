@@ -3,17 +3,17 @@
   [
     {
       "appId": "admin",
-      "appKey": "<(change me for admin password)>",
+      "apiKey": "<(change me for admin password)>",
       "role": "admin"
     },
     {
       "appId": "application1",
-      "appKey": "<(change me for application 1 password)>",
+      "apiKey": "<(change me for application 1 password)>",
       "role": "private"
     },
     {
       "appId": "application2",
-      "appKey": "<(change me for application 2  password)>",
+      "apiKey": "<(change me for application 2  password)>",
       "role": "private"
     }
   ]

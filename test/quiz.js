@@ -11,7 +11,7 @@ const _challenge = {};
 
 const _application_user = {
   appId: 'app-test-captcha',
-  appKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
+  apiKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
   role: 'private',
 };
 
@@ -115,7 +115,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
             .get(`${api.base_path}/challenge/${_challenge.id}/validation`)
             .proxy(api.proxy)
             .set('x-app-id', _application_user.appId)
-            .set('x-api-key', _application_user.appKey)
+            .set('x-api-key', _application_user.apiKey)
             .expect(200)
             .expect('Content-Type', /application\/json/)
             .expect(/"type":"quiz"/)
