@@ -10,6 +10,8 @@ dotenv.config();
 let BInit = false;
 // Locations Model
 let LocationsModel = null;
+// Quiz Model
+let QuizModel = null;
 // Sessions Model
 let SessionsModel = null;
 // cUsers Model
@@ -57,6 +59,13 @@ async function getModel(collection) {
       onelogs.msg('error', 'init db error / LocationsModel is null');
     }
     return LocationsModel;
+  }
+
+  if (collection === 'quiz') {
+    if (QuizModel === null) {
+      onelogs.msg('error', 'init db error / QuizModel is null');
+    }
+    return QuizModel;  
   }
 
   if (collection === 'sessions') {
@@ -111,10 +120,18 @@ async function start() {
 
   LocationsModel = mongoose.model('locations', locationsSchema);
 
+  const quizSchema = new mongoose.Schema({
+    name: String,
+    question: String,
+    response: String,
+  });
+
+  QuizModel = mongoose.model('quiz', quizSchema);
+
   const sessionsSchema = new mongoose.Schema(
     {
       captcha: {
-        type: { $type: String, enum: ['kingpin', 'puzzle'] },
+        type: { $type: String, enum: ['kingpin', 'quiz'] },
         challenge: Schema.Types.Mixed,
       },
       ip: String,
@@ -132,7 +149,7 @@ async function start() {
   const cusersSchema = new mongoose.Schema(
     {
       appId: { $type: String },
-      appKey: { $type: String },
+      apiKey: { $type: String },
       role: { $type: String },
     },
     { typeKey: '$type' },
@@ -380,7 +397,7 @@ async function count(collection) {
   return nb;
 }
 
-async function findUser(appId, appKey) {
+async function findUser(appId, apiKey) {
   onelogs.msg('verbose', 'mdb-gw / findUser');
   let obj = null;
 
@@ -390,7 +407,7 @@ async function findUser(appId, appKey) {
   }
 
   try {
-    obj = await model.findOne({ appId, appKey });
+    obj = await model.findOne({ appId, apiKey });
     onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
   }
   catch (e) {

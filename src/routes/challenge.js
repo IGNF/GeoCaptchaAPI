@@ -25,7 +25,7 @@ const getchallengeSchema = {
     notEmpty: {
       errorMessage: 'no challenge type',
     },
-    isIn: { options: [['kingpin', 'puzzle']] },
+    isIn: { options: [['kingpin', 'quiz']] },
     errorMessage: 'error parsing type parameter',
   },
 };
@@ -65,7 +65,7 @@ const challengeValidationSchema = {
   },
 };
 
-const challengeImageSchema = {
+const challengeResourceSchema = {
   challengeId: {
     escape: true,
     notEmpty: {
@@ -92,7 +92,7 @@ challenge.get(
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 403;
+      status = 400;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
@@ -100,14 +100,6 @@ challenge.get(
 
     const { type } = matchedData(req, { locations: ['query'] });
     onelogs.msg('debug', `requesting challenge type ${type}`);
-
-    if (type !== 'kingpin') {
-      onelogs.msg('error', 'only captcha Kingpin available yet');
-      status = 500;
-      result.msg = 'captcha unavailable';
-      res.status(status).send(result);
-      return true;
-    }
 
     let currSession = null;
 
@@ -187,7 +179,7 @@ challenge.get(
     try {
       const payload = await tokens.readToken(challengeId);
       if (!payload) {
-        status = 401;
+        status = 400;
         result.msg = 'Challenge ID parsing error';
         onelogs.msg('error', result);
         return res.status(status).send(result);
@@ -196,23 +188,22 @@ challenge.get(
       onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
 
       const test = await sessions.update(payload.session, req.ip, infos);
-      onelogs.msg('debug', `puzzle challenge test : ${test}`);
+      onelogs.msg('debug', `challenge test : ${test}`);
 
-      if (test === null) {
-        status = 405;
-        result.result = 'no result available';
-        result.msg = 'no challenge available';
+      if (test === true) {
+        status = 200;
+        result.result = true;
+        result.msg = 'is human';
+      }
+      else if (test === false) {
+        status = 200;
+        result.result = false;
+        result.msg = 'not human';
       }
       else {
-        status = 200;
-        if (!test) {
-          result.result = false;
-          result.msg = 'not human';
-        }
-        else {
-          result.result = true;
-          result.msg = 'is human';
-        }
+        // test === null or undefined
+        status = 400;
+        result.msg = 'challenge attempt not possible';
       }
     }
     catch (err) {
@@ -273,7 +264,7 @@ challenge.get(
 
 challenge.get(
   '/:challengeId',
-  checkSchema(challengeImageSchema),
+  checkSchema(challengeResourceSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'challenge.get image');
     const result = {};
@@ -302,12 +293,18 @@ challenge.get(
     }
 
     try {
-      const buffer = await sessions.getResource(payload.session);
-
-      if (buffer) {
+      const resource = await sessions.getResource(payload.session);
+      if (Buffer.isBuffer(resource)) {
+        // png image
         res.type('image/png');
         status = 200;
-        return res.status(status).send(buffer);
+        return res.status(status).send(resource);
+      }
+      else if (typeof resource === 'object') {
+        // png image
+        res.type('application/json');
+        status = 200;
+        return res.status(status).send(resource);
       }
       else {
         result.msg = 'no data available';
@@ -324,5 +321,6 @@ challenge.get(
     return res.status(status).send(result);
   }),
 );
+
 
 export default challenge;

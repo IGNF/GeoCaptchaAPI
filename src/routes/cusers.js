@@ -72,22 +72,22 @@ cusers.use(
 
     // get credentials
     const appId = matchedData(req, { locations: ['headers'] })['x-app-id'];
-    const appKey = matchedData(req, { locations: ['headers'] })['x-api-key'];
-    onelogs.msg('debug', `API Keys : ${appId} / ${appKey}`);
+    const apiKey = matchedData(req, { locations: ['headers'] })['x-api-key'];
+    onelogs.msg('debug', `API Keys : ${appId} / ${apiKey}`);
 
     // get role
     let role = null;
 
-    if (appId === undefined && appKey === undefined) {
+    if (appId === undefined && apiKey === undefined) {
       role = PUBLIC_ROLE;
     }
     else {
       // bond on db / cusers
       try {
-        role = await mdb.findUser(appId, appKey);
+        role = await mdb.findUser(appId, apiKey);
         // no client
         if (!role) {
-          onelogs.msg('error', `authentication failed : ${appId} / ${appKey}`);
+          onelogs.msg('error', `authentication failed : ${appId} / ${apiKey}`);
           return res.status(401).json({ message: 'access forbidden' });
         }
       }

@@ -8,7 +8,7 @@ import s3GW from '../../src/backend/s3-gw.js';
 
 const _admin_user = {
   appId: 'admin-test',
-  appKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
+  apiKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
   role: 'admin',
 };
 
@@ -29,7 +29,7 @@ describe('ADMIN / TILE TEST SUITE', function () {
           .get(`${api.base_path}/admin/tile/test.png`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
-          .set('x-api-key', _admin_user.appKey)
+          .set('x-api-key', _admin_user.apiKey)
           .expect(200)
           .expect('Content-Type', /image\/png/)
           .end(async (err, response) => {
@@ -61,7 +61,7 @@ describe('ADMIN / TILE TEST SUITE', function () {
           .del(`${api.base_path}/admin/tile/test.png`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
-          .set('x-api-key', _admin_user.appKey)
+          .set('x-api-key', _admin_user.apiKey)
           .expect(204, done);
       });
     });
@@ -72,7 +72,7 @@ describe('ADMIN / TILE TEST SUITE', function () {
           .del(`${api.base_path}/admin/tile/toto.png`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
-          .set('x-api-key', _admin_user.appKey)
+          .set('x-api-key', _admin_user.apiKey)
           .expect(204, done);
       });
     });

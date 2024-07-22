@@ -6,7 +6,7 @@ import mdb from '../../src/backend/mdb-gw.js';
 
 const _admin_user = {
   appId: 'admin-test',
-  appKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
+  apiKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
   role: 'admin',
 };
 
@@ -38,7 +38,7 @@ describe('ADMIN / CAPTCHA TEST SUITE', function () {
           .post(`${api.base_path}/admin/captcha`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
-          .set('x-api-key', _admin_user.appKey)
+          .set('x-api-key', _admin_user.apiKey)
           .send(_location)
           .expect(201)
           .end(async (err, response) => {
@@ -76,7 +76,7 @@ describe('ADMIN / CAPTCHA TEST SUITE', function () {
           .post(`${api.base_path}/admin/captcha`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
-          .set('x-api-key', _admin_user.appKey)
+          .set('x-api-key', _admin_user.apiKey)
           .send(_bad_location_1)
           .expect(403, done);
         });
@@ -88,7 +88,7 @@ describe('ADMIN / CAPTCHA TEST SUITE', function () {
           .post(`${api.base_path}/admin/captcha`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
-          .set('x-api-key', _admin_user.appKey)
+          .set('x-api-key', _admin_user.apiKey)
           .send(_bad_location_2)
           .expect(403, done);
         });
@@ -102,7 +102,7 @@ describe('ADMIN / CAPTCHA TEST SUITE', function () {
           .get(`${api.base_path}/admin/captcha`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
-          .set('x-api-key', _admin_user.appKey)
+          .set('x-api-key', _admin_user.apiKey)
           .query({ firstObject: 1, nbObjects: 1 })
           .expect(200)
           .expect('Content-Type', /application\/json/)
@@ -127,7 +127,7 @@ describe('ADMIN / CAPTCHA TEST SUITE', function () {
           .get(`${api.base_path}/admin/captcha`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
-          .set('x-api-key', _admin_user.appKey)
+          .set('x-api-key', _admin_user.apiKey)
           .query({ firstObject: 0, nbObjects: 4 })
           .expect(405)
           .expect('Content-Type', /application\/json/)
@@ -141,7 +141,7 @@ describe('ADMIN / CAPTCHA TEST SUITE', function () {
           .get(`${api.base_path}/admin/captcha`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
-          .set('x-api-key', _admin_user.appKey)
+          .set('x-api-key', _admin_user.apiKey)
           .query({ firstObject: 1, nbObjects: 21 })
           .expect(405)
           .expect('Content-Type', /application\/json/)
@@ -157,7 +157,7 @@ describe('ADMIN / CAPTCHA TEST SUITE', function () {
           .get(`${api.base_path}/admin/captcha/${_location.name}`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
-          .set('x-api-key', _admin_user.appKey)
+          .set('x-api-key', _admin_user.apiKey)
           .expect(200)
           .expect('Content-Type', /application\/json/)
           .end(async (err, response) => {
@@ -203,7 +203,7 @@ describe('ADMIN / CAPTCHA TEST SUITE', function () {
           .get(`${api.base_path}/admin/captcha/zoo-de-beauval---45325432`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
-          .set('x-api-key', _admin_user.appKey)
+          .set('x-api-key', _admin_user.apiKey)
           .query({ firstObject: 1, nbObjects: 21 })
           .expect(404)
           .expect('Content-Type', /application\/json/)
@@ -219,7 +219,7 @@ describe('ADMIN / CAPTCHA TEST SUITE', function () {
           .del(`${api.base_path}/admin/captcha/${_location.name}`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
-          .set('x-api-key', _admin_user.appKey)
+          .set('x-api-key', _admin_user.apiKey)
           .expect(204, done);
       });
     });
@@ -230,7 +230,7 @@ describe('ADMIN / CAPTCHA TEST SUITE', function () {
           .del(`${api.base_path}/admin/captcha/thebadid`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
-          .set('x-api-key', _admin_user.appKey)
+          .set('x-api-key', _admin_user.apiKey)
           .expect(404)
           .expect('Content-Type', /application\/json/)
           .expect(/"msg":".*"/, done);

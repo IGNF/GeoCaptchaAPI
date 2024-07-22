@@ -67,7 +67,7 @@ paths:
       tags:
       - 'CHALLENGE API'
       summary: 'Get a new challenge'
-      description: 'Get a new challenge from [ Kingpin, Puzzle ]'
+      description: 'Get a new challenge from [ Kingpin, Quiz ]'
       parameters:  
       - in: query
         name: type
@@ -85,12 +85,12 @@ paths:
                   challengeId:
                     type: string
                     description: encrypted challenge token (A256CBC-HS512 algorithm)
-        '401':
+        '400':
           description: invalid request
           content:
             application/json:
               schema:
-                $ref: '#/components/responses/401'
+                $ref: '#/components/responses/400'
         '500':
           description: server error
           content:
@@ -103,7 +103,7 @@ paths:
     get:
       tags:
       - 'CHALLENGE API'
-      summary: 'Get image challenge'
+      summary: 'Get resource challenge (PNG or JSON)'
       parameters: 
       - name: challengeId
         in: 'path'
@@ -112,12 +112,25 @@ paths:
         type: 'string'
       responses:
         '200':
-          description: 'Buffer of PNG image'
+          description: challenge resource for test
           content:
             image/png:
+              description: Kingpin sprite
               schema:
                 type: string
                 format: binary
+            application/json:
+              description: Quiz question
+              schema:
+                properties:
+                  question:
+                    type: string
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '401':
           description: challengeId unavailable
           content:
@@ -125,7 +138,7 @@ paths:
               schema:
                 $ref: '#/components/responses/401'
         '404':
-          description: 'No image available'
+          description: 'No resource available'
           content:
             application/json:
               schema:
@@ -136,7 +149,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/responses/500'
-  
+
   /challenge/{challengeId}/attempt:
     get:
       tags:
@@ -163,6 +176,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ChallengeAttempt'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '404':
           description: 'No available challenge'
           content:
@@ -189,7 +208,7 @@ paths:
       summary: 'Validate a challenge attempt'
       description: 'Validate a challenge attempt'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: challengeId
@@ -204,6 +223,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ChallengeValidation'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'Access forbidden'
           content:
@@ -236,18 +261,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Health'
-        '401':
-          description: invalid request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/401'
         '500':
           description: server error
           content:
             application/json:
               schema:
-                $ref: '#/components/responses/500'
+                $ref: '#/components/schemas/Health'
 
   /challengeTypes:
     get:
@@ -269,13 +288,7 @@ paths:
                 example:
                   challengeTypes:
                   - kingpin
-                  - puzzle
-        '403':
-          description: 'access forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/403'
+                  - quiz
         '500':
           description: server error
           content:
@@ -290,7 +303,7 @@ paths:
       summary: 'get all pre-calculated captchas'
       description: 'get all pre-calculated challenges from captcha types : Kingpin, Puzzles...'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - in: query
@@ -324,6 +337,12 @@ paths:
                     type: integer
                     description: number of objects in listing
                     example: 1
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -349,7 +368,7 @@ paths:
       summary: 'Add a new pre-calculated captcha'
       description: 'Add a new pre-calculated captcha of type Kingpin or Puzzle'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       requestBody:
         content:
@@ -373,6 +392,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Captcha'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -399,7 +424,7 @@ paths:
       summary: 'get a pre-calculated captcha'
       description: 'get a pre-calculated captcha'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: captchaId
@@ -414,6 +439,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Captcha'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -439,7 +470,7 @@ paths:
       summary: 'Delete a pre-calculated captcha'
       description: 'Delete a pre-calculated captcha'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: captchaId
@@ -463,6 +494,12 @@ paths:
                   msg:
                     type: string
                     description: optional string
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -489,7 +526,7 @@ paths:
       summary: 'get all tiles stored'
       description: 'get all tiles stored in object storage'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - in: query
@@ -523,6 +560,12 @@ paths:
                     type: integer
                     description: number of objects in listing
                     example: 1
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -549,7 +592,7 @@ paths:
       summary: 'get a stored tile'
       description: 'get a stored tile from object storage'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: tileId
@@ -565,6 +608,12 @@ paths:
               schema:
                 type: string
                 format: binary
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -591,7 +640,7 @@ paths:
       summary: 'get a stored tile rotated'
       description: 'get a stored tile from object storage, rotated by angle'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: tileId
@@ -614,6 +663,12 @@ paths:
               schema:
                 type: string
                 format: binary
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -640,7 +695,7 @@ paths:
       summary: 'Delete a a stored tile'
       description: 'Delete a a stored tile'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: tileId
@@ -664,6 +719,12 @@ paths:
                   msg:
                     type: string
                     description: optional string
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -690,7 +751,7 @@ paths:
       summary: 'get the challengeID current session'
       description: 'get the challengeID current session'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: challengeId
@@ -705,6 +766,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Session'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -730,13 +797,13 @@ components:
       type: apiKey
       in: header
       name: x-app-id
-    appKey:
+    apiKey:
       type: apiKey
       in: header
       name: x-api-key
 
   responses:
-    '401':
+    '400':
       type: 'object'
       properties:
         msg: string
@@ -772,7 +839,7 @@ components:
       type: string
       enum: 
       - kingpin
-      - puzzle
+      - quiz
     Challenge:
       type: 'object'
       properties:

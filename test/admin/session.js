@@ -4,7 +4,7 @@ import utils from '../utils.js';
 
 const _admin_user = {
   appId: 'admin-test',
-  appKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
+  apiKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
   role: 'admin',
 };
 
@@ -47,7 +47,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
           .get(`${api.base_path}/admin/session`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
-          .set('x-api-key', _admin_user.appKey)
+          .set('x-api-key', _admin_user.apiKey)
           .query({ challengeId: _challenge.id })
           .expect('Content-Type', /application\/json/)
           .expect(/"type":"kingpin"/)
@@ -72,7 +72,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
           .get(`${api.base_path}/admin/session`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
-          .set('x-api-key', _admin_user.appKey)
+          .set('x-api-key', _admin_user.apiKey)
           .query({ challengeId: FALSE_TOKEN_1 })
           .expect(401)
           .expect('Content-Type', /application\/json/)

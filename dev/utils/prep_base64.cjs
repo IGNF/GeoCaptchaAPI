@@ -1,22 +1,25 @@
 const { Buffer } = require('buffer');
 const util = require('util');
 const process = require('process');
+const validator = require('validator');
 
-if (process.argv.length !== 3) {
-  console.error('Expected at least one argument!');
+if (process.argv.length !== 4) {
+  console.error('Expected at least two arguments!');
   process.exit(1);
 }
 
-const arg = process.argv[2];
-const value = parseInt(arg);
+const argField = process.argv[2];
+const field = validator.escape(argField);
 
-if (!Number.isInteger(value) || value < 0 || value > 359) {
-  console.error('Expected an integer argument between 0 and 359!');
+const argValue = process.argv[3];
+if (!validator.isInt(argValue, { min: 0, max: 10000 })) {
+  console.error('Expected an integer argument between 0 and 10000!');
   process.exit(1);
 }
+const value = parseInt(argValue);
 
 const infos = {
-  angle: value,
+  [field]: value,
 };
 
 const stringJson = JSON.stringify(infos);
