@@ -208,7 +208,7 @@ paths:
       summary: 'Validate a challenge attempt'
       description: 'Validate a challenge attempt'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: challengeId
@@ -303,7 +303,7 @@ paths:
       summary: 'get all pre-calculated captchas'
       description: 'get all pre-calculated challenges from captcha types : Kingpin, Puzzles...'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - in: query
@@ -368,7 +368,7 @@ paths:
       summary: 'Add a new pre-calculated captcha'
       description: 'Add a new pre-calculated captcha of type Kingpin or Puzzle'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       requestBody:
         content:
@@ -424,7 +424,7 @@ paths:
       summary: 'get a pre-calculated captcha'
       description: 'get a pre-calculated captcha'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: captchaId
@@ -470,7 +470,7 @@ paths:
       summary: 'Delete a pre-calculated captcha'
       description: 'Delete a pre-calculated captcha'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: captchaId
@@ -526,7 +526,7 @@ paths:
       summary: 'get all tiles stored'
       description: 'get all tiles stored in object storage'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - in: query
@@ -592,7 +592,7 @@ paths:
       summary: 'get a stored tile'
       description: 'get a stored tile from object storage'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: tileId
@@ -640,7 +640,7 @@ paths:
       summary: 'get a stored tile rotated'
       description: 'get a stored tile from object storage, rotated by angle'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: tileId
@@ -695,7 +695,7 @@ paths:
       summary: 'Delete a a stored tile'
       description: 'Delete a a stored tile'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: tileId
@@ -751,7 +751,7 @@ paths:
       summary: 'get the challengeID current session'
       description: 'get the challengeID current session'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: challengeId
@@ -797,7 +797,7 @@ components:
       type: apiKey
       in: header
       name: x-app-id
-    appKey:
+    apiKey:
       type: apiKey
       in: header
       name: x-api-key
