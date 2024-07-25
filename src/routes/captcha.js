@@ -80,6 +80,100 @@ const captchaPostSchema = {
   },
 };
 
+const kingpinPostSchema = {
+  id: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no id parameter',
+    },
+    isInt: {
+      options: {
+        min: 1,
+        max: 99000,
+      },
+      errorMessage: 'parameter id lower than 1 or greater than 100 000',
+    },
+    errorMessage: 'error parsing id parameter',
+  },
+  zipcode: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no zipcode parameter',
+    },
+    matches: {
+      options: [/^\d{5}$/],
+      errorMessage: 'zipcode is 5 digits code',
+    },
+    isLength: { 
+      options: { min: 5, max: 5 },
+      errorMessage: 'zipcode is 5 digits code',
+    },
+    errorMessage: 'error parsing zipcode parameter',
+  },
+  x: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no Tile column parameter',
+    },
+    isInt: {
+      options: {
+        min: 0,
+      },
+      errorMessage: 'Tile colum must be positive',
+    },
+    errorMessage: 'error parsing x parameter',
+  },
+  y: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no Tile row parameter',
+    },
+    isInt: {
+      options: {
+        min: 0,
+      },
+      errorMessage: 'Tile row must be positive',
+    },
+    errorMessage: 'error parsing y parameter',
+  },
+  z: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no Tile matrix parameter',
+    },
+    isInt: {
+      options: {
+        min: 1,
+        max: 21
+      },
+      errorMessage: 'Tile matrix must be between 1 and 21',
+    },
+    errorMessage: 'error parsing z parameter',
+  },
+  mode: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no mode',
+    },
+    isIn: { 
+      options: [['ortho', 'scan']],
+      errorMessage: 'modes available : ortho or scan',
+    },
+    errorMessage: 'error parsing mode parameter',
+  },
+  ok: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no ok parameter',
+    },
+    isIn: {
+      options: [['0', '1']],
+      errorMessage: 'ok availability : 0 or 1',
+    },
+    errorMessage: 'error parsing ok parameter',
+  },
+};
+
 captcha.get(
   '/',
   checkSchema(captchaGetSchema),
@@ -186,6 +280,115 @@ captcha.post(
       }
 
       const imageId = `${name}-base.png`;
+
+      if (baseImage === null) {
+        status = 500;
+        result.msg = 'WMTS request failed';
+        res.status(status).json(result);
+        return true;
+      }
+      else {
+        result.kingpin = { extract: imageId };
+      }
+
+      // store kingpin objects
+      let obj = null;
+      try {
+        obj = await s3Gw.putObject(imageId, baseImage);
+      }
+      catch (err) {
+        onelogs.msg('error', err);
+      }
+
+      if (obj === null) {
+        status = 500;
+        result.msg = 'Objects service unavailable';
+        res.status(status).json(result);
+        return true;
+      }
+    }
+
+    // puzzle captcha
+    {
+      // TODO
+    }
+
+    // store location
+    try {
+      const doc = await mdb.putObject('locations', result);
+      if (doc === null) {
+        status = 500;
+        result.msg = 'db service unavailable';
+        res.status(status).json(result);
+        return true;
+      }
+    }
+    catch (err) {
+      onelogs.msg('error', err);
+      status = 500;
+      result.msg = 'db service unavailable';
+      res.status(status).json(result);
+      return true;
+    }
+
+    onelogs.msg('debug', `result captcha.post: ${util.inspect(result)}`);
+    status = 201;
+    result.msg = 'location added or updated';
+    res.status(status).json(result);
+    return true;
+  }),
+);
+
+captcha.post(
+  '/kingpin',
+  checkSchema(kingpinPostSchema),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'captcha/kingping POST');
+    let status = 500;
+    const result = {};
+
+    onelogs.msg('debug', onelogs.fmtRequest(req));
+
+    const validate = validationResult(req);
+
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 403;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { id, zipcode, x, y, z, mode, ok } = matchedData(req, ['body']);
+  
+    if (ok === '0') {
+      status = 400;
+      result.msg = 'captcha is marked as ko';
+      return true;
+    }
+
+    result.name = `${id}-${zipcode}`;
+    result.coordinates = {
+      x,
+      y,
+    };
+    result.z = z;
+    result.mode = mode;
+
+    const tileCoord = [x, y];
+
+    // kingpin captcha
+    {
+      let baseImage = null;
+      try {
+        baseImage = await kingpin.mkBaseImage(tileCoord);
+      }
+      catch (err) {
+        onelogs.msg('error', err);
+        baseImage = null;
+      }
+
+      const imageId = `${result.name}-base.png`;
 
       if (baseImage === null) {
         status = 500;

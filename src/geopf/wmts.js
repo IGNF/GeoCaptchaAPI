@@ -27,6 +27,9 @@ import util from 'util';
 import { HttpsProxyAgent } from 'https-proxy-agent';
 import onelogs from '../utils/onelogs.js';
 import Coordinates from './coordinates.js';
+import sharp from 'sharp';
+
+const TILE_PIXEL_SIZE = 256;
 
 const refTileMatrix = [
   {
@@ -111,12 +114,27 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
       response = await fetch(url);
     }
 
-    if (response.ok) {
+    if (response.status === 200) {
       const data = await response.arrayBuffer();
       return Buffer.from(data);
     }
-    onelogs.msg('error', `fetch WMTS error: ${response.status}`);
-    return null;
+    else if (response.status === 404) {
+      onelogs.msg('debug', 'no tile available, WMTS responds HTTP code 404');
+      return await sharp({
+        create: {
+          width: TILE_PIXEL_SIZE,
+          height: TILE_PIXEL_SIZE,
+          channels: 4,
+          background: { r: 0, g: 0, b: 0, alpha: 0 },
+        },
+      })
+        .png({ palette: true })
+        .toBuffer();
+    }
+    else {
+      onelogs.msg('error', `WMTS responds : ${util.inspect(response)}`);
+      return null;
+    }
   }
   catch (error) {
     onelogs.msg('error', error);

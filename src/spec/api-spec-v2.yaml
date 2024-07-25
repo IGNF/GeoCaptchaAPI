@@ -417,6 +417,46 @@ paths:
               schema:
                 $ref: '#/components/responses/500'
 
+  /admin/captcha/kingpin:
+    post:
+      tags:
+      - 'ADMIN API'
+      summary: 'Add a new kingpin captcha'
+      description: 'Add a new pre-calculated captcha of type Kingpin from TinderGeocaptcha'
+      security:
+      - apiKey: []
+        appId:  []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TinderKingpin'
+      responses:
+        '201':
+          description: 'Successful added'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Captcha'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
+        '403':
+          description: 'access forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/403'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/500'
+
   /admin/captcha/{captchaId}:
     get:
       tags:
@@ -1098,3 +1138,55 @@ components:
           available: true
           begin: 2020-05-12T23:50:21.817Z
           end: 2020-05-12T23:53:12.543Z
+    TinderKingpin:
+      type: object
+      description: Object exported from TinderGeoCaptcha
+      required:
+      - id
+      - zipcode
+      - x
+      - y
+      - z
+      - mode
+      - ok
+      properties:
+        id:
+          type: string
+          description: captcha Id
+          pattern: '^\d+$'
+        x:
+          type: number
+          description: Tile column
+          format: int64
+          minimum: 0
+        y:
+          type: number
+          description: Tile row
+          format: int64
+          minimum: 0
+        z:
+          type: number
+          description: Tile matrix (1..21)
+          format: int64
+          minimum: 0
+          maximum: 21
+        zipcode:
+          type: string
+          description: Zip code 
+          pattern: '^\d{5}$'
+        mode:
+          type: string
+          enum: ["ortho", "scan"]
+          description: layers stack of the sprite
+        ok:
+          type: string
+          enum: ["0", "1"]
+          description: 'availability of the captcha (1: ok, 0: ko)'
+      example :
+        id: "570"
+        x: "66857"
+        y: "44689"
+        z: "17"
+        zipcode: "02000"
+        mode: "ortho"
+        ok: "1"
