@@ -6,10 +6,13 @@ import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
 import s3GW from '../backend/s3-gw.js';
 
+const LAYER_ORTHO = 'ORTHOIMAGERY.ORTHOPHOTOS';
+const LAYER_PLAN = 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2' ;
+const LAYER_25K = 'GEOGRAPHICALGRIDSYSTEMS.MAPS';
+
 const KINGPIN_CHALL_WIDTH = 300;
 const KINGPIN_CHALL_HEIGHT = 200;
 
-const LAYER = 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2';
 const tileMatrix = 17;
 const TILE_PIXEL_SIZE = 256;
 const KINGPIN_WIDTH = 361; // (256 * sqrt(2))
@@ -20,7 +23,7 @@ async function mkChallenge() {
   let challenge = null;
 
   try {
-    const objs = await mdb.getRandomObjects('locations', 1);
+    const objs = await mdb.getRandomObjects('kingpins', 1);
     if (!Array.isArray(objs) || objs.length !== 1) {
       onelogs.msg('error', 'No location available');
       return null;
@@ -176,13 +179,26 @@ async function getResource(challenge) {
   }
 }
 
-async function mkBaseImage(layer, tileMatrix, tileCoord) {
+async function mkBaseImage(tileCoord, tileMatrix, mode) {
   onelogs.msg('verbose', 'kingpin / mkBaseImage');
 
   if (!Array.isArray(tileCoord) || tileCoord.length !== 2) {
     onelogs.msg('error', 'captcha generation error');
     onelogs.msg('error', `type kingpin / Coordinates: ${tileCoord}`);
     return null;
+  }
+
+  let layer = null;
+  switch(mode) {
+    case 'scan':
+      layer = LAYER_PLAN;
+      break;
+    case 'ortho':
+      layer = LAYER_ORTHO;
+      break;
+    default:
+      onelogs.msg('error', `error parsing mode : ${mode} not in ['scan', 'ortho']`);
+      return null;
   }
 
   const tiles = [];

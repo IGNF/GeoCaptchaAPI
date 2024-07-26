@@ -217,7 +217,7 @@ captcha.get(
   }),
 );
 
-captcha.post(
+/*captcha.post(
   '/',
   checkSchema(captchaPostSchema),
   asyncMiddleware(async (req, res) => {
@@ -337,7 +337,7 @@ captcha.post(
     res.status(status).json(result);
     return true;
   }),
-);
+);*/
 
 captcha.post(
   '/kingpin',
@@ -366,65 +366,57 @@ captcha.post(
       result.msg = 'captcha is marked as ko';
       return true;
     }
-
+    
     result.name = `${id}-${zipcode}`;
-    result.coordinates = {
+    result.tileCoord = {
       x,
       y,
     };
-    result.z = z;
+    result.tileMatrix = z;
     result.mode = mode;
 
     const tileCoord = [x, y];
 
-    // kingpin captcha
-    {
-      let baseImage = null;
-      try {
-        baseImage = await kingpin.mkBaseImage(tileCoord);
-      }
-      catch (err) {
-        onelogs.msg('error', err);
-        baseImage = null;
-      }
-
-      const imageId = `${result.name}-base.png`;
-
-      if (baseImage === null) {
-        status = 500;
-        result.msg = 'WMTS request failed';
-        res.status(status).json(result);
-        return true;
-      }
-      else {
-        result.kingpin = { extract: imageId };
-      }
-
-      // store kingpin objects
-      let obj = null;
-      try {
-        obj = await s3Gw.putObject(imageId, baseImage);
-      }
-      catch (err) {
-        onelogs.msg('error', err);
-      }
-
-      if (obj === null) {
-        status = 500;
-        result.msg = 'Objects service unavailable';
-        res.status(status).json(result);
-        return true;
-      }
-    }
-
-    // puzzle captcha
-    {
-      // TODO
-    }
-
-    // store location
+    let baseImage = null;
     try {
-      const doc = await mdb.putObject('locations', result);
+      baseImage = await kingpin.mkBaseImage(tileCoord, result.tileMatrix, mode);
+    }
+    catch (err) {
+      onelogs.msg('error', err);
+      baseImage = null;
+    }
+
+    const imageId = `${result.name}-base.png`;
+
+    if (baseImage === null) {
+      status = 500;
+      result.msg = 'WMTS request failed';
+      res.status(status).json(result);
+      return true;
+    }
+    else {
+      result.kingpin = { extract: imageId };
+    }
+
+    // store kingpin objects
+    let obj = null;
+    try {
+      obj = await s3Gw.putObject(imageId, baseImage);
+    }
+    catch (err) {
+      onelogs.msg('error', err);
+    }
+
+    if (obj === null) {
+      status = 500;
+      result.msg = 'Objects service unavailable';
+      res.status(status).json(result);
+      return true;
+    }
+ 
+    // store kingpin
+    try {
+      const doc = await mdb.putObject('kingpins', result);
       if (doc === null) {
         status = 500;
         result.msg = 'db service unavailable';

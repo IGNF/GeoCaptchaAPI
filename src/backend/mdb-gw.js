@@ -16,6 +16,8 @@ let QuizModel = null;
 let SessionsModel = null;
 // cUsers Model
 let CUsersModel = null;
+// kingpins Model
+let KingpinsModel = null;
 // MongoDB connexion
 let uriMongo = null;
 let optionsMongo = null;
@@ -57,6 +59,13 @@ async function getModel(collection) {
   if (collection === 'locations') {
     if (LocationsModel === null) {
       onelogs.msg('error', 'init db error / LocationsModel is null');
+    }
+    return LocationsModel;
+  }
+
+  if (collection === 'kingpins') {
+    if (KingpinsModel === null) {
+      onelogs.msg('error', 'init db error / KingpinsModel is null');
     }
     return LocationsModel;
   }
@@ -119,6 +128,24 @@ async function start() {
   });
 
   LocationsModel = mongoose.model('locations', locationsSchema);
+
+  const kingpinsSchema = new mongoose.Schema(
+    {
+      name: String,
+      tileCoord: {
+        x: Number,
+        y: Number,
+      },
+      tileMatrix: Number,
+      mode: {
+        type: { $type: String, enum: ['scan', 'ortho'] },
+      },
+      extract: String,
+    },
+    { typeKey: '$type' },
+  );
+
+  KingpinsModel = mongoose.model('kingpins', locationsSchema);
 
   const quizSchema = new mongoose.Schema({
     name: String,
