@@ -11,6 +11,7 @@ const API_CHALLENGE = `${API_URL}/challenge`;
 const CHALLENGE_TYPE = 'kingpin';
 let askForA11y = false;
 
+
 let captchaToken = null;
 
 const ERRORS = {
@@ -232,10 +233,15 @@ function createGeoCaptcha(opts) {
     let minDelay = 500;
 
     //  verify captcha
+    // TODO : faire la vérification dans le lib de chaque type
     let verifyValue = null;
-    if (CHALLENGE_TYPE === 'kingpin') {
+    if (askForA11y == true){
+      verifyValue = a11y.createVerifyValue();
+    } else if (CHALLENGE_TYPE === 'kingpin') {
       verifyValue = kingpin.createVerifyValue(kingpin.angle);
-    }
+    }    
+
+
     verifyCaptcha(verifyValue).then((result) => {
       let now = Date.now();
       let remainingTime = minDelay - (now - start);
@@ -312,22 +318,34 @@ function createCaptchaByType(dialog) {
   }
 
   // if challenge is a11y
+  // TODO : il faudra "interfaciser" tout ça , chaque challenge doit être traité de manière identique par héritage.
+
   if (challengeType === 'a11y') {
     //set title
     title.innerText = a11y.title;
-    // tmp: wait
-    (async function () {
-      await new Promise((resolve) => setTimeout(resolve, Math.random() * 1000));
-      let captchaBox = a11y.create();
-      // be sure to remove
-      captcha.innerText = '';
-      // append
-      captcha.appendChild(captchaBox.captcha);
-      // onAppend hook
-      if (captchaBox.onAppend) {
-        captchaBox.onAppend();
-      }
-    })();
+
+    fetch(`${API_CHALLENGE}?type=quiz`)
+    .then((response) => {
+      return response.json();
+    })
+    .then((data) => {
+      captchaToken = data.challengeId;
+      fetch(`${API_CHALLENGE}/${captchaToken}`)
+      .then((response) => {
+        return response.json();
+      })
+      .then((data) => {
+        let captchaBox = a11y.create(data.question);
+        // be sure to remove
+        captcha.innerText = '';
+        // append
+        captcha.appendChild(captchaBox.captcha);
+        // onAppend hook
+        if (captchaBox.onAppend) {
+          captchaBox.onAppend();
+        }
+      })
+    })
   }
   // other challenges
   else {

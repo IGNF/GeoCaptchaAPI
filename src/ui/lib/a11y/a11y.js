@@ -1,11 +1,12 @@
 let a11y = {
   title: 'Répondez à la question',
   answer: null,
+  input:null,
   create,
   createVerifyValue,
 };
 
-function create() {
+function create(question) {
   // add captcha
   let captcha = document.createElement('div');
   captcha.classList.add('captcha-a11y');
@@ -17,32 +18,32 @@ function create() {
 
   // add question
   let questionLabel = document.createElement('label');
-  questionLabel.innerText = 'Quel nombre arrive après ' + Math.round(Math.random() * 98) + ' ?';
+  //questionLabel.innerText = 'Quel nombre arrive après ' + Math.round(Math.random() * 98) + ' ?';
+  questionLabel.innerText = question;
   questionLabel.htmlFor = 'question';
   container.appendChild(questionLabel);
 
   // add input
-  let input = document.createElement('input');
-  input.id = 'question';
-  input.type = 'text';
-  input.setAttribute('inputmode', 'numeric');
+  a11y.input = document.createElement('input');
+  a11y.input.id = 'question';
+  a11y.input.type = 'text';
+  a11y.input.setAttribute('inputmode', 'numeric');
   //input.setAttribute('placeholder', '42');
-  container.appendChild(input);
+  container.appendChild(a11y.input);
 
   return {
     captcha,
     onAppend() {
       // set focus on input
-      input.focus();
+      a11y.input.focus();
     },
   };
 }
 
-function createVerifyValue(anwser) {
+function createVerifyValue() {
+  a11y.answer = a11y.input.value*1;
   return btoa(
-    JSON.stringify({
-      anwser,
-    }),
+    JSON.stringify({response: a11y.answer })
   );
 }
 
