@@ -58,9 +58,15 @@ const refTileMatrix = [
   },
 ];
 
+const refImageFormat = {
+  'ORTHOIMAGERY.ORTHOPHOTOS': 'image/jpeg',
+  'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2': 'image/png',
+  'GEOGRAPHICALGRIDSYSTEMS.MAPS': 'image/png',
+};
+
 const baseUrl = 'https://data.geopf.fr/wmts';
 const basePath =
-  'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM';
+  'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM';
 
 function getCR(tileMatrix, coord) {
   onelogs.msg('debug', 'function WMTS / getCR (coord Lon/Lat => tile Col/Row)');
@@ -100,7 +106,7 @@ function getCR(tileMatrix, coord) {
 async function tile(layer, tileMatrix, tileCol, tileRow) {
   onelogs.msg('debug', 'function: wmts / tile');
 
-  const url = `${baseUrl}?${basePath}&LAYER=${layer}&TILEMATRIX=${tileMatrix}&TILEROW=${tileRow}&TILECOL=${tileCol}`;
+  const url = `${baseUrl}?${basePath}&LAYER=${layer}&FORMAT=${refImageFormat[layer]}&TILEMATRIX=${tileMatrix}&TILEROW=${tileRow}&TILECOL=${tileCol}`;
   onelogs.msg('debug', `map url : ${url}`);
 
   try {
@@ -116,7 +122,7 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
 
     if (response.status === 200) {
       const data = await response.arrayBuffer();
-      return Buffer.from(data);
+      return await sharp(data).png({ palette: true }).toBuffer();
     }
     else if (response.status === 404) {
       onelogs.msg('debug', 'no tile available, WMTS responds HTTP code 404');

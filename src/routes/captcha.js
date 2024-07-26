@@ -81,7 +81,7 @@ const captchaPostSchema = {
 };
 
 const kingpinPostSchema = {
-  id: {
+  '*.id': {
     escape: true,
     notEmpty: {
       errorMessage: 'no id parameter',
@@ -95,7 +95,7 @@ const kingpinPostSchema = {
     },
     errorMessage: 'error parsing id parameter',
   },
-  zipcode: {
+  '*.zipcode': {
     escape: true,
     notEmpty: {
       errorMessage: 'no zipcode parameter',
@@ -110,7 +110,7 @@ const kingpinPostSchema = {
     },
     errorMessage: 'error parsing zipcode parameter',
   },
-  x: {
+  '*.x': {
     escape: true,
     notEmpty: {
       errorMessage: 'no Tile column parameter',
@@ -123,7 +123,7 @@ const kingpinPostSchema = {
     },
     errorMessage: 'error parsing x parameter',
   },
-  y: {
+  '*.y': {
     escape: true,
     notEmpty: {
       errorMessage: 'no Tile row parameter',
@@ -136,7 +136,7 @@ const kingpinPostSchema = {
     },
     errorMessage: 'error parsing y parameter',
   },
-  z: {
+  '*.z': {
     escape: true,
     notEmpty: {
       errorMessage: 'no Tile matrix parameter',
@@ -150,18 +150,18 @@ const kingpinPostSchema = {
     },
     errorMessage: 'error parsing z parameter',
   },
-  mode: {
+  '*.mode': {
     escape: true,
     notEmpty: {
       errorMessage: 'no mode',
     },
-    isIn: { 
+    isIn: {
       options: [['ortho', 'scan']],
       errorMessage: 'modes available : ortho or scan',
     },
     errorMessage: 'error parsing mode parameter',
   },
-  ok: {
+  '*.ok': {
     escape: true,
     notEmpty: {
       errorMessage: 'no ok parameter',
@@ -353,83 +353,91 @@ captcha.post(
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 403;
+      status = 400;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
     }
 
-    const { id, zipcode, x, y, z, mode, ok } = matchedData(req, ['body']);
-  
-    if (ok === '0') {
+    const infos = matchedData(req, ['body']);
+    if (!Array.isArray(infos)) {
       status = 400;
-      result.msg = 'captcha is marked as ko';
+      result.msg = 'waiting an array of tinder captchas';
+      onelogs.msg('error', result.msg);
+      res.status(status).send(result);
       return true;
     }
-    
-    result.name = `${id}-${zipcode}`;
-    result.tileCoord = {
-      x,
-      y,
-    };
-    result.tileMatrix = z;
-    result.mode = mode;
 
-    const tileCoord = [x, y];
+    for (const captcha in infos) {
+      onelogs.msg('verbose', `inserting captcha : ${util.inspect(infos)}`);
+      const { id, zipcode, x, y, z, mode, ok } = captcha;
 
-    let baseImage = null;
-    try {
-      baseImage = await kingpin.mkBaseImage(tileCoord, result.tileMatrix, mode);
-    }
-    catch (err) {
-      onelogs.msg('error', err);
-      baseImage = null;
-    }
+      if (ok === '0') {
+        status = 400;
+        result.msg = 'captcha is marked as ko';
+        return true;
+      }
 
-    const imageId = `${result.name}-base.png`;
+      result.name = `${id}-${zipcode}`;
+      result.tileCoord = {
+        x,
+        y,
+      };
+      result.tileMatrix = z;
+      result.mode = mode;
 
-    if (baseImage === null) {
-      status = 500;
-      result.msg = 'WMTS request failed';
-      res.status(status).json(result);
-      return true;
-    }
-    else {
-      result.kingpin = { extract: imageId };
-    }
+      const tileCoord = [x, y];
 
-    // store kingpin objects
-    let obj = null;
-    try {
-      obj = await s3Gw.putObject(imageId, baseImage);
-    }
-    catch (err) {
-      onelogs.msg('error', err);
-    }
+      let backendImage = null;
+      let frontendImage = null;
+      try {
+        [backendImage, frontendImage] = await kingpin.mkBaseImage(tileCoord, result.tileMatrix, mode);
+      }
+      catch (err) {
+        onelogs.msg('error', err);
+        status = 500;
+        result.msg = 'WMTS request failed';
+        res.status(status).json(result);
+        return true;
+      }
 
-    if (obj === null) {
-      status = 500;
-      result.msg = 'Objects service unavailable';
-      res.status(status).json(result);
-      return true;
-    }
- 
-    // store kingpin
-    try {
-      const doc = await mdb.putObject('kingpins', result);
-      if (doc === null) {
+      result.backendId = `${result.name}-backend.png`;
+      result.frontendId = `${result.name}-frontend.png`;
+
+      // store kingpin objects
+      let obj = null;
+      try {
+        obj = await s3Gw.putObject(result.backendId, backendImage);
+        obj = await s3Gw.putObject(result.frontendId, frontendImage);
+      }
+      catch (err) {
+        onelogs.msg('error', err);
+      }
+
+      if (obj === null) {
+        status = 500;
+        result.msg = 'Objects service unavailable';
+        res.status(status).json(result);
+        return true;
+      }
+
+      // store kingpin
+      try {
+        const doc = await mdb.putObject('kingpins', result);
+        if (doc === null) {
+          status = 500;
+          result.msg = 'db service unavailable';
+          res.status(status).json(result);
+          return true;
+        }
+      }
+      catch (err) {
+        onelogs.msg('error', err);
         status = 500;
         result.msg = 'db service unavailable';
         res.status(status).json(result);
         return true;
       }
-    }
-    catch (err) {
-      onelogs.msg('error', err);
-      status = 500;
-      result.msg = 'db service unavailable';
-      res.status(status).json(result);
-      return true;
     }
 
     onelogs.msg('debug', `result captcha.post: ${util.inspect(result)}`);

@@ -7,7 +7,7 @@ import mdb from '../backend/mdb-gw.js';
 import s3GW from '../backend/s3-gw.js';
 
 const LAYER_ORTHO = 'ORTHOIMAGERY.ORTHOPHOTOS';
-const LAYER_PLAN = 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2' ;
+const LAYER_PLAN = 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2';
 const LAYER_25K = 'GEOGRAPHICALGRIDSYSTEMS.MAPS';
 
 const KINGPIN_CHALL_WIDTH = 300;
@@ -188,16 +188,22 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
     return null;
   }
 
-  let layer = null;
-  switch(mode) {
+  let backendLayer = null;
+  let frontendLayer = null;
+  switch (mode) {
     case 'scan':
-      layer = LAYER_PLAN;
+      backendLayer = LAYER_ORTHO;
+      frontendLayer = LAYER_PLAN;
       break;
     case 'ortho':
-      layer = LAYER_ORTHO;
+      backendLayer = LAYER_PLAN;
+      frontendLayer = LAYER_ORTHO;
       break;
     default:
-      onelogs.msg('error', `error parsing mode : ${mode} not in ['scan', 'ortho']`);
+      onelogs.msg(
+        'error',
+        `error parsing mode : ${mode} not in ['scan', 'ortho']`,
+      );
       return null;
   }
 
@@ -206,15 +212,25 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
     const tileCol = tileCoord[0];
     const tileRow = tileCoord[1];
 
-    const tile1Promise = wmts.tile(layer, tileMatrix, tileCol-1, tileRow-1);
-    const tile2Promise = wmts.tile(layer, tileMatrix, tileCol, tileRow-1);
-    const tile3Promise = wmts.tile(layer, tileMatrix, tileCol+1, tileRow-1);
-    const tile4Promise = wmts.tile(layer, tileMatrix, tileCol-1, tileRow);
-    const tile5Promise = wmts.tile(layer, tileMatrix, tileCol, tileRow);
-    const tile6Promise = wmts.tile(layer, tileMatrix, tileCol+1, tileRow);
-    const tile7Promise = wmts.tile(layer, tileMatrix, tileCol-1, tileRow+1);
-    const tile8Promise = wmts.tile(layer, tileMatrix, tileCol, tileRow+1);
-    const tile9Promise = wmts.tile(layer, tileMatrix, tileCol+1, tileRow+1);
+    const tile1Promise = wmts.tile(backendLayer, tileMatrix, tileCol - 1, tileRow - 1);
+    const tile2Promise = wmts.tile(backendLayer, tileMatrix, tileCol, tileRow - 1);
+    const tile3Promise = wmts.tile(backendLayer, tileMatrix, tileCol + 1, tileRow - 1);
+    const tile4Promise = wmts.tile(backendLayer, tileMatrix, tileCol - 1, tileRow);
+    const tile5Promise = wmts.tile(backendLayer, tileMatrix, tileCol, tileRow);
+    const tile6Promise = wmts.tile(backendLayer, tileMatrix, tileCol + 1, tileRow);
+    const tile7Promise = wmts.tile(backendLayer, tileMatrix, tileCol - 1, tileRow + 1);
+    const tile8Promise = wmts.tile(backendLayer, tileMatrix, tileCol, tileRow + 1);
+    const tile9Promise = wmts.tile(backendLayer, tileMatrix, tileCol + 1, tileRow + 1);
+
+    const tile11Promise = wmts.tile(frontendLayer, tileMatrix, tileCol - 1, tileRow - 1);
+    const tile12Promise = wmts.tile(frontendLayer, tileMatrix, tileCol, tileRow - 1);
+    const tile13Promise = wmts.tile(frontendLayer, tileMatrix, tileCol + 1, tileRow - 1);
+    const tile14Promise = wmts.tile(frontendLayer, tileMatrix, tileCol - 1, tileRow);
+    const tile15Promise = wmts.tile(frontendLayer, tileMatrix, tileCol, tileRow);
+    const tile16Promise = wmts.tile(frontendLayer, tileMatrix, tileCol + 1, tileRow);
+    const tile17Promise = wmts.tile(frontendLayer, tileMatrix, tileCol - 1, tileRow + 1);
+    const tile18Promise = wmts.tile(frontendLayer, tileMatrix, tileCol, tileRow + 1);
+    const tile19Promise = wmts.tile(frontendLayer, tileMatrix, tileCol + 1, tileRow + 1);
 
     const asyncs = await Promise.allSettled([
       tile1Promise,
@@ -226,6 +242,15 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       tile7Promise,
       tile8Promise,
       tile9Promise,
+      tile11Promise,
+      tile12Promise,
+      tile13Promise,
+      tile14Promise,
+      tile15Promise,
+      tile16Promise,
+      tile17Promise,
+      tile18Promise,
+      tile19Promise,
     ]);
     onelogs.msg('debug', 'WMTS passed');
 
@@ -238,7 +263,7 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       }
     });
 
-    if (tiles.length !== 9) {
+    if (tiles.length !== 18) {
       onelogs.msg('error', 'WMTS error : tile missing...');
       onelogs.msg('error', `type kingpin / Coordinates: ${tileCoord}`);
       return null;
@@ -254,7 +279,7 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
     const x0 = (3 * TILE_PIXEL_SIZE - KINGPIN_WIDTH) / 2;
     const y0 = (3 * TILE_PIXEL_SIZE - KINGPIN_HEIGHT) / 2;
 
-    const buffer = await sharp({
+    const backendBuffer = await sharp({
       create: {
         width: 3 * TILE_PIXEL_SIZE,
         height: 3 * TILE_PIXEL_SIZE,
@@ -265,13 +290,17 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       .composite([
         { input: tiles[0], left: 0, top: 0 },
         { input: tiles[1], left: TILE_PIXEL_SIZE, top: 0 },
-        { input: tiles[2], left: 2*TILE_PIXEL_SIZE, top: 0 },
+        { input: tiles[2], left: 2 * TILE_PIXEL_SIZE, top: 0 },
         { input: tiles[3], left: 0, top: TILE_PIXEL_SIZE },
         { input: tiles[4], left: TILE_PIXEL_SIZE, top: TILE_PIXEL_SIZE },
-        { input: tiles[5], left: 2*TILE_PIXEL_SIZE, top: TILE_PIXEL_SIZE },
-        { input: tiles[6], left: 0, top: 2*TILE_PIXEL_SIZE },
-        { input: tiles[7], left: TILE_PIXEL_SIZE, top: 2*TILE_PIXEL_SIZE },
-        { input: tiles[8], left: 2*TILE_PIXEL_SIZE, top: 2*TILE_PIXEL_SIZE },
+        { input: tiles[5], left: 2 * TILE_PIXEL_SIZE, top: TILE_PIXEL_SIZE },
+        { input: tiles[6], left: 0, top: 2 * TILE_PIXEL_SIZE },
+        { input: tiles[7], left: TILE_PIXEL_SIZE, top: 2 * TILE_PIXEL_SIZE },
+        {
+          input: tiles[8],
+          left: 2 * TILE_PIXEL_SIZE,
+          top: 2 * TILE_PIXEL_SIZE,
+        },
       ])
       .extract({
         left: parseInt(x0),
@@ -282,7 +311,39 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       .png({ palette: true })
       .toBuffer();
 
-    return buffer;
+    const frontendBuffer = await sharp({
+      create: {
+        width: 3 * TILE_PIXEL_SIZE,
+        height: 3 * TILE_PIXEL_SIZE,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    })
+      .composite([
+        { input: tiles[9], left: 0, top: 0 },
+        { input: tiles[10], left: TILE_PIXEL_SIZE, top: 0 },
+        { input: tiles[11], left: 2 * TILE_PIXEL_SIZE, top: 0 },
+        { input: tiles[12], left: 0, top: TILE_PIXEL_SIZE },
+        { input: tiles[13], left: TILE_PIXEL_SIZE, top: TILE_PIXEL_SIZE },
+        { input: tiles[14], left: 2 * TILE_PIXEL_SIZE, top: TILE_PIXEL_SIZE },
+        { input: tiles[15], left: 0, top: 2 * TILE_PIXEL_SIZE },
+        { input: tiles[16], left: TILE_PIXEL_SIZE, top: 2 * TILE_PIXEL_SIZE },
+        {
+          input: tiles[17],
+          left: 2 * TILE_PIXEL_SIZE,
+          top: 2 * TILE_PIXEL_SIZE,
+        },
+      ])
+      .extract({
+        left: parseInt(x0),
+        top: parseInt(y0),
+        width: KINGPIN_WIDTH,
+        height: KINGPIN_HEIGHT,
+      })
+      .png({ palette: true })
+      .toBuffer();
+
+    return [backendBuffer, frontendBuffer];
   }
   catch (err) {
     onelogs.msg('error', `type kingpin / Coordinates: ${tileCoord}`);
