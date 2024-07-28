@@ -170,6 +170,9 @@ async function getResource(challenge) {
         width: KINGPIN_CHALL_WIDTH,
         height: KINGPIN_CHALL_HEIGHT,
       })
+      .composite([
+        { input: './src/captchas/resources/circle.png', top: 0, left: 0 },
+      ])
       .toBuffer();
   }
   catch (error) {
