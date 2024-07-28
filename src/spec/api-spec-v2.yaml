@@ -300,12 +300,18 @@ paths:
     get:
       tags:
       - 'ADMIN API'
-      summary: 'get all pre-calculated captchas'
-      description: 'get all pre-calculated challenges from captcha types : Kingpin, Puzzles...'
+      summary: 'get all pre-calculated captchas of given type'
+      description: 'get all pre-calculated challenges from captcha one type : Kingpin, Quiz...'
       security:
       - apiKey: []
         appId:  []
       parameters:
+      - in: query
+        name: type
+        description: 'Type of challenge to return'
+        schema:
+          $ref: '#/components/schemas/ChallengeType'
+        required: true
       - in: query
         name: firstObject
         description: index of first object (1 indexed array)
@@ -362,61 +368,6 @@ paths:
               schema:
                 $ref: '#/components/responses/500'
 
-    post:
-      tags:
-      - 'ADMIN API'
-      summary: 'Add a new pre-calculated captcha'
-      description: 'Add a new pre-calculated captcha of type Kingpin or Puzzle'
-      security:
-      - apiKey: []
-        appId:  []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                toponym:
-                  type: string
-                  description: 'toponym for geocoding location (10 characters min and 100 caracters max)'
-                name:
-                  type: string
-                  description: 'capcha created name'
-              example:
-                toponym: Tour Eiffel, Paris
-                name: tour-eiffel
-      responses:
-        '201':
-          description: 'Successful added'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Captcha'
-        '400':
-          description: invalid request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/400'
-        '403':
-          description: 'access forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/403'
-        '405':
-          description: 'invalid input'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/405'
-        '500':
-          description: server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/500'
-
   /admin/captcha/kingpin:
     post:
       tags:
@@ -427,6 +378,8 @@ paths:
       - apiKey: []
         appId:  []
       requestBody:
+        description: exported tinder Geocaptcha
+        required: true
         content:
           application/json:
             schema:

@@ -67,7 +67,7 @@ async function getModel(collection) {
     if (KingpinsModel === null) {
       onelogs.msg('error', 'init db error / KingpinsModel is null');
     }
-    return LocationsModel;
+    return KingpinsModel;
   }
 
   if (collection === 'quiz') {
@@ -112,78 +112,89 @@ async function start() {
     return false;
   }
 
-  const locationsSchema = new mongoose.Schema({
-    name: String,
-    coordinates: {
-      x: Number,
-      y: Number,
-    },
-    puzzle: {
-      pieces: [String],
-      context: String,
-    },
-    kingpin: {
-      extract: String,
-    },
-  });
-
-  LocationsModel = mongoose.model('locations', locationsSchema);
-
-  const kingpinsSchema = new mongoose.Schema(
-    {
+  {
+    const locationsSchema = new mongoose.Schema({
       name: String,
-      tileCoord: {
+      coordinates: {
         x: Number,
         y: Number,
       },
-      tileMatrix: Number,
-      mode: {
-        type: { $type: String, enum: ['scan', 'ortho'] },
+      puzzle: {
+        pieces: [String],
+        context: String,
       },
-      extract: String,
-    },
-    { typeKey: '$type' },
-  );
-
-  KingpinsModel = mongoose.model('kingpins', locationsSchema);
-
-  const quizSchema = new mongoose.Schema({
-    name: String,
-    question: String,
-    response: String,
-  });
-
-  QuizModel = mongoose.model('quiz', quizSchema);
-
-  const sessionsSchema = new mongoose.Schema(
-    {
-      captcha: {
-        type: { $type: String, enum: ['kingpin', 'quiz'] },
-        challenge: Schema.Types.Mixed,
+      kingpin: {
+        extract: String,
       },
-      ip: String,
-      success: { $type: Boolean, default: false },
-      attempts: { $type: Number, default: 0 },
-      available: { $type: Boolean, default: true },
-      begin: { $type: Date, default: Date.now },
-      end: { $type: Date, default: null },
-    },
-    { typeKey: '$type' },
-  );
+    });
 
-  SessionsModel = mongoose.model('sessions', sessionsSchema);
+    LocationsModel = mongoose.model('locations', locationsSchema);
+  }
 
-  const cusersSchema = new mongoose.Schema(
-    {
-      appId: { $type: String },
-      apiKey: { $type: String },
-      role: { $type: String },
-    },
-    { typeKey: '$type' },
-  );
+  {
+    const kingpinsSchema = new mongoose.Schema(
+      {
+        name: String,
+        tileCoord: {
+          x: Number,
+          y: Number,
+        },
+        tileMatrix: Number,
+        mode: {
+          type: { $type: String, enum: ['scan', 'ortho'] },
+        },
+        backendId: String,
+        frontendId: String,
+      },
+      { typeKey: '$type' },
+    );
 
-  CUsersModel = mongoose.model('cusers', cusersSchema);
+    KingpinsModel = mongoose.model('kingpins', kingpinsSchema);
+  }
 
+  {
+    const quizSchema = new mongoose.Schema({
+      name: String,
+      question: String,
+      response: String,
+    });
+
+    QuizModel = mongoose.model('quiz', quizSchema);
+  }
+
+  {
+    const sessionsSchema = new mongoose.Schema(
+      {
+        captcha: {
+          type: { $type: String, enum: ['kingpin', 'quiz'] },
+          challenge: Schema.Types.Mixed,
+        },
+        ip: String,
+        success: { $type: Boolean, default: false },
+        attempts: { $type: Number, default: 0 },
+        available: { $type: Boolean, default: true },
+        begin: { $type: Date, default: Date.now },
+        end: { $type: Date, default: null },
+      },
+      { typeKey: '$type' },
+    );
+
+    SessionsModel = mongoose.model('sessions', sessionsSchema);
+  }
+
+  {
+    const cusersSchema = new mongoose.Schema(
+      {
+        appId: { $type: String },
+        apiKey: { $type: String },
+        role: { $type: String },
+      },
+      { typeKey: '$type' },
+    );
+
+    CUsersModel = mongoose.model('cusers', cusersSchema);
+  }
+  
   return true;
 }
 

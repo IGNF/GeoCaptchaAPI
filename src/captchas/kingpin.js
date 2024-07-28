@@ -25,17 +25,18 @@ async function mkChallenge() {
   try {
     const objs = await mdb.getRandomObjects('kingpins', 1);
     if (!Array.isArray(objs) || objs.length !== 1) {
-      onelogs.msg('error', 'No location available');
+      onelogs.msg('error', 'No kingpin available');
       return null;
     }
 
     // choix de l'image
-    const { extract } = objs[0].kingpin;
+    const { backendId, frontendId } = objs[0];
     // choix de la rotation
     const angle = 20 + Math.round(Math.random() * 320);
 
     challenge = {
-      extract,
+      backendId,
+      frontendId,
       angle,
     };
   }
@@ -67,29 +68,52 @@ function testChallenge(challenge, infos) {
 async function getResource(challenge) {
   onelogs.msg('verbose', 'kingpin / getResource');
 
-  const { extract, angle } = challenge;
-  onelogs.msg('debug', `type: kingpin, imageId: ${extract}, angle: ${angle}`);
+  const { frontendId, backendId, angle } = challenge;
+  onelogs.msg('debug', `type: kingpin, images: [${frontendId}, ${backendId}], angle: ${angle}`);
 
   // clockwise angle
   const deg = (360 - parseInt(angle)) % 360;
 
-  let buffer = null;
+  let backendBuffer = null;
+  let frontendBuffer = null;
+
   try {
-    const bufferArray = await s3GW.getObject(extract);
-    if (bufferArray !== null) {
-      buffer = Buffer.concat(bufferArray);
+    const backendPromise = s3GW.getObject(backendId);
+    const frontendPromise = s3GW.getObject(frontendId);
+
+    const asyncs = await Promise.allSettled([
+      backendPromise,
+      frontendPromise,
+    ]);
+
+    {
+      const backendResult = asyncs[0];
+      if (backendResult.status === 'fulfilled') {
+        backendBuffer = Buffer.concat(backendResult.value);
+      }
+      else {
+        onelogs.msg('error', `no backend : ${backendResult.reason}`);
+        return null;
+      }
     }
-    else {
-      onelogs.msg('error', 'returning error from S3');
-      return null;
+
+    {
+      const frontendResult = asyncs[1];
+      if (frontendResult.status === 'fulfilled') {
+        frontendBuffer = Buffer.concat(frontendResult.value);
+      }
+      else {
+        onelogs.msg('error', `no frontend : ${frontendResult.reason}`);
+        return null;
+      }
     }
   }
-  catch (error) {
-    onelogs.msg('error', error);
+  catch (err) {
+    onelogs.msg('error', `retrieving images error: ${err}`);
     return null;
   }
 
-  onelogs.msg('debug', 'image extracted from S3');
+  onelogs.msg('debug', 'images extracted from S3');
 
   // base image
   let baseBuffer = null;
@@ -97,7 +121,7 @@ async function getResource(challenge) {
   let w = null;
   let h = null;
   try {
-    const baseImage = sharp(buffer);
+    const baseImage = sharp(backendBuffer);
     const md = await baseImage.metadata();
     w = md.width;
     h = md.height;
@@ -136,7 +160,7 @@ async function getResource(challenge) {
         Math.abs(w * sine) +
         Math.abs(h * cosine),
       ) + 1;
-    rotatedBuffer = await sharp(buffer)
+    rotatedBuffer = await sharp(frontendBuffer)
       .rotate(deg, {
         background: { r: 255, g: 255, b: 255, alpha: 0 },
       })
@@ -157,7 +181,7 @@ async function getResource(challenge) {
 
   try {
     onelogs.msg('debug', 'composing :');
-    buffer = await sharp({
+    const buffer = await sharp({
       create: {
         width: KINGPIN_CHALL_WIDTH,
         height: 2 * KINGPIN_CHALL_HEIGHT,
