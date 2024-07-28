@@ -34,6 +34,17 @@ async function create_location(location) {
   }
 }
 
+async function create_kingpin(kingpin) {
+  try {
+    await mdb.createObject('kingpins', kingpin);
+  }
+  catch(err) {
+    onelogs.msg('error', err);
+    process.exit(1);
+  }
+}
+
+
 async function upload_s3(filename, id) {
   try {
     const buffer = await fs.readFile(filename);
@@ -49,5 +60,6 @@ export default {
   create_user,
   delete_user,
   create_location,
+  create_kingpin,
   upload_s3,
 };

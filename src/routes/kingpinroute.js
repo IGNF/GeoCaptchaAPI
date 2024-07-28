@@ -6,20 +6,17 @@ import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import mdb from '../backend/mdb-gw.js';
 import kingpin from '../captchas/kingpin.js';
-import geocoding from '../geopf/geocoding.js';
-import Coordinates from '../geopf/coordinates.js';
-import wmts from '../geopf/wmts.js';
 import s3Gw from '../backend/s3-gw.js';
 
-const captcha = express.Router();
+const kingpinRoute = express.Router();
 
-captcha.use((req, res, next) => {
+kingpinRoute.use((req, res, next) => {
   onelogs.msg('debug', onelogs.fmtRequest(req));
   
   next();
 });
 
-const captchaGetSchema = {
+const kingpinGetSchema = {
   type: {
     escape: true,
     notEmpty: {
@@ -55,8 +52,8 @@ const captchaGetSchema = {
   },
 };
 
-const captchaSchemaName = {
-  captchaId: {
+const kingpinSchemaName = {
+  kingpinId: {
     escape: true,
     notEmpty: {
       errorMessage: 'no name parameter',
@@ -64,25 +61,6 @@ const captchaSchemaName = {
     matches: {
       options: [/^[\w-]*$/],
     },
-  },
-};
-
-const captchaPostSchema = {
-  name: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no name parameter',
-    },
-    matches: {
-      options: [/^[\w-]*$/],
-    },
-  },
-  toponym: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no toponym parameter',
-    },
-    isLength: { options: { min: 10, max: 100 } },
   },
 };
 
@@ -180,11 +158,11 @@ const kingpinPostSchema = {
   },
 };
 
-captcha.get(
+kingpinRoute.get(
   '/',
-  checkSchema(captchaGetSchema),
+  checkSchema(kingpinGetSchema),
   asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'captcha.get');
+    onelogs.msg('verbose', 'kingpin.get');
     let status;
     const result = {};
     
@@ -192,170 +170,42 @@ captcha.get(
     
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 405;
+      status = 400;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
     }
     
-    const { type, firstObject, nbObjects } = req.query;
-    onelogs.msg('debug', `requesting ${type} captchas from # ${firstObject} to ${nbObjects}`);
+    const { firstObject, nbObjects } = req.query;
+    onelogs.msg('debug', `requesting kingpins from # ${firstObject} to ${nbObjects}`);
     
-    if (type === 'kingpin') {
-      try {
-        result.captcha = await mdb.findAll('kingpins', firstObject, nbObjects);
-        status = 200;
-        if (result.captcha === null) {
-          result.msg = 'no object';
-        }
-        else {
-          result.nbObjects = result.captcha.length;
-        }
-      }
-      catch (err) {
-        status = 500;
-        onelogs.msg('verbose', err);
-        result.msg = 'internal server error';
-      }
-    }
-    else {
+    try {
+      result.kingpin = await mdb.findAll('kingpins', firstObject, nbObjects);
       status = 200;
-      result.msg = 'no object';
+      if (result.kingpin === null) {
+        result.msg = 'no object';
+      }
+      else {
+        result.nbObjects = result.kingpin.length;
+      }
+    }
+    catch (err) {
+      status = 500;
+      onelogs.msg('verbose', err);
+      result.msg = 'internal server error';
     }
     
-    onelogs.msg('debug', `result captcha.get: ${util.inspect(result)}`);
+    onelogs.msg('debug', `result kingpin.get: ${util.inspect(result)}`);
     res.status(status).send(result);
     return true;
   }),
 );
 
-/*captcha.post(
+kingpinRoute.post(
   '/',
-  checkSchema(captchaPostSchema),
-  asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'captcha.post');
-    let status = 500;
-    const result = {};
-    
-    onelogs.msg('debug', onelogs.fmtRequest(req));
-    
-    const validate = validationResult(req);
-    
-    if (!validate.isEmpty()) {
-      onelogs.msg('error', validate.array());
-      status = 403;
-      result.msg = validate.array()[0].msg;
-      res.status(status).send(result);
-      return true;
-    }
-    
-    const { name, toponym } = matchedData(req, ['body']);
-    result.name = name;
-    
-    // geocoding
-    let tileCoord = null;
-    try {
-      const coord = await geocoding.search(toponym);
-      if (coord instanceof Coordinates) {
-        tileCoord = wmts.getCR(TILE_MATRIX, coord);
-        if (!Array.isArray(tileCoord) || tileCoord.length !== 2) {
-          onelogs.msg('error', 'Geocoding error');
-          onelogs.msg('debug', `name: ${name} / Coordinates: ${tileCoord}`);
-          tileCoord = null;
-        }
-      }
-    }
-    catch (err) {
-      onelogs.msg('error', `name: ${name} / Coordinates: ${tileCoord}`);
-      onelogs.msg('error', `Geocoding error: ${err}`);
-      return null;
-    }
-    
-    if (tileCoord === null) {
-      result.msg = 'geocoding error';
-      res.status(status).json(result);
-      return true;
-    }
-    else {
-      result.coordinates = { x: tileCoord[0], y: tileCoord[1] };
-    }
-    
-    // kingpin captcha
-    {
-      let baseImage = null;
-      try {
-        baseImage = await kingpin.mkBaseImage(tileCoord);
-      }
-      catch (err) {
-        onelogs.msg('error', err);
-        baseImage = null;
-      }
-      
-      const imageId = `${name}-base.png`;
-      
-      if (baseImage === null) {
-        status = 500;
-        result.msg = 'WMTS request failed';
-        res.status(status).json(result);
-        return true;
-      }
-      else {
-        result.kingpin = { extract: imageId };
-      }
-      
-      // store kingpin objects
-      let obj = null;
-      try {
-        obj = await s3Gw.putObject(imageId, baseImage);
-      }
-      catch (err) {
-        onelogs.msg('error', err);
-      }
-      
-      if (obj === null) {
-        status = 500;
-        result.msg = 'Objects service unavailable';
-        res.status(status).json(result);
-        return true;
-      }
-    }
-    
-    // puzzle captcha
-    {
-      // TODO
-    }
-    
-    // store location
-    try {
-      const doc = await mdb.putObject('locations', result);
-      if (doc === null) {
-        status = 500;
-        result.msg = 'db service unavailable';
-        res.status(status).json(result);
-        return true;
-      }
-    }
-    catch (err) {
-      onelogs.msg('error', err);
-      status = 500;
-      result.msg = 'db service unavailable';
-      res.status(status).json(result);
-      return true;
-    }
-    
-    onelogs.msg('debug', `result captcha.post: ${util.inspect(result)}`);
-    status = 201;
-    result.msg = 'location added or updated';
-    res.status(status).json(result);
-    return true;
-  }),
-);*/
-
-captcha.post(
-  '/kingpin',
   checkSchema(kingpinPostSchema),
   asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'captcha/kingping POST');
+    onelogs.msg('verbose', 'kingpin/kingping POST');
     let status = 500;
     const result = {};
     const infos = {};
@@ -375,13 +225,13 @@ captcha.post(
     const { id, zipcode, x, y, z, mode, ok } = matchedData(req, 'body');
     
     if (ok === '0') {
-      status = 400;
-      result.msg = 'captcha is marked as ko';
+      status = 200;
+      result.msg = 'kingpin is marked as ko';
       res.status(status).send(result);
       return true;
     }
     else if (ok === '1') {
-      onelogs.msg('debug', 'validated captcha');
+      onelogs.msg('debug', 'validated kingpin');
     }
     else {
       status = 400;
@@ -429,7 +279,7 @@ captcha.post(
       return true;
     }
     
-    // store kingpin captcha
+    // store kingpin kingpin
     try {
       const doc = await mdb.putObject('kingpins', infos);
       if (doc === null) {
@@ -447,19 +297,19 @@ captcha.post(
       return true;
     }
  
-    onelogs.msg('debug', `captcha.post document: ${util.inspect(infos)}`);
+    onelogs.msg('debug', `kingpin.post document: ${util.inspect(infos)}`);
     status = 201;
-    result.msg = 'captcha added or updated';
+    result.msg = 'kingpin added or updated';
     res.status(status).json(result);
     return true;
   })
 );
 
-captcha.get(
-  '/:captchaId',
-  checkSchema(captchaSchemaName),
+kingpinRoute.get(
+  '/:kingpinId',
+  checkSchema(kingpinSchemaName),
   asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'captcha.get name');
+    onelogs.msg('verbose', 'kingpin.get name');
     let status;
     const result = {};
     
@@ -469,18 +319,18 @@ captcha.get(
     
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 403;
+      status = 400;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
     }
     
-    const { captchaId } = matchedData(req, { locations: ['params'] });
+    const { kingpinId } = matchedData(req, { locations: ['params'] });
     
-    onelogs.msg('debug', `id : ${captchaId}`);
+    onelogs.msg('debug', `id : ${kingpinId}`);
     
     try {
-      const loc = await mdb.findObject('locations', captchaId);
+      const loc = await mdb.findObject('locations', kingpinId);
       onelogs.msg('debug', `findObject result: ${util.inspect(loc)}`);
       if (loc !== null) {
         result.location = loc;
@@ -488,7 +338,7 @@ captcha.get(
       }
       else {
         result.msg = 'no object';
-        status = 404;
+        status = 400;
       }
     }
     catch (error) {
@@ -496,17 +346,17 @@ captcha.get(
       status = 500;
     }
     
-    onelogs.msg('debug', `result captcha.get id : ${util.inspect(result)}`);
+    onelogs.msg('debug', `result kingpin.get id : ${util.inspect(result)}`);
     res.status(status).send(result);
     return true;
   }),
 );
 
-captcha.delete(
-  '/:captchaId',
-  checkSchema(captchaSchemaName),
+kingpinRoute.delete(
+  '/:kingpinId',
+  checkSchema(kingpinSchemaName),
   asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'captcha.delete name');
+    onelogs.msg('verbose', 'kingpin.delete name');
     let status;
     const result = {};
     
@@ -515,26 +365,26 @@ captcha.delete(
     const validate = validationResult(req);
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 403;
+      status = 400;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
     }
     
-    const { captchaId } = matchedData(req, { locations: ['params'] });
+    const { kingpinId } = matchedData(req, { locations: ['params'] });
     
-    onelogs.msg('debug', `id : ${captchaId}`);
-    result.captchaId = captchaId;
+    onelogs.msg('debug', `id : ${kingpinId}`);
+    result.kingpinId = kingpinId;
     
     try {
-      const delStatus = await mdb.deleteObject('locations', captchaId);
+      const delStatus = await mdb.deleteObject('locations', kingpinId);
       if (delStatus) {
         status = 204;
-        result.msg = 'captcha deleted';
+        result.msg = 'kingpin deleted';
       }
       else {
-        status = 404;
-        result.msg = 'captcha deletion failed';
+        status = 400;
+        result.msg = 'kingpin deletion failed';
       }
     }
     catch (e) {
@@ -547,10 +397,10 @@ captcha.delete(
   }),
 );
 
-captcha.delete(
+kingpinRoute.delete(
   '/',
   asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'captcha.delete all');
+    onelogs.msg('verbose', 'kingpin.delete all');
     onelogs.msg('verbose', 'deactivated');
     const status = 200;
     const result = { msg: 'not deleting...' };
@@ -566,7 +416,7 @@ captcha.delete(
       }
       else {
         status = 404;
-        result = 'deleting captcha objects failed';
+        result = 'deleting kingpin objects failed';
       }
     }
     catch (e) {
@@ -580,4 +430,4 @@ captcha.delete(
   }),
 );
 
-export default captcha;
+export default kingpinRoute;

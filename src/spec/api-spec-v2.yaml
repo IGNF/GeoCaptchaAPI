@@ -296,22 +296,16 @@ paths:
               schema:
                 $ref: '#/components/responses/500'
 
-  /admin/captcha:
+  /admin/kingpin:
     get:
       tags:
       - 'ADMIN API'
-      summary: 'get all pre-calculated captchas of given type'
-      description: 'get all pre-calculated challenges from captcha one type : Kingpin, Quiz...'
+      summary: 'get all kingpin captchas pre-calculated'
+      description: 'get all pre-calculated challenges from captcha type : Kingpin'
       security:
       - apiKey: []
         appId:  []
       parameters:
-      - in: query
-        name: type
-        description: 'Type of challenge to return'
-        schema:
-          $ref: '#/components/schemas/ChallengeType'
-        required: true
       - in: query
         name: firstObject
         description: index of first object (1 indexed array)
@@ -338,7 +332,7 @@ paths:
                   captcha:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Captcha'
+                      $ref: '#/components/schemas/KingpinCaptcha'
                   nbObjects:
                     type: integer
                     description: number of objects in listing
@@ -355,12 +349,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/responses/403'
-        '405':
-          description: 'invalid input'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/405'
         '500':
           description: server error
           content:
@@ -368,7 +356,6 @@ paths:
               schema:
                 $ref: '#/components/responses/500'
 
-  /admin/captcha/kingpin:
     post:
       tags:
       - 'ADMIN API'
@@ -410,17 +397,17 @@ paths:
               schema:
                 $ref: '#/components/responses/500'
 
-  /admin/captcha/{captchaId}:
+  /admin/kingpin/{kingpinId}:
     get:
       tags:
       - 'ADMIN API'
-      summary: 'get a pre-calculated captcha'
-      description: 'get a pre-calculated captcha'
+      summary: 'get a pre-calculated kingpin captcha'
+      description: 'get a pre-calculated kingpin captcha'
       security:
       - apiKey: []
         appId:  []
       parameters:
-      - name: captchaId
+      - name: kingpinId
         in: 'path'
         required: true
         description: 'The captcha name'
@@ -431,7 +418,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Captcha'
+                $ref: '#/components/schemas/CaptchaKIngpin'
         '400':
           description: invalid request
           content:
@@ -444,12 +431,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/responses/403'
-        '404':
-          description: 'Captcha not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/405'
         '500':
           description: server error
           content:
@@ -466,7 +447,7 @@ paths:
       - apiKey: []
         appId:  []
       parameters:
-      - name: captchaId
+      - name: kingpinId
         in: 'path'
         required: true
         description: 'The Id of the captcha to delete'
@@ -499,12 +480,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/responses/403'
-        '404':
-          description: 'Captcha not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/405'
         '500':
           description: server error
           content:
@@ -565,12 +540,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/responses/403'
-        '405':
-          description: 'invalid input'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/405'
         '500':
           description: server error
           content:
@@ -681,7 +650,6 @@ paths:
               schema:
                 $ref: '#/components/responses/500'
 
-
     delete:
       tags:
       - 'ADMIN API'
@@ -724,12 +692,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/responses/403'
-        '404':
-          description: 'Captcha not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/405'
         '500':
           description: server error
           content:
@@ -771,12 +733,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/responses/403'
-        '404':
-          description: 'Captcha not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/405'
         '500':
           description: server error
           content:
@@ -808,18 +764,6 @@ components:
         msg: string
       example:
         msg: 'Access forbidden'
-    '404':
-      type: 'object'
-      properties:
-        msg: string
-      example:
-        msg: 'Not found'
-    '405':
-      type: 'object'
-      properties:
-        msg: string
-      example:
-        msg: 'Invalid or partial request'
     '500':
       type: 'object'
       properties:
@@ -843,34 +787,6 @@ components:
           type: 'object'
           schema:
             $ref: '#/components/schemas/ChallengeType'
-    PieceOfPuzzle:
-      type: object
-      required:
-      - position
-      - rotation
-      properties:
-        position:
-          type: string
-          enum: [01, 02, 03, 04]
-        rotation:
-          type: string
-          enum: [00, 01, 02, 03]
-    PuzzleChallenge:
-      type: object
-      required:
-      - p1
-      - p2
-      - p3
-      - p4
-      properties:
-        p1:
-          $ref: '#/components/schemas/PieceOfPuzzle'
-        p2:
-          $ref: '#/components/schemas/PieceOfPuzzle'
-        p3:
-          $ref: '#/components/schemas/PieceOfPuzzle'
-        p4:
-          $ref: '#/components/schemas/PieceOfPuzzle'
     KingpinChallenge:
       type: object
       required:
@@ -928,64 +844,6 @@ components:
           type: number
           format: double
           description: Latitude (decimals formatted) in WGS84 system (https://epsg.io/4326)
-    Puzzle:
-      type: object
-      description: puzzle captcha
-      required:
-      - pieces
-      properties:
-        pieces:
-          type: array
-          items:
-            type: string
-          minItems: 4
-          maxItems: 4
-          description: paths of puzzle pieces
-    Kingpin:
-      type: object
-      description: kingpin captcha
-      required:
-      - extract
-      properties:
-        extract:
-          type: string
-          description: path of extract image of location
-    Captcha:
-      type: object
-      required:
-      - name
-      - coordinates
-      - puzzle
-      - kingpin
-      properties:
-        name:
-          type: string
-          description: Location name
-        coordinates:
-          description: Location coordinates
-          type: object
-          schema:
-            $ref: '#/components/schemas/Coordinates'
-        puzzle:
-          description: Location puzzle captcha
-          type: object
-          schema:
-            $ref: '#/components/schemas/Puzzle'
-        kingpin:
-          description: Location kingpin captcha
-          type: object
-          schema:
-            $ref: '#/components/schemas/Kingpin'
-      example:
-        name: Nantes
-        coordinates:
-          x: 47.216595
-          y: -1.553642
-        puzzle:
-          pieces: ['Nantes-01.png', 'Nantes-02.png', 'Nantes-03.png', 'Nantes-04.png']
-          context: 'Nantes-context.png'
-        kingpin:
-          extract: 'Nantes-base.png'
     Health:
       type: object
       description: Endpoint API status
@@ -1143,3 +1001,56 @@ components:
         zipcode: "02000"
         mode: "ortho"
         ok: "1"
+    KingpinCaptcha:
+      type: object
+      description: KIngpin capcha structure
+      required:
+        - name
+        - tileCoord
+        - tileMatrix
+        - mode
+        - backendId
+        - frontendId
+      properties:
+        name:
+          type: string
+          description: captcha Id
+        tileCoord:
+          type: object
+          required:
+            - x
+            - y
+          properties:
+            x:
+              type: number
+              format: integer
+              description: tile col in tile matrix set
+            y:
+              type: number
+              format: integer
+              description: tile row in tile matrix set
+        tileMatrix:
+          type: number
+          description: Tile matrix (1..21)
+          format: int64
+          minimum: 0
+          maximum: 21
+        mode:
+          type: string
+          enum: ["ortho", "scan"]
+          description: layers stack of the sprite
+        backendId:
+          type: string
+          description: image of backend layer
+        frontendId:
+          type: string
+          description: image of frontend layer
+      example:
+        tileCoord:
+          x: 66857
+          y: 44689
+        name: "570-02000"
+        tileMatrix: 17
+        backendI: "570-02000-backend.png"
+        frontendId": "570-02000-frontend.png"
+        mode: 'scan'
