@@ -85,7 +85,7 @@ async function init() {
 
       for (const elem of kingpinsData.captchas) {
         onelogs.msg('debug', `importing ${util.inspect(elem)}`);
-        const url = `${process.env.API_ENDPOINT}${process.env.API_BASE_URL}/admin/captcha/kingpin`;
+        const url = `${process.env.API_ENDPOINT}${process.env.API_BASE_URL}/admin/kingpin`;
         const response = await fetch(url, {
           method: 'post',
           body: JSON.stringify(elem),

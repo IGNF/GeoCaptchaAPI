@@ -594,6 +594,54 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/responses/500'
+    delete:
+      tags:
+      - 'ADMIN API'
+      summary: 'Delete a a stored tile'
+      description: 'Delete a a stored tile'
+      security:
+      - apiKey: []
+        appId:  []
+      parameters:
+      - name: tileId
+        in: 'path'
+        required: true
+        description: 'The Id of the tile to delete'
+        type: 'string'
+      responses:
+        '204':
+          description: 'captcha deleted'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - captchaId
+                properties:
+                  captchaId:
+                    type: string
+                    description: deleted captcha ID
+                  msg:
+                    type: string
+                    description: optional string
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
+        '403':
+          description: 'access forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/403'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/500'
 
   /admin/tile/{tileId}/rotate/{angle}:
     get:
@@ -643,55 +691,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/responses/405'
-        '500':
-          description: server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/500'
-
-    delete:
-      tags:
-      - 'ADMIN API'
-      summary: 'Delete a a stored tile'
-      description: 'Delete a a stored tile'
-      security:
-      - apiKey: []
-        appId:  []
-      parameters:
-      - name: tileId
-        in: 'path'
-        required: true
-        description: 'The Id of the tile to delete'
-        type: 'string'
-      responses:
-        '204':
-          description: 'captcha deleted'
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - captchaId
-                properties:
-                  captchaId:
-                    type: string
-                    description: deleted captcha ID
-                  msg:
-                    type: string
-                    description: optional string
-        '400':
-          description: invalid request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/400'
-        '403':
-          description: 'access forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/403'
         '500':
           description: server error
           content:

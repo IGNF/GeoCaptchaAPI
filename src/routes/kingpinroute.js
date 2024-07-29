@@ -12,19 +12,10 @@ const kingpinRoute = express.Router();
 
 kingpinRoute.use((req, res, next) => {
   onelogs.msg('debug', onelogs.fmtRequest(req));
-  
   next();
 });
 
 const kingpinGetSchema = {
-  type: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no challenge type',
-    },
-    isIn: { options: [['kingpin', 'quiz']] },
-    errorMessage: 'error parsing type parameter',
-  },
   firstObject: {
     notEmpty: {
       errorMessage: 'no parameter firstObject',
@@ -65,7 +56,7 @@ const kingpinSchemaName = {
 };
 
 const kingpinPostSchema = {
-  'id': {
+  id: {
     escape: true,
     notEmpty: {
       errorMessage: 'no id parameter',
@@ -79,7 +70,7 @@ const kingpinPostSchema = {
     },
     errorMessage: 'error parsing id parameter',
   },
-  'zipcode': {
+  zipcode: {
     escape: true,
     notEmpty: {
       errorMessage: 'no zipcode parameter',
@@ -94,7 +85,7 @@ const kingpinPostSchema = {
     },
     errorMessage: 'error parsing zipcode parameter',
   },
-  'x': {
+  x: {
     escape: true,
     notEmpty: {
       errorMessage: 'no Tile column parameter',
@@ -107,7 +98,7 @@ const kingpinPostSchema = {
     },
     errorMessage: 'error parsing x parameter',
   },
-  'y': {
+  y: {
     escape: true,
     notEmpty: {
       errorMessage: 'no Tile row parameter',
@@ -120,7 +111,7 @@ const kingpinPostSchema = {
     },
     errorMessage: 'error parsing y parameter',
   },
-  'z': {
+  z: {
     escape: true,
     notEmpty: {
       errorMessage: 'no Tile matrix parameter',
@@ -128,13 +119,13 @@ const kingpinPostSchema = {
     isInt: {
       options: {
         min: 1,
-        max: 21
+        max: 21,
       },
       errorMessage: 'Tile matrix must be between 1 and 21',
     },
     errorMessage: 'error parsing z parameter',
   },
-  'mode': {
+  mode: {
     escape: true,
     notEmpty: {
       errorMessage: 'no mode',
@@ -145,7 +136,7 @@ const kingpinPostSchema = {
     },
     errorMessage: 'error parsing mode parameter',
   },
-  'ok': {
+  ok: {
     escape: true,
     notEmpty: {
       errorMessage: 'no ok parameter',
@@ -165,9 +156,9 @@ kingpinRoute.get(
     onelogs.msg('verbose', 'kingpin.get');
     let status;
     const result = {};
-    
+
     const validate = validationResult(req);
-    
+
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
       status = 400;
@@ -175,10 +166,13 @@ kingpinRoute.get(
       res.status(status).send(result);
       return true;
     }
-    
+
     const { firstObject, nbObjects } = req.query;
-    onelogs.msg('debug', `requesting kingpins from # ${firstObject} to ${nbObjects}`);
-    
+    onelogs.msg(
+      'debug',
+      `requesting kingpins from # ${firstObject} to ${nbObjects}`
+    );
+
     try {
       result.kingpin = await mdb.findAll('kingpins', firstObject, nbObjects);
       status = 200;
@@ -194,7 +188,7 @@ kingpinRoute.get(
       onelogs.msg('verbose', err);
       result.msg = 'internal server error';
     }
-    
+
     onelogs.msg('debug', `result kingpin.get: ${util.inspect(result)}`);
     res.status(status).send(result);
     return true;
@@ -209,11 +203,11 @@ kingpinRoute.post(
     let status = 500;
     const result = {};
     const infos = {};
-    
+
     onelogs.msg('debug', onelogs.fmtRequest(req));
-    
+
     const validate = validationResult(req);
-    
+
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
       status = 400;
@@ -223,7 +217,7 @@ kingpinRoute.post(
     }
 
     const { id, zipcode, x, y, z, mode, ok } = matchedData(req, 'body');
-    
+
     if (ok === '0') {
       status = 200;
       result.msg = 'kingpin is marked as ko';
@@ -239,7 +233,7 @@ kingpinRoute.post(
       res.status(status).send(result);
       return true;
     }
-    
+
     infos.name = `${id}-${zipcode}`;
     infos.tileCoord = {
       x,
@@ -247,13 +241,17 @@ kingpinRoute.post(
     };
     infos.tileMatrix = z;
     infos.mode = mode;
-    
+
     const tileCoord = [x, y];
-    
+
     let backendImage = null;
     let frontendImage = null;
     try {
-      [backendImage, frontendImage] = await kingpin.mkBaseImage(tileCoord, infos.tileMatrix, infos.mode);
+      [backendImage, frontendImage] = await kingpin.mkBaseImage(
+        tileCoord,
+        infos.tileMatrix,
+        infos.mode,
+      );
     }
     catch (err) {
       onelogs.msg('error', err);
@@ -262,10 +260,10 @@ kingpinRoute.post(
       res.status(status).json(result);
       return true;
     }
-    
+
     infos.backendId = `${infos.name}-backend.png`;
     infos.frontendId = `${infos.name}-frontend.png`;
-    
+
     // store kingpin images
     try {
       await s3Gw.putObject(infos.backendId, backendImage);
@@ -278,7 +276,7 @@ kingpinRoute.post(
       res.status(status).json(result);
       return true;
     }
-    
+
     // store kingpin kingpin
     try {
       const doc = await mdb.putObject('kingpins', infos);
@@ -296,13 +294,13 @@ kingpinRoute.post(
       res.status(status).json(result);
       return true;
     }
- 
+
     onelogs.msg('debug', `kingpin.post document: ${util.inspect(infos)}`);
     status = 201;
     result.msg = 'kingpin added or updated';
     res.status(status).json(result);
     return true;
-  })
+  }),
 );
 
 kingpinRoute.get(
@@ -312,11 +310,11 @@ kingpinRoute.get(
     onelogs.msg('verbose', 'kingpin.get name');
     let status;
     const result = {};
-    
+
     onelogs.msg('debug', onelogs.fmtRequest(req));
-    
+
     const validate = validationResult(req);
-    
+
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
       status = 400;
@@ -324,13 +322,13 @@ kingpinRoute.get(
       res.status(status).send(result);
       return true;
     }
-    
+
     const { kingpinId } = matchedData(req, { locations: ['params'] });
-    
+
     onelogs.msg('debug', `id : ${kingpinId}`);
-    
+
     try {
-      const loc = await mdb.findObject('locations', kingpinId);
+      const loc = await mdb.findObject('kingpins', kingpinId);
       onelogs.msg('debug', `findObject result: ${util.inspect(loc)}`);
       if (loc !== null) {
         result.location = loc;
@@ -345,7 +343,7 @@ kingpinRoute.get(
       result.msg = error;
       status = 500;
     }
-    
+
     onelogs.msg('debug', `result kingpin.get id : ${util.inspect(result)}`);
     res.status(status).send(result);
     return true;
@@ -377,7 +375,7 @@ kingpinRoute.delete(
     result.kingpinId = kingpinId;
     
     try {
-      const delStatus = await mdb.deleteObject('locations', kingpinId);
+      const delStatus = await mdb.deleteObject('kingpins', kingpinId);
       if (delStatus) {
         status = 204;
         result.msg = 'kingpin deleted';

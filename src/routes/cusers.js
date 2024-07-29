@@ -88,7 +88,9 @@ cusers.use(
         // no client
         if (!role) {
           onelogs.msg('error', `authentication failed : ${appId} / ${apiKey}`);
-          return res.status(401).json({ message: 'access forbidden' });
+          status = 403;
+          result.msg = 'access forbidden';
+          return res.status(status).json(result);
         }
       }
       catch (error) {

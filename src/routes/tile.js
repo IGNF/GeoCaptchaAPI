@@ -206,13 +206,17 @@ tile.get(
         buffer = Buffer.concat(bufferArray);
       }
       else {
-        onelogs.msg('error', 'returning error from S3');
-        return null;
+        onelogs.msg('error', 'object not found');
+        status = 400;
+        result.msg = 'object not found';
+        return res.status(status).send(result);
       }
     }
     catch (error) {
       onelogs.msg('error', error);
-      return null;
+      status = 500;
+      result.msg = 'returning error from server';
+      return res.status(status).send(result);
     }
 
     onelogs.msg('debug', 'image extracted from S3');
@@ -238,7 +242,9 @@ tile.get(
     }
     catch (error) {
       onelogs.msg('error', `buffer parsing error: ${error}`);
-      return null;
+      status = 500;
+      result.msg = 'returning error from server';
+      return res.status(status).send(result);
     }
 
     onelogs.msg('debug', 'buffer charged in base image');
@@ -276,7 +282,9 @@ tile.get(
     }
     catch (error) {
       onelogs.msg('error', `buffer parsing error: ${error}`);
-      return null;
+      status = 500;
+      result.msg = 'returning error from server';
+      return res.status(status).send(result);
     }
 
     onelogs.msg('debug', 'instance rotated, cropped');

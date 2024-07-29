@@ -14,22 +14,22 @@ const _admin_user = {
 };
 
 const _kingpin = {
-  "id":"12895",
-  "x":"16242",
-  "y":"11495",
-  "z":"15",
-  "zipcode":"44000",
-  "mode":"scan",
-  "ok":"1",
+  id: '12895',
+  x: '16242',
+  y: '11495',
+  z: '15',
+  zipcode: '44000',
+  mode: 'scan',
+  ok: '1',
 };
 const _kingpinName = `${_kingpin.id}-${_kingpin.zipcode}`;
 
-const _bad_kingpin_1 = {}
+const _bad_kingpin_1 = {};
 
 const _bad_kingpin_2 = {
   id: 'arezr',
   zipcode: 'AZEAA',
-}
+};
 
 describe('ADMIN / KINGPIN TEST SUITE', function () {
   before(
@@ -50,8 +50,8 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
           .set('x-api-key', _admin_user.apiKey)
           .send(_kingpin)
           .expect(201)
-          .expect(/"msg":"kingpin added or updated"/, done)
-          /*.end(async (err, response) => {
+          .expect(/"msg":"kingpin added or updated"/, done);
+        /*.end(async (err, response) => {
             if (err) return done(err);
             const doc = await mdb.findObject('kingpins', _kingpinName)
             if (doc === null) {
