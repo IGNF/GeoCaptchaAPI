@@ -258,16 +258,8 @@ tile.get(
 
       // http://stackoverflow.com/questions/3231176/how-to-get-size-of-a-rotated-rectangle
       // Plus 1 border pixel to ensure to show all rotated result for some cases.
-      const wr =
-        Math.ceil(
-          Math.abs(w * cosine) +
-          Math.abs(h * sine),
-        ) + 1;
-      const hr =
-        Math.ceil(
-          Math.abs(w * sine) +
-          Math.abs(h * cosine),
-        ) + 1;
+      const wr = Math.ceil(Math.abs(w * cosine) + Math.abs(h * sine)) + 1;
+      const hr = Math.ceil(Math.abs(w * sine) + Math.abs(h * cosine)) + 1;
       rotatedBuffer = await sharp(buffer)
         .rotate(deg, {
           background: { r: 255, g: 255, b: 255, alpha: 0 },
@@ -297,7 +289,8 @@ tile.get(
           height: 2 * KINGPIN_CHALL_HEIGHT,
           channels: 4,
           background: { r: 0, g: 0, b: 0, alpha: 0 },
-        }})
+        },
+      })
         .composite([
           { input: baseBuffer, top: 0, left: 0 },
           { input: rotatedBuffer, top: KINGPIN_CHALL_HEIGHT, left: 0 },

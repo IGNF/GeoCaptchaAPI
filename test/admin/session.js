@@ -1,4 +1,3 @@
-import challenge from '../../src/routes/challenge.js';
 import api from '../api.js';
 import utils from '../utils.js';
 

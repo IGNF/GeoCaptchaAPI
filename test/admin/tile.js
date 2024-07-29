@@ -1,10 +1,8 @@
 import api from '../api.js';
 
 import sharp from 'sharp';
-import fs from 'fs/promises';
 
-import mdb from '../../src/backend/mdb-gw.js';
-import s3GW from '../../src/backend/s3-gw.js';
+import utils from '../utils.js';
 
 const _admin_user = {
   appId: 'admin-test',
@@ -12,13 +10,15 @@ const _admin_user = {
   role: 'admin',
 };
 
+const _test_filename = './test/data_tests/test.png';
+const _test_id = 'test.png';
+
 describe('ADMIN / TILE TEST SUITE', function () {
   before(
     'generate admin tokens && create data tests',
     async function prep_admin_captcha_tests() {
-      await mdb.createObject('cusers', _admin_user);
-      const buffer = await fs.readFile('./test/data_tests/test.png');
-      await s3GW.putObject('test.png', buffer);
+      await utils.create_user(_admin_user);
+      await utils.upload_s3(_test_filename, _test_id);
     },
   );
 
@@ -26,7 +26,7 @@ describe('ADMIN / TILE TEST SUITE', function () {
     context('with available parameters', function () {
       it('responds with success', function (done) {
         api.endpoint
-          .get(`${api.base_path}/admin/tile/test.png`)
+          .get(`${api.base_path}/admin/tile/${_test_id}`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
           .set('x-api-key', _admin_user.apiKey)
@@ -42,10 +42,7 @@ describe('ADMIN / TILE TEST SUITE', function () {
             catch (error) {
               return done(error);
             }
-            if (
-              md.width != 361 ||
-              md.height != 361
-            ) {
+            if (md.width != 361 || md.height != 361) {
               return done(new Error('Image available but not well sized'));
             }
             return done();
@@ -58,7 +55,7 @@ describe('ADMIN / TILE TEST SUITE', function () {
     context('with available parameters', function () {
       it('responds with ', function (done) {
         api.endpoint
-          .del(`${api.base_path}/admin/tile/test.png`)
+          .del(`${api.base_path}/admin/tile/${_test_id}`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
           .set('x-api-key', _admin_user.apiKey)
@@ -85,6 +82,5 @@ describe('ADMIN / TILE TEST SUITE', function () {
           .expect(403, done);
       });
     });
-
   });
 });

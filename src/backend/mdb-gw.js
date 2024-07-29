@@ -74,7 +74,7 @@ async function getModel(collection) {
     if (QuizModel === null) {
       onelogs.msg('error', 'init db error / QuizModel is null');
     }
-    return QuizModel;  
+    return QuizModel;
   }
 
   if (collection === 'sessions') {
@@ -194,7 +194,7 @@ async function start() {
 
     CUsersModel = mongoose.model('cusers', cusersSchema);
   }
-  
+
   return true;
 }
 

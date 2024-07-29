@@ -1,7 +1,6 @@
 import express from 'express';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
 import process from 'process';
-import util from 'util';
 
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';

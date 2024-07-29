@@ -79,7 +79,7 @@ const kingpinPostSchema = {
       options: [/^\d{5}$/],
       errorMessage: 'zipcode is 5 digits code',
     },
-    isLength: { 
+    isLength: {
       options: { min: 5, max: 5 },
       errorMessage: 'zipcode is 5 digits code',
     },
@@ -170,7 +170,7 @@ kingpinRoute.get(
     const { firstObject, nbObjects } = req.query;
     onelogs.msg(
       'debug',
-      `requesting kingpins from # ${firstObject} to ${nbObjects}`
+      `requesting kingpins from # ${firstObject} to ${nbObjects}`,
     );
 
     try {
@@ -357,9 +357,9 @@ kingpinRoute.delete(
     onelogs.msg('verbose', 'kingpin.delete name');
     let status;
     const result = {};
-    
+
     onelogs.msg('debug', onelogs.fmtRequest(req));
-    
+
     const validate = validationResult(req);
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
@@ -368,12 +368,12 @@ kingpinRoute.delete(
       res.status(status).send(result);
       return true;
     }
-    
+
     const { kingpinId } = matchedData(req, { locations: ['params'] });
-    
+
     onelogs.msg('debug', `id : ${kingpinId}`);
     result.kingpinId = kingpinId;
-    
+
     try {
       const delStatus = await mdb.deleteObject('kingpins', kingpinId);
       if (delStatus) {
@@ -390,7 +390,7 @@ kingpinRoute.delete(
       onelogs.msg('error', e);
       result.msg = 'Internal server error';
     }
-    
+
     return res.status(status).send(result);
   }),
 );
@@ -402,9 +402,9 @@ kingpinRoute.delete(
     onelogs.msg('verbose', 'deactivated');
     const status = 200;
     const result = { msg: 'not deleting...' };
-    
+
     onelogs.msg('debug', onelogs.fmtRequest(req));
-    
+
     /*
     try {
       const delStatus = await mdb.deleteAllObjects('locations');
@@ -422,7 +422,6 @@ kingpinRoute.delete(
       result = e;
     }
     */
-    
     res.status(status).send(result);
     return true;
   }),

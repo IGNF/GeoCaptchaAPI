@@ -9,8 +9,6 @@ import { readFileSync } from 'node:fs';
 import cors from 'cors';
 import swaggerJsdoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
-import { dirname, resolve } from 'path';
-import { fileURLToPath } from 'url';
 
 import onelogs from './utils/onelogs.js';
 import tile from './routes/tile.js';

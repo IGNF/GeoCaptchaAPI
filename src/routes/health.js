@@ -21,9 +21,9 @@ health.get(
     let status = 200;
     const result = { health: 'OK' };
 
-    // count of locations
+    // test connection
     try {
-      const nb = await mdb.count('locations');
+      const nb = await mdb.count('sessions');
       onelogs.msg(`locations / count : ${util.inspect(nb)}`);
       if (nb === null) {
         result.db = 'KO';

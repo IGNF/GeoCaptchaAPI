@@ -8,12 +8,10 @@ import s3GW from '../backend/s3-gw.js';
 
 const LAYER_ORTHO = 'ORTHOIMAGERY.ORTHOPHOTOS';
 const LAYER_PLAN = 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2';
-const LAYER_25K = 'GEOGRAPHICALGRIDSYSTEMS.MAPS';
 
 const KINGPIN_CHALL_WIDTH = 300;
 const KINGPIN_CHALL_HEIGHT = 200;
 
-const tileMatrix = 17;
 const TILE_PIXEL_SIZE = 256;
 const KINGPIN_WIDTH = 361; // (256 * sqrt(2))
 const KINGPIN_HEIGHT = 361; // (256 * sqrt(2))
@@ -69,7 +67,10 @@ async function getResource(challenge) {
   onelogs.msg('verbose', 'kingpin / getResource');
 
   const { frontendId, backendId, angle } = challenge;
-  onelogs.msg('debug', `type: kingpin, images: [${frontendId}, ${backendId}], angle: ${angle}`);
+  onelogs.msg(
+    'debug',
+    `type: kingpin, images: [${frontendId}, ${backendId}], angle: ${angle}`,
+  );
 
   // clockwise angle
   const deg = (360 - parseInt(angle)) % 360;
@@ -81,10 +82,7 @@ async function getResource(challenge) {
     const backendPromise = s3GW.getObject(backendId);
     const frontendPromise = s3GW.getObject(frontendId);
 
-    const asyncs = await Promise.allSettled([
-      backendPromise,
-      frontendPromise,
-    ]);
+    const asyncs = await Promise.allSettled([backendPromise, frontendPromise]);
 
     {
       const backendResult = asyncs[0];
@@ -150,16 +148,8 @@ async function getResource(challenge) {
 
     // http://stackoverflow.com/questions/3231176/how-to-get-size-of-a-rotated-rectangle
     // Plus 1 border pixel to ensure to show all rotated result for some cases.
-    const wr =
-      Math.ceil(
-        Math.abs(w * cosine) +
-        Math.abs(h * sine),
-      ) + 1;
-    const hr =
-      Math.ceil(
-        Math.abs(w * sine) +
-        Math.abs(h * cosine),
-      ) + 1;
+    const wr = Math.ceil(Math.abs(w * cosine) + Math.abs(h * sine)) + 1;
+    const hr = Math.ceil(Math.abs(w * sine) + Math.abs(h * cosine)) + 1;
     rotatedBuffer = await sharp(frontendBuffer)
       .rotate(deg, {
         background: { r: 255, g: 255, b: 255, alpha: 0 },
@@ -190,7 +180,8 @@ async function getResource(challenge) {
         height: 2 * KINGPIN_CHALL_HEIGHT,
         channels: 4,
         background: { r: 0, g: 0, b: 0, alpha: 0 },
-      }})
+      },
+    })
       .composite([
         { input: baseBuffer, top: 0, left: 0 },
         { input: rotatedBuffer, top: KINGPIN_CHALL_HEIGHT, left: 0 },
@@ -239,25 +230,110 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
     const tileCol = tileCoord[0];
     const tileRow = tileCoord[1];
 
-    const tile1Promise = wmts.tile(backendLayer, tileMatrix, tileCol - 1, tileRow - 1);
-    const tile2Promise = wmts.tile(backendLayer, tileMatrix, tileCol, tileRow - 1);
-    const tile3Promise = wmts.tile(backendLayer, tileMatrix, tileCol + 1, tileRow - 1);
-    const tile4Promise = wmts.tile(backendLayer, tileMatrix, tileCol - 1, tileRow);
+    const tile1Promise = wmts.tile(
+      backendLayer,
+      tileMatrix,
+      tileCol - 1,
+      tileRow - 1,
+    );
+    const tile2Promise = wmts.tile(
+      backendLayer,
+      tileMatrix,
+      tileCol,
+      tileRow - 1,
+    );
+    const tile3Promise = wmts.tile(
+      backendLayer,
+      tileMatrix,
+      tileCol + 1,
+      tileRow - 1,
+    );
+    const tile4Promise = wmts.tile(
+      backendLayer,
+      tileMatrix,
+      tileCol - 1,
+      tileRow,
+    );
     const tile5Promise = wmts.tile(backendLayer, tileMatrix, tileCol, tileRow);
-    const tile6Promise = wmts.tile(backendLayer, tileMatrix, tileCol + 1, tileRow);
-    const tile7Promise = wmts.tile(backendLayer, tileMatrix, tileCol - 1, tileRow + 1);
-    const tile8Promise = wmts.tile(backendLayer, tileMatrix, tileCol, tileRow + 1);
-    const tile9Promise = wmts.tile(backendLayer, tileMatrix, tileCol + 1, tileRow + 1);
+    const tile6Promise = wmts.tile(
+      backendLayer,
+      tileMatrix,
+      tileCol + 1,
+      tileRow,
+    );
+    const tile7Promise = wmts.tile(
+      backendLayer,
+      tileMatrix,
+      tileCol - 1,
+      tileRow + 1,
+    );
+    const tile8Promise = wmts.tile(
+      backendLayer,
+      tileMatrix,
+      tileCol,
+      tileRow + 1,
+    );
+    const tile9Promise = wmts.tile(
+      backendLayer,
+      tileMatrix,
+      tileCol + 1,
+      tileRow + 1,
+    );
 
-    const tile11Promise = wmts.tile(frontendLayer, tileMatrix, tileCol - 1, tileRow - 1);
-    const tile12Promise = wmts.tile(frontendLayer, tileMatrix, tileCol, tileRow - 1);
-    const tile13Promise = wmts.tile(frontendLayer, tileMatrix, tileCol + 1, tileRow - 1);
-    const tile14Promise = wmts.tile(frontendLayer, tileMatrix, tileCol - 1, tileRow);
-    const tile15Promise = wmts.tile(frontendLayer, tileMatrix, tileCol, tileRow);
-    const tile16Promise = wmts.tile(frontendLayer, tileMatrix, tileCol + 1, tileRow);
-    const tile17Promise = wmts.tile(frontendLayer, tileMatrix, tileCol - 1, tileRow + 1);
-    const tile18Promise = wmts.tile(frontendLayer, tileMatrix, tileCol, tileRow + 1);
-    const tile19Promise = wmts.tile(frontendLayer, tileMatrix, tileCol + 1, tileRow + 1);
+    const tile11Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol - 1,
+      tileRow - 1,
+    );
+    const tile12Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol,
+      tileRow - 1,
+    );
+    const tile13Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol + 1,
+      tileRow - 1,
+    );
+    const tile14Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol - 1,
+      tileRow,
+    );
+    const tile15Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol,
+      tileRow,
+    );
+    const tile16Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol + 1,
+      tileRow,
+    );
+    const tile17Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol - 1,
+      tileRow + 1,
+    );
+    const tile18Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol,
+      tileRow + 1,
+    );
+    const tile19Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol + 1,
+      tileRow + 1,
+    );
 
     const asyncs = await Promise.allSettled([
       tile1Promise,
