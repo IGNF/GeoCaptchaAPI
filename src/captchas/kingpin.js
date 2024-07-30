@@ -1,18 +1,17 @@
-import Jimp from 'jimp';
 import { Buffer } from 'node:buffer';
-import imagemin from 'imagemin';
-import imageminPngquant from 'imagemin-pngquant';
+import sharp from 'sharp';
 
 import wmts from '../geopf/wmts.js';
 import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
 import s3GW from '../backend/s3-gw.js';
 
+const LAYER_ORTHO = 'ORTHOIMAGERY.ORTHOPHOTOS';
+const LAYER_PLAN = 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2';
+
 const KINGPIN_CHALL_WIDTH = 300;
 const KINGPIN_CHALL_HEIGHT = 200;
 
-const LAYER = 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2';
-const TILE_MATRIX = 17;
 const TILE_PIXEL_SIZE = 256;
 const KINGPIN_WIDTH = 361; // (256 * sqrt(2))
 const KINGPIN_HEIGHT = 361; // (256 * sqrt(2))
@@ -22,19 +21,20 @@ async function mkChallenge() {
   let challenge = null;
 
   try {
-    const objs = await mdb.getRandomObjects('locations', 1);
+    const objs = await mdb.getRandomObjects('kingpins', 1);
     if (!Array.isArray(objs) || objs.length !== 1) {
-      onelogs.msg('error', 'No location available');
+      onelogs.msg('error', 'No kingpin available');
       return null;
     }
 
     // choix de l'image
-    const { extract } = objs[0].kingpin;
+    const { backendId, frontendId } = objs[0];
     // choix de la rotation
-    const angle = 20 + Math.round(Math.random() * 340);
+    const angle = 20 + Math.round(Math.random() * 320);
 
     challenge = {
-      extract,
+      backendId,
+      frontendId,
       angle,
     };
   }
@@ -56,7 +56,7 @@ function testChallenge(challenge, infos) {
   angle %= 360;
   const ecart = Math.abs(angle - challenge.angle);
   if (ecart > 2) {
-    onelogs.msg('error', 'puzzle placement error');
+    onelogs.msg('error', 'kingpin placement error');
     return false;
   }
 
@@ -66,109 +66,138 @@ function testChallenge(challenge, infos) {
 async function getResource(challenge) {
   onelogs.msg('verbose', 'kingpin / getResource');
 
-  const { extract, angle } = challenge;
-  onelogs.msg('debug', `type: kingpin, imageId: ${extract}, angle: ${angle}`);
+  const { frontendId, backendId, angle } = challenge;
+  onelogs.msg(
+    'debug',
+    `type: kingpin, images: [${frontendId}, ${backendId}], angle: ${angle}`,
+  );
 
-  let buffer = null;
+  // clockwise angle
+  const deg = (360 - parseInt(angle)) % 360;
+
+  let backendBuffer = null;
+  let frontendBuffer = null;
+
   try {
-    const bufferArray = await s3GW.getObject(extract);
-    if (bufferArray !== null) {
-      buffer = Buffer.concat(bufferArray);
+    const backendPromise = s3GW.getObject(backendId);
+    const frontendPromise = s3GW.getObject(frontendId);
+
+    const asyncs = await Promise.allSettled([backendPromise, frontendPromise]);
+
+    {
+      const backendResult = asyncs[0];
+      if (backendResult.status === 'fulfilled') {
+        backendBuffer = Buffer.concat(backendResult.value);
+      }
+      else {
+        onelogs.msg('error', `no backend : ${backendResult.reason}`);
+        return null;
+      }
     }
-    else {
-      onelogs.msg('error', 'returning error from S3');
-      return null;
+
+    {
+      const frontendResult = asyncs[1];
+      if (frontendResult.status === 'fulfilled') {
+        frontendBuffer = Buffer.concat(frontendResult.value);
+      }
+      else {
+        onelogs.msg('error', `no frontend : ${frontendResult.reason}`);
+        return null;
+      }
     }
   }
-  catch (error) {
-    onelogs.msg('error', error);
+  catch (err) {
+    onelogs.msg('error', `retrieving images error: ${err}`);
     return null;
   }
 
-  onelogs.msg('debug', 'image extraced from S3');
+  onelogs.msg('debug', 'images extracted from S3');
 
   // base image
-  let extractedImage = null;
+  let baseBuffer = null;
+  // metadata image
+  let w = null;
+  let h = null;
   try {
-    onelogs.msg('debug', 'loading image in Jimp');
-    extractedImage = await Jimp.read(buffer);
-    onelogs.msg(
-      'debug',
-      `Jimp Image read: [${extractedImage.getWidth()}, ${extractedImage.getHeight()}]`,
-    );
+    const baseImage = sharp(backendBuffer);
+    const md = await baseImage.metadata();
+    w = md.width;
+    h = md.height;
+    baseBuffer = await baseImage
+      .extract({
+        left: parseInt((w - KINGPIN_CHALL_WIDTH) / 2),
+        top: parseInt((h - KINGPIN_CHALL_HEIGHT) / 2),
+        width: KINGPIN_CHALL_WIDTH,
+        height: KINGPIN_CHALL_HEIGHT,
+      })
+      .toBuffer();
   }
   catch (error) {
     onelogs.msg('error', `buffer parsing error: ${error}`);
     return null;
   }
 
-  onelogs.msg('debug', 'buffer charged in Jimp instance');
+  onelogs.msg('debug', 'buffer charged in base image');
 
-  onelogs.msg('debug', 'preparing base image : clone + crop');
-  const baseImage = extractedImage.clone();
-  onelogs.msg('debug', 'Jimp instance cloned');
-
-  const x0 = (baseImage.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
-  const y0 = (baseImage.getHeight() - KINGPIN_CHALL_HEIGHT) / 2;
-  baseImage.crop(x0, y0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
-  onelogs.msg('debug', 'Jimp instance cropped');
-
-  onelogs.msg('debug', 'preparing rotated image: clone, rotate, crop, hue');
-  const rotatedImage = extractedImage.clone();
-  onelogs.msg('debug', 'Jimp instance cloned');
-
-  rotatedImage.scale(2);
-  onelogs.msg('debug', 'Jimp instance scaled *2');
-
-  rotatedImage.rotate(angle);
-  onelogs.msg('debug', 'Jimp instance rotated');
-
-  rotatedImage.scale(0.5);
-  onelogs.msg('debug', 'Jimp instance scaled *0.5');
-
-  const xr0 = (rotatedImage.getWidth() - KINGPIN_CHALL_WIDTH) / 2;
-  const yr0 = (rotatedImage.getHeight() - KINGPIN_CHALL_HEIGHT) / 2;
-  rotatedImage.crop(xr0, yr0, KINGPIN_CHALL_WIDTH, KINGPIN_CHALL_HEIGHT);
-  onelogs.msg('debug', 'Jimp instance cropped');
-
-  rotatedImage.color([{ apply: 'hue', params: [20] }]);
-  onelogs.msg('debug', 'Jimp instance hued');
-
-  onelogs.msg('debug', 'composing base and rotated images');
-  const challengeImage = new Jimp(
-    KINGPIN_CHALL_WIDTH,
-    2 * KINGPIN_CHALL_HEIGHT,
-    0x00000000,
-  );
-  onelogs.msg('debug', 'New empty Jimp instance created for sprite');
-
-  challengeImage.composite(baseImage, 0, 0);
-  onelogs.msg('debug', 'Jimp instance composed / base Image');
-  challengeImage.composite(rotatedImage, 0, KINGPIN_CHALL_HEIGHT);
-  onelogs.msg('debug', 'Jimp instance composed / rotatedImage');
-
-  onelogs.msg('debug', 'preparing minified buffer');
+  // rotated image
+  let rotatedBuffer = null;
   try {
-    const bufferTemp = await challengeImage.getBufferAsync(Jimp.MIME_PNG);
-    const arr = await imagemin.buffer(bufferTemp, {
-      plugins: [
-        imageminPngquant({
-          quality: [0.6, 0.8],
-          speed: 10,
-        }),
-      ],
-    });
-    onelogs.msg('debug', 'Jimp instance minified');
-    onelogs.msg('debug', 'end of kingpin / getresource');
-    return Buffer.from(arr);
+    const rad = (deg * Math.PI) / 180;
+    const cosine = Math.cos(rad);
+    const sine = Math.sin(rad);
+
+    // http://stackoverflow.com/questions/3231176/how-to-get-size-of-a-rotated-rectangle
+    // Plus 1 border pixel to ensure to show all rotated result for some cases.
+    const wr = Math.ceil(Math.abs(w * cosine) + Math.abs(h * sine)) + 1;
+    const hr = Math.ceil(Math.abs(w * sine) + Math.abs(h * cosine)) + 1;
+    rotatedBuffer = await sharp(frontendBuffer)
+      .rotate(deg, {
+        background: { r: 255, g: 255, b: 255, alpha: 0 },
+      })
+      .extract({
+        left: parseInt((wr - KINGPIN_CHALL_WIDTH) / 2),
+        top: parseInt((hr - KINGPIN_CHALL_HEIGHT) / 2),
+        width: KINGPIN_CHALL_WIDTH,
+        height: KINGPIN_CHALL_HEIGHT,
+      })
+      .composite([
+        { input: './src/captchas/resources/circle.png', top: 0, left: 0 },
+      ])
+      .toBuffer();
   }
   catch (error) {
-    onelogs.msg('error', `error writing image to buffer: ${error}`);
+    onelogs.msg('error', `buffer parsing error: ${error}`);
+    return null;
+  }
+
+  onelogs.msg('debug', 'rotated instance cropped');
+
+  try {
+    onelogs.msg('debug', 'composing :');
+    const buffer = await sharp({
+      create: {
+        width: KINGPIN_CHALL_WIDTH,
+        height: 2 * KINGPIN_CHALL_HEIGHT,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    })
+      .composite([
+        { input: baseBuffer, top: 0, left: 0 },
+        { input: rotatedBuffer, top: KINGPIN_CHALL_HEIGHT, left: 0 },
+      ])
+      .png({ palette: true })
+      .toBuffer();
+
+    return buffer;
+  }
+  catch (error) {
+    onelogs.msg('error', `error composing image: ${error}`);
     return null;
   }
 }
 
-async function mkBaseImage(tileCoord) {
+async function mkBaseImage(tileCoord, tileMatrix, mode) {
   onelogs.msg('verbose', 'kingpin / mkBaseImage');
 
   if (!Array.isArray(tileCoord) || tileCoord.length !== 2) {
@@ -177,24 +206,154 @@ async function mkBaseImage(tileCoord) {
     return null;
   }
 
+  let backendLayer = null;
+  let frontendLayer = null;
+  switch (mode) {
+    case 'scan':
+      backendLayer = LAYER_ORTHO;
+      frontendLayer = LAYER_PLAN;
+      break;
+    case 'ortho':
+      backendLayer = LAYER_PLAN;
+      frontendLayer = LAYER_ORTHO;
+      break;
+    default:
+      onelogs.msg(
+        'error',
+        `error parsing mode : ${mode} not in ['scan', 'ortho']`,
+      );
+      return null;
+  }
+
   const tiles = [];
   try {
     const tileCol = tileCoord[0];
     const tileRow = tileCoord[1];
-    const tile1Promise = wmts.tile(LAYER, TILE_MATRIX, tileCol, tileRow);
-    const tile2Promise = wmts.tile(LAYER, TILE_MATRIX, tileCol + 1, tileRow);
-    const tile3Promise = wmts.tile(LAYER, TILE_MATRIX, tileCol, tileRow + 1);
+
+    const tile1Promise = wmts.tile(
+      backendLayer,
+      tileMatrix,
+      tileCol - 1,
+      tileRow - 1,
+    );
+    const tile2Promise = wmts.tile(
+      backendLayer,
+      tileMatrix,
+      tileCol,
+      tileRow - 1,
+    );
+    const tile3Promise = wmts.tile(
+      backendLayer,
+      tileMatrix,
+      tileCol + 1,
+      tileRow - 1,
+    );
     const tile4Promise = wmts.tile(
-      LAYER,
-      TILE_MATRIX,
+      backendLayer,
+      tileMatrix,
+      tileCol - 1,
+      tileRow,
+    );
+    const tile5Promise = wmts.tile(backendLayer, tileMatrix, tileCol, tileRow);
+    const tile6Promise = wmts.tile(
+      backendLayer,
+      tileMatrix,
+      tileCol + 1,
+      tileRow,
+    );
+    const tile7Promise = wmts.tile(
+      backendLayer,
+      tileMatrix,
+      tileCol - 1,
+      tileRow + 1,
+    );
+    const tile8Promise = wmts.tile(
+      backendLayer,
+      tileMatrix,
+      tileCol,
+      tileRow + 1,
+    );
+    const tile9Promise = wmts.tile(
+      backendLayer,
+      tileMatrix,
       tileCol + 1,
       tileRow + 1,
     );
+
+    const tile11Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol - 1,
+      tileRow - 1,
+    );
+    const tile12Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol,
+      tileRow - 1,
+    );
+    const tile13Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol + 1,
+      tileRow - 1,
+    );
+    const tile14Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol - 1,
+      tileRow,
+    );
+    const tile15Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol,
+      tileRow,
+    );
+    const tile16Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol + 1,
+      tileRow,
+    );
+    const tile17Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol - 1,
+      tileRow + 1,
+    );
+    const tile18Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol,
+      tileRow + 1,
+    );
+    const tile19Promise = wmts.tile(
+      frontendLayer,
+      tileMatrix,
+      tileCol + 1,
+      tileRow + 1,
+    );
+
     const asyncs = await Promise.allSettled([
       tile1Promise,
       tile2Promise,
       tile3Promise,
       tile4Promise,
+      tile5Promise,
+      tile6Promise,
+      tile7Promise,
+      tile8Promise,
+      tile9Promise,
+      tile11Promise,
+      tile12Promise,
+      tile13Promise,
+      tile14Promise,
+      tile15Promise,
+      tile16Promise,
+      tile17Promise,
+      tile18Promise,
+      tile19Promise,
     ]);
     onelogs.msg('debug', 'WMTS passed');
 
@@ -207,7 +366,7 @@ async function mkBaseImage(tileCoord) {
       }
     });
 
-    if (tiles.length !== 4) {
+    if (tiles.length !== 18) {
       onelogs.msg('error', 'WMTS error : tile missing...');
       onelogs.msg('error', `type kingpin / Coordinates: ${tileCoord}`);
       return null;
@@ -220,26 +379,74 @@ async function mkBaseImage(tileCoord) {
   }
 
   try {
-    const baseImage = new Jimp(
-      2 * TILE_PIXEL_SIZE,
-      2 * TILE_PIXEL_SIZE,
-      0x00000000,
-    );
+    const x0 = (3 * TILE_PIXEL_SIZE - KINGPIN_WIDTH) / 2;
+    const y0 = (3 * TILE_PIXEL_SIZE - KINGPIN_HEIGHT) / 2;
 
-    const tile1Img = await Jimp.read(tiles[0]);
-    baseImage.composite(tile1Img, 0, 0);
-    const tile2Img = await Jimp.read(tiles[1]);
-    baseImage.composite(tile2Img, TILE_PIXEL_SIZE, 0);
-    const tile3Img = await Jimp.read(tiles[2]);
-    baseImage.composite(tile3Img, 0, TILE_PIXEL_SIZE);
-    const tile4Img = await Jimp.read(tiles[3]);
-    baseImage.composite(tile4Img, TILE_PIXEL_SIZE, TILE_PIXEL_SIZE);
+    const backendBuffer = await sharp({
+      create: {
+        width: 3 * TILE_PIXEL_SIZE,
+        height: 3 * TILE_PIXEL_SIZE,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    })
+      .composite([
+        { input: tiles[0], left: 0, top: 0 },
+        { input: tiles[1], left: TILE_PIXEL_SIZE, top: 0 },
+        { input: tiles[2], left: 2 * TILE_PIXEL_SIZE, top: 0 },
+        { input: tiles[3], left: 0, top: TILE_PIXEL_SIZE },
+        { input: tiles[4], left: TILE_PIXEL_SIZE, top: TILE_PIXEL_SIZE },
+        { input: tiles[5], left: 2 * TILE_PIXEL_SIZE, top: TILE_PIXEL_SIZE },
+        { input: tiles[6], left: 0, top: 2 * TILE_PIXEL_SIZE },
+        { input: tiles[7], left: TILE_PIXEL_SIZE, top: 2 * TILE_PIXEL_SIZE },
+        {
+          input: tiles[8],
+          left: 2 * TILE_PIXEL_SIZE,
+          top: 2 * TILE_PIXEL_SIZE,
+        },
+      ])
+      .extract({
+        left: parseInt(x0),
+        top: parseInt(y0),
+        width: KINGPIN_WIDTH,
+        height: KINGPIN_HEIGHT,
+      })
+      .png({ palette: true })
+      .toBuffer();
 
-    const x0 = (baseImage.getWidth() - KINGPIN_WIDTH) / 2;
-    const y0 = (baseImage.getHeight() - KINGPIN_HEIGHT) / 2;
-    baseImage.crop(x0, y0, KINGPIN_WIDTH, KINGPIN_HEIGHT);
+    const frontendBuffer = await sharp({
+      create: {
+        width: 3 * TILE_PIXEL_SIZE,
+        height: 3 * TILE_PIXEL_SIZE,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    })
+      .composite([
+        { input: tiles[9], left: 0, top: 0 },
+        { input: tiles[10], left: TILE_PIXEL_SIZE, top: 0 },
+        { input: tiles[11], left: 2 * TILE_PIXEL_SIZE, top: 0 },
+        { input: tiles[12], left: 0, top: TILE_PIXEL_SIZE },
+        { input: tiles[13], left: TILE_PIXEL_SIZE, top: TILE_PIXEL_SIZE },
+        { input: tiles[14], left: 2 * TILE_PIXEL_SIZE, top: TILE_PIXEL_SIZE },
+        { input: tiles[15], left: 0, top: 2 * TILE_PIXEL_SIZE },
+        { input: tiles[16], left: TILE_PIXEL_SIZE, top: 2 * TILE_PIXEL_SIZE },
+        {
+          input: tiles[17],
+          left: 2 * TILE_PIXEL_SIZE,
+          top: 2 * TILE_PIXEL_SIZE,
+        },
+      ])
+      .extract({
+        left: parseInt(x0),
+        top: parseInt(y0),
+        width: KINGPIN_WIDTH,
+        height: KINGPIN_HEIGHT,
+      })
+      .png({ palette: true })
+      .toBuffer();
 
-    return await baseImage.getBufferAsync(Jimp.MIME_PNG);
+    return [backendBuffer, frontendBuffer];
   }
   catch (err) {
     onelogs.msg('error', `type kingpin / Coordinates: ${tileCoord}`);

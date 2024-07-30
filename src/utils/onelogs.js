@@ -33,6 +33,10 @@ function setLogLevel(logLevel) {
   }
 }
 
+function getLogLevel() {
+  return currentLogLevel;
+}
+
 function printable(logLevel) {
   if (
     logLevel in LogLevels &&
@@ -74,6 +78,7 @@ function fmtRequest(req) {
 
 export default {
   setLogLevel,
+  getLogLevel,
   msg,
   fmtRequest,
   inspect,

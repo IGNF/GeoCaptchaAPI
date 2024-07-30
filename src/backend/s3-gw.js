@@ -62,16 +62,27 @@ async function getObject(id) {
   onelogs.msg('verbose', 's3-gw / getObject');
   const data = [];
 
+  let objectSize = 0;
   try {
     const stream = await s3Client.getObject(process.env.S3_TILES_BUCKET, id);
+    if (stream === null) {
+      onelogs.msg('error', 'stream from s3 is null');
+      return null;
+    }
     await stream.forEach(async (chunk) => {
       data.push(chunk);
+      objectSize += chunk.length;
     });
   }
   catch (err) {
     onelogs.msg('error', err);
+    return null;
   }
 
+  if (data === null || objectSize === 0) {
+    onelogs.msg('error', 'data streamed is nulled or 0 sized');
+    return null;
+  }
   return data;
 }
 

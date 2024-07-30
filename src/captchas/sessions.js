@@ -2,17 +2,20 @@ import util from 'util';
 
 import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
-import puzzleCaptcha from './puzzle.js';
+import quizCaptcha from './quiz.js';
 import kingpinCaptcha from './kingpin.js';
 
+// create new session
+// ip : origin
+// type : type of captcha
 async function create(type, ip) {
   onelogs.msg('verbose', 'Session / create');
   onelogs.msg('debug', `session creation : ${type} from ${ip}`);
 
   let challenge = null;
   try {
-    if (type === 'puzzle') {
-      challenge = await puzzleCaptcha.mkChallenge();
+    if (type === 'quiz') {
+      challenge = await quizCaptcha.mkChallenge();
     }
     else if (type === 'kingpin') {
       challenge = await kingpinCaptcha.mkChallenge();
@@ -69,9 +72,17 @@ async function create(type, ip) {
   return doc;
 }
 
+// update session with attempt
+// id => challenge session id
+// ip => origin ip
+// infos => parameters of request
+// returns :
+//   true => attempt success
+//   false => attempt failure or nulber of attempts > 1
+//   null => error in attempt control
 async function update(id, ip, infos) {
   onelogs.msg('verbose', 'session / update');
-  let result = false;
+  let result = null;
 
   let doc = null;
   try {
@@ -94,16 +105,15 @@ async function update(id, ip, infos) {
     if (doc.captcha.type === 'kingpin') {
       result = kingpinCaptcha.testChallenge(doc.captcha.challenge, infos);
     }
-    else if (doc.captcha.type === 'puzzle') {
-      //result = puzzleCaptcha.testChallenge(doc.captcha.challenge, infos);
-      result = null;
+    else if (doc.captcha.type === 'quiz') {
+      result = quizCaptcha.testChallenge(doc.captcha.challenge, infos);
     }
     else {
       onelogs.msg('error', `captcha ${doc.captcha.type} unknown`);
       return null;
     }
 
-    if (result) {
+    if (result == true) {
       doc.success = true;
       doc.end = Date.now();
     }
@@ -111,7 +121,7 @@ async function update(id, ip, infos) {
   else {
     doc.available = false;
     onelogs.msg('too much attempts');
-    result = null;
+    result = false;
   }
 
   try {
@@ -177,8 +187,8 @@ async function getResource(session) {
     if (doc.captcha.type === 'kingpin') {
       return await kingpinCaptcha.getResource(doc.captcha.challenge);
     }
-    else if (doc.captcha.type === 'puzzle') {
-      return await puzzleCaptcha.getResource(doc.captcha.challenge);
+    else if (doc.captcha.type === 'quiz') {
+      return await quizCaptcha.getResource(doc.captcha.challenge);
     }
     else {
       onelogs.msg('error', `no captcha in ${util.inspect(doc)}`);
