@@ -22,11 +22,13 @@
 //  [-1.554329723,47.218402166] <=> [355522.68235231173,6689726.526291472]
 import process from 'process';
 import fetch from 'node-fetch';
-import { Buffer } from 'node:buffer';
 import util from 'util';
 import { HttpsProxyAgent } from 'https-proxy-agent';
 import onelogs from '../utils/onelogs.js';
 import Coordinates from './coordinates.js';
+import sharp from 'sharp';
+
+const TILE_PIXEL_SIZE = 256;
 
 const refTileMatrix = [
   {
@@ -55,9 +57,15 @@ const refTileMatrix = [
   },
 ];
 
+const refImageFormat = {
+  'ORTHOIMAGERY.ORTHOPHOTOS': 'image/jpeg',
+  'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2': 'image/png',
+  'GEOGRAPHICALGRIDSYSTEMS.MAPS': 'image/png',
+};
+
 const baseUrl = 'https://data.geopf.fr/wmts';
 const basePath =
-  'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM';
+  'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM';
 
 function getCR(tileMatrix, coord) {
   onelogs.msg('debug', 'function WMTS / getCR (coord Lon/Lat => tile Col/Row)');
@@ -97,7 +105,7 @@ function getCR(tileMatrix, coord) {
 async function tile(layer, tileMatrix, tileCol, tileRow) {
   onelogs.msg('debug', 'function: wmts / tile');
 
-  const url = `${baseUrl}?${basePath}&LAYER=${layer}&TILEMATRIX=${tileMatrix}&TILEROW=${tileRow}&TILECOL=${tileCol}`;
+  const url = `${baseUrl}?${basePath}&LAYER=${layer}&FORMAT=${refImageFormat[layer]}&TILEMATRIX=${tileMatrix}&TILEROW=${tileRow}&TILECOL=${tileCol}`;
   onelogs.msg('debug', `map url : ${url}`);
 
   try {
@@ -111,12 +119,27 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
       response = await fetch(url);
     }
 
-    if (response.ok) {
+    if (response.status === 200) {
       const data = await response.arrayBuffer();
-      return Buffer.from(data);
+      return await sharp(data).png({ palette: true }).toBuffer();
     }
-    onelogs.msg('error', `fetch WMTS error: ${response.status}`);
-    return null;
+    else if (response.status === 404) {
+      onelogs.msg('debug', 'no tile available, WMTS responds HTTP code 404');
+      return await sharp({
+        create: {
+          width: TILE_PIXEL_SIZE,
+          height: TILE_PIXEL_SIZE,
+          channels: 4,
+          background: { r: 0, g: 0, b: 0, alpha: 0 },
+        },
+      })
+        .png({ palette: true })
+        .toBuffer();
+    }
+    else {
+      onelogs.msg('error', `WMTS responds : ${util.inspect(response)}`);
+      return null;
+    }
   }
   catch (error) {
     onelogs.msg('error', error);

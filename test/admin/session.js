@@ -1,4 +1,3 @@
-import challenge from '../../src/routes/challenge.js';
 import api from '../api.js';
 import utils from '../utils.js';
 
@@ -14,12 +13,9 @@ const FALSE_TOKEN_1 =
 const _challenge = {};
 
 describe('ADMIN / SESSION TEST SUITE', function () {
-  before(
-    'generate admin tokens',
-    async function prep_admin_captcha_tests() {
-      await utils.create_user(_admin_user);
-    },
-  );
+  before('generate admin tokens', async function prep_admin_captcha_tests() {
+    await utils.create_user(_admin_user);
+  });
 
   describe('GET one challenge', function () {
     context('with type kingpin', function () {
@@ -67,14 +63,14 @@ describe('ADMIN / SESSION TEST SUITE', function () {
     });
 
     context('with inexistant challenge ID', function () {
-      it('should return a code HTTP 404', function (done) {
+      it('should return a code HTTP 400', function (done) {
         api.endpoint
           .get(`${api.base_path}/admin/session`)
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
           .set('x-api-key', _admin_user.apiKey)
           .query({ challengeId: FALSE_TOKEN_1 })
-          .expect(401)
+          .expect(400)
           .expect('Content-Type', /application\/json/)
           .expect(/{"msg":".*"}/, done);
       });

@@ -322,5 +322,4 @@ challenge.get(
   }),
 );
 
-
 export default challenge;

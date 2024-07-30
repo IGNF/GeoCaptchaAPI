@@ -1,7 +1,6 @@
 import express from 'express';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
 import process from 'process';
-import util from 'util';
 
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
@@ -88,7 +87,9 @@ cusers.use(
         // no client
         if (!role) {
           onelogs.msg('error', `authentication failed : ${appId} / ${apiKey}`);
-          return res.status(401).json({ message: 'access forbidden' });
+          status = 403;
+          result.msg = 'access forbidden';
+          return res.status(status).json(result);
         }
       }
       catch (error) {

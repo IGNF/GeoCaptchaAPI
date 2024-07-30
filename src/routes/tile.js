@@ -206,13 +206,17 @@ tile.get(
         buffer = Buffer.concat(bufferArray);
       }
       else {
-        onelogs.msg('error', 'returning error from S3');
-        return null;
+        onelogs.msg('error', 'object not found');
+        status = 400;
+        result.msg = 'object not found';
+        return res.status(status).send(result);
       }
     }
     catch (error) {
       onelogs.msg('error', error);
-      return null;
+      status = 500;
+      result.msg = 'returning error from server';
+      return res.status(status).send(result);
     }
 
     onelogs.msg('debug', 'image extracted from S3');
@@ -238,7 +242,9 @@ tile.get(
     }
     catch (error) {
       onelogs.msg('error', `buffer parsing error: ${error}`);
-      return null;
+      status = 500;
+      result.msg = 'returning error from server';
+      return res.status(status).send(result);
     }
 
     onelogs.msg('debug', 'buffer charged in base image');
@@ -252,16 +258,8 @@ tile.get(
 
       // http://stackoverflow.com/questions/3231176/how-to-get-size-of-a-rotated-rectangle
       // Plus 1 border pixel to ensure to show all rotated result for some cases.
-      const wr =
-        Math.ceil(
-          Math.abs(w * cosine) +
-          Math.abs(h * sine),
-        ) + 1;
-      const hr =
-        Math.ceil(
-          Math.abs(w * sine) +
-          Math.abs(h * cosine),
-        ) + 1;
+      const wr = Math.ceil(Math.abs(w * cosine) + Math.abs(h * sine)) + 1;
+      const hr = Math.ceil(Math.abs(w * sine) + Math.abs(h * cosine)) + 1;
       rotatedBuffer = await sharp(buffer)
         .rotate(deg, {
           background: { r: 255, g: 255, b: 255, alpha: 0 },
@@ -276,7 +274,9 @@ tile.get(
     }
     catch (error) {
       onelogs.msg('error', `buffer parsing error: ${error}`);
-      return null;
+      status = 500;
+      result.msg = 'returning error from server';
+      return res.status(status).send(result);
     }
 
     onelogs.msg('debug', 'instance rotated, cropped');
@@ -289,7 +289,8 @@ tile.get(
           height: 2 * KINGPIN_CHALL_HEIGHT,
           channels: 4,
           background: { r: 0, g: 0, b: 0, alpha: 0 },
-        }})
+        },
+      })
         .composite([
           { input: baseBuffer, top: 0, left: 0 },
           { input: rotatedBuffer, top: KINGPIN_CHALL_HEIGHT, left: 0 },

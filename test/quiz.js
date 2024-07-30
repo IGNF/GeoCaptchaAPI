@@ -1,5 +1,7 @@
 import api from './api.js';
 
+import { Buffer } from 'buffer';
+
 import utils from './utils.js';
 import tokens from '../src/utils/tokens.js';
 import mdb from '../src/backend/mdb-gw.js';
@@ -43,7 +45,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
               if ('session' in payload) {
                 const obj = await mdb.getObject('sessions', payload.session);
                 if (obj === null) {
-                 return done(new Error('Mongo / session unavailable'));
+                  return done(new Error('Mongo / session unavailable'));
                 }
               }
               else {
@@ -69,10 +71,10 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
     });
   });
 
-  if (api.internal_tests) {
-    describe('GET one challenge attempt', function () {
-      context('with available challenge ID and available number', function () {
-        before('extract number from db backend', async function extract_number() {
+  describe('GET one challenge attempt', function () {
+    context('with available challenge ID and available number', function () {
+      before('extract number from db backend', async function extract_number() {
+        if (api.is_internal_tests()) {
           const payload = await tokens.readToken(_challenge.id); // payload from encrypted token
           const obj = await mdb.getObject('sessions', payload.session); // session from db
           const infos = {
@@ -81,9 +83,11 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
           const stringJson = JSON.stringify(infos);
           const stringBuffer = Buffer.from(stringJson);
           _challenge.value = stringBuffer.toString('base64');
-        });
+        }
+      });
 
-        it('responds you are human ;-) at first try', function (done) {
+      it('responds you are human ;-) at first try', function (done) {
+        if (api.is_internal_tests()) {
           api.endpoint
             .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
             .query({ value: _challenge.value })
@@ -91,43 +95,54 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
             .expect(200)
             .expect('Content-Type', /application\/json/)
             .expect(/"result":true/, done);
-        });
-
-        it('responds error at second try', function (done) {
+        }
+        else {
           api.endpoint
             .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
             .query({ value: _challenge.value })
             .proxy(api.proxy)
             .expect(200)
             .expect('Content-Type', /application\/json/)
-            .expect(/"result":false/, done);
-        });
+            .expect(/"result":(true|false)/, done);
+        }
+      });
+
+      it('responds error at second try', function (done) {
+        api.endpoint
+          .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
+          .query({ value: _challenge.value })
+          .proxy(api.proxy)
+          .expect(200)
+          .expect('Content-Type', /application\/json/)
+          .expect(/"result":false/, done);
       });
     });
-    
-    describe('GET one challenge validation', function () {
-      context('with available challenge ID', function () {
-        before('create application user', async function create_user() {
-          await utils.create_user(_application_user);
-        });
-        it('responds a challenge status', function (done) {
-          api.endpoint
-            .get(`${api.base_path}/challenge/${_challenge.id}/validation`)
-            .proxy(api.proxy)
-            .set('x-app-id', _application_user.appId)
-            .set('x-api-key', _application_user.apiKey)
-            .expect(200)
-            .expect('Content-Type', /application\/json/)
-            .expect(/"type":"quiz"/)
-            .expect(/"success":true/)
-            .expect(/"attempts":2/)
-            .expect(/"available":false/)
-            .expect(/"result":true/, done);
-        });
-        after('delete application user', async function delete_user() {
-          await utils.delete_user(_application_user);
-        });
+  });
+
+  describe('GET one challenge validation', function () {
+    context('with available challenge ID', function () {
+      before('create application user', async function create_user() {
+        await utils.create_user(_application_user);
+      });
+
+      it('responds a challenge status', function (done) {
+        api.endpoint
+          .get(`${api.base_path}/challenge/${_challenge.id}/validation`)
+          .proxy(api.proxy)
+          .set('x-app-id', _application_user.appId)
+          .set('x-api-key', _application_user.apiKey)
+          .expect(200)
+          .expect('Content-Type', /application\/json/)
+          .expect(/"type":"quiz"/)
+          .expect(/"success":true/)
+          .expect(/"attempts":2/)
+          .expect(/"available":false/)
+          .expect(/"result":true/, done);
+      });
+
+      after('delete application user', async function delete_user() {
+        await utils.delete_user(_application_user);
       });
     });
-  }
+  });
 });

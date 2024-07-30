@@ -15,7 +15,7 @@ describe('UI TEST SUITE', function () {
     });
   });
 
-  describe('Web interface available', function () {
+  describe('Web interface redirection available', function () {
     it('responds HTTP redirect Démo GéoCaptcha !', function (done) {
       api.endpoint
         .get(`${api.base_path}`)
