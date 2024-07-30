@@ -1,5 +1,8 @@
 import api from './api.js';
 
+//import onelogs from '../src/utils/onelogs.js';
+//onelogs.setLogLevel('debug');
+
 describe('HEALTH TEST SUITE', function () {
   describe('Backends available', function () {
     it('responds backends OK', function (done) {

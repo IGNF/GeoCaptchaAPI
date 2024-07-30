@@ -1,10 +1,12 @@
 import api from '../api.js';
 
 import utils from '../utils.js';
-import util from 'util';
+//import util from 'util';
 import s3GW from '../../src/backend/s3-gw.js';
 import mdb from '../../src/backend/mdb-gw.js';
-import onelogs from '../../src/utils/onelogs.js';
+
+//import onelogs from '../../src/utils/onelogs.js';
+//onelogs.setLogLevel('debug');
 
 const _admin_user = {
   appId: 'admin-test',
@@ -49,32 +51,38 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
           .set('x-api-key', _admin_user.apiKey)
           .send(_kingpin)
           .expect(201)
-          .expect(/"msg":"kingpin added or updated"/, done);
-        /*.end(async (err, response) => {
+          .expect(/"msg":"kingpin added or updated"/)
+          .end(async (err) => {
             if (err) return done(err);
-            const doc = await mdb.findObject('kingpins', _kingpinName)
+            const doc = await mdb.findObject('kingpins', _kingpinName);
             if (doc === null) {
               return done(new Error('no kingpin created in db'));
             }
-            if (doc.name !== _kingpinName
-              //|| doc.tileCoord.x !== _kingpin.x 
-              //|| doc.tileCoord.y !== _kingpin.y
-              //|| doc.tileMatrix !== _kingpin.z
-              //|| doc.mode !== _kingpin.mode
-              //|| doc.backendId !== `${_kingpinName}-backend.png`
-              //|| doc.frontendId !== `${_kingpinName}-frontend.png`
+            if (
+              doc.name !== _kingpinName ||
+              doc.tileCoord.x !== parseInt(_kingpin.x) ||
+              doc.tileCoord.y !== parseInt(_kingpin.y) ||
+              doc.tileMatrix !== parseInt(_kingpin.z) ||
+              doc.backendId !== `${_kingpinName}-backend.png` ||
+              doc.frontendId !== `${_kingpinName}-frontend.png`
             ) {
-              return done(new Error(`document created has field errors: ${doc}`));
+              return done(
+                new Error(`document created has field errors: ${doc}`),
+              );
             }
-            if ((await s3GW.getObject(`${_kingpin.id}-${_kinpin.zipcode}-frontend.png`)) === null) {
+            if (
+              (await s3GW.getObject(`${_kingpinName}-frontend.png`)) === null
+            ) {
               return done(new Error('no image uploaded in S3'));
             }
-            if ((await s3GW.getObject(`${_kingpin.id}-${_kinpin.zipcode}-backend.png`)) === null) {
+            if (
+              (await s3GW.getObject(`${_kingpinName}-backend.png`)) === null
+            ) {
               return done(new Error('no image uploaded in S3'));
             }
 
             return done();
-          });*/
+          });
       });
     });
 
@@ -176,13 +184,11 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
           .expect(200)
           .expect('Content-Type', /application\/json/)
           .end(async (err, response) => {
-            onelogs.setLogLevel('debug');
-            onelogs.msg('debug', `response: ${util.inspect(response)}`);
             if (err) return done(err);
             if (response.body.kingpin.name !== _kingpinName) {
               return done(new Error('no name'));
             }
-            /*if (
+            if (
               !(
                 'x' in response.body.kingpin.tileCoord &&
                 'y' in response.body.kingpin.tileCoord
@@ -202,23 +208,27 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
               return done(new Error('no backend image'));
             }
             try {
-              const doc = await mdb.findObject('kingpin', _kingpinName);
+              const doc = await mdb.findObject('kingpins', _kingpinName);
               if (doc === null) {
-                return done(new Error('location not found in db'));
+                return done(new Error('kingpin not found in db'));
               }
-              for (const suffix in ['backend, frontend']) {
+              for (const suffix of ['backend', 'frontend']) {
                 const tile = await s3GW.getObject(
                   `${_kingpinName}-${suffix}.png`,
                 );
                 if (tile === null) {
-                  return done(new Error('image not found in S3'));
+                  return done(
+                    new Error(
+                      `image ${_kingpinName}-${suffix}.png not found in S3`,
+                    ),
+                  );
                 }
               }
             }
             catch (err) {
               return done(err);
             }
-            */
+
             return done();
           });
       });
