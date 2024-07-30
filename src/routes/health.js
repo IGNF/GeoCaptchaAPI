@@ -21,16 +21,19 @@ health.get(
     let status = 200;
     const result = { health: 'OK' };
 
-    // count of locations
+    // test connection
     try {
-      const nb = await mdb.count('locations');
+      const nb = await mdb.count('sessions');
       onelogs.msg(`locations / count : ${util.inspect(nb)}`);
       if (nb === null) {
         result.db = 'KO';
         status = 500;
       }
-      else {
+      else if (Number.isInteger(nb) && nb >= 0) {
         result.db = 'OK';
+      }
+      else {
+        result.db = 'KO';
       }
     }
     catch (err) {
@@ -42,7 +45,7 @@ health.get(
     // list of buckets
     try {
       const b = await s3Gw.isBucket(process.env.S3_TILES_BUCKET);
-      if (b === null) {
+      if (b === null || b == false) {
         result.objects = 'KO';
         status = 500;
       }

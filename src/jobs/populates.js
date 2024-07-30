@@ -23,7 +23,7 @@ async function init() {
 
     onelogs.msg('verbose', 'import cusers...');
     let appId = null;
-    let appKey = null;
+    let apiKey = null;
 
     const cusersDataString = fs.readFileSync(process.env.POPULATES_CUSERS_PATH);
     const cusersData = JSON.parse(cusersDataString);
@@ -36,7 +36,7 @@ async function init() {
       // recherche d'un compte admin pour utiliser les fonctions admin de l'API par la suite
       if (!appId && elem.role === 'admin') {
         appId = elem.appId;
-        appKey = elem.appKey;
+        apiKey = elem.apiKey;
       }
       const id = await mdb.createObject('cusers', elem);
       onelogs.msg('debug', `id: ${id}`);
@@ -48,24 +48,24 @@ async function init() {
       bOk = false;
     }
     else {
-      // captchas
-      onelogs.msg('verbose', 'deleting existing captchas...');
-      await mdb.deleteAllObjects('locations');
+      // kingpins
+      onelogs.msg('verbose', 'deleting existing kingpins captchas...');
+      await mdb.deleteAllObjects('kingpins');
 
-      onelogs.msg('verbose', 'import captchas...');
-      const captchasDataString = fs.readFileSync(
-        process.env.POPULATES_CAPTCHAS_PATH,
+      onelogs.msg('verbose', 'import kingpins...');
+      const kingpinsDataString = fs.readFileSync(
+        process.env.POPULATES_KINGPINS_PATH,
       );
-      const captchasData = JSON.parse(captchasDataString);
+      const kingpinsData = JSON.parse(kingpinsDataString);
       onelogs.msg(
         'verbose',
-        `number of captchas found : ${captchasData.captchas.length}`,
+        `number of captchas found : ${kingpinsData.captchas.length}`,
       );
 
       const headersInfo = {
         'Content-Type': 'application/json',
         'x-app-id': appId,
-        'x-api-key': appKey,
+        'x-api-key': apiKey,
       };
       const headers = new Headers(headersInfo);
 
@@ -83,9 +83,9 @@ async function init() {
         agent = new http.Agent({ keepAlive: true });
       }
 
-      for (const elem of captchasData.captchas) {
+      for (const elem of kingpinsData.captchas) {
         onelogs.msg('debug', `importing ${util.inspect(elem)}`);
-        const url = `${process.env.API_ENDPOINT}${process.env.API_BASE_URL}/admin/captcha`;
+        const url = `${process.env.API_ENDPOINT}${process.env.API_BASE_URL}/admin/kingpin`;
         const response = await fetch(url, {
           method: 'post',
           body: JSON.stringify(elem),
@@ -101,7 +101,7 @@ async function init() {
           bOk = false;
         }
         else {
-          onelogs.msg('verbose', `${elem.name} imported`);
+          onelogs.msg('verbose', `${elem.id} imported`);
         }
       }
     }

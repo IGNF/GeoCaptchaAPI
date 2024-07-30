@@ -1,64 +1,48 @@
-import request from 'supertest';
-import { expect, assert } from 'chai';
-import { Buffer } from 'node:buffer';
-import util from 'util';
-import Jimp from 'jimp';
-import fs from 'fs/promises';
+import api from '../api.js';
 
-import app from '../../src/app.js';
-import tokens from '../../src/utils/tokens.js';
-import mdb from '../../src/backend/mdb-gw.js';
-import s3GW from '../../src/backend/s3-gw.js';
-import onelogs from '../../src/utils/onelogs.js';
-import sessions from '../../src/captchas/sessions.js';
+import sharp from 'sharp';
 
-//onelogs.setLogLevel('debug');
+import utils from '../utils.js';
 
-const _user = {
+const _admin_user = {
   appId: 'admin-test',
-  appKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
+  apiKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
   role: 'admin',
 };
 
-const _location = {
-  toponym: 'Zoo de Beauval, 41110 Saint-Aignan',
-  name: 'zoo-de-beauval',
-};
+const _test_filename = './test/data_tests/test.png';
+const _test_id = 'test.png';
 
 describe('ADMIN / TILE TEST SUITE', function () {
   before(
     'generate admin tokens && create data tests',
     async function prep_admin_captcha_tests() {
-      await mdb.createObject('cusers', _user);
-      await mdb.deleteObject('locations', _location.name);
-      const buffer = await fs.readFile('.temp/source/test.png');
-      await s3GW.putObject('test.png', buffer);
+      await utils.create_user(_admin_user);
+      await utils.upload_s3(_test_filename, _test_id);
     },
   );
 
   describe('GET one tile generated', function () {
     context('with available parameters', function () {
       it('responds with success', function (done) {
-        request(app)
-          .get('/api/v1/admin/tile/test.png')
-          .set('x-app-id', _user.appId)
-          .set('x-api-key', _user.appKey)
+        api.endpoint
+          .get(`${api.base_path}/admin/tile/${_test_id}`)
+          .proxy(api.proxy)
+          .set('x-app-id', _admin_user.appId)
+          .set('x-api-key', _admin_user.apiKey)
           .expect(200)
           .expect('Content-Type', /image\/png/)
           .end(async (err, response) => {
             if (err) return done(err);
-            let extractedImage = null;
+            let md = null;
             try {
               const buffer = response.body;
-              extractedImage = await Jimp.read(buffer);
+              md = await sharp(buffer).metadata();
             }
             catch (error) {
               return done(error);
             }
-            if (
-              extractedImage.getWidth() != 361 ||
-              extractedImage.getHeight() != 361
-            ) {
+            if (md.width != 361 || md.height != 361) {
               return done(new Error('Image available but not well sized'));
             }
             return done();
@@ -67,14 +51,35 @@ describe('ADMIN / TILE TEST SUITE', function () {
     });
   });
 
-  describe('DEL one captcha generated', function () {
+  describe('DEL one tile generated', function () {
     context('with available parameters', function () {
       it('responds with ', function (done) {
-        request(app)
-          .del('/api/v1/admin/tile/test.png')
-          .set('x-app-id', _user.appId)
-          .set('x-api-key', _user.appKey)
+        api.endpoint
+          .del(`${api.base_path}/admin/tile/${_test_id}`)
+          .proxy(api.proxy)
+          .set('x-app-id', _admin_user.appId)
+          .set('x-api-key', _admin_user.apiKey)
           .expect(204, done);
+      });
+    });
+
+    context('with unavailable parameters', function () {
+      it('responds with ', function (done) {
+        api.endpoint
+          .del(`${api.base_path}/admin/tile/toto.png`)
+          .proxy(api.proxy)
+          .set('x-app-id', _admin_user.appId)
+          .set('x-api-key', _admin_user.apiKey)
+          .expect(204, done);
+      });
+    });
+
+    context('with no available token', function () {
+      it('responds with ', function (done) {
+        api.endpoint
+          .del(`${api.base_path}/admin/tile/toto.png`)
+          .proxy(api.proxy)
+          .expect(403, done);
       });
     });
   });

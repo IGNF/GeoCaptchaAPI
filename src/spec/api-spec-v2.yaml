@@ -67,7 +67,7 @@ paths:
       tags:
       - 'CHALLENGE API'
       summary: 'Get a new challenge'
-      description: 'Get a new challenge from [ Kingpin, Puzzle ]'
+      description: 'Get a new challenge from [ Kingpin, Quiz ]'
       parameters:  
       - in: query
         name: type
@@ -85,12 +85,12 @@ paths:
                   challengeId:
                     type: string
                     description: encrypted challenge token (A256CBC-HS512 algorithm)
-        '401':
+        '400':
           description: invalid request
           content:
             application/json:
               schema:
-                $ref: '#/components/responses/401'
+                $ref: '#/components/responses/400'
         '500':
           description: server error
           content:
@@ -103,7 +103,7 @@ paths:
     get:
       tags:
       - 'CHALLENGE API'
-      summary: 'Get image challenge'
+      summary: 'Get resource challenge (PNG or JSON)'
       parameters: 
       - name: challengeId
         in: 'path'
@@ -112,12 +112,25 @@ paths:
         type: 'string'
       responses:
         '200':
-          description: 'Buffer of PNG image'
+          description: challenge resource for test
           content:
             image/png:
+              description: Kingpin sprite
               schema:
                 type: string
                 format: binary
+            application/json:
+              description: Quiz question
+              schema:
+                properties:
+                  question:
+                    type: string
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '401':
           description: challengeId unavailable
           content:
@@ -125,7 +138,7 @@ paths:
               schema:
                 $ref: '#/components/responses/401'
         '404':
-          description: 'No image available'
+          description: 'No resource available'
           content:
             application/json:
               schema:
@@ -136,7 +149,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/responses/500'
-  
   /challenge/{challengeId}/attempt:
     get:
       tags:
@@ -163,6 +175,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ChallengeAttempt'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '404':
           description: 'No available challenge'
           content:
@@ -189,7 +207,7 @@ paths:
       summary: 'Validate a challenge attempt'
       description: 'Validate a challenge attempt'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: challengeId
@@ -204,6 +222,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ChallengeValidation'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'Access forbidden'
           content:
@@ -236,18 +260,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Health'
-        '401':
-          description: invalid request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/401'
         '500':
           description: server error
           content:
             application/json:
               schema:
-                $ref: '#/components/responses/500'
+                $ref: '#/components/schemas/Health'
 
   /challengeTypes:
     get:
@@ -269,13 +287,7 @@ paths:
                 example:
                   challengeTypes:
                   - kingpin
-                  - puzzle
-        '403':
-          description: 'access forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/403'
+                  - quiz
         '500':
           description: server error
           content:
@@ -283,14 +295,14 @@ paths:
               schema:
                 $ref: '#/components/responses/500'
 
-  /admin/captcha:
+  /admin/kingpin:
     get:
       tags:
       - 'ADMIN API'
-      summary: 'get all pre-calculated captchas'
-      description: 'get all pre-calculated challenges from captcha types : Kingpin, Puzzles...'
+      summary: 'get all kingpin captchas pre-calculated'
+      description: 'get all pre-calculated challenges from captcha type : Kingpin'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - in: query
@@ -319,23 +331,23 @@ paths:
                   captcha:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Captcha'
+                      $ref: '#/components/schemas/KingpinCaptcha'
                   nbObjects:
                     type: integer
                     description: number of objects in listing
                     example: 1
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
             application/json:
               schema:
                 $ref: '#/components/responses/403'
-        '405':
-          description: 'invalid input'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/405'
         '500':
           description: server error
           content:
@@ -346,26 +358,18 @@ paths:
     post:
       tags:
       - 'ADMIN API'
-      summary: 'Add a new pre-calculated captcha'
-      description: 'Add a new pre-calculated captcha of type Kingpin or Puzzle'
+      summary: 'Add a new kingpin captcha'
+      description: 'Add a new pre-calculated captcha of type Kingpin from TinderGeocaptcha'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       requestBody:
+        description: exported tinder Geocaptcha
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                toponym:
-                  type: string
-                  description: 'toponym for geocoding location (10 characters min and 100 caracters max)'
-                name:
-                  type: string
-                  description: 'capcha created name'
-              example:
-                toponym: Tour Eiffel, Paris
-                name: tour-eiffel
+              $ref: '#/components/schemas/TinderKingpin'
       responses:
         '201':
           description: 'Successful added'
@@ -373,18 +377,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Captcha'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
             application/json:
               schema:
                 $ref: '#/components/responses/403'
-        '405':
-          description: 'invalid input'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/405'
         '500':
           description: server error
           content:
@@ -392,17 +396,17 @@ paths:
               schema:
                 $ref: '#/components/responses/500'
 
-  /admin/captcha/{captchaId}:
+  /admin/kingpin/{kingpinId}:
     get:
       tags:
       - 'ADMIN API'
-      summary: 'get a pre-calculated captcha'
-      description: 'get a pre-calculated captcha'
+      summary: 'get a pre-calculated kingpin captcha'
+      description: 'get a pre-calculated kingpin captcha'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
-      - name: captchaId
+      - name: kingpinId
         in: 'path'
         required: true
         description: 'The captcha name'
@@ -413,19 +417,19 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Captcha'
+                $ref: '#/components/schemas/CaptchaKIngpin'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
             application/json:
               schema:
                 $ref: '#/components/responses/403'
-        '404':
-          description: 'Captcha not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/405'
         '500':
           description: server error
           content:
@@ -439,10 +443,10 @@ paths:
       summary: 'Delete a pre-calculated captcha'
       description: 'Delete a pre-calculated captcha'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
-      - name: captchaId
+      - name: kingpinId
         in: 'path'
         required: true
         description: 'The Id of the captcha to delete'
@@ -463,18 +467,18 @@ paths:
                   msg:
                     type: string
                     description: optional string
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
             application/json:
               schema:
                 $ref: '#/components/responses/403'
-        '404':
-          description: 'Captcha not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/405'
         '500':
           description: server error
           content:
@@ -489,7 +493,7 @@ paths:
       summary: 'get all tiles stored'
       description: 'get all tiles stored in object storage'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - in: query
@@ -523,18 +527,18 @@ paths:
                     type: integer
                     description: number of objects in listing
                     example: 1
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
             application/json:
               schema:
                 $ref: '#/components/responses/403'
-        '405':
-          description: 'invalid input'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/405'
         '500':
           description: server error
           content:
@@ -549,7 +553,7 @@ paths:
       summary: 'get a stored tile'
       description: 'get a stored tile from object storage'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: tileId
@@ -565,6 +569,12 @@ paths:
               schema:
                 type: string
                 format: binary
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -583,64 +593,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/responses/500'
-
-  /admin/tile/{tileId}/rotate/{angle}:
-    get:
-      tags:
-      - 'ADMIN API'
-      summary: 'get a stored tile rotated'
-      description: 'get a stored tile from object storage, rotated by angle'
-      security:
-      - appKey: []
-        appId:  []
-      parameters:
-      - name: tileId
-        in: 'path'
-        required: true
-        description: 'The tile id'
-        type: 'string'
-      - name: angle
-        in: 'path'
-        required: true
-        description: 'angle of rotation'
-        type: integer
-        minimum: 0
-        maximum: 360
-      responses:
-        '200':
-          description: 'Buffer of PNG image'
-          content:
-            image/png:
-              schema:
-                type: string
-                format: binary
-        '403':
-          description: 'access forbidden'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/403'
-        '404':
-          description: 'Captcha not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/405'
-        '500':
-          description: server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/500'
-
-
     delete:
       tags:
       - 'ADMIN API'
       summary: 'Delete a a stored tile'
       description: 'Delete a a stored tile'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: tileId
@@ -664,6 +623,61 @@ paths:
                   msg:
                     type: string
                     description: optional string
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
+        '403':
+          description: 'access forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/403'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/500'
+
+  /admin/tile/{tileId}/rotate/{angle}:
+    get:
+      tags:
+      - 'ADMIN API'
+      summary: 'get a stored tile rotated'
+      description: 'get a stored tile from object storage, rotated by angle'
+      security:
+      - apiKey: []
+        appId:  []
+      parameters:
+      - name: tileId
+        in: 'path'
+        required: true
+        description: 'The tile id'
+        type: 'string'
+      - name: angle
+        in: 'path'
+        required: true
+        description: 'angle of rotation'
+        type: integer
+        minimum: 0
+        maximum: 360
+      responses:
+        '200':
+          description: 'Buffer of PNG image'
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
@@ -690,7 +704,7 @@ paths:
       summary: 'get the challengeID current session'
       description: 'get the challengeID current session'
       security:
-      - appKey: []
+      - apiKey: []
         appId:  []
       parameters:
       - name: challengeId
@@ -705,18 +719,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Session'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
         '403':
           description: 'access forbidden'
           content:
             application/json:
               schema:
                 $ref: '#/components/responses/403'
-        '404':
-          description: 'Captcha not found'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/responses/405'
         '500':
           description: server error
           content:
@@ -730,13 +744,13 @@ components:
       type: apiKey
       in: header
       name: x-app-id
-    appKey:
+    apiKey:
       type: apiKey
       in: header
       name: x-api-key
 
   responses:
-    '401':
+    '400':
       type: 'object'
       properties:
         msg: string
@@ -748,18 +762,6 @@ components:
         msg: string
       example:
         msg: 'Access forbidden'
-    '404':
-      type: 'object'
-      properties:
-        msg: string
-      example:
-        msg: 'Not found'
-    '405':
-      type: 'object'
-      properties:
-        msg: string
-      example:
-        msg: 'Invalid or partial request'
     '500':
       type: 'object'
       properties:
@@ -772,7 +774,7 @@ components:
       type: string
       enum: 
       - kingpin
-      - puzzle
+      - quiz
     Challenge:
       type: 'object'
       properties:
@@ -783,34 +785,6 @@ components:
           type: 'object'
           schema:
             $ref: '#/components/schemas/ChallengeType'
-    PieceOfPuzzle:
-      type: object
-      required:
-      - position
-      - rotation
-      properties:
-        position:
-          type: string
-          enum: [01, 02, 03, 04]
-        rotation:
-          type: string
-          enum: [00, 01, 02, 03]
-    PuzzleChallenge:
-      type: object
-      required:
-      - p1
-      - p2
-      - p3
-      - p4
-      properties:
-        p1:
-          $ref: '#/components/schemas/PieceOfPuzzle'
-        p2:
-          $ref: '#/components/schemas/PieceOfPuzzle'
-        p3:
-          $ref: '#/components/schemas/PieceOfPuzzle'
-        p4:
-          $ref: '#/components/schemas/PieceOfPuzzle'
     KingpinChallenge:
       type: object
       required:
@@ -868,64 +842,6 @@ components:
           type: number
           format: double
           description: Latitude (decimals formatted) in WGS84 system (https://epsg.io/4326)
-    Puzzle:
-      type: object
-      description: puzzle captcha
-      required:
-      - pieces
-      properties:
-        pieces:
-          type: array
-          items:
-            type: string
-          minItems: 4
-          maxItems: 4
-          description: paths of puzzle pieces
-    Kingpin:
-      type: object
-      description: kingpin captcha
-      required:
-      - extract
-      properties:
-        extract:
-          type: string
-          description: path of extract image of location
-    Captcha:
-      type: object
-      required:
-      - name
-      - coordinates
-      - puzzle
-      - kingpin
-      properties:
-        name:
-          type: string
-          description: Location name
-        coordinates:
-          description: Location coordinates
-          type: object
-          schema:
-            $ref: '#/components/schemas/Coordinates'
-        puzzle:
-          description: Location puzzle captcha
-          type: object
-          schema:
-            $ref: '#/components/schemas/Puzzle'
-        kingpin:
-          description: Location kingpin captcha
-          type: object
-          schema:
-            $ref: '#/components/schemas/Kingpin'
-      example:
-        name: Nantes
-        coordinates:
-          x: 47.216595
-          y: -1.553642
-        puzzle:
-          pieces: ['Nantes-01.png', 'Nantes-02.png', 'Nantes-03.png', 'Nantes-04.png']
-          context: 'Nantes-context.png'
-        kingpin:
-          extract: 'Nantes-base.png'
     Health:
       type: object
       description: Endpoint API status
@@ -1031,3 +947,108 @@ components:
           available: true
           begin: 2020-05-12T23:50:21.817Z
           end: 2020-05-12T23:53:12.543Z
+    TinderKingpin:
+      type: object
+      description: Object exported from TinderGeoCaptcha
+      required:
+      - id
+      - zipcode
+      - x
+      - y
+      - z
+      - mode
+      - ok
+      properties:
+        id:
+          type: string
+          description: captcha Id
+          pattern: '^\d+$'
+        x:
+          type: number
+          description: Tile column
+          format: int64
+          minimum: 0
+        y:
+          type: number
+          description: Tile row
+          format: int64
+          minimum: 0
+        z:
+          type: number
+          description: Tile matrix (1..21)
+          format: int64
+          minimum: 0
+          maximum: 21
+        zipcode:
+          type: string
+          description: Zip code 
+          pattern: '^\d{5}$'
+        mode:
+          type: string
+          enum: ["ortho", "scan"]
+          description: layers stack of the sprite
+        ok:
+          type: string
+          enum: ["0", "1"]
+          description: 'availability of the captcha (1: ok, 0: ko)'
+      example :
+        id: "570"
+        x: "66857"
+        y: "44689"
+        z: "17"
+        zipcode: "02000"
+        mode: "ortho"
+        ok: "1"
+    KingpinCaptcha:
+      type: object
+      description: KIngpin capcha structure
+      required:
+        - name
+        - tileCoord
+        - tileMatrix
+        - mode
+        - backendId
+        - frontendId
+      properties:
+        name:
+          type: string
+          description: captcha Id
+        tileCoord:
+          type: object
+          required:
+            - x
+            - y
+          properties:
+            x:
+              type: number
+              format: integer
+              description: tile col in tile matrix set
+            y:
+              type: number
+              format: integer
+              description: tile row in tile matrix set
+        tileMatrix:
+          type: number
+          description: Tile matrix (1..21)
+          format: int64
+          minimum: 0
+          maximum: 21
+        mode:
+          type: string
+          enum: ["ortho", "scan"]
+          description: layers stack of the sprite
+        backendId:
+          type: string
+          description: image of backend layer
+        frontendId:
+          type: string
+          description: image of frontend layer
+      example:
+        tileCoord:
+          x: 66857
+          y: 44689
+        name: "570-02000"
+        tileMatrix: 17
+        backendI: "570-02000-backend.png"
+        frontendId": "570-02000-frontend.png"
+        mode: 'scan'

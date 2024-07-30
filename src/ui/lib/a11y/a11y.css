@@ -1,0 +1,19 @@
+.captcha-a11y {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 200px;
+  text-align: center;
+
+  label {
+    display: block;
+  }
+
+  input {
+    font-size: 2em;
+    text-align: center;
+    width: 50%;
+    margin-top: 0.5em;
+  }
+}

@@ -118,3 +118,4 @@ dist
 /static/
 
 .temp/
+.jobs/

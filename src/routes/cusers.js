@@ -1,7 +1,6 @@
 import express from 'express';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
 import process from 'process';
-import util from 'util';
 
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
@@ -72,23 +71,25 @@ cusers.use(
 
     // get credentials
     const appId = matchedData(req, { locations: ['headers'] })['x-app-id'];
-    const appKey = matchedData(req, { locations: ['headers'] })['x-api-key'];
-    onelogs.msg('debug', `API Keys : ${appId} / ${appKey}`);
+    const apiKey = matchedData(req, { locations: ['headers'] })['x-api-key'];
+    onelogs.msg('debug', `API Keys : ${appId} / ${apiKey}`);
 
     // get role
     let role = null;
 
-    if (appId === undefined && appKey === undefined) {
+    if (appId === undefined && apiKey === undefined) {
       role = PUBLIC_ROLE;
     }
     else {
       // bond on db / cusers
       try {
-        role = await mdb.findUser(appId, appKey);
+        role = await mdb.findUser(appId, apiKey);
         // no client
         if (!role) {
-          onelogs.msg('error', `authentication failed : ${appId} / ${appKey}`);
-          return res.status(401).json({ message: 'access forbidden' });
+          onelogs.msg('error', `authentication failed : ${appId} / ${apiKey}`);
+          status = 403;
+          result.msg = 'access forbidden';
+          return res.status(status).json(result);
         }
       }
       catch (error) {
@@ -128,7 +129,7 @@ cusers.use(
       return true;
     }
 
-    if (PUBLIC_ROUTES.find((elem) => route.search(elem) >= 0)) {
+    if (route === '' || PUBLIC_ROUTES.find((elem) => route.search(elem) >= 0)) {
       onelogs.msg('debug', 'public route available');
       return next();
     }

@@ -14,7 +14,7 @@ import { fileURLToPath } from 'url';
 
 import onelogs from './utils/onelogs.js';
 import tile from './routes/tile.js';
-import captcha from './routes/captcha.js';
+import kingpinRoute from './routes/kingpinroute.js';
 import challenge from './routes/challenge.js';
 import health from './routes/health.js';
 import apiKeyMiddleware from './routes/cusers.js';
@@ -68,11 +68,9 @@ app.use(`${process.env.API_BASE_URL}/challenge`, challenge);
 app.use(`${process.env.API_BASE_URL}/health`, health);
 
 // ADMIN API
-app.use(`${process.env.API_BASE_URL}/admin/captcha`, captcha);
+app.use(`${process.env.API_BASE_URL}/admin/kingpin`, kingpinRoute);
 app.use(`${process.env.API_BASE_URL}/admin/tile`, tile);
 app.use(`${process.env.API_BASE_URL}/admin/session`, session);
-
-// app.use(`${process.env.API_BASE_URL}/sessions`, sessions);
 
 const openapiSpecs = swaggerJsdoc(openapiSpecification);
 
