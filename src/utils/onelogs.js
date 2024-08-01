@@ -14,10 +14,16 @@ const LogLevels = {
   debug: 5,
 };
 
-let currentLogLevel = process.env.LOG_LEVEL;
+let currentLogLevel = 'error';
+if ('LOG_LEVEL' in process.env) {
+  currentLogLevel = process.env.LOG_LEVEL;
+}
 const logger = new Console({ stdout: process.stdout, stderr: process.stderr });
 
 function setLogLevel(logLevel) {
+  if (!(logLevel in LogLevels)) {
+    logger.log(`error: ${logLevel} is not a LOG level`);
+  }
   if (LogLevels[currentLogLevel] == 0) {
     logger.log(`info: application LOGs activated`);
   }

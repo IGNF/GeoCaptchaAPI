@@ -1,15 +1,10 @@
 import mongoose, { Schema } from 'mongoose';
 import util from 'util';
-import process from 'process';
-import dotenv from 'dotenv';
 import onelogs from '../utils/onelogs.js';
-
-dotenv.config();
+import oneglobals from '../utils/oneglobals.js';
 
 // MongoDB instance available
 let BInit = false;
-// Locations Model
-let LocationsModel = null;
 // Quiz Model
 let QuizModel = null;
 // Sessions Model
@@ -22,21 +17,21 @@ let KingpinsModel = null;
 let uriMongo = null;
 let optionsMongo = null;
 
-if (process.env.MDB_CLUSTER_CONNECTION === 'false') {
-  uriMongo = `mongodb://${process.env.MDB_DATABASE_SERVER}:${process.env.MDB_DATABASE_PORT}/${process.env.MDB_DATABASE_NAME}`;
+if (oneglobals('MDB_CLUSTER_CONNECTION') === 'false') {
+  uriMongo = `mongodb://${oneglobals('MDB_DATABASE_SERVER')}:${oneglobals('MDB_DATABASE_PORT')}/${oneglobals('MDB_DATABASE_NAME')}`;
   optionsMongo = {
     auth: {
-      username: process.env.MDB_DATABASE_USER,
-      password: process.env.MDB_DATABASE_PASSWORD,
+      username: oneglobals('MDB_DATABASE_USER'),
+      password: oneglobals('MDB_DATABASE_PASSWORD'),
     },
   };
 }
 else {
-  uriMongo = `mongodb+srv://${process.env.MDB_DATABASE_SERVER}/${process.env.MDB_DATABASE_NAME}`;
+  uriMongo = `mongodb+srv://${oneglobals('MDB_DATABASE_SERVER')}/${oneglobals('MDB_DATABASE_NAME')}`;
   optionsMongo = {
     auth: {
-      username: process.env.MDB_DATABASE_USER,
-      password: process.env.MDB_DATABASE_PASSWORD,
+      username: oneglobals('MDB_DATABASE_USER'),
+      password: oneglobals('MDB_DATABASE_PASSWORD'),
     },
     authSource: 'admin',
   };
@@ -56,35 +51,28 @@ async function getModel(collection) {
     }
   }
 
-  if (collection === 'locations') {
-    if (LocationsModel === null) {
-      onelogs.msg('error', 'init db error / LocationsModel is null');
-    }
-    return LocationsModel;
-  }
-
-  if (collection === 'kingpins') {
+  if (collection === oneglobals('COLLECTION_KINGPINS')) {
     if (KingpinsModel === null) {
       onelogs.msg('error', 'init db error / KingpinsModel is null');
     }
     return KingpinsModel;
   }
 
-  if (collection === 'quiz') {
+  if (collection === oneglobals('COLLECTION_QUIZ')) {
     if (QuizModel === null) {
       onelogs.msg('error', 'init db error / QuizModel is null');
     }
     return QuizModel;
   }
 
-  if (collection === 'sessions') {
+  if (collection === 'COLLECTION_SESSIONS') {
     if (SessionsModel === null) {
       onelogs.msg('error', 'init db error / SessionsModel is null');
     }
     return SessionsModel;
   }
 
-  if (collection === 'cusers') {
+  if (collection === 'COLLECTION_CUSERS') {
     if (CUsersModel === null) {
       onelogs.msg('error', 'init db error / CUsersModel is null');
     }
@@ -110,25 +98,6 @@ async function start() {
     onelogs.msg('error', 'Could not connect to the database');
     onelogs.msg('error', error);
     return false;
-  }
-
-  {
-    const locationsSchema = new mongoose.Schema({
-      name: String,
-      coordinates: {
-        x: Number,
-        y: Number,
-      },
-      puzzle: {
-        pieces: [String],
-        context: String,
-      },
-      kingpin: {
-        extract: String,
-      },
-    });
-
-    LocationsModel = mongoose.model('locations', locationsSchema);
   }
 
   {

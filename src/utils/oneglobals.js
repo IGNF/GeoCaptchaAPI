@@ -1,24 +1,31 @@
 import process from 'process';
 import dotenv from 'dotenv';
 import validator from 'validator';
-import console from 'console';
+import onelogs from './onelogs.js';
 
 dotenv.config();
 
 const _config = {};
 
-function parse_env_var(param, type) {
+function parse_env_var(param, type, state) {
+  onelogs.msg(
+    'debug',
+    `function parse_env_var ( ${param}, ${type}, ${state} )`,
+  );
   if (param in process.env) {
     let b = false;
-    switch(type) {
+    switch (type) {
       case 'endpoint':
-        if (validator.isIP(process.env[param]) || validator.isFQDN(process.env[param])) {
+        if (
+          validator.isIP(process.env[param]) ||
+          validator.isFQDN(process.env[param])
+        ) {
           b = true;
         }
         break;
 
       case 'port':
-        if (validator.isIP(process.env[param])) {
+        if (validator.isPort(process.env[param])) {
           b = true;
         }
         break;
@@ -30,13 +37,26 @@ function parse_env_var(param, type) {
         break;
 
       case 'alphanumeric':
-        if (validator.isAlphanumeric(process.env[param], 'en-US', { ignores: '-_' })) {
+        if (
+          validator.isAlphanumeric(process.env[param], 'en-US', {
+            ignore: '-_',
+          })
+        ) {
           b = true;
         }
         break;
 
       case 'log_level':
-        if (validator.isIn(process.env[param], ['none', 'error', 'warn', 'info', 'verbose', 'debug'])) {
+        if (
+          validator.isIn(process.env[param], [
+            'none',
+            'error',
+            'warn',
+            'info',
+            'verbose',
+            'debug',
+          ])
+        ) {
           b = true;
         }
         break;
@@ -47,18 +67,42 @@ function parse_env_var(param, type) {
         }
         break;
 
+      case 'test_api':
+        if (validator.isIn(process.env[param], ['expressjs', 'remote'])) {
+          b = true;
+        }
+        break;
+
+      case 'on_off':
+        if (validator.isIn(process.env[param], ['on', 'off'])) {
+          b = true;
+        }
+        break;
+
       case 'url':
-        if (validator.isURL(process.env[param], { require_protocol: true, require_valid_protocol: true, protocols: ['http', 'https'] })) {
+        if (
+          validator.isURL(process.env[param], {
+            require_protocol: true,
+            require_valid_protocol: true,
+            protocols: ['http', 'https'],
+          })
+        ) {
           b = true;
         }
         break;
 
       case 'path':
-        if (validator.matches(process.env[param], /^\/[\w\/]+/)) {
-            b = true;
-          }
-          break;
-  
+        if (validator.matches(process.env[param], /^\/[\w/]+/)) {
+          b = true;
+        }
+        break;
+
+      case 'file_path_json':
+        if (validator.matches(process.env[param], /^[.]?\/[\w/]+\.json$/)) {
+          b = true;
+        }
+        break;
+
       case 'duration':
         if (validator.matches(process.env[param], /^[\d]+[hms]$/)) {
           b = true;
@@ -66,29 +110,38 @@ function parse_env_var(param, type) {
         break;
 
       case 'encrypt':
-        if (validator.isAlphanumeric(process.env[param], 'en-US') && validator.isLength(process.env[param], { min: 64, max: 256 })) {
+        if (
+          validator.isAlphanumeric(process.env[param], 'en-US') &&
+          validator.isLength(process.env[param], { min: 64, max: 256 })
+        ) {
           b = true;
         }
         break;
-    
+
       default:
-        console.log(`error parsing environment variable ${param} of type ${type}`);
+        onelogs.msg(
+          'error',
+          `error parsing environment variable ${param} of type ${type}`,
+        );
     }
 
     if (b) {
-      _config[param] = process.env[param]
+      _config[param] = process.env[param];
+      onelogs.msg('debug', `${param} => ${_config[param]}`);
     }
     else {
-      console.log(`environment variable ${param} is inconsistant`);
+      onelogs.msg('error', `environment variable ${param} is inconsistant`);
       process.exit(1);
     }
   }
+  else if (state === 'optional') {
+    onelogs.msg('verbose', `environment variable ${param} not set`);
+  }
   else {
-    console.log(`environment variable ${param} not set`); 
+    onelogs.msg('error', `environment variable ${param} not set`);
     process.exit(1);
   }
 }
-
 
 function setConfigEnv() {
   // S3 :
@@ -104,7 +157,7 @@ function setConfigEnv() {
   parse_env_var('S3_TILES_KEY_SECRET', 'alphanumeric', 'mandatory');
   ////S3_TILES_BUCKET=tiles
   parse_env_var('S3_TILES_BUCKET', 'alphanumeric', 'mandatory');
-  
+
   // MONGODB :
   //// MDB_DATABASE_SERVER=127.0.0.1
   parse_env_var('MDB_DATABASE_SERVER', 'endpoint', 'mandatory');
@@ -139,36 +192,70 @@ function setConfigEnv() {
   //// REVERSE_PROXY=false
   parse_env_var('REVERSE_PROXY', 'boolean', 'mandatory');
   //// REVERSE_PROXY_ADDR=123.123.123.123
-  REVERSE_PROXY_ADDR=123.123.123.123
-  HTTPS_PROXY=false
-  HTTPS_PROXY_URL=*******
-  # Tests :
-  TEST_API=expressjs # expressjs | remote
-  TEST_ENDPOINT=http://127.0.0.1:3000
-  TEST_BASE_URL=/api/v1
-  TEST_PROXY=false
-  TEST_PROXY_URL=http://proxy.ign.fr:3128/
-  TEST_ADMIN_APPID=******
-  TEST_ADMIN_APIKEY=******
-  TEST_APP_APPID=******
-  TEST_APP_APIKEY=******
-  # Populates :
-  POPULATES_KINGPINS_PATH='./.jobs/kingpins.j# MINIO (for local tests)
-  MINIO_ROOT_USER=root_minio
-  MINIO_ROOT_PASSWORD=uiyaoiruyzeroiuayeroiauyeroiayraoizeyruaioezyruoaeziy
-  MINIO_API_ROOT_ACCESS=on
-  # MONGODB (for local tests)
-  MONGO_INITDB_ROOT_USERNAME=ladmin_mdb
-  MONGO_INITDB_ROOT_PASSWORD=aeziyroaiuyraoizeruyaeoziruyaozeiyruaoizeruyaeoziyrson'
-  POPULATES_CUSERS_PATH='./.jobs/cusers.json'
+  parse_env_var('PROXY_ADDR', 'endpoint', 'optional');
+  //// HTTPS_PROXY=false
+  parse_env_var('HTTPS_PROXY', 'boolean', 'mandatory');
+  //// HTTPS_PROXY_URL=*******
+  parse_env_var('HTTPS_PROXY_URL', 'url', 'mandatory');
 
+  // Tests :
+  //// TEST_API=expressjs # expressjs | remote
+  parse_env_var('TEST_API', 'test_api', 'optional');
+  //// TEST_ENDPOINT=http://127.0.0.1:3000
+  parse_env_var('TEST_ENDPOINT', 'url', 'optional');
+  //// TEST_BASE_URL=/api/v1
+  parse_env_var('TEST_BASE_URL', 'path', 'optional');
+  //// TEST_PROXY=false
+  parse_env_var('TEST_PROXY', 'boolean', 'optional');
+  //// TEST_PROXY_URL=http://proxy.ign.fr:3128/
+  parse_env_var('TEST_PROXY_URL', 'url', 'optional');
+  //// TEST_ADMIN_APPID=******
+  parse_env_var('TEST_ADMIN_APPID', 'alphanumeric', 'optional');
+  //// TEST_ADMIN_APIKEY=******
+  parse_env_var('TEST_ADMIN_APIKEY', 'alphanumeric', 'optional');
+  //// TEST_APP_APPID=******
+  parse_env_var('TEST_APP_APPID', 'alphanumeric', 'optional');
+  //// TEST_APP_APIKEY=******
+  parse_env_var('TEST_APP_APIKEY', 'alphanumeric', 'optional');
+
+  // Populates :
+  //// POPULATES_KINGPINS_PATH='./.jobs/kingpins.j# MINIO (for local tests)
+  parse_env_var('POPULATES_KINGPINS_PATH', 'file_path_json', 'optional');
+  //// POPULATES_CUSERS_PATH='./.jobs/cusers.json'
+  parse_env_var('POPULATES_CUSERS_PATH', 'file_path_json', 'optional');
+
+  // local backend installation (tests) :
+  //// MINIO_ROOT_USER=root_minio
+  parse_env_var('MINIO_ROOT_USER', 'alphanumeric', 'optional');
+  //// MINIO_ROOT_PASSWORD=uiyaoiruyzeroiuayeroiauyeroiayraoizeyruaioezyruoaeziy
+  parse_env_var('MINIO_ROOT_PASSWORD', 'alphanumeric', 'optional');
+  //// MINIO_API_ROOT_ACCESS=on
+  parse_env_var('MINIO_API_ROOT_ACCESS', 'on_off', 'optional');
+  //// MONGO_INITDB_ROOT_USERNAME=ladmin_mdb
+  parse_env_var('MONGO_INITDB_ROOT_USERNAME', 'alphanumeric', 'optional');
+  //// MONGO_INITDB_ROOT_PASSWORD=aeziyroaiuyraoizeruyaeoziruyaozeiyruaoizeruyaeoziyrson'
+  parse_env_var('MONGO_INITDB_ROOT_PASSWORD', 'alphanumeric', 'optional');
+}
+
+function setConfigGlobals() {
+  _config['COLLECTION_KINGPINS'] = 'kingpins';
+  _config['COLLECTION_QUIZ'] = 'quiz';
+  _config['COLLECTION_SESSIONS'] = 'sessions';
+  _config['COLLECTION_CUSERS'] = 'cusers';
 }
 
 function config(key) {
-  return _config[key];
+  if (key in _config) {
+    return _config[key];
+  }
+  else {
+    onelogs.msg('error', `call to undefined global key: ${key}`);
+    return null;
+  }
 }
 
 setConfigEnv();
+setConfigGlobals();
 Object.freeze(_config);
 
 export default config;
