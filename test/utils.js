@@ -1,12 +1,14 @@
 import fs from 'fs/promises';
 import process from 'process';
+
 import onelogs from '../src/utils/onelogs.js';
+import oneglobals from '../src/utils/oneglobals.js';
 import mdb from '../src/backend/mdb-gw.js';
 import s3GW from '../src/backend/s3-gw.js';
 
 async function create_user(user) {
   try {
-    await mdb.createObject('cusers', user);
+    await mdb.createObject(oneglobals('COLLECTION_CUSERS'), user);
   }
   catch (err) {
     onelogs.msg('error', err);
@@ -16,17 +18,7 @@ async function create_user(user) {
 
 async function delete_user(user) {
   try {
-    await mdb.deleteObject('cusers', user.appid);
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    process.exit(1);
-  }
-}
-
-async function create_location(location) {
-  try {
-    await mdb.createObject('locations', location);
+    await mdb.deleteObject(oneglobals('COLLECTION_CUSERS'), user.appid);
   }
   catch (err) {
     onelogs.msg('error', err);
@@ -36,7 +28,7 @@ async function create_location(location) {
 
 async function create_kingpin(kingpin) {
   try {
-    await mdb.createObject('kingpins', kingpin);
+    await mdb.createObject(oneglobals('COLLECTION_KINGPINS'), kingpin);
   }
   catch (err) {
     onelogs.msg('error', err);
@@ -58,7 +50,6 @@ async function upload_s3(filename, id) {
 export default {
   create_user,
   delete_user,
-  create_location,
   create_kingpin,
   upload_s3,
 };

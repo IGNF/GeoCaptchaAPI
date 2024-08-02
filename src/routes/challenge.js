@@ -294,7 +294,12 @@ challenge.get(
 
     try {
       const resource = await sessions.getResource(payload.session);
-      if (Buffer.isBuffer(resource)) {
+      if (resource === null) {
+        result.msg = 'no data available';
+        status = 500;
+        onelogs.msg('error', result.msg);
+      }
+      else if (Buffer.isBuffer(resource)) {
         // png image
         res.type('image/png');
         status = 200;

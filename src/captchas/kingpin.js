@@ -1,6 +1,7 @@
 import { Buffer } from 'node:buffer';
 import sharp from 'sharp';
 
+import oneglobals from '../utils/oneglobals.js';
 import wmts from '../geopf/wmts.js';
 import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
@@ -21,7 +22,10 @@ async function mkChallenge() {
   let challenge = null;
 
   try {
-    const objs = await mdb.getRandomObjects('kingpins', 1);
+    const objs = await mdb.getRandomObjects(
+      oneglobals('COLLECTION_KINGPINS'),
+      1,
+    );
     if (!Array.isArray(objs) || objs.length !== 1) {
       onelogs.msg('error', 'No kingpin available');
       return null;

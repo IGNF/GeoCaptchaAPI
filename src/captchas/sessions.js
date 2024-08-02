@@ -1,6 +1,7 @@
 import util from 'util';
 
 import onelogs from '../utils/onelogs.js';
+import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
 import quizCaptcha from './quiz.js';
 import kingpinCaptcha from './kingpin.js';
@@ -58,7 +59,7 @@ async function create(type, ip) {
 
   let doc = null;
   try {
-    doc = await mdb.createObject('sessions', data);
+    doc = await mdb.createObject(oneglobals('COLLECTION_SESSIONS'), data);
     if (doc === null) {
       return null;
     }
@@ -86,7 +87,7 @@ async function update(id, ip, infos) {
 
   let doc = null;
   try {
-    doc = await mdb.getObject('sessions', id);
+    doc = await mdb.getObject(oneglobals('COLLECTION_SESSIONS'), id);
     if (doc === null) {
       onelogs.msg('error', `no session id ${id} available`);
       return null;
@@ -142,7 +143,7 @@ async function read(id) {
 
   let doc = null;
   try {
-    doc = await mdb.getObject('sessions', id);
+    doc = await mdb.getObject(oneglobals('COLLECTION_SESSIONS'), id);
     if (doc === null) {
       onelogs.msg('error', `no session id ${id} available`);
       return null;
@@ -172,7 +173,7 @@ async function getResource(session) {
 
   let doc = null;
   try {
-    doc = await mdb.getObject('sessions', session);
+    doc = await mdb.getObject(oneglobals('COLLECTION_SESSIONS'), session);
     if (doc === null) {
       onelogs.msg('error', `no session id ${session} available`);
       return null;

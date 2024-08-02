@@ -4,6 +4,7 @@ import { Buffer } from 'node:buffer';
 import utils from './utils.js';
 import sharp from 'sharp';
 
+import oneglobals from '../src/utils/oneglobals.js';
 import tokens from '../src/utils/tokens.js';
 import mdb from '../src/backend/mdb-gw.js';
 
@@ -66,7 +67,10 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
             }
             if (api.is_internal_tests()) {
               if ('session' in payload) {
-                const obj = await mdb.getObject('sessions', payload.session);
+                const obj = await mdb.getObject(
+                  oneglobals('COLLECTION_SESSIONS'),
+                  payload.session,
+                );
                 if (obj === null) {
                   return done(new Error('Mongo / session unavailable'));
                 }
@@ -191,7 +195,10 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
       before('extract angle from db backend', async function extract_angle() {
         if (api.is_internal_tests()) {
           const payload = await tokens.readToken(_challenge.id); // payload from encrypted token
-          const obj = await mdb.getObject('sessions', payload.session); // session from db
+          const obj = await mdb.getObject(
+            oneglobals('COLLECTION_SESSIONS'),
+            payload.session,
+          ); // session from db
           const infos = {
             angle: obj.captcha.challenge.angle,
           };

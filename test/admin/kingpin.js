@@ -1,5 +1,6 @@
 import api from '../api.js';
 
+import oneglobals from '../../src/utils/oneglobals.js';
 import utils from '../utils.js';
 //import util from 'util';
 import s3GW from '../../src/backend/s3-gw.js';
@@ -37,7 +38,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
     'generate admin tokens && delete data tests',
     async function prep_admin_captcha_tests() {
       await utils.create_user(_admin_user);
-      await mdb.deleteObject('kingpins', _kingpinName);
+      await mdb.deleteObject(oneglobals('COLLECTION_KINGPINS'), _kingpinName);
     },
   );
 
@@ -54,7 +55,10 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
           .expect(/"msg":"kingpin added or updated"/)
           .end(async (err) => {
             if (err) return done(err);
-            const doc = await mdb.findObject('kingpins', _kingpinName);
+            const doc = await mdb.findObject(
+              oneglobals('COLLECTION_KINGPINS'),
+              _kingpinName,
+            );
             if (doc === null) {
               return done(new Error('no kingpin created in db'));
             }
@@ -208,7 +212,10 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
               return done(new Error('no backend image'));
             }
             try {
-              const doc = await mdb.findObject('kingpins', _kingpinName);
+              const doc = await mdb.findObject(
+                oneglobals('COLLECTION_KINGPINS'),
+                _kingpinName,
+              );
               if (doc === null) {
                 return done(new Error('kingpin not found in db'));
               }
@@ -279,7 +286,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
     'delete admin tokens && delete data tests',
     async function end_admin_captcha_tests() {
       await utils.delete_user(_admin_user);
-      await mdb.deleteObject('kingpins', _kingpinName);
+      await mdb.deleteObject(oneglobals('COLLECTION_KINGPINS'), _kingpinName);
     },
   );
 });

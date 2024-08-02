@@ -7,6 +7,7 @@ import https from 'https';
 import http from 'http';
 import util from 'util';
 
+import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
 import onelogs from '../utils/onelogs.js';
 
@@ -19,7 +20,7 @@ async function init() {
   try {
     // DB users
     onelogs.msg('verbose', 'deleting existing cusers...');
-    await mdb.deleteAllObjects('cusers');
+    await mdb.deleteAllObjects(oneglobals('COLLECTION_CUSERS'));
 
     onelogs.msg('verbose', 'import cusers...');
     let appId = null;
@@ -38,7 +39,7 @@ async function init() {
         appId = elem.appId;
         apiKey = elem.apiKey;
       }
-      const id = await mdb.createObject('cusers', elem);
+      const id = await mdb.createObject(oneglobals('COLLECTION_CUSERS'), elem);
       onelogs.msg('debug', `id: ${id}`);
     }
     onelogs.msg('verbose', 'cusers imported');
@@ -50,7 +51,7 @@ async function init() {
     else {
       // kingpins
       onelogs.msg('verbose', 'deleting existing kingpins captchas...');
-      await mdb.deleteAllObjects('kingpins');
+      await mdb.deleteAllObjects(oneglobals('COLLECTION_KINGPINS'));
 
       onelogs.msg('verbose', 'import kingpins...');
       const kingpinsDataString = fs.readFileSync(

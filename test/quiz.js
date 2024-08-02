@@ -2,6 +2,7 @@ import api from './api.js';
 
 import { Buffer } from 'buffer';
 
+import oneglobals from '../src/utils/oneglobals.js';
 import utils from './utils.js';
 import tokens from '../src/utils/tokens.js';
 import mdb from '../src/backend/mdb-gw.js';
@@ -43,7 +44,10 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
             }
             if (api.internal_tests) {
               if ('session' in payload) {
-                const obj = await mdb.getObject('sessions', payload.session);
+                const obj = await mdb.getObject(
+                  oneglobals('COLLECTION_SESSIONS'),
+                  payload.session,
+                );
                 if (obj === null) {
                   return done(new Error('Mongo / session unavailable'));
                 }
@@ -76,7 +80,10 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
       before('extract number from db backend', async function extract_number() {
         if (api.is_internal_tests()) {
           const payload = await tokens.readToken(_challenge.id); // payload from encrypted token
-          const obj = await mdb.getObject('sessions', payload.session); // session from db
+          const obj = await mdb.getObject(
+            oneglobals('COLLECTION_SESSIONS'),
+            payload.session,
+          ); // session from db
           const infos = {
             response: obj.captcha.challenge.response,
           };

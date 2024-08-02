@@ -3,6 +3,7 @@ import util from 'util';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
 
 import onelogs from '../utils/onelogs.js';
+import oneglobals from '../utils/oneglobals.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import mdb from '../backend/mdb-gw.js';
 import kingpin from '../captchas/kingpin.js';
@@ -174,7 +175,11 @@ kingpinRoute.get(
     );
 
     try {
-      result.kingpin = await mdb.findAll('kingpins', firstObject, nbObjects);
+      result.kingpin = await mdb.findAll(
+        oneglobals('COLLECTION_KINGPINS'),
+        firstObject,
+        nbObjects,
+      );
       status = 200;
       if (result.kingpin === null) {
         result.msg = 'no object';
@@ -279,7 +284,7 @@ kingpinRoute.post(
 
     // store kingpin kingpin
     try {
-      const doc = await mdb.putObject('kingpins', infos);
+      const doc = await mdb.putObject(oneglobals('COLLECTION_KINGPINS'), infos);
       if (doc === null) {
         status = 500;
         result.msg = 'db service unavailable';
@@ -328,7 +333,10 @@ kingpinRoute.get(
     onelogs.msg('debug', `id : ${kingpinId}`);
 
     try {
-      const doc = await mdb.findObject('kingpins', kingpinId);
+      const doc = await mdb.findObject(
+        oneglobals('COLLECTION_KINGPINS'),
+        kingpinId,
+      );
       onelogs.msg('debug', `findObject result: ${util.inspect(doc)}`);
       if (doc !== null) {
         result.kingpin = doc;
@@ -375,7 +383,10 @@ kingpinRoute.delete(
     result.kingpinId = kingpinId;
 
     try {
-      const delStatus = await mdb.deleteObject('kingpins', kingpinId);
+      const delStatus = await mdb.deleteObject(
+        oneglobals('COLLECTION_KINGPINS'),
+        kingpinId,
+      );
       if (delStatus) {
         status = 204;
         result.msg = 'kingpin deleted';
@@ -407,7 +418,7 @@ kingpinRoute.delete(
 
     /*
     try {
-      const delStatus = await mdb.deleteAllObjects('kingpins');
+      const delStatus = await mdb.deleteAllObjects(oneglobals('COLLECTION_KINGPINS'));
       if (delStatus >= 0) {
         status = 200;
         result = { deleted: delStatus };

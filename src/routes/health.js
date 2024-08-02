@@ -2,6 +2,7 @@ import express from 'express';
 import process from 'process';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
+import oneglobals from '../utils/oneglobals.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import mdb from '../backend/mdb-gw.js';
 import s3Gw from '../backend/s3-gw.js';
@@ -23,7 +24,7 @@ health.get(
 
     // test connection
     try {
-      const nb = await mdb.count('sessions');
+      const nb = await mdb.count(oneglobals('COLLECTION_SESSIONS'));
       onelogs.msg(`locations / count : ${util.inspect(nb)}`);
       if (nb === null) {
         result.db = 'KO';

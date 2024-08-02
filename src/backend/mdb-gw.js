@@ -65,14 +65,14 @@ async function getModel(collection) {
     return QuizModel;
   }
 
-  if (collection === 'COLLECTION_SESSIONS') {
+  if (collection === oneglobals('COLLECTION_SESSIONS')) {
     if (SessionsModel === null) {
       onelogs.msg('error', 'init db error / SessionsModel is null');
     }
     return SessionsModel;
   }
 
-  if (collection === 'COLLECTION_CUSERS') {
+  if (collection === oneglobals('COLLECTION_CUSERS')) {
     if (CUsersModel === null) {
       onelogs.msg('error', 'init db error / CUsersModel is null');
     }
@@ -118,7 +118,10 @@ async function start() {
       { typeKey: '$type' },
     );
 
-    KingpinsModel = mongoose.model('kingpins', kingpinsSchema);
+    KingpinsModel = mongoose.model(
+      oneglobals('COLLECTION_KINGPINS'),
+      kingpinsSchema,
+    );
   }
 
   {
@@ -128,7 +131,7 @@ async function start() {
       response: String,
     });
 
-    QuizModel = mongoose.model('quiz', quizSchema);
+    QuizModel = mongoose.model(oneglobals('COLLECTION_QUIZ'), quizSchema);
   }
 
   {
@@ -148,7 +151,10 @@ async function start() {
       { typeKey: '$type' },
     );
 
-    SessionsModel = mongoose.model('sessions', sessionsSchema);
+    SessionsModel = mongoose.model(
+      oneglobals('COLLECTION_SESSIONS'),
+      sessionsSchema,
+    );
   }
 
   {
@@ -161,7 +167,7 @@ async function start() {
       { typeKey: '$type' },
     );
 
-    CUsersModel = mongoose.model('cusers', cusersSchema);
+    CUsersModel = mongoose.model(oneglobals('COLLECTION_CUSERS'), cusersSchema);
   }
 
   return true;
@@ -408,7 +414,7 @@ async function findUser(appId, apiKey) {
   onelogs.msg('verbose', 'mdb-gw / findUser');
   let obj = null;
 
-  const model = await getModel('cusers');
+  const model = await getModel(oneglobals('COLLECTION_CUSERS'));
   if (model === null) {
     return null;
   }
