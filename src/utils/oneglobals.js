@@ -238,10 +238,51 @@ function setConfigEnv() {
 }
 
 function setConfigGlobals() {
+  // MongoDB collections
   _config['COLLECTION_KINGPINS'] = 'kingpins';
   _config['COLLECTION_QUIZ'] = 'quiz';
   _config['COLLECTION_SESSIONS'] = 'sessions';
   _config['COLLECTION_CUSERS'] = 'cusers';
+
+  // WMTS Géoplateforme layers (https://data.geopf.fr/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetCapabilities)
+  _config['LAYER_ORTHO'] = 'ORTHOIMAGERY.ORTHOPHOTOS';
+  _config['LAYER_PLAN'] = 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2';
+  // pixel size of WMTS tiles
+  _config['TILE_PIXEL_SIZE'] = 256;
+
+  // kingpin variables
+  // width of the generated sprite
+  _config['KINGPIN_CHALL_WIDTH'] = 300;
+  // height of the images in the sprite
+  _config['KINGPIN_CHALL_HEIGHT'] = 200;
+  // width of stored WMTS images on S3
+  _config['KINGPIN_WIDTH'] = 361; // (256 * sqrt(2))
+  // height of stored WMTS images on S3
+  _config['KINGPIN_HEIGHT'] = 361; // (256 * sqrt(2))
+
+  // roles
+  // end users role
+  _config['PUBLIC_ROLE'] = 'public';
+  // friend applications role
+  _config['PRIVATE_ROLE'] = 'private';
+  // admin role
+  _config['ADMIN_ROLE'] = 'admin';
+
+  // authorizations
+  // public routes for end users
+  _config['PUBLIC_ROUTES'] = [
+    '^/lib.js',
+    '^/captcha.js',
+    '^/challenge',
+    '^/api-doc',
+    '^/health',
+    '^/challengeTypes',
+    '^/',
+  ];
+  // client routes for applications
+  _config['PRIVATE_ROUTES'] = ['^/challenge/.*/validation'];
+  // admin routes
+  _config['ADMIN_ROUTES'] = ['^/admin'];
 }
 
 function config(key) {

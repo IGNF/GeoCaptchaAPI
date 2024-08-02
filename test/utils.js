@@ -1,5 +1,5 @@
 import fs from 'fs/promises';
-import process from 'process';
+import { exit } from 'process';
 
 import onelogs from '../src/utils/onelogs.js';
 import oneglobals from '../src/utils/oneglobals.js';
@@ -12,7 +12,7 @@ async function create_user(user) {
   }
   catch (err) {
     onelogs.msg('error', err);
-    process.exit(1);
+    exit(1);
   }
 }
 
@@ -22,7 +22,7 @@ async function delete_user(user) {
   }
   catch (err) {
     onelogs.msg('error', err);
-    process.exit(1);
+    exit(1);
   }
 }
 
@@ -32,7 +32,7 @@ async function create_kingpin(kingpin) {
   }
   catch (err) {
     onelogs.msg('error', err);
-    process.exit(1);
+    exit(1);
   }
 }
 
@@ -43,7 +43,7 @@ async function upload_s3(filename, id) {
   }
   catch (err) {
     onelogs.msg('error', err);
-    process.exit(1);
+    exit(1);
   }
 }
 

@@ -6,10 +6,8 @@ import sharp from 'sharp';
 
 import s3GW from '../backend/s3-gw.js';
 import onelogs from '../utils/onelogs.js';
+import oneglobals from '../utils/oneglobals.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
-
-const KINGPIN_CHALL_WIDTH = 300;
-const KINGPIN_CHALL_HEIGHT = 200;
 
 const tile = express.Router();
 
@@ -166,7 +164,6 @@ tile.get(
       if (bufferArray !== null) {
         result = Buffer.concat(bufferArray);
         res.type('image/png');
-        // res.attachment(`${id}.png`);
         status = 200;
       }
       else {
@@ -233,10 +230,10 @@ tile.get(
       h = md.height;
       baseBuffer = await baseImage
         .extract({
-          left: parseInt((w - KINGPIN_CHALL_WIDTH) / 2),
-          top: parseInt((h - KINGPIN_CHALL_HEIGHT) / 2),
-          width: KINGPIN_CHALL_WIDTH,
-          height: KINGPIN_CHALL_HEIGHT,
+          left: parseInt((w - oneglobals('KINGPIN_CHALL_WIDTH')) / 2),
+          top: parseInt((h - oneglobals('KINGPIN_CHALL_HEIGHT')) / 2),
+          width: oneglobals('KINGPIN_CHALL_WIDTH'),
+          height: oneglobals('KINGPIN_CHALL_HEIGHT'),
         })
         .toBuffer();
     }
@@ -265,10 +262,10 @@ tile.get(
           background: { r: 255, g: 255, b: 255, alpha: 0 },
         })
         .extract({
-          left: parseInt((wr - KINGPIN_CHALL_WIDTH) / 2),
-          top: parseInt((hr - KINGPIN_CHALL_HEIGHT) / 2),
-          width: KINGPIN_CHALL_WIDTH,
-          height: KINGPIN_CHALL_HEIGHT,
+          left: parseInt((wr - oneglobals('KINGPIN_CHALL_WIDTH')) / 2),
+          top: parseInt((hr - oneglobals('KINGPIN_CHALL_HEIGHT')) / 2),
+          width: oneglobals('KINGPIN_CHALL_WIDTH'),
+          height: oneglobals('KINGPIN_CHALL_HEIGHT'),
         })
         .toBuffer();
     }
@@ -285,15 +282,19 @@ tile.get(
       onelogs.msg('debug', 'composing :');
       buffer = await sharp({
         create: {
-          width: KINGPIN_CHALL_WIDTH,
-          height: 2 * KINGPIN_CHALL_HEIGHT,
+          width: oneglobals('KINGPIN_CHALL_WIDTH'),
+          height: 2 * oneglobals('KINGPIN_CHALL_HEIGHT'),
           channels: 4,
           background: { r: 0, g: 0, b: 0, alpha: 0 },
         },
       })
         .composite([
           { input: baseBuffer, top: 0, left: 0 },
-          { input: rotatedBuffer, top: KINGPIN_CHALL_HEIGHT, left: 0 },
+          {
+            input: rotatedBuffer,
+            top: oneglobals('KINGPIN_CHALL_HEIGHT'),
+            left: 0,
+          },
         ])
         .png({ palette: true })
         .toBuffer();

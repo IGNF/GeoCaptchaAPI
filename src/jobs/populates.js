@@ -1,18 +1,14 @@
-import dotenv from 'dotenv';
-import process from 'process';
 import fs from 'fs';
 import fetch, { Headers } from 'node-fetch';
 import { HttpsProxyAgent } from 'https-proxy-agent';
 import https from 'https';
 import http from 'http';
 import util from 'util';
+import { exit } from 'process';
 
 import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
 import onelogs from '../utils/onelogs.js';
-
-dotenv.config();
-onelogs.msg('debug', util.inspect(process.env));
 
 async function init() {
   let bOk = true;
@@ -26,7 +22,9 @@ async function init() {
     let appId = null;
     let apiKey = null;
 
-    const cusersDataString = fs.readFileSync(process.env.POPULATES_CUSERS_PATH);
+    const cusersDataString = fs.readFileSync(
+      oneglobals('POPULATES_CUSERS_PATH'),
+    );
     const cusersData = JSON.parse(cusersDataString);
     onelogs.msg(
       'verbose',
@@ -55,7 +53,7 @@ async function init() {
 
       onelogs.msg('verbose', 'import kingpins...');
       const kingpinsDataString = fs.readFileSync(
-        process.env.POPULATES_KINGPINS_PATH,
+        oneglobals('POPULATES_KINGPINS_PATH'),
       );
       const kingpinsData = JSON.parse(kingpinsDataString);
       onelogs.msg(
@@ -71,11 +69,11 @@ async function init() {
       const headers = new Headers(headersInfo);
 
       let agent = null;
-      if (process.env.HTTPS_PROXY === 'true') {
+      if (oneglobals('HTTPS_PROXY') === 'true') {
         onelogs.msg('debug', 'transport proxy HTTPS');
-        agent = new HttpsProxyAgent(process.env.HTTPS_PROXY_URL);
+        agent = new HttpsProxyAgent(oneglobals('HTTPS_PROXY_URL'));
       }
-      else if (process.env.API_USE_SSL === 'true') {
+      else if (oneglobals('API_USE_SSL') === 'true') {
         onelogs.msg('debug', 'transport HTTPS');
         agent = new https.Agent({ keepAlive: true });
       }
@@ -86,7 +84,7 @@ async function init() {
 
       for (const elem of kingpinsData.captchas) {
         onelogs.msg('debug', `importing ${util.inspect(elem)}`);
-        const url = `${process.env.API_ENDPOINT}${process.env.API_BASE_URL}/admin/kingpin`;
+        const url = `${oneglobals('API_ENDPOINT')}${oneglobals('API_BASE_URL')}/admin/kingpin`;
         const response = await fetch(url, {
           method: 'post',
           body: JSON.stringify(elem),
@@ -113,10 +111,10 @@ async function init() {
   }
 
   if (bOk) {
-    process.exit(0);
+    exit(0);
   }
   else {
-    process.exit(1);
+    exit(1);
   }
 }
 

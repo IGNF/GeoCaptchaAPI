@@ -1,15 +1,12 @@
 import express from 'express';
-import process from 'process';
-import dotenv from 'dotenv';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import tokens from '../utils/tokens.js';
 import sessions from '../captchas/sessions.js';
+import oneglobals from '../utils/oneglobals.js';
 import { Buffer } from 'buffer';
-
-dotenv.config();
 
 const challenge = express.Router();
 
@@ -127,7 +124,7 @@ challenge.get(
       try {
         const challengeId = await tokens.generateToken(
           payload,
-          process.env.TOKEN_LIFETIME,
+          oneglobals('TOKEN_LIFETIME'),
         );
         if (!challengeId) {
           status = 500;

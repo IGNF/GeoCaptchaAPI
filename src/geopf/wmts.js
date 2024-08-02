@@ -20,16 +20,13 @@
 
 //            EPSG 4326 (WGS84) <=> EPSG:3857 WGS 84 / Pseudo-Mercator
 //  [-1.554329723,47.218402166] <=> [355522.68235231173,6689726.526291472]
-import process from 'process';
 import fetch from 'node-fetch';
-import { Buffer } from 'node:buffer';
 import util from 'util';
 import { HttpsProxyAgent } from 'https-proxy-agent';
 import onelogs from '../utils/onelogs.js';
 import Coordinates from './coordinates.js';
+import oneglobals from '../utils/oneglobals.js';
 import sharp from 'sharp';
-
-const TILE_PIXEL_SIZE = 256;
 
 const refTileMatrix = [
   {
@@ -111,9 +108,9 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
 
   try {
     let response = null;
-    if (process.env.HTTPS_PROXY === 'true') {
+    if (oneglobals('HTTPS_PROXY') === 'true') {
       response = await fetch(url, {
-        agent: new HttpsProxyAgent(process.env.HTTPS_PROXY_URL),
+        agent: new HttpsProxyAgent(oneglobals('HTTPS_PROXY_URL')),
       });
     }
     else {
@@ -128,8 +125,8 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
       onelogs.msg('debug', 'no tile available, WMTS responds HTTP code 404');
       return await sharp({
         create: {
-          width: TILE_PIXEL_SIZE,
-          height: TILE_PIXEL_SIZE,
+          width: oneglobals('TILE_PIXEL_SIZE'),
+          height: oneglobals('TILE_PIXEL_SIZE'),
           channels: 4,
           background: { r: 0, g: 0, b: 0, alpha: 0 },
         },

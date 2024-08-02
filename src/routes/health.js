@@ -1,5 +1,4 @@
 import express from 'express';
-import process from 'process';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
@@ -45,7 +44,7 @@ health.get(
 
     // list of buckets
     try {
-      const b = await s3Gw.isBucket(process.env.S3_TILES_BUCKET);
+      const b = await s3Gw.isBucket(oneglobals('S3_TILES_BUCKET'));
       if (b === null || b == false) {
         result.objects = 'KO';
         status = 500;

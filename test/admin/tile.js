@@ -3,6 +3,7 @@ import api from '../api.js';
 import sharp from 'sharp';
 
 import utils from '../utils.js';
+import oneglobals from '../../src/utils/oneglobals.js';
 
 const _admin_user = {
   appId: 'admin-test',
@@ -42,7 +43,10 @@ describe('ADMIN / TILE TEST SUITE', function () {
             catch (error) {
               return done(error);
             }
-            if (md.width != 361 || md.height != 361) {
+            if (
+              md.width != oneglobals('KINGPIN_WIDTH') ||
+              md.height != oneglobals('KINGPIN_HEIGHT')
+            ) {
               return done(new Error('Image available but not well sized'));
             }
             return done();

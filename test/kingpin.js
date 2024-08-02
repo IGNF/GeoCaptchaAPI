@@ -8,8 +8,6 @@ import oneglobals from '../src/utils/oneglobals.js';
 import tokens from '../src/utils/tokens.js';
 import mdb from '../src/backend/mdb-gw.js';
 
-const SPRITE_WIDTH = 300;
-const SPRITE_HEIGHT = 400;
 const FALSE_TOKEN_1 =
   'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..hPnCCdqYFn7rAZERTYUILQ.DUEi54e2NTKzJeOVxMeSOhJK88rWcNs-BaJEHqpnlVipMKhMQY460EemjrRhW17hY0dewiaF3lQ48MUxSFPom0LPSoJeB3K0nx8utAGNmgpsweCoKDrxDSZIg36H3odjUo6fjwnK41FabThsaT2J0A.tTQEQzGuclg9Z5EVO9KrX9Xm8rt_IC9SLG43M6lBxBA';
 const FALSE_TOKEN_2 = 'abcde';
@@ -33,7 +31,7 @@ const _one_kingpin = {
     y: 44689,
   },
   tileMatrix: 17,
-  backendId: '70-02000-backend.png',
+  backendId: '570-02000-backend.png',
   frontendId: '570-02000-frontend.png',
 };
 
@@ -127,7 +125,10 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
             catch (error) {
               return done(error);
             }
-            if (md.width !== SPRITE_WIDTH || md.height !== SPRITE_HEIGHT) {
+            if (
+              md.width !== oneglobals('KINGPIN_CHALL_WIDTH') ||
+              md.height !== 2 * oneglobals('KINGPIN_CHALL_HEIGHT')
+            ) {
               return done(new Error('Image available but not well sized'));
             }
 
