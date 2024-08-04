@@ -3,6 +3,7 @@ import util from 'util';
 import { Buffer } from 'buffer';
 import multer from 'multer';
 import sharp from 'sharp';
+import { validationResult, checkSchema, matchedData } from 'express-validator';
 
 import s3GW from '../backend/s3-gw.js';
 import onelogs from '../utils/onelogs.js';
@@ -11,20 +12,47 @@ import asyncMiddleware from '../utils/async-wrapper.js';
 
 const tile = express.Router();
 
-const storage = multer.memoryStorage();
-const multerConfig = {
-  storage,
-  limits: {
-    fileSize: 1000000,
+const tileGetSchema = {
+  firstObject: {
+    notEmpty: {
+      errorMessage: 'no parameter firstObject',
+    },
+    escape: true,
+    isInt: {
+      options: {
+        min: 1,
+      },
+      errorMessage: 'parameter firstObject error',
+    },
   },
-  fileFilter(req, file, cb) {
-    if (!file.originalname.match(/\.(png)$/)) {
-      cb(new Error('Please upload a valid image file'));
-    }
-    cb(null, true);
+  nbObjects: {
+    notEmpty: {
+      errorMessage: 'no parameter nbObjects',
+    },
+    escape: true,
+    isInt: {
+      options: {
+        min: 1,
+        max: 20,
+      },
+      errorMessage: 'parameter nbObjects not in 1..20',
+    },
   },
 };
-const upload = multer(multerConfig);
+
+const tilePostSchema = {
+  id: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no id parameter',
+    },
+    matches: {
+      options: [/^[\w-]+\.png$/],
+      errorMessage: 'parameter id inconsistant',
+    },
+    errorMessage: 'error parsing id parameter',
+  },
+};
 
 tile.use((req, res, next) => {
   onelogs.msg('debug', onelogs.fmtRequest(req));
@@ -34,39 +62,29 @@ tile.use((req, res, next) => {
 
 tile.get(
   '/',
+  checkSchema(tileGetSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'tiles.get');
     let status = 500;
     const result = {};
-    let firstObject = 0;
-    let nbObjects = 0;
 
-    if (req.query.firstObject !== 'undefined') {
-      firstObject = req.query.firstObject;
-    }
-    else {
-      status = 404;
-      result.msg = 'firstObject undefined';
-      onelogs.msg('verbose', result.msg);
-      return res.status(status).send(result);
+    const validate = validationResult(req);
+
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
     }
 
-    if (req.query.nbObjects !== 'undefined') {
-      nbObjects = req.query.nbObjects;
-    }
-    else {
-      status = 404;
-      result.msg = 'nbObjects undefined';
-      onelogs.msg('verbose', result.msg);
-      return res.status(status).send(result);
-    }
-
-    if (nbObjects > 20) {
-      status = 404;
-      result.msg = 'nbObjects not between 1 and 20';
-      onelogs.msg('verbose', result.msg);
-      return res.status(status).send(result);
-    }
+    const { firstObject, nbObjects } = matchedData(req, {
+      locations: ['params'],
+    });
+    onelogs.msg(
+      'debug',
+      `requesting tiles from # ${firstObject} to ${nbObjects}`,
+    );
 
     try {
       const theTiles = await s3GW.findAll(firstObject, nbObjects);
@@ -91,17 +109,44 @@ tile.get(
   }),
 );
 
+const storage = multer.memoryStorage();
+const multerConfig = {
+  storage,
+  limits: {
+    fileSize: 1000000,
+  },
+  fileFilter(req, file, cb) {
+    if (!file.originalname.match(/\.(png)$/)) {
+      cb(new Error('Please upload a valid image file'));
+    }
+    cb(null, true);
+  },
+};
+const upload = multer(multerConfig).single('fileName');
+
 tile.post(
   '/',
-  upload.single('image_filename'),
+  checkSchema(tilePostSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'tiles.post');
-    let status;
-    let result;
+    let status = 500;
+    let result = {};
 
-    onelogs.msg('debug', onelogs.fmtRequest(req));
+    const validate = validationResult(req);
 
-    const { id } = req.body;
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { id } = matchedData(req, {
+      locations: ['body'],
+    });
+
+    await upload(req, res);
 
     if (id === 'undefined') {
       onelogs.msg('debug', 'id undefined');

@@ -283,7 +283,7 @@ challenge.get(
 
     const payload = await tokens.readToken(challengeId);
     if (!payload) {
-      status = 401;
+      status = 400;
       result.msg = 'Challenge ID parsing error';
       onelogs.msg('error', result.msg);
       return res.status(status).send(result);

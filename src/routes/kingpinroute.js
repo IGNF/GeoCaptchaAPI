@@ -168,7 +168,9 @@ kingpinRoute.get(
       return true;
     }
 
-    const { firstObject, nbObjects } = req.query;
+    const { firstObject, nbObjects } = matchedData(req, {
+      locations: ['params'],
+    });
     onelogs.msg(
       'debug',
       `requesting kingpins from # ${firstObject} to ${nbObjects}`,
@@ -221,7 +223,9 @@ kingpinRoute.post(
       return true;
     }
 
-    const { id, zipcode, x, y, z, mode, ok } = matchedData(req, 'body');
+    const { id, zipcode, x, y, z, mode, ok } = matchedData(req, {
+      locations: ['body'],
+    });
 
     if (ok === '0') {
       status = 200;

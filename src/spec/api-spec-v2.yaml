@@ -546,6 +546,50 @@ paths:
               schema:
                 $ref: '#/components/responses/500'
 
+    post:
+      tags:
+      - 'ADMIN API'
+      summary: 'Add a new tile'
+      description: 'Add / modify a new tile in S3 backend'
+      security:
+      - apiKey: []
+        appId:  []
+      requestBody:
+        description: filename (in local file system) and object name for s3 creation / modification
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  pattern: '^[\w-]+\.png$'
+                fileName:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: 'Successful added'
+        '400':
+          description: invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/400'
+        '403':
+          description: 'access forbidden'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/403'
+        '500':
+          description: server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/500'
+
   /admin/tile/{tileId}:
     get:
       tags:
