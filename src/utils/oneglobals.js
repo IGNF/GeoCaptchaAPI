@@ -157,6 +157,8 @@ function setConfigEnv() {
   parse_env_var('S3_TILES_KEY_SECRET', 'alphanumeric', 'mandatory');
   ////S3_TILES_BUCKET=tiles
   parse_env_var('S3_TILES_BUCKET', 'alphanumeric', 'mandatory');
+  ////S3_TILES_BUCKET=tiles
+  parse_env_var('S3_REGION', 'alphanumeric', 'mandatory');
 
   // MONGODB :
   //// MDB_DATABASE_SERVER=127.0.0.1
@@ -223,6 +225,10 @@ function setConfigEnv() {
   parse_env_var('POPULATES_KINGPINS_PATH', 'file_path_json', 'optional');
   //// POPULATES_CUSERS_PATH='./.jobs/cusers.json'
   parse_env_var('POPULATES_CUSERS_PATH', 'file_path_json', 'optional');
+  //// POPULATES_USE_PROXY=false
+  parse_env_var('POPULATES_USE_PROXY', 'boolean', 'optional');
+  //// POPULATES_PROXY_URL=http://proxy.ign.fr:3128/
+  parse_env_var('POPULATES_PROXY_URL', 'url', 'optional');
 
   // local backend installation (tests) :
   //// MINIO_ROOT_USER=root_minio

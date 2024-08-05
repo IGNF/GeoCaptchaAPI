@@ -562,7 +562,7 @@ paths:
             schema:
               type: object
               properties:
-                name:
+                id:
                   type: string
                   pattern: '^[\w-]+\.png$'
                 fileName:
@@ -590,7 +590,7 @@ paths:
               schema:
                 $ref: '#/components/responses/500'
 
-  /admin/tile/{tileId}:
+  /admin/tile/{id}:
     get:
       tags:
       - 'ADMIN API'
@@ -600,7 +600,7 @@ paths:
       - apiKey: []
         appId:  []
       parameters:
-      - name: tileId
+      - name: id
         in: 'path'
         required: true
         description: 'The tile id'
@@ -646,7 +646,7 @@ paths:
       - apiKey: []
         appId:  []
       parameters:
-      - name: tileId
+      - name: id
         in: 'path'
         required: true
         description: 'The Id of the tile to delete'
@@ -686,7 +686,7 @@ paths:
               schema:
                 $ref: '#/components/responses/500'
 
-  /admin/tile/{tileId}/rotate/{angle}:
+  /admin/tile/{id}/rotate/{angle}:
     get:
       tags:
       - 'ADMIN API'
@@ -696,7 +696,7 @@ paths:
       - apiKey: []
         appId:  []
       parameters:
-      - name: tileId
+      - name: id
         in: 'path'
         required: true
         description: 'The tile id'

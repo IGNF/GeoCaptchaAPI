@@ -40,17 +40,42 @@ const tileGetSchema = {
   },
 };
 
-const tilePostSchema = {
+const tileIdSchema = {
   id: {
     escape: true,
     notEmpty: {
       errorMessage: 'no id parameter',
     },
     matches: {
-      options: [/^[\w-]+\.png$/],
+      options: [/^[\w-_]+\.png$/],
       errorMessage: 'parameter id inconsistant',
     },
     errorMessage: 'error parsing id parameter',
+  },
+};
+
+const tileIdWithTestsValuesSchema = {
+  id: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no id parameter',
+    },
+    matches: {
+      options: [/^[\w-_]+\.png$/],
+      errorMessage: 'parameter id inconsistant',
+    },
+    errorMessage: 'error parsing id parameter',
+  },
+  angle: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no angle parameter',
+    },
+    isInt: {
+      min: 20,
+      max: 340,
+    },
+    errorMessage: 'error parsing angle parameter',
   },
 };
 
@@ -79,7 +104,7 @@ tile.get(
     }
 
     const { firstObject, nbObjects } = matchedData(req, {
-      locations: ['params'],
+      locations: ['query'],
     });
     onelogs.msg(
       'debug',
@@ -116,17 +141,18 @@ const multerConfig = {
     fileSize: 1000000,
   },
   fileFilter(req, file, cb) {
-    if (!file.originalname.match(/\.(png)$/)) {
+    if (!file.originalname.match(/^[\w-_]+\.(png)$/)) {
       cb(new Error('Please upload a valid image file'));
     }
     cb(null, true);
   },
 };
-const upload = multer(multerConfig).single('fileName');
+const upload = multer(multerConfig);
 
 tile.post(
   '/',
-  checkSchema(tilePostSchema),
+  upload.single('fileName'),
+  checkSchema(tileIdSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'tiles.post');
     let status = 500;
@@ -146,17 +172,14 @@ tile.post(
       locations: ['body'],
     });
 
-    await upload(req, res);
-
     if (id === 'undefined') {
       onelogs.msg('debug', 'id undefined');
-      status = 404;
+      status = 400;
       result = 'no tile ID';
       onelogs.msg('error', result);
     }
     else {
-      onelogs.msg('debug', 'id defined');
-      onelogs.msg('verbose', `id: ${id}`);
+      onelogs.msg('verbose', `object name: ${id}`);
 
       if (req.file) {
         onelogs.msg('debug', util.inspect(req.file));
@@ -181,7 +204,7 @@ tile.post(
         }
       }
       else {
-        status = 404;
+        status = 400;
         result = 'no image filename';
         onelogs.msg('error', result);
       }
@@ -194,30 +217,44 @@ tile.post(
 
 tile.get(
   '/:id',
+  checkSchema(tileIdSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'tiles.get tile');
-    let status;
-    let result;
+    let status = 500;
+    const result = {};
+    let buffer = null;
 
-    onelogs.msg('debug', onelogs.fmtRequest(req));
+    const validate = validationResult(req);
 
-    const { id } = req.params;
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { id } = matchedData(req, {
+      locations: ['params'],
+    });
+
     onelogs.msg('debug', `id ${id}`);
 
     try {
       const bufferArray = await s3GW.getObject(id);
       if (bufferArray !== null) {
-        result = Buffer.concat(bufferArray);
+        buffer = Buffer.concat(bufferArray);
         res.type('image/png');
         status = 200;
+        return res.status(status).send(buffer);
       }
       else {
-        result = 'unknown error';
+        result.msg = 'unknown error';
         status = 500;
       }
     }
     catch (error) {
-      result = error;
+      result.msg = error;
       status = 500;
     }
 
@@ -228,15 +265,27 @@ tile.get(
 
 tile.get(
   '/:id/rotate/:angle',
+  checkSchema(tileIdWithTestsValuesSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'tiles.get tile with rotation');
     let status = 500;
     const result = {};
     let buffer = null;
 
-    onelogs.msg('debug', onelogs.fmtRequest(req));
+    const validate = validationResult(req);
 
-    const { id, angle } = req.params;
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { id, angle } = matchedData(req, {
+      locations: ['params'],
+    });
+
     onelogs.msg('debug', `GET id ${id} with rotation ${angle}`);
 
     // clockwise angle
@@ -361,33 +410,45 @@ tile.get(
 
 tile.delete(
   '/:id',
+  checkSchema(tileIdSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'tiles.delete tile');
-    let status;
-    let result;
+    let status = 500;
+    let result = {};
 
-    onelogs.msg('debug', onelogs.fmtRequest(req));
+    const validate = validationResult(req);
 
-    const { id } = req.params;
-    onelogs.msg('debug', `id : ${id}`);
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { id } = matchedData(req, {
+      locations: ['params'],
+    });
+
+    onelogs.msg('debug', `id ${id}`);
 
     try {
       const delStatus = await s3GW.deleteObject(id);
       if (delStatus) {
         status = 204;
-        result = { tileId: id };
+        result.msg = `object ${id} suppressed`;
       }
       else {
-        status = 404;
-        result = `Error : deleting object ${id} failed`;
+        status = 400;
+        result.msg = `Error : deleting object ${id} failed`;
       }
     }
     catch (e) {
       status = 500;
-      result = e;
+      result.msg = e;
     }
 
-    return res.status(status).json(result);
+    return res.status(status).send(result);
   }),
 );
 
