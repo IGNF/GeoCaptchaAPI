@@ -5,8 +5,8 @@ import cookieParser from 'cookie-parser';
 import logger from 'morgan';
 import { readFileSync } from 'node:fs';
 import cors from 'cors';
-import swaggerJsdoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
+import yaml from 'yaml';
 
 import onelogs from './utils/onelogs.js';
 import oneglobals from './utils/oneglobals.js';
@@ -27,10 +27,8 @@ const corsOptions = {
 
 let openapiSpecification = null;
 try {
-  const data = readFileSync('openapi-specification.json');
-  onelogs.msg('debug', data);
-  openapiSpecification = JSON.parse(data);
-  onelogs.msg('debug', JSON.stringify(openapiSpecification));
+  const data = readFileSync('./src/spec/openapi.yaml', 'utf8');
+  openapiSpecification = yaml.parse(data);
   onelogs.msg('info', 'Open API initialized');
 }
 catch (err) {
@@ -67,12 +65,12 @@ app.use(`${oneglobals('API_BASE_URL')}/admin/kingpin`, kingpinRoute);
 app.use(`${oneglobals('API_BASE_URL')}/admin/tile`, tile);
 app.use(`${oneglobals('API_BASE_URL')}/admin/session`, session);
 
-const openapiSpecs = swaggerJsdoc(openapiSpecification);
+//const openapiSpecs = swaggerJsdoc(openapiSpecification);
 
 app.use(
   '/api/v1/api-doc',
   swaggerUi.serve,
-  swaggerUi.setup(openapiSpecs, { explorer: true }),
+  swaggerUi.setup(openapiSpecification, { explorer: true }),
 );
 
 app.use(`${oneglobals('API_BASE_URL')}`, express.static('static'));
