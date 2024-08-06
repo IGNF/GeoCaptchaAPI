@@ -199,7 +199,7 @@ paths:
                   value:
                     result: true
                     msg: first attempt
-                unsucessfull_attempt:
+                failed_attempt:
                   value:
                     result: false
                     msg: first attempt
@@ -322,7 +322,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
         500:
-          $ref: '#/components/schemas/Health'
+          $ref: '#/components/responses/500'
 
   /challengeTypes:
     get:
@@ -729,10 +729,7 @@ components:
             properties:
               msg:
                 type: string
-          examples:
-            internal server error:
-              value:
-                msg: internal server error
+                example: internal server error
 
   schemas:
     ChallengeType:
