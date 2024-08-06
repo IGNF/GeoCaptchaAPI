@@ -49,9 +49,10 @@ health.get(
     }
     catch (err) {
       onelogs.msg('error', err);
-      result.db = 'KO';
+      result.objects = 'KO';
     }
 
+    onelogs.msg('debug', `health: ${util.inspect(result)}`);
     res.status(status).send(result);
     return true;
   }),
