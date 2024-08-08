@@ -14,7 +14,7 @@ let endpoint = null;
 if (oneglobals('TEST_API') === 'expressjs') {
   onelogs.msg(
     'debug',
-    'TEST SUITE : local Endpoint (ExpressJS is instancied && all tests passed',
+    'TEST SUITE : local Endpoint (ExpressJS is instancied && all tests passed && backends stubbed',
   );
   endpoint = request(app);
   internal_tests = true;
@@ -23,7 +23,7 @@ else if (oneglobals('TEST_API') === 'remote') {
   const TEST_URL = `${oneglobals('TEST_ENDPOINT')}`;
   onelogs.msg(
     'debug',
-    `TEST SUITE : remote Endpoint (${TEST_URL}) used && no internal tests`,
+    `TEST SUITE : remote Endpoint (${TEST_URL}) used && no internal tests && backends integrad`,
   );
   endpoint = request(TEST_URL);
 }

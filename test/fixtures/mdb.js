@@ -1,5 +1,9 @@
 import oneglobals from '../../src/utils/oneglobals.js';
 
+async function start() {
+  return true;
+}
+
 async function count_sessions_zero(collection) {
   if (collection === oneglobals('COLLECTION_SESSIONS')) {
     return 0;
@@ -13,7 +17,8 @@ async function count_sessions_zero(collection) {
 
 async function count_sessions_error(collection) {
   if (collection === oneglobals('COLLECTION_SESSIONS')) {
-    throw new Error(`no count available for ${collection}`);
+    return null;
+    //throw new Error(`no count available for ${collection}`);
   }
   else {
     throw new Error(
@@ -23,6 +28,7 @@ async function count_sessions_error(collection) {
 }
 
 export default {
+  start,
   count_sessions_zero,
   count_sessions_error,
 };

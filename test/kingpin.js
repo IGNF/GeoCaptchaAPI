@@ -4,9 +4,15 @@ import { Buffer } from 'node:buffer';
 import utils from './utils.js';
 import sharp from 'sharp';
 
+import sinon from 'sinon';
+
+import mdb from '../src/backend/mdb-gw.js';
+import mdb_fixtures from './fixtures/mdb.js';
 import oneglobals from '../src/utils/oneglobals.js';
 import tokens from '../src/utils/tokens.js';
-import mdb from '../src/backend/mdb-gw.js';
+
+import onelogs from '../src/utils/onelogs.js';
+onelogs.setLogLevel('debug');
 
 const FALSE_TOKEN_1 =
   'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..hPnCCdqYFn7rAZERTYUILQ.DUEi54e2NTKzJeOVxMeSOhJK88rWcNs-BaJEHqpnlVipMKhMQY460EemjrRhW17hY0dewiaF3lQ48MUxSFPom0LPSoJeB3K0nx8utAGNmgpsweCoKDrxDSZIg36H3odjUo6fjwnK41FabThsaT2J0A.tTQEQzGuclg9Z5EVO9KrX9Xm8rt_IC9SLG43M6lBxBA';
@@ -22,7 +28,7 @@ const _application_user = {
   role: 'private',
 };
 
-const _one_filename = './test/data_tests/test.png';
+const _one_filename = './test/fixtures/test.png';
 const _one_id = 'test-base.png';
 const _one_kingpin = {
   name: 'one test',
@@ -38,8 +44,8 @@ const _one_kingpin = {
 describe('KINGPIN CHALLENGE TEST SUITE', function () {
   describe('GET one challenge', function () {
     before('generate one captcha', async function create_captcha() {
-      await utils.create_kingpin(_one_kingpin);
-      await utils.upload_s3(_one_filename, _one_id);
+      // await utils.create_kingpin(_one_kingpin);
+      // await utils.upload_s3(_one_filename, _one_id);
     });
     context('with type kingpin', function () {
       it('responds with challenge ID', function (done) {

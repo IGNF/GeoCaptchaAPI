@@ -11,4 +11,8 @@ async function isBucket_tiles_ok(bucketName) {
   }
 }
 
-export default { isBucket_tiles_ok };
+async function isBucket_tiles_ko() {
+  return false;
+}
+
+export default { isBucket_tiles_ok, isBucket_tiles_ko };
