@@ -1,4 +1,6 @@
 import * as Minio from 'minio';
+import util from 'util';
+
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 
@@ -17,6 +19,7 @@ const s3Config = {
 };
 
 const s3Client = new Minio.Client(s3Config);
+onelogs.msg('debug', `s3 client initialized with ${util.inspect(s3Config)}`);
 
 // List all object paths in bucket
 async function findAll(firstObject, nbObjects) {

@@ -404,7 +404,7 @@ async function count(collection) {
   }
   catch (e) {
     onelogs.msg('debug', e);
-    throw new Error(`no count available for ${collection}`);
+    nb = null;
   }
 
   onelogs.msg('debug', `${collection} / count: ${nb}`);
