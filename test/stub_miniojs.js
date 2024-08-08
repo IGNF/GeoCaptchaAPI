@@ -6,26 +6,34 @@ import * as Minio from 'minio';
 
 import s3gw from '../src/backend/s3-gw.js';
 
+const sandbox = sinon.createSandbox();
+
 //import onelogs from '../src/utils/onelogs.js';
 //onelogs.setLogLevel('debug');
 
 describe('MINIOJS TEST SUITE', function () {
   context('backend available', function () {
     before('init stubbing', function () {
-      sinon.stub(Minio.Client.prototype, 'bucketExists').returns(true);
+      if (api.is_backends_mocked()) {
+        sandbox.stub(Minio.Client.prototype, 'bucketExists').returns(true);
+      }
     });
     it('responds backends OK', async function () {
       const btiles = await s3gw.isBucket('tiles');
       expect(btiles).to.be.true;
     });
     it('responds backends KO', async function () {
-      Minio.Client.prototype.bucketExists.restore();
-      sinon.stub(Minio.Client.prototype, 'bucketExists').returns(false);
+      if (api.is_backends_mocked()) {
+        sandbox.restore();
+        sandbox.stub(Minio.Client.prototype, 'bucketExists').returns(false);
+      }
       const btiles = await s3gw.isBucket('tiles555');
       expect(btiles).to.be.false;
     });
     after('restore stubbed', function () {
-      Minio.Client.prototype.bucketExists.restore();
+      if (api.is_backends_mocked()) {
+        sandbox.restore();
+      }
     });
   });
 });

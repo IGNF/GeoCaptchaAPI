@@ -5,7 +5,10 @@ class ModelOkSession {
     this.count = 1;
   }
   async estimatedDocumentCount() {
-    onelogs.msg('debug', 'model_sessions / ModelOkSession / estimatedDocumentCount');
+    onelogs.msg(
+      'debug',
+      'model_sessions / ModelOkSession / estimatedDocumentCount',
+    );
     return 1;
   }
 }
@@ -15,7 +18,10 @@ class ModelKoSession {
     this.count = 1;
   }
   async estimatedDocumentCount() {
-    onelogs.msg('debug', 'model_sessions / ModelKoSession / estimatedDocumentCount');
+    onelogs.msg(
+      'debug',
+      'model_sessions / ModelKoSession / estimatedDocumentCount',
+    );
     return null;
   }
 }
