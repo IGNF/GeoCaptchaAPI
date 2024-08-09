@@ -122,6 +122,7 @@ async function start() {
       oneglobals('COLLECTION_KINGPINS'),
       kingpinsSchema,
     );
+    onelogs.msg('debug', 'KingpinsModel initialized');
   }
 
   {
@@ -132,6 +133,7 @@ async function start() {
     });
 
     QuizModel = mongoose.model(oneglobals('COLLECTION_QUIZ'), quizSchema);
+    onelogs.msg('debug', 'QuizModel initialized');
   }
 
   {
@@ -155,6 +157,7 @@ async function start() {
       oneglobals('COLLECTION_SESSIONS'),
       sessionsSchema,
     );
+    onelogs.msg('debug', 'SessionsModel initialized');
   }
 
   {
@@ -168,6 +171,7 @@ async function start() {
     );
 
     CUsersModel = mongoose.model(oneglobals('COLLECTION_CUSERS'), cusersSchema);
+    onelogs.msg('debug', 'CUsersModel initialized');
   }
 
   return true;
@@ -398,9 +402,11 @@ async function count(collection) {
   if (model === null) {
     return null;
   }
+  onelogs.msg('debug', util.inspect(model));
 
   try {
     nb = await model.estimatedDocumentCount();
+    onelogs.msg('debug', `estimatedDocumentCount: ${nb}`);
   }
   catch (e) {
     onelogs.msg('debug', e);
@@ -436,7 +442,7 @@ async function findUser(appId, apiKey) {
   return obj.role;
 }
 
-async function distinctValues(collection, field) {
+/*async function distinctValues(collection, field) {
   onelogs.msg('verbose', 'mdb-gw / distinct field values');
 
   const model = await getModel(collection);
@@ -458,10 +464,11 @@ async function distinctValues(collection, field) {
   );
 
   return distinct;
-}
+}*/
 
 export default {
   start,
+  getModel, // sinon stubbing
   findAll,
   getObject,
   findObject,
@@ -472,5 +479,5 @@ export default {
   getRandomObjects,
   count,
   findUser,
-  distinctValues,
+  //distinctValues,
 };

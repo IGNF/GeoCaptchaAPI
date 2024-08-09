@@ -7,24 +7,32 @@ import mongoose from 'mongoose';
 import mdb from '../src/backend/mdb-gw.js';
 import modelsessions from './fixtures/model_sessions.js';
 
-const sandbox = sinon.createSandbox();
+import onelogs from '../src/utils/onelogs.js';
+onelogs.setLogLevel('debug');
 
-//import onelogs from '../src/utils/onelogs.js';
-//onelogs.setLogLevel('debug');
+let sandbox = null;
 
-describe('MONGOOSE TEST SUITE', function () {
+describe('MDB-GW TEST SUITE', function () {
   context('backend available', function () {
-    before('init ok stubbing', function () {
+    before('init ok stubbing', async function () {
       if (api.is_backends_mocked()) {
-        const session = new modelsessions.ModelOkSession();
+        sandbox = sinon.createSandbox();
         sandbox.stub(mongoose, 'connect').returns(true);
-        sandbox.stub(mongoose, 'Schema').returns({});
-        sandbox.stub(mongoose, 'model').withArgs('sessions').returns(session);
+        const model = await mdb.getModel('sessions');
+        sandbox
+          .stub(model, 'estimatedDocumentCount')
+          .callsFake(modelsessions.estimatedDocumentCountOne);
       }
     });
-    it('responds backends OK', async function () {
+    it('responds existing sessions collection', async function () {
       const count = await mdb.count('sessions');
       expect(count).to.equal(1);
+    });
+    it('responds not existing sessionsddd collection', async function () {
+      const count = await mdb.count('sessionsddd');
+      if (count === null) {
+        return new Error('sessionsddd responds...');
+      }
     });
     after('restore stubbed', function () {
       if (api.is_backends_mocked()) {
@@ -35,21 +43,18 @@ describe('MONGOOSE TEST SUITE', function () {
   });
 
   context('backend unavailable', function () {
-    before('init ko stubbing', function () {
+    before('init ko stubbing', async function () {
       if (api.is_backends_mocked()) {
+        sandbox = sinon.createSandbox();
         sandbox.stub(mongoose, 'connect').returns(true);
-        sandbox.stub(mongoose, 'Schema').returns({});
-        const callWithArgs = sandbox.stub(mongoose, 'model');
-        callWithArgs
-          .withArgs('sessions')
-          .returns(new modelsessions.ModelOkSession());
-        callWithArgs
-          .withArgs('sessionsdddd')
-          .returns(new modelsessions.ModelKoSession());
+        const model = await mdb.getModel('sessions');
+        sandbox
+          .stub(model, 'estimatedDocumentCount')
+          .callsFake(modelsessions.estimatedDocumentCountNull);
       }
     });
-    it('responds backends K0', async function () {
-      const count = await mdb.count('sessionsdddd');
+    it('responds backends KO', async function () {
+      const count = await mdb.count('sessions');
       expect(count).to.be.a('null');
     });
     after('restore stubbed', function () {

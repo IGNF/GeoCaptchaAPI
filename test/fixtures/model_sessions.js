@@ -1,29 +1,13 @@
 import onelogs from '../../src/utils/onelogs.js';
 
-class ModelOkSession {
-  constructor() {
-    this.count = 1;
-  }
-  async estimatedDocumentCount() {
-    onelogs.msg(
-      'debug',
-      'model_sessions / ModelOkSession / estimatedDocumentCount',
-    );
-    return 1;
-  }
+async function estimatedDocumentCountOne() {
+  onelogs.msg('debug', 'model_sessions / estimatedDocumentCountOne');
+  return 1;
 }
 
-class ModelKoSession {
-  constructor() {
-    this.count = 1;
-  }
-  async estimatedDocumentCount() {
-    onelogs.msg(
-      'debug',
-      'model_sessions / ModelKoSession / estimatedDocumentCount',
-    );
-    return null;
-  }
+async function estimatedDocumentCountNull() {
+  onelogs.msg('debug', 'model_sessions / estimatedDocumentCountNull');
+  return null;
 }
 
-export default { ModelOkSession, ModelKoSession };
+export default { estimatedDocumentCountOne, estimatedDocumentCountNull };
