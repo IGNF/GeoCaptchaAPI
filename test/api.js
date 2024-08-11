@@ -11,7 +11,7 @@ onelogs.msg('debug', 'TEST SUITE : initialization');
 
 let mock = false;
 if (oneglobals('TEST_MOCK') === 'true') {
-  onelogs.msg('debug', 'TEST SUITE : backends stubbed');
+  onelogs.msg('debug', 'TEST SUITE : backends will be stubbed');
   mock = true;
 }
 

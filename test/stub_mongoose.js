@@ -17,8 +17,11 @@ describe('MDB-GW TEST SUITE', function () {
     before('init ok stubbing', async function () {
       if (api.is_backends_mocked()) {
         sandbox = sinon.createSandbox();
-        sandbox.stub(mongoose, 'connect').returns(true);
+        sandbox.stub(mongoose, 'connect').callsFake(() => Promise.resolve(true));
         const model = await mdb.getModel('sessions');
+        onelogs.msg('debug', `model: ${model}`);
+        const modelddd = await mdb.getModel('sessionsddd');
+        onelogs.msg('debug', `modelddd: ${modelddd}`);
         sandbox
           .stub(model, 'estimatedDocumentCount')
           .callsFake(modelsessions.estimatedDocumentCountOne);

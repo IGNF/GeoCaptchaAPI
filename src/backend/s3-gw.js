@@ -128,6 +128,9 @@ async function isBucket(bucketName) {
   try {
     b = await s3Client.bucketExists(bucketName);
     onelogs.msg('debug', `bucket ${bucketName} exists : ${b}`);
+    if (b === undefined) {
+      b = false;
+    }
   }
   catch (e) {
     onelogs.msg('error', e);
