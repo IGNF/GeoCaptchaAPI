@@ -131,6 +131,7 @@ function parse_env_var(param, type, state) {
     }
     else {
       onelogs.msg('error', `environment variable ${param} is inconsistant`);
+      onelogs.msg('error', `process.env( ${param} ) => ${process.env(param)}`);
       process.exit(1);
     }
   }
