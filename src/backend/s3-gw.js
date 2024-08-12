@@ -26,12 +26,20 @@ async function findAll(firstObject, nbObjects) {
   onelogs.msg('verbose', 's3-gw.findAll');
   onelogs.msg(
     'verbose',
-    `requesting ${nbObjects} objects after ${firstObject} th`,
+    `requesting ${nbObjects} objects from  the ${firstObject} th`,
   );
   const objs = [];
-  let count = 0;
+  let count = 1;
   let readObjects = 0;
   let passed = 0;
+
+  if (firstObject < 1) {
+    onelogs.msg(
+      'error',
+      `firstObject must be greater or equal than 1, got ${firstObject}`,
+    );
+    return null;
+  }
 
   try {
     const listing = await s3Client.listObjectsV2(oneglobals('S3_TILES_BUCKET'));
