@@ -2,11 +2,10 @@ import fs from 'fs';
 import path from 'path';
 import chokidar from 'chokidar';
 import * as esbuild from 'esbuild';
+import process from 'process';
+import 'dotenv/config';
 import htmlPlugin from '@chialab/esbuild-plugin-html';
 import cssImportPlugin from '@chialab/esbuild-plugin-css-import';
-import { argv } from 'process';
-
-import oneglobals from '../utils/oneglobals.js';
 
 // modified "esbuild-css-as-string" plugin
 const cssAsStringPlugin = {
@@ -48,8 +47,8 @@ let opts = {
   target: ['chrome58', 'firefox57', 'safari11', 'edge16'],
   outdir: './static',
   define: {
-    API_ENDPOINT: JSON.stringify(oneglobals('API_ENDPOINT')),
-    API_BASE_URL: JSON.stringify(oneglobals('API_BASE_URL')),
+    API_ENDPOINT: JSON.stringify(process.env.API_ENDPOINT),
+    API_BASE_URL: JSON.stringify(process.env.API_BASE_URL),
   },
 };
 
@@ -73,7 +72,7 @@ let demoOpts = {
       extensions: ['.ejs'],
       preprocess(html) {
         return ejs.render(html, {
-          libUrl: `${oneglobals('API_ENDPOINT')}${oneglobals('API_BASE_URL')}/lib.js`,
+          libUrl: `${process.env.API_ENDPOINT}${process.env.API_BASE_URL}/lib.js`,
         });
       },
       */
@@ -88,7 +87,7 @@ let demoOpts = {
 fs.rmSync('./static', { recursive: true, force: true });
 
 // build or watch
-if (argv[2] && argv[2] === '--watch') {
+if (process.argv[2] && process.argv[2] === '--watch') {
   // lib
   libOpts.sourcemap = true;
   let ctxLib = await esbuild.context(libOpts);
