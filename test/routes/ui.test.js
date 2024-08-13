@@ -1,5 +1,8 @@
-import api from './api.js';
-import oneglobals from '../src/utils/oneglobals.js';
+import api from '../api.js';
+
+import { expect } from 'chai';
+
+import oneglobals from '../../src/utils/oneglobals.js';
 
 const API_URL = `${oneglobals('TEST_ENDPOINT')}${oneglobals('TEST_BASE_URL')}`;
 
@@ -35,12 +38,8 @@ describe('UI TEST SUITE', function () {
         .expect('Content-Type', /application\/javascript/)
         .end((err, response) => {
           if (err) return done(err);
-          if (response.text.includes(API_URL)) {
-            return done();
-          }
-          else {
-            return done(new Error('lib.js not including API URL'));
-          }
+          expect(response.text).to.includes(API_URL);
+          done();
         });
     });
   });

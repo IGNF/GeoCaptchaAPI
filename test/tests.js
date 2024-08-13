@@ -1,8 +1,8 @@
 import './backend/s3-gw.test.js';
 import './backend/mdb-gw.test.js';
-// import './health.js';
-// import './ui.js';
-// import './kingpin.js';
+import './routes/health.test.js';
+import './routes/ui.test.js';
+import './routes/kingpin.test.js';
 // import './quiz.js';
 // import './admin/kingpin.js';
 // import './admin/tile.js';

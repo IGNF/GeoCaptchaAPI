@@ -16,6 +16,9 @@ describe('MDB-GW TEST SUITE', function () {
     before('stubbing', async function () {
       if (api.is_backends_mocked()) {
         sandbox = sinon.createSandbox();
+        sandbox.stub(mongoose, 'connect').callsFake(async () => {
+          return true;
+        });
         const stubFindAll = sandbox.stub(mongoose.Model, 'find');
         stubFindAll.callsFake(async () => {
           return mdbFixtures.listOfDocuments.slice(4, 7);
@@ -57,6 +60,9 @@ describe('MDB-GW TEST SUITE', function () {
     before('stubbing', async function () {
       if (api.is_backends_mocked()) {
         sandbox = sinon.createSandbox();
+        sandbox.stub(mongoose, 'connect').callsFake(async () => {
+          return true;
+        });
         const stubFindById = sandbox.stub(mongoose.Model, 'findById');
         stubFindById
           .withArgs('5e1a0651741b255ddda996c4')
@@ -101,6 +107,9 @@ describe('MDB-GW TEST SUITE', function () {
     before('stubbing', async function () {
       if (api.is_backends_mocked()) {
         sandbox = sinon.createSandbox();
+        sandbox.stub(mongoose, 'connect').callsFake(async () => {
+          return true;
+        });
         const stubFindOne = sandbox.stub(mongoose.Model, 'findOne');
         stubFindOne
           .withArgs({ name: '570-02000' }, '-_id')
@@ -135,6 +144,9 @@ describe('MDB-GW TEST SUITE', function () {
     before('stubbing', async function () {
       if (api.is_backends_mocked()) {
         sandbox = sinon.createSandbox();
+        sandbox.stub(mongoose, 'connect').callsFake(async () => {
+          return true;
+        });
         const stubSave = sandbox.stub(mongoose.Model.prototype, 'save');
         stubSave.callsFake(async () => {
           return mdbFixtures.listOfDocuments[0];
@@ -162,6 +174,9 @@ describe('MDB-GW TEST SUITE', function () {
     before('stubbing', async function () {
       if (api.is_backends_mocked()) {
         sandbox = sinon.createSandbox();
+        sandbox.stub(mongoose, 'connect').callsFake(async () => {
+          return true;
+        });
         const stubFindOne = sandbox.stub(mongoose.Model, 'findOne');
         stubFindOne
           .withArgs({ name: '570-02000' }, '-_id')
@@ -218,6 +233,9 @@ describe('MDB-GW TEST SUITE', function () {
     before('stubbing', async function () {
       if (api.is_backends_mocked()) {
         sandbox = sinon.createSandbox();
+        sandbox.stub(mongoose, 'connect').callsFake(async () => {
+          return true;
+        });
         const stubFindOneAndDelete = sandbox.stub(
           mongoose.Model,
           'findOneAndDelete',
@@ -259,6 +277,9 @@ describe('MDB-GW TEST SUITE', function () {
     before('stubbing', async function () {
       if (api.is_backends_mocked()) {
         sandbox = sinon.createSandbox();
+        sandbox.stub(mongoose, 'connect').callsFake(async () => {
+          return true;
+        });
         const stubDeleteAllObjects = sandbox.stub(mongoose.Model, 'deleteMany');
         stubDeleteAllObjects.withArgs({}).callsFake(async () => {
           return { ok: 1, deletedCount: 20, n: 20 };
@@ -286,6 +307,9 @@ describe('MDB-GW TEST SUITE', function () {
     before('stubbing', async function () {
       if (api.is_backends_mocked()) {
         sandbox = sinon.createSandbox();
+        sandbox.stub(mongoose, 'connect').callsFake(async () => {
+          return true;
+        });
         const stubAggregate = sandbox.stub(mongoose.Model, 'aggregate');
         stubAggregate
           .withArgs([{ $sample: { size: 5 } }])
@@ -316,6 +340,9 @@ describe('MDB-GW TEST SUITE', function () {
     before('stubbing', async function () {
       if (api.is_backends_mocked()) {
         sandbox = sinon.createSandbox();
+        sandbox.stub(mongoose, 'connect').callsFake(async () => {
+          return true;
+        });
         const stubEstimatedDocumentCount = sandbox.stub(
           mongoose.Model,
           'estimatedDocumentCount',
@@ -346,6 +373,9 @@ describe('MDB-GW TEST SUITE', function () {
     before('stubbing', async function () {
       if (api.is_backends_mocked()) {
         sandbox = sinon.createSandbox();
+        sandbox.stub(mongoose, 'connect').callsFake(async () => {
+          return true;
+        });
         const stubFindOne = sandbox.stub(mongoose.Model, 'findOne');
         stubFindOne
           .withArgs({ appId: 'l_appId', apiKey: 'l_apiKey' })

@@ -1,15 +1,18 @@
-import api from './api.js';
+import api from '../api.js';
 
 import { Buffer } from 'node:buffer';
-import utils from './utils.js';
+import utils from '../utils.js';
 import sharp from 'sharp';
 
 import sinon from 'sinon';
 
-import mdb from '../src/backend/mdb-gw.js';
-import mdb_fixtures from './fixtures/mdb.js';
-import oneglobals from '../src/utils/oneglobals.js';
-import tokens from '../src/utils/tokens.js';
+import mongoose from 'mongoose';
+import * as Minio from 'minio';
+
+import mdb from '../../src/backend/mdb-gw.js';
+import oneglobals from '../../src/utils/oneglobals.js';
+import tokens from '../../src/utils/tokens.js';
+import mdbFixtures from '../fixtures/mdb_fixtures.js';
 
 import onelogs from '../src/utils/onelogs.js';
 onelogs.setLogLevel('debug');
@@ -42,10 +45,29 @@ const _one_kingpin = {
 };
 
 describe('KINGPIN CHALLENGE TEST SUITE', function () {
-  describe('GET one challenge', function () {
+  context('GET one challenge', function () {
+    let sandbox = null;
     before('generate one captcha', async function create_captcha() {
-      // await utils.create_kingpin(_one_kingpin);
-      // await utils.upload_s3(_one_filename, _one_id);
+      if (api.is_backends_mocked()) {
+        sandbox = sinon.createSandbox();
+        sandbox.stub(mongoose, 'connect').callsFake(async () => {
+          return true;
+        });
+        // getrandomobject kingpins stub :
+        const stubAggregate = sandbox.stub(mongoose.Model, 'aggregate');
+        stubAggregate
+          .withArgs([{ $sample: { size: 1 } }])
+          .callsFake(async () => {
+            return mdbFixtures.listOfDocuments[0];
+          });
+        // getobject sessions stub :
+        const stubFindById = sandbox.stub(mongoose.Model, 'findById');
+        stubFindById
+          .withArgs('5e1a0651741b255ddda996c4')
+          .callsFake(async () => {
+            return session;
+          });
+      }
     });
     context('with type kingpin', function () {
       it('responds with challenge ID', function (done) {
@@ -88,7 +110,7 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
       });
     });
 
-    context('with unavailable type', function () {
+    /*context('with unavailable type', function () {
       it('should return a code HTTP 400', function (done) {
         api.endpoint
           .get(`${api.base_path}/challenge`)
@@ -98,9 +120,9 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
           .expect('Content-Type', /application\/json/)
           .expect(/{"msg":".*"}/, done);
       });
-    });
+    });*/
 
-    context('with no type', function () {
+    /*context('with no type', function () {
       it('should return a code HTTP 400', function (done) {
         api.endpoint
           .get(`${api.base_path}/challenge`)
@@ -109,10 +131,10 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
           .expect('Content-Type', /application\/json/)
           .expect(/{"msg":".*"}/, done);
       });
-    });
+    });*/
   });
 
-  describe('GET one challenge sprite', function () {
+  /*describe('GET one challenge sprite', function () {
     context('with available challenge ID', function () {
       it('responds with PNG sprite', function (done) {
         api.endpoint
@@ -289,5 +311,5 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
         await utils.delete_user(_application_user);
       });
     });
-  });
+  });*/
 });
