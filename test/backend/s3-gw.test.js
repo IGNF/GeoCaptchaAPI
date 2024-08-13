@@ -9,16 +9,9 @@ import s3gw from '../../src/backend/s3-gw.js';
 import s3Fixtures from '../fixtures/s3_fixtures.js';
 import { createReadStream, readFileSync } from 'node:fs';
 
-import util from 'util';
-import onelogs from '../../src/utils/onelogs.js';
-onelogs.setLogLevel('debug');
-
-/*
-getObject,
-putObject,
-deleteObject,
-isBucket,
-*/
+//import util from 'util';
+//import onelogs from '../../src/utils/onelogs.js';
+//onelogs.setLogLevel('debug');
 
 describe('S3-GW TEST SUITE', function () {
   context('testing isBucket...', function () {
@@ -69,7 +62,7 @@ describe('S3-GW TEST SUITE', function () {
     });
     it('Fetch objs...', async function () {
       const objs = await s3gw.findAll(4, 3);
-      onelogs.msg('debug', `objs fetched: ${util.inspect(objs)}`);
+      //onelogs.msg('debug', `objs fetched: ${util.inspect(objs)}`);
       expect(objs).to.be.an.instanceof(Array).to.have.lengthOf(3);
       expect(objs[0])
         .to.have.keys('name', 'lastModified', 'etag', 'size')
@@ -110,7 +103,7 @@ describe('S3-GW TEST SUITE', function () {
       const buffer = Buffer.concat(obj);
       try {
         const md = await sharp(buffer).metadata();
-        onelogs.msg('debug', `md : ${util.inspect(md)}`);
+        //onelogs.msg('debug', `md : ${util.inspect(md)}`);
         expect(md)
           .to.be.an('object')
           .to.include({ format: 'png' })
@@ -135,37 +128,61 @@ describe('S3-GW TEST SUITE', function () {
 
   context('testing putObject...', function () {
     let sandbox = null;
+    const resp = {
+      etag: 'c0212f01fd04b3e85c9a245cd8e1e98d',
+      versionId: '1723535645.648776',
+    };
     before('stubbing', async function () {
       if (api.is_backends_mocked()) {
         sandbox = sinon.createSandbox();
         const stubPutObject = sandbox.stub(Minio.Client.prototype, 'putObject');
         stubPutObject.callsFake(async () => {
-          return ;
-        });
-        stubGetObject.withArgs('tiles', 'testddd.png').callsFake(async () => {
-          throw new Error('no object');
+          return resp;
         });
       }
     });
-    it('Fetch png...', async function () {
-      const obj = await s3gw.getObject('test.png');
-      const buffer = Buffer.concat(obj);
+    it('PUT png...', async function () {
       try {
-        const md = await sharp(buffer).metadata();
-        onelogs.msg('debug', `md : ${util.inspect(md)}`);
-        expect(md)
-          .to.be.an('object')
-          .to.include({ format: 'png' })
-          .to.include({ width: 361 })
-          .to.include({ height: 361 });
+        const data = readFileSync('./test/fixtures/test.png');
+        const obj = await s3gw.putObject('test.png', data);
+        expect(obj).to.be.an('object').to.eql(resp);
       }
       catch (error) {
-        throw new Error(`Fetch png error: ${error}`);
+        throw new Error(`PUT png error: ${error}`);
       }
     });
-    it('Get null if object not exists', async function () {
-      const res = await s3gw.getObject('testddd.png');
-      expect(res).to.be.null;
+    after('restore stubbed', function () {
+      if (api.is_backends_mocked()) {
+        // completely restore all fakes created through the sandbox
+        sandbox.restore();
+      }
+    });
+  });
+
+  context('testing deleteObject...', function () {
+    let sandbox = null;
+    before('stubbing', async function () {
+      if (api.is_backends_mocked()) {
+        sandbox = sinon.createSandbox();
+        const stubDelObject = sandbox.stub(
+          Minio.Client.prototype,
+          'removeObject',
+        );
+        stubDelObject.withArgs('tiles', 'test.png').callsFake(async () => {
+          return true;
+        });
+        stubDelObject.withArgs('tiles', 'testddd.png').callsFake(async () => {
+          throw new Error('no object with id : testddd.png');
+        });
+      }
+    });
+    it('Get true if png deleted or not found...', async function () {
+      const res = await s3gw.deleteObject('test.png');
+      expect(res).to.be.true;
+    });
+    it('Get false if S3 Error', async function () {
+      const res = await s3gw.deleteObject('testddd.png');
+      expect(res).to.be.false;
     });
     after('restore stubbed', function () {
       if (api.is_backends_mocked()) {

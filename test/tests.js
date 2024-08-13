@@ -1,6 +1,5 @@
+import './backend/s3-gw.test.js';
 import './backend/mdb-gw.test.js';
-// import './stub_mongoose.js';
-// import './stub_miniojs.js';
 // import './health.js';
 // import './ui.js';
 // import './kingpin.js';

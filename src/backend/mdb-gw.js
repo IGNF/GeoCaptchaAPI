@@ -186,6 +186,9 @@ async function findAll(collection, firstObject, nbObjects) {
   );
   let objs = [];
 
+  if (firstObject < 1) {
+    return null;
+  }
   const skipObjects = firstObject - 1;
 
   const model = await getModel(collection);
@@ -307,7 +310,7 @@ async function putObject(collection, infos) {
       obj = await currentObj.save();
     }
 
-    result = obj.id;
+    result = obj;
   }
   catch (e) {
     onelogs.msg('error', e);
