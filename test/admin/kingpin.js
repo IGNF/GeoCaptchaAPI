@@ -1,10 +1,10 @@
 import api from '../api.js';
 
 import oneglobals from '../../src/utils/oneglobals.js';
-import utils from '../utils.js';
-//import util from 'util';
 import s3GW from '../../src/backend/s3-gw.js';
 import mdb from '../../src/backend/mdb-gw.js';
+
+import mdbFixtures from '../fixtures/mdb_fixtures.js';
 
 //import onelogs from '../../src/utils/onelogs.js';
 //onelogs.setLogLevel('debug');
@@ -14,17 +14,6 @@ const _admin_user = {
   apiKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
   role: 'admin',
 };
-
-const _kingpin = {
-  id: '12895',
-  x: '16242',
-  y: '11495',
-  z: '15',
-  zipcode: '44000',
-  mode: 'scan',
-  ok: '1',
-};
-const _kingpinName = `${_kingpin.id}-${_kingpin.zipcode}`;
 
 const _bad_kingpin_1 = {};
 
@@ -50,7 +39,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
           .proxy(api.proxy)
           .set('x-app-id', _admin_user.appId)
           .set('x-api-key', _admin_user.apiKey)
-          .send(_kingpin)
+          .send(mdbFixtures.listOfDocuments[0])
           .expect(201)
           .expect(/"msg":"kingpin added or updated"/)
           .end(async (err) => {

@@ -6,40 +6,37 @@ import oneglobals from '../../src/utils/oneglobals.js';
 
 const API_URL = `${oneglobals('TEST_ENDPOINT')}${oneglobals('TEST_BASE_URL')}`;
 
+//import onelogs from '../../src/utils/onelogs.js';
+
 describe('UI TEST SUITE', function () {
   describe('Web interface available', function () {
-    it('responds Démo GéoCaptcha !', function (done) {
-      api.endpoint
+    it('responds Démo GéoCaptcha !', async function () {
+      await api.endpoint
         .get(`${api.base_path}/`)
-        .proxy(api.proxy)
         .expect(200)
         .expect('Content-Type', /text\/html/)
-        .expect(/<title>GéoCaptcha - Démo<\/title>/, done);
+        .expect(/<title>GéoCaptcha - Démo<\/title>/);
     });
   });
 
   describe('Web interface redirection available', function () {
-    it('responds HTTP redirect Démo GéoCaptcha !', function (done) {
-      api.endpoint
+    it('responds HTTP redirect Démo GéoCaptcha !', async function () {
+      await api.endpoint
         .get(`${api.base_path}`)
-        .proxy(api.proxy)
         .expect(301)
         .expect('Content-Type', /text\/html/)
-        .expect(/href="\/api\/v1\//, done);
+        .expect(/href="\/api\/v1\//);
     });
   });
 
   describe('Javascript library available', function () {
-    it('responds lib.js !', function (done) {
-      api.endpoint
+    it('responds lib.js !', async function () {
+      await api.endpoint
         .get(`${api.base_path}/lib.js`)
-        .proxy(api.proxy)
         .expect(200)
         .expect('Content-Type', /application\/javascript/)
-        .end((err, response) => {
-          if (err) return done(err);
+        .expect((response) => {
           expect(response.text).to.includes(API_URL);
-          done();
         });
     });
   });

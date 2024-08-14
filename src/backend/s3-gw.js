@@ -1,5 +1,6 @@
 import * as Minio from 'minio';
 import util from 'util';
+import { Buffer } from 'buffer';
 
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
@@ -91,7 +92,7 @@ async function getObject(id) {
     onelogs.msg('error', 'data streamed is nulled or 0 sized');
     return null;
   }
-  return data;
+  return Buffer.concat(data);
 }
 
 async function putObject(id, buffer) {

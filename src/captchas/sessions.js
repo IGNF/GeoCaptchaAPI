@@ -78,8 +78,9 @@ async function create(type, ip) {
 // ip => origin ip
 // infos => parameters of request
 // returns :
-//   true => attempt success
-//   false => attempt failure or nulber of attempts > 1
+//   0 => attempt failure
+//   1 => attempt success
+//   N => number of attempts (N) > 1
 //   null => error in attempt control
 async function update(id, ip, infos) {
   onelogs.msg('verbose', 'session / update');
@@ -101,7 +102,12 @@ async function update(id, ip, infos) {
   doc.attempts += 1;
 
   // first attempt ?
-  if (doc.attempts === 1) {
+  if (doc.attempts > 1) {
+    result = doc.attempts;
+    doc.available = false;
+    onelogs.msg('debug', 'too much attempts');
+  }
+  else if (doc.attempts === 1) {
     doc.ip = ip;
     if (doc.captcha.type === 'kingpin') {
       result = kingpinCaptcha.testChallenge(doc.captcha.challenge, infos);
@@ -115,18 +121,17 @@ async function update(id, ip, infos) {
     }
 
     if (result == true) {
+      result = 1;
       doc.success = true;
       doc.end = Date.now();
     }
-  }
-  else {
-    doc.available = false;
-    onelogs.msg('too much attempts');
-    result = false;
+    else {
+      result = 0;
+    }
   }
 
   try {
-    await doc.save();
+    await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
   }
   catch (err) {
     onelogs.msg('error', err);

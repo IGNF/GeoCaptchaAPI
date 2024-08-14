@@ -1,4 +1,4 @@
-import request from 'supertest-with-proxy';
+import request from 'supertest';
 import { exit } from 'process';
 
 import app from '../src/app.js';
@@ -40,7 +40,7 @@ if (oneglobals('TEST_BASE_URL') !== '') {
 }
 else onelogs.msg('debug', 'TEST SUITE : no base path');
 
-let proxy = undefined;
+let proxy = '';
 if (oneglobals('TEST_PROXY') === 'true') {
   onelogs.msg('debug', `TEST SUITE : proxy ${oneglobals('TEST_PROXY_URL')}`);
   proxy = oneglobals('TEST_PROXY_URL');

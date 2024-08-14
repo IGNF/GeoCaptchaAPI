@@ -5,7 +5,7 @@ import sinon from 'sinon';
 import mongoose from 'mongoose';
 import * as Minio from 'minio';
 
-//import onelogs from '../../src/utils/onelogs.js';
+import onelogs from '../../src/utils/onelogs.js';
 //onelogs.setLogLevel('debug');
 
 describe('HEALTH TEST SUITE', function () {
@@ -24,6 +24,7 @@ describe('HEALTH TEST SUITE', function () {
           'estimatedDocumentCount',
         );
         stubEstimatedDocumentCount.callsFake(async () => {
+          onelogs.msg('debug', 'retournera 20');
           return 20;
         });
 
@@ -38,9 +39,8 @@ describe('HEALTH TEST SUITE', function () {
       }
     });
     it('responds backends OK', async function () {
-      api.endpoint
+      await api.endpoint
         .get(`${api.base_path}/health`)
-        .proxy(api.proxy)
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"health":"OK"/)
@@ -62,7 +62,15 @@ describe('HEALTH TEST SUITE', function () {
 
         // Mongoose stub
         sandbox.stub(mongoose, 'connect').callsFake(async () => {
-          return false;
+          return true;
+        });
+        const stubEstimatedDocumentCount = sandbox.stub(
+          mongoose.Model,
+          'estimatedDocumentCount',
+        );
+        stubEstimatedDocumentCount.callsFake(async () => {
+          onelogs.msg('debug', 'retournera null');
+          return null;
         });
 
         // Minio stub
@@ -76,9 +84,8 @@ describe('HEALTH TEST SUITE', function () {
       }
     });
     it('responds objects service OK, db service KO', async function () {
-      api.endpoint
+      await api.endpoint
         .get(`${api.base_path}/health`)
-        .proxy(api.proxy)
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"health":"OK"/)
@@ -121,9 +128,8 @@ describe('HEALTH TEST SUITE', function () {
       }
     });
     it('responds objects service KO', async function () {
-      api.endpoint
+      await api.endpoint
         .get(`${api.base_path}/health`)
-        .proxy(api.proxy)
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"health":"OK"/)

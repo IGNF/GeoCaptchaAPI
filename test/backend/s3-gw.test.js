@@ -99,8 +99,10 @@ describe('S3-GW TEST SUITE', function () {
       }
     });
     it('Fetch png...', async function () {
-      const obj = await s3gw.getObject('test.png');
-      const buffer = Buffer.concat(obj);
+      const buffer = await s3gw.getObject('test.png');
+      if (!Buffer.isBuffer(buffer)) {
+        throw new Error('S3 / getObject is not a Buffer');
+      }
       try {
         const md = await sharp(buffer).metadata();
         //onelogs.msg('debug', `md : ${util.inspect(md)}`);

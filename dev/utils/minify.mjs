@@ -44,10 +44,8 @@ import onelogs from '../../src/utils/onelogs.js';
 {
   onelogs.msg('info', 'imagemin / buffer / S3');
 
-  const bufferArray = await s3GW.getObject('notre-dame-reims-base.png');
-  if (bufferArray !== null) {
-    const buffer = Buffer.concat(bufferArray);
-
+  const buffer = await s3GW.getObject('notre-dame-reims-base.png');
+  if (buffer !== null) {
     const data = await imagemin.buffer(buffer, {
       plugins: [
         imageminPngquant({
@@ -63,9 +61,8 @@ import onelogs from '../../src/utils/onelogs.js';
 {
   onelogs.msg('info', 'imagemin / buffer / S3 / Jimp');
 
-  const bufferArray = await s3GW.getObject('notre-dame-reims-base.png');
-  if (bufferArray !== null) {
-    const buffer = Buffer.concat(bufferArray);
+  const buffer = await s3GW.getObject('notre-dame-reims-base.png');
+  if (buffer !== null) {
     const image = await Jimp.read(buffer);
     const bufferFromJimp = await image.getBufferAsync(Jimp.MIME_PNG);
     const data = await imagemin.buffer(bufferFromJimp, {
@@ -83,9 +80,8 @@ import onelogs from '../../src/utils/onelogs.js';
 {
   onelogs.msg('info', 'S3 -> Buffer -> Sharp -> Buffer');
 
-  const bufferArray = await s3GW.getObject('notre-dame-reims-base.png');
-  if (bufferArray !== null) {
-    const buffer = Buffer.concat(bufferArray);
+  const buffer = await s3GW.getObject('notre-dame-reims-base.png');
+  if (buffer !== null) {
     const image = await sharp(buffer);
     const data = await image.png({ palette: true }).toBuffer();
     onelogs.msg('info', util.inspect(data));

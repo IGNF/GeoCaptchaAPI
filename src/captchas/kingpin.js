@@ -1,4 +1,3 @@
-import { Buffer } from 'node:buffer';
 import sharp from 'sharp';
 
 import oneglobals from '../utils/oneglobals.js';
@@ -77,11 +76,12 @@ async function getResource(challenge) {
     const frontendPromise = s3GW.getObject(frontendId);
 
     const asyncs = await Promise.allSettled([backendPromise, frontendPromise]);
+    onelogs.msg('debug', 'Promise.allSettled passed');
 
     {
       const backendResult = asyncs[0];
       if (backendResult.status === 'fulfilled') {
-        backendBuffer = Buffer.concat(backendResult.value);
+        backendBuffer = backendResult.value;
       }
       else {
         onelogs.msg('error', `no backend : ${backendResult.reason}`);
@@ -92,7 +92,7 @@ async function getResource(challenge) {
     {
       const frontendResult = asyncs[1];
       if (frontendResult.status === 'fulfilled') {
-        frontendBuffer = Buffer.concat(frontendResult.value);
+        frontendBuffer = frontendResult.value;
       }
       else {
         onelogs.msg('error', `no frontend : ${frontendResult.reason}`);
