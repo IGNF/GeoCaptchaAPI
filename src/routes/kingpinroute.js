@@ -270,6 +270,8 @@ kingpinRoute.post(
       return true;
     }
 
+    onelogs.msg('debug', 'mkBaseImage succedeed');
+
     infos.backendId = `${infos.name}-backend.png`;
     infos.frontendId = `${infos.name}-frontend.png`;
 
@@ -412,17 +414,31 @@ kingpinRoute.delete(
 
 kingpinRoute.delete(
   '/',
+  checkSchema(kingpinSchemaName),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'kingpin.delete all');
     onelogs.msg('verbose', 'deactivated');
-    const status = 200;
-    const result = { msg: 'not deleting...' };
+    let status = 200;
+    let result = {};
 
     onelogs.msg('debug', onelogs.fmtRequest(req));
 
-    /*
+    const validate = validationResult(req);
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { kingpinId } = matchedData(req, { locations: ['params'] });
+
     try {
-      const delStatus = await mdb.deleteAllObjects(oneglobals('COLLECTION_KINGPINS'));
+      const delStatus = await mdb.deleteObject(
+        oneglobals('COLLECTION_KINGPINS'),
+        kingpinId,
+      );
       if (delStatus >= 0) {
         status = 200;
         result = { deleted: delStatus };
@@ -436,7 +452,7 @@ kingpinRoute.delete(
       status = 500;
       result = e;
     }
-    */
+
     res.status(status).send(result);
     return true;
   }),

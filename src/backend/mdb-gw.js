@@ -322,9 +322,9 @@ async function putObject(collection, infos) {
 }
 
 // delete object based on field "name"
-async function deleteObject(collection, id) {
+async function deleteObject(collection, name) {
   onelogs.msg('verbose', 'mdb-gw / deleteObject');
-  onelogs.msg('debug', `collection: ${collection}, id: ${id}`);
+  onelogs.msg('debug', `collection: ${collection}, name: ${name}`);
   let result = false;
 
   const Model = await getModel(collection);
@@ -333,10 +333,10 @@ async function deleteObject(collection, id) {
   }
 
   try {
-    const elem = await Model.findOneAndDelete({ name: id });
-    onelogs.msg('debug', `deleting object ${id} : ${elem}`);
+    const elem = await Model.findOneAndDelete({ name });
+    onelogs.msg('debug', `deleting object ${name} : ${elem}`);
     if (elem !== null) {
-      onelogs.msg('debug', `delete object ok: ${id}`);
+      onelogs.msg('debug', `delete object ok: ${name}`);
       result = true;
     }
     else {

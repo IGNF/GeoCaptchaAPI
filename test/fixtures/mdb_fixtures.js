@@ -710,4 +710,19 @@ const oneQuizSession = {
   end: null,
 };
 
-export default { listOfDocuments, oneKingpinSession, oneQuizSession };
+const oneInKingpin = {
+  id: 570,
+  x: 66857,
+  y: 44689,
+  z: 17,
+  zipcode: '02000',
+  mode: 'ortho',
+  ok: 1,
+};
+
+export default {
+  listOfDocuments,
+  oneKingpinSession,
+  oneQuizSession,
+  oneInKingpin,
+};

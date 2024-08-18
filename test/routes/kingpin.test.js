@@ -28,7 +28,7 @@ const _application_user = {
   role: 'private',
 };
 
-describe('KINGPIN CHALLENGE TEST SUITE', function () {
+describe('CHALLENGE / KINGPIN TEST SUITE', function () {
   context('GET one challenge', function () {
     let sandbox = null;
     before('stubbing', function () {
