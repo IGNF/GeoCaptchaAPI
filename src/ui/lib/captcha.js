@@ -1,4 +1,4 @@
-/* global API_ENDPOINT, API_BASE_URL */
+/* global API_ENDPOINT */
 
 import dialogPolyfill from 'dialog-polyfill';
 import { kingpin } from './kingpin/kingpin';
@@ -6,8 +6,7 @@ import { a11y } from './a11y/a11y';
 
 import css from './captcha.css';
 
-const API_URL = `${API_ENDPOINT}${API_BASE_URL}`;
-const API_CHALLENGE = `${API_URL}/challenge`;
+const API_CHALLENGE = `${API_ENDPOINT}/challenge`;
 const CHALLENGE_TYPE = 'kingpin';
 let askForA11y = false;
 
