@@ -10,7 +10,6 @@ const API_CHALLENGE = `${API_ENDPOINT}/challenge`;
 const CHALLENGE_TYPE = 'kingpin';
 let askForA11y = false;
 
-
 let captchaToken = null;
 
 const ERRORS = {
@@ -234,12 +233,12 @@ function createGeoCaptcha(opts) {
     //  verify captcha
     // TODO : faire la vérification dans le lib de chaque type
     let verifyValue = null;
-    if (askForA11y == true){
+    if (askForA11y == true) {
       verifyValue = a11y.createVerifyValue();
-    } else if (CHALLENGE_TYPE === 'kingpin') {
+    }
+    else if (CHALLENGE_TYPE === 'kingpin') {
       verifyValue = kingpin.createVerifyValue(kingpin.angle);
-    }    
-
+    }
 
     verifyCaptcha(verifyValue).then((result) => {
       let now = Date.now();
@@ -324,27 +323,27 @@ function createCaptchaByType(dialog) {
     title.innerText = a11y.title;
 
     fetch(`${API_CHALLENGE}?type=quiz`)
-    .then((response) => {
-      return response.json();
-    })
-    .then((data) => {
-      captchaToken = data.challengeId;
-      fetch(`${API_CHALLENGE}/${captchaToken}`)
       .then((response) => {
         return response.json();
       })
       .then((data) => {
-        let captchaBox = a11y.create(data.question);
-        // be sure to remove
-        captcha.innerText = '';
-        // append
-        captcha.appendChild(captchaBox.captcha);
-        // onAppend hook
-        if (captchaBox.onAppend) {
-          captchaBox.onAppend();
-        }
-      })
-    })
+        captchaToken = data.challengeId;
+        fetch(`${API_CHALLENGE}/${captchaToken}`)
+          .then((response) => {
+            return response.json();
+          })
+          .then((data) => {
+            let captchaBox = a11y.create(data.question);
+            // be sure to remove
+            captcha.innerText = '';
+            // append
+            captcha.appendChild(captchaBox.captcha);
+            // onAppend hook
+            if (captchaBox.onAppend) {
+              captchaBox.onAppend();
+            }
+          });
+      });
   }
   // other challenges
   else {
@@ -377,8 +376,7 @@ function createCaptchaByType(dialog) {
             captchaBox.onAppend();
           }
         };
-      })
-      ;
+      });
   }
 }
 
