@@ -83,6 +83,19 @@
   color: hsl(199deg 33% 21%);
 }
 
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+  }
+}
+
 .header {
   /* put on top (parent is display: flex) */
   order: -1;
@@ -139,6 +152,9 @@
   font-weight: bold;
   margin: 0 0 1.5em;
   text-align: center;
+
+  /* si texte sur plusieurs lignes */
+  text-wrap: balance;
 }
 
 .captcha {
