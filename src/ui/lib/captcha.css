@@ -181,6 +181,27 @@
   }
 }
 
+.error {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  height: 200px;
+
+  .error-title {
+    font-size: 0.85em;
+    font-weight: bold;
+    margin: 0;
+  }
+
+  .error-context {
+    font-size: 0.6em;
+    font-style: italic;
+    margin: 0;
+  }
+}
+
 .verification {
   position: absolute;
   z-index: 1;
