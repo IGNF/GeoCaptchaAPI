@@ -3,6 +3,7 @@ import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
 import quizCaptcha from './quiz.js';
+import countingCaptcha from './counting.js';
 import kingpinCaptcha from './kingpin.js';
 
 // create new session
@@ -19,6 +20,9 @@ async function create(type, ip) {
     }
     else if (type === 'kingpin') {
       challenge = await kingpinCaptcha.mkChallenge();
+    }
+    else if (type == 'counting') {
+      challenge = await countingCaptcha.mkChallenge();
     }
     else {
       onelogs.msg('error', `captcha ${type} unknown`);
@@ -108,6 +112,9 @@ async function update(id, ip, infos) {
     else if (doc.captcha.type === 'quiz') {
       result = quizCaptcha.testChallenge(doc.captcha.challenge, infos);
     }
+    else if (doc.captcha.type === 'counting') {
+      result = countingCaptcha.testChallenge(doc.captcha.challenge, infos);
+    }
     else {
       onelogs.msg('error', `captcha ${doc.captcha.type} unknown`);
       return null;
@@ -189,6 +196,9 @@ async function getResource(session) {
     }
     else if (doc.captcha.type === 'quiz') {
       return await quizCaptcha.getResource(doc.captcha.challenge);
+    }
+    else if (doc.captcha.type === 'counting') {
+      return await countingCaptcha.getResource(doc.captcha.challenge);
     }
     else {
       onelogs.msg('error', `no captcha in ${util.inspect(doc)}`);
