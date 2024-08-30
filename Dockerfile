@@ -48,14 +48,14 @@ COPY package.json ./
 RUN npm install
 COPY src src/
 # /static must be writable
-RUN mkdir /static  
-COPY --from=builder  /app/static static/
-RUN mv static/lib.js static/lib.js.tpl && mv static/captcha.js static/captcha.js.tpl && chown -R node:node static
+RUN mkdir /static  /static-tpl
+COPY --from=builder  /app/static static-tpl/
+RUN mv static-tpl/lib.js static-tpl/lib.js.tpl && mv static-tpl/captcha.js static-tpl/captcha.js.tpl && chown -R node:node static*
 RUN npm ci --omit=dev
 COPY docker-entrypoint.sh ./
 RUN chmod +x docker-entrypoint.sh
-ENTRYPOINT /home/node/app/docker-entrypoint.sh 
 
 USER node
 EXPOSE ${API_PORT}
+ENTRYPOINT ["/home/node/app/docker-entrypoint.sh"]
 CMD ["npm", "run", "api-start"]
