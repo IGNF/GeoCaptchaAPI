@@ -6,10 +6,6 @@ name: Build API captcha / dev
 # documentation.
 
 on:
-  workflow_dispatch:
-    branches: [  "dev" ]
-    # Publish semver tags as releases.
-    tags: [ 'v*.*.*' ]
   push:
     branches: [  "dev" ]
     # Publish semver tags as releases.
@@ -68,7 +64,7 @@ jobs:
           build-args: |
             API_ENDPOINT='$API_ENDPOINT'
             API_BASE_URL='$API_BASE_URL'
-            API_STATIC_ENDPOINT=''
+            API_STATIC_ENDPOINT='$API_STATIC_ENDPOINT'
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
