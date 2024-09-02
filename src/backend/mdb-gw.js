@@ -17,24 +17,46 @@ let KingpinsModel = null;
 let uriMongo = null;
 let optionsMongo = null;
 
-if (oneglobals('MDB_CLUSTER_CONNECTION') === 'false') {
-  uriMongo = `mongodb://${oneglobals('MDB_DATABASE_SERVER')}:${oneglobals('MDB_DATABASE_PORT')}/${oneglobals('MDB_DATABASE_NAME')}`;
-  optionsMongo = {
-    auth: {
-      username: oneglobals('MDB_DATABASE_USER'),
-      password: oneglobals('MDB_DATABASE_PASSWORD'),
-    },
-  };
+function init(){
+  if (oneglobals('MDB_CLUSTER_CONNECTION') === 'false') {
+    uriMongo = `mongodb://${oneglobals('MDB_DATABASE_SERVER')}:${oneglobals('MDB_DATABASE_PORT')}/${oneglobals('MDB_DATABASE_NAME')}`;
+    optionsMongo = {
+      auth: {
+        username: oneglobals('MDB_DATABASE_USER'),
+        password: oneglobals('MDB_DATABASE_PASSWORD'),
+      },
+    };
+  }
+  else {
+    uriMongo = `mongodb+srv://${oneglobals('MDB_DATABASE_SERVER')}/${oneglobals('MDB_DATABASE_NAME')}`;
+    optionsMongo = {
+      auth: {
+        username: oneglobals('MDB_DATABASE_USER'),
+        password: oneglobals('MDB_DATABASE_PASSWORD'),
+      },
+      authSource: 'admin',
+    };
+  }
 }
-else {
-  uriMongo = `mongodb+srv://${oneglobals('MDB_DATABASE_SERVER')}/${oneglobals('MDB_DATABASE_NAME')}`;
-  optionsMongo = {
-    auth: {
-      username: oneglobals('MDB_DATABASE_USER'),
-      password: oneglobals('MDB_DATABASE_PASSWORD'),
-    },
-    authSource: 'admin',
-  };
+
+
+function isReady(){
+  init();
+  return connect();
+}
+
+async function connect(){
+
+  try {
+    await mongoose.connect(uriMongo, optionsMongo);
+    onelogs.msg('info', 'Database Connected Successfully!!');
+    return true;
+  }
+  catch (error) {
+    onelogs.msg('error', 'Could not connect to the database');
+    onelogs.msg('error', error);
+    return false;
+  }
 }
 
 async function getModel(collection) {
@@ -83,21 +105,15 @@ async function getModel(collection) {
   return null;
 }
 
-async function start() {
+async function start() {  
   onelogs.msg('debug', `Mongo URI connection : ${uriMongo}`);
   onelogs.msg(
     'debug',
     `Mongo Options connection : ${util.inspect(optionsMongo)}`,
   );
 
-  try {
-    await mongoose.connect(uriMongo, optionsMongo);
-    onelogs.msg('info', 'Database Connected Successfully!!');
-  }
-  catch (error) {
-    onelogs.msg('error', 'Could not connect to the database');
-    onelogs.msg('error', error);
-    return false;
+  while (!isReady()){
+    return start();
   }
 
   {
@@ -461,6 +477,7 @@ async function distinctValues(collection, field) {
 
 export default {
   start,
+  isReady,
   findAll,
   getObject,
   findObject,

@@ -18,7 +18,7 @@ function parse_env_var(param, type, state) {
       case 'endpoint':
         if (
           validator.isIP(process.env[param]) ||
-          validator.isFQDN(process.env[param])
+          validator.isFQDN(process.env[param],{require_tld:false})
         ) {
           b = true;
         }
@@ -82,6 +82,7 @@ function parse_env_var(param, type, state) {
       case 'url':
         if (
           validator.isURL(process.env[param], {
+            require_tld:false,
             require_protocol: true,
             require_valid_protocol: true,
             protocols: ['http', 'https'],
@@ -193,14 +194,13 @@ function setConfigEnv() {
   //// NODE_ENV=production
   parse_env_var('NODE_ENV', 'node_env', 'mandatory');
   //// REVERSE_PROXY=false
-  parse_env_var('REVERSE_PROXY', 'boolean', 'mandatory');
+  parse_env_var('REVERSE_PROXY', 'boolean', 'optional');
   //// REVERSE_PROXY_ADDR=123.123.123.123
   parse_env_var('PROXY_ADDR', 'endpoint', 'optional');
   //// HTTPS_PROXY=false
-  parse_env_var('HTTPS_PROXY', 'boolean', 'mandatory');
+  parse_env_var('HTTPS_PROXY', 'boolean', 'optional');
   //// HTTPS_PROXY_URL=*******
-  parse_env_var('HTTPS_PROXY_URL', 'url', 'mandatory');
-
+  parse_env_var('HTTPS_PROXY_URL', 'url', 'optional');
   // Tests :
   //// TEST_API=expressjs # expressjs | remote
   parse_env_var('TEST_API', 'test_api', 'optional');

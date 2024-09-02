@@ -1,6 +1,18 @@
 # construire l'env. de travail pour les tests 
 
-## installation Node.JS
+## La méthode des noobs
+
+Un docker-compose initialise tous les conteneurs nécessaires et peuple la base de données et le stockage S3 avec le jeu test initial.
+
+...More to come
+
+
+
+
+
+## La méthode des barbus
+
+### installation Node.JS
 
 on récupère Latest LTS Version:
 
@@ -72,7 +84,7 @@ To address all issues (including breaking changes), run:
 Run `npm audit` for details.
 ```
 
-## Configuration de l'application
+### Configuration de l'application
 
 $ cp env.default .env
 

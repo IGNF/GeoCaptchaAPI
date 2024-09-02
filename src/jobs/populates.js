@@ -13,75 +13,104 @@ import onelogs from '../utils/onelogs.js';
 async function init() {
   let bOk = true;
 
-  try {
-    // DB users
-    onelogs.msg('verbose', 'deleting existing cusers...');
-    await mdb.deleteAllObjects(oneglobals('COLLECTION_CUSERS'));
+  // wait for Mongo
+  while(!mdb.isReady());
 
-    onelogs.msg('verbose', 'import cusers...');
-    let appId = null;
-    let apiKey = null;
+  // TODO : Better try/catch
 
-    const cusersDataString = fs.readFileSync(
-      oneglobals('POPULATES_CUSERS_PATH'),
+  // DB users
+  onelogs.msg('verbose', 'deleting existing cusers...');
+  await mdb.deleteAllObjects(oneglobals('COLLECTION_CUSERS'));
+
+  onelogs.msg('verbose', 'import cusers...');
+  let appId = null;
+  let apiKey = null;
+
+  const cusersDataString = fs.readFileSync(
+    oneglobals('POPULATES_CUSERS_PATH'),
+  );
+  const cusersData = JSON.parse(cusersDataString);
+  onelogs.msg(
+    'verbose',
+    `number of cusers found : ${cusersData.users.length}`,
+  );
+  for (const elem of cusersData.users) {
+    onelogs.msg('debug', `importing: ${util.inspect(elem)}`);
+    // recherche d'un compte admin pour utiliser les fonctions admin de l'API par la suite
+    if (!appId && elem.role === 'admin') {
+      appId = elem.appId;
+      apiKey = elem.apiKey;
+    }
+    const id = await mdb.createObject(oneglobals('COLLECTION_CUSERS'), elem);
+    onelogs.msg('debug', `id: ${id}`);
+  }
+  onelogs.msg('verbose', 'cusers imported');
+
+  if (!appId) {
+    onelogs.msg('error', 'no admin user found, no captchas inserted');
+    bOk = false;
+  }
+  else {
+    // kingpins
+    onelogs.msg('verbose', 'deleting existing kingpins captchas...');
+    await mdb.deleteAllObjects(oneglobals('COLLECTION_KINGPINS'));
+
+    onelogs.msg('verbose', 'import kingpins...');
+    const kingpinsDataString = fs.readFileSync(
+      oneglobals('POPULATES_KINGPINS_PATH'),
     );
-    const cusersData = JSON.parse(cusersDataString);
+    const kingpinsData = JSON.parse(kingpinsDataString);
     onelogs.msg(
       'verbose',
-      `number of cusers found : ${cusersData.users.length}`,
+      `number of captchas found : ${kingpinsData.captchas.length}`,
     );
-    for (const elem of cusersData.users) {
-      onelogs.msg('debug', `importing: ${util.inspect(elem)}`);
-      // recherche d'un compte admin pour utiliser les fonctions admin de l'API par la suite
-      if (!appId && elem.role === 'admin') {
-        appId = elem.appId;
-        apiKey = elem.apiKey;
-      }
-      const id = await mdb.createObject(oneglobals('COLLECTION_CUSERS'), elem);
-      onelogs.msg('debug', `id: ${id}`);
-    }
-    onelogs.msg('verbose', 'cusers imported');
 
-    if (!appId) {
-      onelogs.msg('error', 'no admin user found, no captchas inserted');
-      bOk = false;
+    const headersInfo = {
+      'Content-Type': 'application/json',
+      'x-app-id': appId,
+      'x-api-key': apiKey,
+    };
+    const headers = new Headers(headersInfo);
+
+    let agent = null;
+    if (oneglobals('POPULATES_USE_PROXY') === 'true') {
+      onelogs.msg('debug', 'transport proxy HTTPS');
+      agent = new HttpsProxyAgent(oneglobals('POPULATES_PROXY_URL'));
+    }
+    else if (oneglobals('API_USE_SSL') === 'true') {
+      onelogs.msg('debug', 'transport HTTPS');
+      agent = new https.Agent({ keepAlive: true });
     }
     else {
-      // kingpins
-      onelogs.msg('verbose', 'deleting existing kingpins captchas...');
-      await mdb.deleteAllObjects(oneglobals('COLLECTION_KINGPINS'));
+      onelogs.msg('debug', 'transport HTTP');
+      agent = new http.Agent({ keepAlive: true });
+    }
 
-      onelogs.msg('verbose', 'import kingpins...');
-      const kingpinsDataString = fs.readFileSync(
-        oneglobals('POPULATES_KINGPINS_PATH'),
-      );
-      const kingpinsData = JSON.parse(kingpinsDataString);
-      onelogs.msg(
-        'verbose',
-        `number of captchas found : ${kingpinsData.captchas.length}`,
-      );
+    //wait for API
+    while(true){
+      try{
+        const url = `${oneglobals('API_ENDPOINT')}${oneglobals('API_BASE_URL')}/health`;
+        const response = await fetch(url, {
+          method: 'get',
+          headers: headers,
+          agent: agent,
+        });
 
-      const headersInfo = {
-        'Content-Type': 'application/json',
-        'x-app-id': appId,
-        'x-api-key': apiKey,
-      };
-      const headers = new Headers(headersInfo);
-
-      let agent = null;
-      if (oneglobals('POPULATES_USE_PROXY') === 'true') {
-        onelogs.msg('debug', 'transport proxy HTTPS');
-        agent = new HttpsProxyAgent(oneglobals('POPULATES_PROXY_URL'));
+        if (response.status == 200) {
+          onelogs.msg('verbose',`API is responding on ${url} : ${response.statusText}`);
+          break;
+        }else {
+          onelogs.msg('verbose',`API not ready on ${url} : ${response.statusText}`);
+        }
+      } catch (err) {
+        onelogs.msg('error', `API not ready : ${err.message} `);
       }
-      else if (oneglobals('API_USE_SSL') === 'true') {
-        onelogs.msg('debug', 'transport HTTPS');
-        agent = new https.Agent({ keepAlive: true });
-      }
-      else {
-        onelogs.msg('debug', 'transport HTTP');
-        agent = new http.Agent({ keepAlive: true });
-      }
+      //wait 2s
+      await new Promise(r => setTimeout(r, 2000));
 
+    }
+
+    try{
       for (const elem of kingpinsData.captchas) {
         onelogs.msg('debug', `importing ${util.inspect(elem)}`);
         const url = `${oneglobals('API_ENDPOINT')}${oneglobals('API_BASE_URL')}/admin/kingpin`;
@@ -103,11 +132,12 @@ async function init() {
           onelogs.msg('verbose', `${elem.id} imported`);
         }
       }
+    
     }
-  }
-  catch (err) {
-    onelogs.msg('error', err.message);
-    bOk = false;
+    catch (err) {
+      onelogs.msg('error', err.message);
+      bOk = false;
+    }
   }
 
   if (bOk) {

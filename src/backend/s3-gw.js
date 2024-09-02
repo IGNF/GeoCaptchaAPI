@@ -16,15 +16,14 @@ const s3Config = {
   region: oneglobals('S3_REGION'),
 };
 
+onelogs.msg('verbose',`S3 conf : ${s3Config.endPoint} ${s3Config.port} ${s3Config.useSSL} ${s3Config.accessKey} ${s3Config.secretKey} ${s3Config.region} `);
+
 const s3Client = new Minio.Client(s3Config);
 
 // List all object paths in bucket
 async function findAll(firstObject, nbObjects) {
   onelogs.msg('verbose', 's3-gw.findAll');
-  onelogs.msg(
-    'verbose',
-    `requesting ${nbObjects} objects after ${firstObject} th`,
-  );
+  onelogs.msg('verbose', `requesting ${nbObjects} objects after ${firstObject} th`);
   const objs = [];
   let count = 0;
   let readObjects = 0;
@@ -127,7 +126,7 @@ async function isBucket(bucketName) {
     onelogs.msg('debug', `bucket ${bucketName} exists : ${b}`);
   }
   catch (e) {
-    onelogs.msg('error', e);
+    onelogs.msg('error',"an error has occured when requesting minio", e);
     return null;
   }
 
