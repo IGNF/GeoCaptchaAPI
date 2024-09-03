@@ -1,13 +1,10 @@
-# version: '3'  # plus nécéssaire
+# version: '3'  # le tag 'version' n'est plus nécéssaire
 
 services:
   minio:
     image: bitnami/minio:2024.8.29
     container_name: geocaptcha_minio
     restart: always 
-    # ports:
-    #   - "${S3_PORT:?err}:${S3_PORT:?err}"
-    #   - "9001:9001"
     environment:
       MINIO_ROOT_USER: root
       MINIO_ROOT_PASSWORD: pAssw0rd
@@ -20,6 +17,7 @@ services:
   minio-init:
     image: bitnami/minio:2024.8.29
     container_name: geocaptcha_minio-init
+    restart: no
     environment:
       MINIO_TILES_ENDPOINT: minio
       MINIO_TILES_PORT: 9000
@@ -43,8 +41,6 @@ services:
     image: mongodb/mongodb-community-server:7.0.3-ubi9
     container_name: geocaptcha_mongo
     restart: always
-    # ports:
-    #   - "${MDB_DATABASE_PORT:?err}:${MDB_DATABASE_PORT:?err}"
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: pAssw0rd
@@ -60,7 +56,7 @@ services:
       - geocaptcha-dev
 
   api:
-    image: geocaptcha_multienv:latest
+    image: ghcr.io/ignf/geocaptchaapi_beta:dev
     container_name: geocaptcha_api
     restart: always
     read_only: true
@@ -104,7 +100,7 @@ services:
       - geocaptcha-dev
 
   data-injection:
-    image: geocaptcha_multienv:latest
+    image: ghcr.io/ignf/geocaptchaapi_beta:dev
     container_name: geocaptcha_data-injection
     restart: no
     environment:
@@ -161,5 +157,3 @@ networks:
 volumes:
   geocaptcha-mongo:
   geocaptcha-minio:
-  static:
-  static-injection:
