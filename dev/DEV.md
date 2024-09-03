@@ -5,6 +5,8 @@
 Un docker-compose initialise tous les conteneurs nécessaires et peuple la base de données et le stockage S3 avec le jeu test initial.
 Le compose est configuré pour fonctionner sur le réseau interne IGN (utilisation du proxy), à adapter en cas d'utilisation sur un autre environnement.
 
+Le dépôt github hébergeant le code le l'API étant privé, les images ne sont pas disponible publiquement sur le registry <ghcr.io> , pour pouvoir utiliser les images geocaptcha, il faut se connecter au préalable au registry github avec un **P**ersonal**A**ccess**T**oken github , méthode [ici](https://docs.github.com/fr/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
+
 Se positionner dans le dossier 'dev'
 
 `docker compose up -d`
@@ -25,8 +27,7 @@ ou
 
 Par défaut, l'API est exposée sur le port 3000, vous pouvez donc accéder à la page de test depuis votre navigateur : <http://127.0.0.1:3000/api/v1/>, un jeu test (non vérifié) est importé automatiquement.
 
-
-Si vous voulez accéder à une brique interne, il faut utiliser les IP du réseau geocaptcha. la commande suivante permet de trouver ces IP :
+Si vous voulez accéder à une brique interne, il faut utiliser les IP du réseau geocaptcha. La commande suivante permet de trouver ces IP, ici **192.168.200.2** pour **minio** :
 
 `docker network inspect dev_geocaptcha-dev`
 
@@ -42,7 +43,31 @@ Si vous voulez accéder à une brique interne, il faut utiliser les IP du résea
 ...
 ```
 
-On peut donc utiliser le dashboard **minio** à cette adresse : <http://192.168.200.2:9001/>
+On peut donc utiliser le dashboard **minio** à cette adresse (votre IP sera probablement différente): <http://192.168.200.2:9001/>
+
+Les identifiants nécéssaire pour se connecté au dashboard minio, à la base mongo et à l'API sont disponible sous forme de variables d'environnement au sein même du fichier **docker-compose.yaml**, par exemple : 
+
+```yaml
+...
+  minio:
+    image: bitnami/minio:2024.8.29
+    container_name: geocaptcha_minio
+    restart: always 
+    environment:
+      MINIO_ROOT_USER: root
+      MINIO_ROOT_PASSWORD: pAssw0rd
+...
+```
+
+
+En cas de problème ou tout simplement pour faire du ménage, il est possible de détruire la stack. Par défaut les volumes minio et mongodb seront sauvegardés.
+Cette commande va supprimer la stack et tous les volumes non utilisés ou non nommés (Attention, y compris de vos autres stack !! )
+
+`docker compose down && docker volume prune`
+
+Si vous voulez repartir de zéro et également détruire les données minio et mongodb :
+
+`docker volume rm dev_geocaptcha-minio dev_geocaptcha-mongo`
 
 ## La méthode des barbus
 
