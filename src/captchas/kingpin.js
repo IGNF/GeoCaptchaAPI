@@ -158,41 +158,22 @@ async function getResource(challenge) {
         { input: './src/captchas/resources/circle.png', top: 0, left: 0 },
       ])
       .toBuffer();
+      
+      let buffer = await sharp(baseBuffer)
+      .composite([{input:rotatedBuffer,blend:'lighten'}])
+      .png({ palette: true })
+      .toBuffer();
+
+      onelogs.msg('debug', 'rotated instance cropped and merged with base');
+
+      return buffer;
+
   }
   catch (error) {
     onelogs.msg('error', `buffer parsing error: ${error}`);
     return null;
   }
 
-  onelogs.msg('debug', 'rotated instance cropped');
-
-  try {
-    onelogs.msg('debug', 'composing :');
-    const buffer = await sharp({
-      create: {
-        width: oneglobals('KINGPIN_CHALL_WIDTH'),
-        height: 2 * oneglobals('KINGPIN_CHALL_HEIGHT'),
-        channels: 4,
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-      },
-    })
-      .composite([
-        { input: baseBuffer, top: 0, left: 0 },
-        {
-          input: rotatedBuffer,
-          top: oneglobals('KINGPIN_CHALL_HEIGHT'),
-          left: 0,
-        },
-      ])
-      .png({ palette: true })
-      .toBuffer();
-
-    return buffer;
-  }
-  catch (error) {
-    onelogs.msg('error', `error composing image: ${error}`);
-    return null;
-  }
 }
 
 async function mkBaseImage(tileCoord, tileMatrix, mode) {
