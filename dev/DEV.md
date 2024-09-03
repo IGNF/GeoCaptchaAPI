@@ -9,15 +9,22 @@ Se positionner dans le dossier 'dev'
 
 `docker compose up -d`
 
+=> *Attention, la commande `docker-compose` est différente (ancienne version indépendante) et ne fonctionnera pas*.
+
 Surveiller les logs des différents composants, il y a 5 conteneurs, 3 actifs (mongo, minio, api) et 2 d'initialisation (minio-init et data-injection). Pour lister les conteneurs :
 
 `docker ps -a -f name=geocaptcha`
 
 Afficher les logs :
 
-`docker logs -f geocaptcha-api`
+`docker logs -f geocaptcha_api`
 
-Par défaut, l'API est exposée sur le port 3000, vous pouvez donc accéder à la page de test depuis votre navigateur : <http://127.0.0.1:3000/api/v1/>
+ou
+
+`docker logs -f geocaptcha_data-injection`
+
+Par défaut, l'API est exposée sur le port 3000, vous pouvez donc accéder à la page de test depuis votre navigateur : <http://127.0.0.1:3000/api/v1/>, un jeu test (non vérifié) est importé automatiquement.
+
 
 Si vous voulez accéder à une brique interne, il faut utiliser les IP du réseau geocaptcha. la commande suivante permet de trouver ces IP :
 
@@ -35,7 +42,7 @@ Si vous voulez accéder à une brique interne, il faut utiliser les IP du résea
 ...
 ```
 
-On peut donc contacter le dashboard **minio** à cette adresse : <http://192.168.200.2:9001/>
+On peut donc utiliser le dashboard **minio** à cette adresse : <http://192.168.200.2:9001/>
 
 ## La méthode des barbus
 
