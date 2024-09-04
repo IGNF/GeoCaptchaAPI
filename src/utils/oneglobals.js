@@ -254,6 +254,8 @@ function setConfigGlobals() {
   // WMTS Géoplateforme layers (https://data.geopf.fr/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetCapabilities)
   _config['LAYER_ORTHO'] = 'ORTHOIMAGERY.ORTHOPHOTOS';
   _config['LAYER_PLAN'] = 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2';
+  _config['LAYER_SCAN'] = 'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR';
+  
   // pixel size of WMTS tiles
   _config['TILE_PIXEL_SIZE'] = 256;
 

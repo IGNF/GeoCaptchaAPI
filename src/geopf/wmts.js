@@ -56,12 +56,23 @@ const refTileMatrix = [
 ];
 
 const refImageFormat = {
-  'ORTHOIMAGERY.ORTHOPHOTOS': 'image/jpeg',
+  'ORTHOIMAGERY.ORTHOPHOTOS':'image/jpeg',
   'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2': 'image/png',
-  'GEOGRAPHICALGRIDSYSTEMS.MAPS': 'image/png',
+  'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR': 'image/jpeg',
 };
 
-const baseUrl = 'https://data.geopf.fr/wmts';
+const refBaseUrl = {
+  'ORTHOIMAGERY.ORTHOPHOTOS':'https://data.geopf.fr/wmts',
+  'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2': 'https://data.geopf.fr/wmts',
+  'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR': 'https://data.geopf.fr/private/wmts',
+};
+
+const refKeyParam = {
+  'ORTHOIMAGERY.ORTHOPHOTOS':'',
+  'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2': '',
+  'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR': 'apikey=ign_scan_ws&',
+};
+
 const basePath =
   'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM';
 
@@ -103,7 +114,7 @@ function getCR(tileMatrix, coord) {
 async function tile(layer, tileMatrix, tileCol, tileRow) {
   onelogs.msg('debug', 'function: wmts / tile');
 
-  const url = `${baseUrl}?${basePath}&LAYER=${layer}&FORMAT=${refImageFormat[layer]}&TILEMATRIX=${tileMatrix}&TILEROW=${tileRow}&TILECOL=${tileCol}`;
+  const url = `${refBaseUrl[layer]}?${basePath}&${refKeyParam[layer]}LAYER=${layer}&FORMAT=${refImageFormat[layer]}&TILEMATRIX=${tileMatrix}&TILEROW=${tileRow}&TILECOL=${tileCol}`;
   onelogs.msg('debug', `map url : ${url}`);
 
   try {
