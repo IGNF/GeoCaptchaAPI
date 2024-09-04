@@ -185,10 +185,12 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
   let backendLayer = null;
   let frontendLayer = null;
   switch (mode) {
+    case 'plan|scan':
     case 'scan':
-      backendLayer = oneglobals('LAYER_ORTHO');
-      frontendLayer = oneglobals('LAYER_PLAN');
+      backendLayer = oneglobals('LAYER_PLAN');
+      frontendLayer = oneglobals('LAYER_SCAN');
       break;
+    case 'plan|ortho':
     case 'ortho':
       backendLayer = oneglobals('LAYER_PLAN');
       frontendLayer = oneglobals('LAYER_ORTHO');
@@ -196,7 +198,7 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
     default:
       onelogs.msg(
         'error',
-        `error parsing mode : ${mode} not in ['scan', 'ortho']`,
+        `error parsing mode : ${mode} not in ['scan', 'ortho','plan|scan','plan|ortho']`,
       );
       return null;
   }
@@ -206,6 +208,8 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
     const tileCol = tileCoord[0];
     const tileRow = tileCoord[1];
 
+    // TODO : FAIRE du WMS ! plutôt que 18 requêtes HTTP WMTS + la composition de l'image globale ! 
+    
     const tile1Promise = wmts.tile(
       backendLayer,
       tileMatrix,

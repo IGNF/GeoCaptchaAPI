@@ -14,10 +14,13 @@ async function init() {
   let bOk = true;
 
   // wait for Mongo
-  while(!mdb.isReady());
+  while(true){
+    if(mdb.isReady())break;
+    //wait 2s
+    await new Promise(r => setTimeout(r, 2000));
+  }
 
   // TODO : Better try/catch
-
   // DB users
   onelogs.msg('verbose', 'deleting existing cusers...');
   await mdb.deleteAllObjects(oneglobals('COLLECTION_CUSERS'));

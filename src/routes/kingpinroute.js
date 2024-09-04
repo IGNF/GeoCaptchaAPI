@@ -132,8 +132,8 @@ const kingpinPostSchema = {
       errorMessage: 'no mode',
     },
     isIn: {
-      options: [['ortho', 'scan']],
-      errorMessage: 'modes available : ortho or scan',
+      options: [['ortho', 'scan','plan|ortho','plan|scan']],
+      errorMessage: 'modes available : ortho, scan, plan|ortho , plan|scan',
     },
     errorMessage: 'error parsing mode parameter',
   },
@@ -238,7 +238,7 @@ kingpinRoute.post(
     }
     else {
       status = 400;
-      result.msg = 'error parsig ok property';
+      result.msg = 'error parsing ok property';
       res.status(status).send(result);
       return true;
     }
