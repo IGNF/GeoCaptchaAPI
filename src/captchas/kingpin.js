@@ -107,17 +107,13 @@ async function getResource(challenge) {
 
   onelogs.msg('debug', 'images extracted from S3');
 
-  // base image
-  let baseBuffer = null;
   // metadata image
-  let w = null;
-  let h = null;
   try {
     const baseImage = sharp(backendBuffer);
     const md = await baseImage.metadata();
-    w = md.width;
-    h = md.height;
-    baseBuffer = await baseImage
+    const w = md.width;
+    const h = md.height;
+    let baseBuffer = await baseImage
       .extract({
         left: parseInt((w - oneglobals('KINGPIN_CHALL_WIDTH')) / 2),
         top: parseInt((h - oneglobals('KINGPIN_CHALL_HEIGHT')) / 2),
@@ -125,17 +121,15 @@ async function getResource(challenge) {
         height: oneglobals('KINGPIN_CHALL_HEIGHT'),
       })
       .toBuffer();
-  }
-  catch (error) {
-    onelogs.msg('error', `buffer parsing error: ${error}`);
-    return null;
-  }
 
-  onelogs.msg('debug', 'buffer charged in base image');
+    let baseCircledBuffer = await sharp('./src/captchas/resources/circle.png')
+      .composite([{input:baseBuffer,blend:'in'}]).toBuffer()
+    
+    onelogs.msg('debug', 'Background buffer is ready ');
 
-  // rotated image
-  let rotatedBuffer = null;
-  try {
+    // rotated image
+    let rotatedBuffer = null;
+
     const rad = (deg * Math.PI) / 180;
     const cosine = Math.cos(rad);
     const sine = Math.sin(rad);
@@ -158,15 +152,18 @@ async function getResource(challenge) {
         { input: './src/captchas/resources/circle.png', top: 0, left: 0 },
       ])
       .toBuffer();
+
+    onelogs.msg('debug', 'Foreground buffer is ready');
       
-      let buffer = await sharp(baseBuffer)
-      .composite([{input:rotatedBuffer,blend:'lighten'}])
-      .png({ palette: true })
-      .toBuffer();
+    // Final composition
+    let buffer = await sharp(baseCircledBuffer)
+    .composite([{input:rotatedBuffer,blend:'lighten'}])
+    .png({ palette: true })
+    .toBuffer();
 
-      onelogs.msg('debug', 'rotated instance cropped and merged with base');
+    onelogs.msg('debug', 'Background and Foreground are merged ');
 
-      return buffer;
+    return buffer;
 
   }
   catch (error) {
