@@ -1,7 +1,7 @@
 let a11y = {
   title: 'Répondez à la question',
   answer: null,
-  input:null,
+  input: null,
   create,
   createVerifyValue,
 };
@@ -41,10 +41,8 @@ function create(question) {
 }
 
 function createVerifyValue() {
-  a11y.answer = a11y.input.value*1;
-  return btoa(
-    JSON.stringify({response: a11y.answer })
-  );
+  a11y.answer = a11y.input.value * 1;
+  return btoa(JSON.stringify({ response: a11y.answer }));
 }
 
 export { a11y };

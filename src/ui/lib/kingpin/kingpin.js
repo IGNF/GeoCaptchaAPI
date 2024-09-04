@@ -112,7 +112,7 @@ function create(image, dialog) {
   layer2.appendChild(grab);
 
   // events
-  grab.addEventListener('pointerdown', startEvents);
+  layer2.addEventListener('pointerdown', startEvents);
 
   function startEvents() {
     dialog.addEventListener('pointerdown', down);
