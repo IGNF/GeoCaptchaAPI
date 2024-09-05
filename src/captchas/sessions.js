@@ -6,6 +6,12 @@ import quizCaptcha from './quiz.js';
 import countingCaptcha from './counting.js';
 import kingpinCaptcha from './kingpin.js';
 
+const captchaTypes = {
+  quiz: quizCaptcha,
+  kingpin: kingpinCaptcha,
+  counting: countingCaptcha,
+};
+
 // create new session
 // ip : origin
 // type : type of captcha
@@ -13,23 +19,16 @@ async function create(type, ip) {
   onelogs.msg('verbose', 'Session / create');
   onelogs.msg('debug', `session creation : ${type} from ${ip}`);
 
-  let challenge = null;
-  try {
-    if (type === 'quiz') {
-      challenge = await quizCaptcha.mkChallenge();
-    }
-    else if (type === 'kingpin') {
-      challenge = await kingpinCaptcha.mkChallenge();
-    }
-    else if (type == 'counting') {
-      challenge = await countingCaptcha.mkChallenge();
-    }
-    else {
-      onelogs.msg('error', `captcha ${type} unknown`);
-      return null;
-    }
+  const captchaClass = captchaTypes[type];
+  if (!captchaClass) {
+    onelogs.msg('error', `captcha ${type} unknown`);
+    return null;
   }
-  catch (err) {
+
+  let challenge;
+  try {
+    challenge = await captchaClass.mkChallenge();
+  } catch (err) {
     onelogs.msg('error', err);
     return null;
   }
@@ -103,22 +102,15 @@ async function update(id, ip, infos) {
 
   doc.attempts += 1;
 
-  // first attempt ?
   if (doc.attempts === 1) {
     doc.ip = ip;
-    if (doc.captcha.type === 'kingpin') {
-      result = kingpinCaptcha.testChallenge(doc.captcha.challenge, infos);
-    }
-    else if (doc.captcha.type === 'quiz') {
-      result = quizCaptcha.testChallenge(doc.captcha.challenge, infos);
-    }
-    else if (doc.captcha.type === 'counting') {
-      result = countingCaptcha.testChallenge(doc.captcha.challenge, infos);
-    }
-    else {
+    const captchaClass = captchaTypes[doc.captcha.type];
+    if (!captchaClass) {
       onelogs.msg('error', `captcha ${doc.captcha.type} unknown`);
       return null;
     }
+
+    result = captchaClass.testChallenge(doc.captcha.challenge, infos);
 
     if (result == true) {
       doc.success = true;
@@ -145,20 +137,20 @@ async function update(id, ip, infos) {
 
 // return public fields to client
 async function read(id) {
-  onelogs.msg('verbose', 'session / read');
+    onelogs.msg('verbose', 'session / read');
 
-  let doc = null;
-  try {
-    doc = await mdb.getObject('sessions', id);
-    if (doc === null) {
-      onelogs.msg('error', `no session id ${id} available`);
-      return null;
+    let doc = null;
+    try {
+        doc = await mdb.getObject('sessions', id);
+        if (doc === null) {
+        onelogs.msg('error', `no session id ${id} available`);
+        return null;
+        }
     }
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    return null;
-  }
+    catch (err) {
+        onelogs.msg('error', err);
+        return null;
+    }
 
   const data = {
     type: doc.captcha.type,
@@ -190,25 +182,19 @@ async function getResource(session) {
     return null;
   }
 
+  const captchaClass = captchaTypes[doc.captcha.type];
+  if (!captchaClass) {
+    onelogs.msg('error', `no captcha in ${util.inspect(doc)}`);
+    return null;
+  }
+
   try {
-    if (doc.captcha.type === 'kingpin') {
-      return await kingpinCaptcha.getResource(doc.captcha.challenge);
-    }
-    else if (doc.captcha.type === 'quiz') {
-      return await quizCaptcha.getResource(doc.captcha.challenge);
-    }
-    else if (doc.captcha.type === 'counting') {
-      return await countingCaptcha.getResource(doc.captcha.challenge);
-    }
-    else {
-      onelogs.msg('error', `no captcha in ${util.inspect(doc)}`);
-    }
+    return await captchaClass.getResource(doc.captcha.challenge);
   }
   catch (error) {
     onelogs.msg('error', error);
-  }
-
-  return null;
+}
+return null;
 }
 
 export default { create, update, read, getResource };
