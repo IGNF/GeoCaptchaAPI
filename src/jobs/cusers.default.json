@@ -5,16 +5,6 @@
       "appId": "admin",
       "apiKey": "<(change me for admin password)>",
       "role": "admin"
-    },
-    {
-      "appId": "application1",
-      "apiKey": "<(change me for application 1 password)>",
-      "role": "private"
-    },
-    {
-      "appId": "application2",
-      "apiKey": "<(change me for application 2  password)>",
-      "role": "private"
     }
   ]
 }

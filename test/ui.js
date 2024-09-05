@@ -1,7 +1,7 @@
 import api from './api.js';
-import process from 'process';
+import oneglobals from '../src/utils/oneglobals.js';
 
-const API_URL = `${process.env.TEST_ENDPOINT}${process.env.TEST_BASE_URL}`;
+const API_URL = `${oneglobals('TEST_ENDPOINT')}${oneglobals('TEST_BASE_URL')}`;
 
 describe('UI TEST SUITE', function () {
   describe('Web interface available', function () {
@@ -15,7 +15,7 @@ describe('UI TEST SUITE', function () {
     });
   });
 
-  describe('Web interface available', function () {
+  describe('Web interface redirection available', function () {
     it('responds HTTP redirect Démo GéoCaptcha !', function (done) {
       api.endpoint
         .get(`${api.base_path}`)

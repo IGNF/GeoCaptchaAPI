@@ -1,43 +1,62 @@
 import mongoose, { Schema } from 'mongoose';
 import util from 'util';
-import process from 'process';
-import dotenv from 'dotenv';
 import onelogs from '../utils/onelogs.js';
-
-dotenv.config();
+import oneglobals from '../utils/oneglobals.js';
 
 // MongoDB instance available
 let BInit = false;
-// Locations Model
-let LocationsModel = null;
 // Quiz Model
 let QuizModel = null;
 // Sessions Model
 let SessionsModel = null;
 // cUsers Model
 let CUsersModel = null;
+// kingpins Model
+let KingpinsModel = null;
 // MongoDB connexion
 let uriMongo = null;
 let optionsMongo = null;
 
-if (process.env.MDB_CLUSTER_CONNECTION === 'false') {
-  uriMongo = `mongodb://${process.env.MDB_DATABASE_SERVER}:${process.env.MDB_DATABASE_PORT}/${process.env.MDB_DATABASE_NAME}`;
-  optionsMongo = {
-    auth: {
-      username: process.env.MDB_DATABASE_USER,
-      password: process.env.MDB_DATABASE_PASSWORD,
-    },
-  };
+function init(){
+  if (oneglobals('MDB_CLUSTER_CONNECTION') === 'false') {
+    uriMongo = `mongodb://${oneglobals('MDB_DATABASE_SERVER')}:${oneglobals('MDB_DATABASE_PORT')}/${oneglobals('MDB_DATABASE_NAME')}`;
+    optionsMongo = {
+      auth: {
+        username: oneglobals('MDB_DATABASE_USER'),
+        password: oneglobals('MDB_DATABASE_PASSWORD'),
+      },
+    };
+  }
+  else {
+    uriMongo = `mongodb+srv://${oneglobals('MDB_DATABASE_SERVER')}/${oneglobals('MDB_DATABASE_NAME')}`;
+    optionsMongo = {
+      auth: {
+        username: oneglobals('MDB_DATABASE_USER'),
+        password: oneglobals('MDB_DATABASE_PASSWORD'),
+      },
+      authSource: 'admin',
+    };
+  }
 }
-else {
-  uriMongo = `mongodb+srv://${process.env.MDB_DATABASE_SERVER}/${process.env.MDB_DATABASE_NAME}`;
-  optionsMongo = {
-    auth: {
-      username: process.env.MDB_DATABASE_USER,
-      password: process.env.MDB_DATABASE_PASSWORD,
-    },
-    authSource: 'admin',
-  };
+
+
+function isReady(){
+  init();
+  return connect();
+}
+
+async function connect(){
+
+  try {
+    await mongoose.connect(uriMongo, optionsMongo);
+    onelogs.msg('info', 'Database Connected Successfully!!');
+    return true;
+  }
+  catch (error) {
+    onelogs.msg('error', 'Could not connect to the database');
+    onelogs.msg('error', error);
+    return false;
+  }
 }
 
 async function getModel(collection) {
@@ -54,28 +73,28 @@ async function getModel(collection) {
     }
   }
 
-  if (collection === 'locations') {
-    if (LocationsModel === null) {
-      onelogs.msg('error', 'init db error / LocationsModel is null');
+  if (collection === oneglobals('COLLECTION_KINGPINS')) {
+    if (KingpinsModel === null) {
+      onelogs.msg('error', 'init db error / KingpinsModel is null');
     }
-    return LocationsModel;
+    return KingpinsModel;
   }
 
-  if (collection === 'quiz') {
+  if (collection === oneglobals('COLLECTION_QUIZ')) {
     if (QuizModel === null) {
       onelogs.msg('error', 'init db error / QuizModel is null');
     }
-    return QuizModel;  
+    return QuizModel;
   }
 
-  if (collection === 'sessions') {
+  if (collection === oneglobals('COLLECTION_SESSIONS')) {
     if (SessionsModel === null) {
       onelogs.msg('error', 'init db error / SessionsModel is null');
     }
     return SessionsModel;
   }
 
-  if (collection === 'cusers') {
+  if (collection === oneglobals('COLLECTION_CUSERS')) {
     if (CUsersModel === null) {
       onelogs.msg('error', 'init db error / CUsersModel is null');
     }
@@ -86,76 +105,86 @@ async function getModel(collection) {
   return null;
 }
 
-async function start() {
+async function start() {  
   onelogs.msg('debug', `Mongo URI connection : ${uriMongo}`);
   onelogs.msg(
     'debug',
     `Mongo Options connection : ${util.inspect(optionsMongo)}`,
   );
 
-  try {
-    await mongoose.connect(uriMongo, optionsMongo);
-    onelogs.msg('info', 'Database Connected Successfully!!');
-  }
-  catch (error) {
-    onelogs.msg('error', 'Could not connect to the database');
-    onelogs.msg('error', error);
-    return false;
+  while (!isReady()){
+    return start();
   }
 
-  const locationsSchema = new mongoose.Schema({
-    name: String,
-    coordinates: {
-      x: Number,
-      y: Number,
-    },
-    puzzle: {
-      pieces: [String],
-      context: String,
-    },
-    kingpin: {
-      extract: String,
-    },
-  });
-
-  LocationsModel = mongoose.model('locations', locationsSchema);
-
-  const quizSchema = new mongoose.Schema({
-    name: String,
-    question: String,
-    response: String,
-  });
-
-  QuizModel = mongoose.model('quiz', quizSchema);
-
-  const sessionsSchema = new mongoose.Schema(
-    {
-      captcha: {
-        type: { $type: String, enum: ['kingpin', 'quiz'] },
-        challenge: Schema.Types.Mixed,
+  {
+    const kingpinsSchema = new mongoose.Schema(
+      {
+        name: String,
+        tileCoord: {
+          x: Number,
+          y: Number,
+        },
+        tileMatrix: Number,
+        mode: {
+          type: { $type: String, enum: ['scan', 'ortho'] },
+        },
+        backendId: String,
+        frontendId: String,
       },
-      ip: String,
-      success: { $type: Boolean, default: false },
-      attempts: { $type: Number, default: 0 },
-      available: { $type: Boolean, default: true },
-      begin: { $type: Date, default: Date.now },
-      end: { $type: Date, default: null },
-    },
-    { typeKey: '$type' },
-  );
+      { typeKey: '$type' },
+    );
 
-  SessionsModel = mongoose.model('sessions', sessionsSchema);
+    KingpinsModel = mongoose.model(
+      oneglobals('COLLECTION_KINGPINS'),
+      kingpinsSchema,
+    );
+  }
 
-  const cusersSchema = new mongoose.Schema(
-    {
-      appId: { $type: String },
-      apiKey: { $type: String },
-      role: { $type: String },
-    },
-    { typeKey: '$type' },
-  );
+  {
+    const quizSchema = new mongoose.Schema({
+      name: String,
+      question: String,
+      response: String,
+    });
 
-  CUsersModel = mongoose.model('cusers', cusersSchema);
+    QuizModel = mongoose.model(oneglobals('COLLECTION_QUIZ'), quizSchema);
+  }
+
+  {
+    const sessionsSchema = new mongoose.Schema(
+      {
+        captcha: {
+          type: { $type: String, enum: ['kingpin', 'quiz'] },
+          challenge: Schema.Types.Mixed,
+        },
+        ip: String,
+        success: { $type: Boolean, default: false },
+        attempts: { $type: Number, default: 0 },
+        available: { $type: Boolean, default: true },
+        begin: { $type: Date, default: Date.now },
+        end: { $type: Date, default: null },
+      },
+      { typeKey: '$type' },
+    );
+
+    SessionsModel = mongoose.model(
+      oneglobals('COLLECTION_SESSIONS'),
+      sessionsSchema,
+    );
+  }
+
+  {
+    const cusersSchema = new mongoose.Schema(
+      {
+        appId: { $type: String },
+        apiKey: { $type: String },
+        role: { $type: String },
+      },
+      { typeKey: '$type' },
+    );
+
+    CUsersModel = mongoose.model(oneglobals('COLLECTION_CUSERS'), cusersSchema);
+  }
 
   return true;
 }
@@ -401,7 +430,7 @@ async function findUser(appId, apiKey) {
   onelogs.msg('verbose', 'mdb-gw / findUser');
   let obj = null;
 
-  const model = await getModel('cusers');
+  const model = await getModel(oneglobals('COLLECTION_CUSERS'));
   if (model === null) {
     return null;
   }
@@ -448,6 +477,7 @@ async function distinctValues(collection, field) {
 
 export default {
   start,
+  isReady,
   findAll,
   getObject,
   findObject,

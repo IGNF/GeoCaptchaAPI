@@ -1,33 +1,12 @@
 import express from 'express';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
-import process from 'process';
-import util from 'util';
 
 import onelogs from '../utils/onelogs.js';
+import oneglobals from '../utils/oneglobals.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import mdb from '../backend/mdb-gw.js';
 
-const API_BASE_URL_SIZE = process.env.API_BASE_URL.length;
-
-// public routes
-const PUBLIC_ROUTES = [
-  '^/lib.js',
-  '^/captcha.js',
-  '^/challenge',
-  '^/api-doc',
-  '^/health',
-  '^/challengeTypes',
-  '^/',
-];
-const PUBLIC_ROLE = 'public';
-
-// application client routes
-const PRIVATE_ROUTES = ['^/challenge/.*/validation'];
-const PRIVATE_ROLE = 'private';
-
-// admin routes
-const ADMIN_ROUTES = ['^/admin'];
-const ADMIN_ROLE = 'admin';
+const API_BASE_URL_SIZE = oneglobals('API_BASE_URL').length;
 
 const cusers = express.Router();
 
@@ -79,7 +58,7 @@ cusers.use(
     let role = null;
 
     if (appId === undefined && apiKey === undefined) {
-      role = PUBLIC_ROLE;
+      role = oneglobals('PUBLIC_ROLE');
     }
     else {
       // bond on db / cusers
@@ -88,7 +67,9 @@ cusers.use(
         // no client
         if (!role) {
           onelogs.msg('error', `authentication failed : ${appId} / ${apiKey}`);
-          return res.status(401).json({ message: 'access forbidden' });
+          status = 403;
+          result.msg = 'access forbidden';
+          return res.status(status).json(result);
         }
       }
       catch (error) {
@@ -102,8 +83,8 @@ cusers.use(
     onelogs.msg('debug', `route: ${route}`);
 
     // autorization phase
-    if (ADMIN_ROUTES.find((elem) => route.search(elem) >= 0)) {
-      if (role === ADMIN_ROLE) {
+    if (oneglobals('ADMIN_ROUTES').find((elem) => route.search(elem) >= 0)) {
+      if (role === oneglobals('ADMIN_ROLE')) {
         onelogs.msg('debug', 'admin route available');
         return next();
       }
@@ -115,8 +96,11 @@ cusers.use(
       return true;
     }
 
-    if (PRIVATE_ROUTES.find((elem) => route.search(elem) >= 0)) {
-      if (role === ADMIN_ROLE || role === PRIVATE_ROLE) {
+    if (oneglobals('PRIVATE_ROUTES').find((elem) => route.search(elem) >= 0)) {
+      if (
+        role === oneglobals('ADMIN_ROLE') ||
+        role === oneglobals('PRIVATE_ROLE')
+      ) {
         onelogs.msg('debug', 'private route available');
         return next();
       }
@@ -128,7 +112,10 @@ cusers.use(
       return true;
     }
 
-    if (route === '' || PUBLIC_ROUTES.find((elem) => route.search(elem) >= 0)) {
+    if (
+      route === '' ||
+      oneglobals('PUBLIC_ROUTES').find((elem) => route.search(elem) >= 0)
+    ) {
       onelogs.msg('debug', 'public route available');
       return next();
     }

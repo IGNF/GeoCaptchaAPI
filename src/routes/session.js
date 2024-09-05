@@ -42,7 +42,7 @@ session.get(
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 403;
+      status = 400;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
@@ -52,7 +52,7 @@ session.get(
 
     const payload = await tokens.readToken(challengeId);
     if (!payload) {
-      status = 401;
+      status = 400;
       result.msg = 'token error';
       onelogs.msg('error', result);
       return res.status(status).send(result);
@@ -69,7 +69,7 @@ session.get(
       }
       else {
         result.msg = 'no object';
-        status = 404;
+        status = 400;
       }
     }
     catch (error) {

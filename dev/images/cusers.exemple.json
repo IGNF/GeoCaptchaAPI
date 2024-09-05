@@ -1,0 +1,20 @@
+{
+  "users":
+  [
+    {
+      "appId": "admin",
+      "apiKey": "password",
+      "role": "admin"
+    },
+    {
+      "appId": "application1",
+      "apiKey": "azdazdazdazdazdazdazdazdazd",
+      "role": "private"
+    },
+    {
+      "appId": "application2",
+      "apiKey": "thtyjyukuykuktyuktyuktuyktuyktyuk",
+      "role": "private"
+    }
+  ]
+}

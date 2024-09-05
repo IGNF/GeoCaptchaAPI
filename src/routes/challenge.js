@@ -1,15 +1,12 @@
 import express from 'express';
-import process from 'process';
-import dotenv from 'dotenv';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import tokens from '../utils/tokens.js';
 import sessions from '../captchas/sessions.js';
+import oneglobals from '../utils/oneglobals.js';
 import { Buffer } from 'buffer';
-
-dotenv.config();
 
 const challenge = express.Router();
 
@@ -127,7 +124,7 @@ challenge.get(
       try {
         const challengeId = await tokens.generateToken(
           payload,
-          process.env.TOKEN_LIFETIME,
+          oneglobals('TOKEN_LIFETIME'),
         );
         if (!challengeId) {
           status = 500;
@@ -286,7 +283,7 @@ challenge.get(
 
     const payload = await tokens.readToken(challengeId);
     if (!payload) {
-      status = 401;
+      status = 400;
       result.msg = 'Challenge ID parsing error';
       onelogs.msg('error', result.msg);
       return res.status(status).send(result);
@@ -294,7 +291,12 @@ challenge.get(
 
     try {
       const resource = await sessions.getResource(payload.session);
-      if (Buffer.isBuffer(resource)) {
+      if (resource === null) {
+        result.msg = 'no data available';
+        status = 500;
+        onelogs.msg('error', result.msg);
+      }
+      else if (Buffer.isBuffer(resource)) {
         // png image
         res.type('image/png');
         status = 200;
@@ -321,6 +323,5 @@ challenge.get(
     return res.status(status).send(result);
   }),
 );
-
 
 export default challenge;

@@ -14,7 +14,7 @@
 		 "s3:ListBucket",
 		 "s3:GetBucketLocation"
 	 ],
-         "Resource":"arn:aws:s3:::tiles"
+         "Resource":"arn:aws:s3:::geocaptcha"
       },
       {
          "Effect":"Allow",
@@ -23,7 +23,7 @@
             "s3:GetObject",
             "s3:DeleteObject"
          ],
-         "Resource":"arn:aws:s3:::tiles/*"
+         "Resource":"arn:aws:s3:::geocaptcha/*"
       }
    ]
 }

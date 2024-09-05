@@ -1,18 +1,17 @@
 import onelogs from '../utils/onelogs.js';
-import mdb from '../backend/mdb-gw.js';
 
 const _ORDERS = [
   {
     order: 'BEFORE',
-    question: 'quel nombre est avant XX ?',
+    question: 'Quel nombre est avant XX ?',
   },
   {
     order: 'BETWEEN',
-    question: 'quel nombre est entre XX et YY ?'
+    question: 'Quel nombre est entre XX et YY ?',
   },
   {
     order: 'AFTER',
-    question: 'quel nombre est après XX ?',
+    question: 'Quel nombre est après XX ?',
   },
 ];
 
@@ -27,14 +26,14 @@ async function mkChallenge() {
   
   switch (order.order) {
     case 'BEFORE':
-      question = order.question.replace('XX', response+1);
+      question = order.question.replace('XX', response + 1);
       break;
     case 'BETWEEN':
-      question = order.question.replace('XX', response-1);
-      question = question.replace('YY', response+1);
+      question = order.question.replace('XX', response - 1);
+      question = question.replace('YY', response + 1);
       break;
     case 'AFTER':
-      question = order.question.replace('XX', response-1);
+      question = order.question.replace('XX', response - 1);
       break;
     default:
       onelogs.msg('error', `Quiz error, no order detected : ${order}`);
@@ -44,7 +43,7 @@ async function mkChallenge() {
   const challenge = {
     question,
     response,
-  }
+  };
 
   onelogs.msg('debug', challenge);
   return challenge;
@@ -52,13 +51,18 @@ async function mkChallenge() {
 
 function testChallenge(challenge, infos) {
   onelogs.msg('verbose', 'quiz / testChallenge');
-  onelogs.msg('debug', `response received = ${infos.response}`);  
+  onelogs.msg('debug', `response received = ${infos.response}`);
   onelogs.msg('debug', `response stored = ${challenge.response}`);
 
-  if ('response' in challenge && 'response' in infos && Number.isInteger(challenge.response) && Number.isInteger(infos.response)) {
-    if (challenge.response === infos.response ) {
+  if (
+    'response' in challenge &&
+    'response' in infos &&
+    Number.isInteger(challenge.response) &&
+    Number.isInteger(infos.response)
+  ) {
+    if (challenge.response === infos.response) {
       return true;
-    } 
+    }
   }
 
   return false;
@@ -69,7 +73,7 @@ async function getResource(challenge) {
   onelogs.msg('debug', `type: quiz, question: ${challenge.question}`);
 
   if ('question' in challenge) {
-    return { 'question': challenge.question };
+    return { question: challenge.question };
   }
 
   return null;

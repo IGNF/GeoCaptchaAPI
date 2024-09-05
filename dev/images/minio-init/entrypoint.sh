@@ -1,8 +1,5 @@
 #!/bin/sh
 
-# waiting for MinIO instance
-sleep 10
-
 CURRENT_DIR=$(pwd) 
 SCRIPT_DIR=$(dirname "$0")
 
@@ -12,8 +9,19 @@ echo "service MinIO : ${MINIO_TILES_ENDPOINT}:${MINIO_TILES_PORT}/"
 echo "admin MinIO : ${MINIO_ROOT_USER}" 
 echo "Bucket ${MINIO_TILES_BUCKET}, user ${MINIO_TILES_USER} " 
 
-## creation de l'alias 
-mc alias set geos3 http://${MINIO_TILES_ENDPOINT}:${MINIO_TILES_PORT}/ ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD}
+
+# Wait (infinit loop!) for minio to be ready
+while true ; do
+	sleep 2s
+  ## creation de l'alias 
+  mc alias set geos3 http://${MINIO_TILES_ENDPOINT}:${MINIO_TILES_PORT}/ ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD}
+  mc admin info geos3
+	if [ "$?" -eq "0" ]; then
+		echo "Server Up"
+		break
+	fi
+  echo "Waiting for minio server..."
+done
 
 ## creation du bucket tiles
 mc mb geos3/${MINIO_TILES_BUCKET}

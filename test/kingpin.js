@@ -4,11 +4,10 @@ import { Buffer } from 'node:buffer';
 import utils from './utils.js';
 import sharp from 'sharp';
 
+import oneglobals from '../src/utils/oneglobals.js';
 import tokens from '../src/utils/tokens.js';
 import mdb from '../src/backend/mdb-gw.js';
 
-const SPRITE_WIDTH = 300;
-const SPRITE_HEIGHT = 400;
 const FALSE_TOKEN_1 =
   'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..hPnCCdqYFn7rAZERTYUILQ.DUEi54e2NTKzJeOVxMeSOhJK88rWcNs-BaJEHqpnlVipMKhMQY460EemjrRhW17hY0dewiaF3lQ48MUxSFPom0LPSoJeB3K0nx8utAGNmgpsweCoKDrxDSZIg36H3odjUo6fjwnK41FabThsaT2J0A.tTQEQzGuclg9Z5EVO9KrX9Xm8rt_IC9SLG43M6lBxBA';
 const FALSE_TOKEN_2 = 'abcde';
@@ -25,21 +24,21 @@ const _application_user = {
 
 const _one_filename = './test/data_tests/test.png';
 const _one_id = 'test-base.png';
-const _one_location = {
-  name: "one test",
-  coordinates: {
-    x: 47.216595,
-    y: -1.553642,
+const _one_kingpin = {
+  name: 'one test',
+  tileCoord: {
+    x: 66857,
+    y: 44689,
   },
-  kingpin: {
-    extract: _one_id,
-  },
-}
+  tileMatrix: 17,
+  backendId: '570-02000-backend.png',
+  frontendId: '570-02000-frontend.png',
+};
 
 describe('KINGPIN CHALLENGE TEST SUITE', function () {
   describe('GET one challenge', function () {
     before('generate one captcha', async function create_captcha() {
-      await utils.create_location(_one_location);
+      await utils.create_kingpin(_one_kingpin);
       await utils.upload_s3(_one_filename, _one_id);
     });
     context('with type kingpin', function () {
@@ -64,11 +63,14 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
             if (!('type' in payload) || payload.type !== 'challenge') {
               return done(new Error('Payload / type not equals challenge'));
             }
-            if (api.internal_tests) {
+            if (api.is_internal_tests()) {
               if ('session' in payload) {
-                const obj = await mdb.getObject('sessions', payload.session);
+                const obj = await mdb.getObject(
+                  oneglobals('COLLECTION_SESSIONS'),
+                  payload.session,
+                );
                 if (obj === null) {
-                 return done(new Error('Mongo / session unavailable'));
+                  return done(new Error('Mongo / session unavailable'));
                 }
               }
               else {
@@ -124,8 +126,8 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
               return done(error);
             }
             if (
-              md.width !== SPRITE_WIDTH ||
-              md.height !== SPRITE_HEIGHT
+              md.width !== oneglobals('KINGPIN_CHALL_WIDTH') ||
+              md.height !== 2 * oneglobals('KINGPIN_CHALL_HEIGHT')
             ) {
               return done(new Error('Image available but not well sized'));
             }
@@ -152,21 +154,24 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
       });
     });
 
-    context('with génerated A256CBC-HS512 string used for challenge ID', function () {
-      it('responds with error message', function (done) {
-        api.endpoint
-          .get(`${api.base_path}/challenge/${FALSE_TOKEN_1}`)
-          .proxy(api.proxy)
-          .expect(401)
-          .expect('Content-Type', /application\/json/)
-          .expect(/"msg":".*"/, done);
-      });
-    });
+    context(
+      'with generated A256CBC-HS512 string used for challenge ID',
+      function () {
+        it('responds with error message', function (done) {
+          api.endpoint
+            .get(`${api.base_path}/challenge/${FALSE_TOKEN_1}`)
+            .proxy(api.proxy)
+            .expect(401)
+            .expect('Content-Type', /application\/json/)
+            .expect(/"msg":".*"/, done);
+        });
+      },
+    );
 
     context('with string used for challenge ID', function () {
       it('responds with error message', function (done) {
         api.endpoint
-          .get(`${api.base_path}/challenge/${FALSE_TOKEN_1}`)
+          .get(`${api.base_path}/challenge/${FALSE_TOKEN_2}`)
           .proxy(api.proxy)
           .expect(401)
           .expect('Content-Type', /application\/json/)
@@ -177,7 +182,7 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
     context('with bad dignature JWT used for challenge ID', function () {
       it('responds with error message', function (done) {
         api.endpoint
-          .get(`${api.base_path}/challenge/${FALSE_TOKEN_1}`)
+          .get(`${api.base_path}/challenge/${FALSE_TOKEN_3}`)
           .proxy(api.proxy)
           .expect(401)
           .expect('Content-Type', /application\/json/)
@@ -186,21 +191,26 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
     });
   });
 
-  if (api.internal_tests) {
-    describe('GET one challenge attempt', function () {
-      context('with available challenge ID and available angle', function () {
-        before('extract angle from db backend', async function extract_angle() {
+  describe('GET one challenge attempt', function () {
+    context('with available challenge ID and available angle', function () {
+      before('extract angle from db backend', async function extract_angle() {
+        if (api.is_internal_tests()) {
           const payload = await tokens.readToken(_challenge.id); // payload from encrypted token
-          const obj = await mdb.getObject('sessions', payload.session); // session from db
+          const obj = await mdb.getObject(
+            oneglobals('COLLECTION_SESSIONS'),
+            payload.session,
+          ); // session from db
           const infos = {
             angle: obj.captcha.challenge.angle,
           };
           const stringJson = JSON.stringify(infos);
           const stringBuffer = Buffer.from(stringJson);
           _challenge.value = stringBuffer.toString('base64');
-        });
+        }
+      });
 
-        it('responds you are human ;-) at first try', function (done) {
+      it('responds you are human ;-) at first try', function (done) {
+        if (api.is_internal_tests()) {
           api.endpoint
             .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
             .query({ value: _challenge.value })
@@ -208,26 +218,38 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
             .expect(200)
             .expect('Content-Type', /application\/json/)
             .expect(/"result":true/, done);
-        });
-
-        it('responds not human at second try', function (done) {
+        }
+        else {
           api.endpoint
             .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
             .query({ value: _challenge.value })
             .proxy(api.proxy)
             .expect(200)
             .expect('Content-Type', /application\/json/)
-            .expect(/"result":false/, done);
-        });
+            .expect(/"result":(true|false)/, done);
+        }
+      });
+
+      it('responds not human at second try', function (done) {
+        api.endpoint
+          .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
+          .query({ value: _challenge.value })
+          .proxy(api.proxy)
+          .expect(200)
+          .expect('Content-Type', /application\/json/)
+          .expect(/"result":false/, done);
       });
     });
+  });
 
-    describe('GET one challenge validation', function () {
-      context('with available challenge ID', function () {
-        before('create application user', async function create_user() {
-          await utils.create_user(_application_user);
-        });
-        it('responds a challenge status', function (done) {
+  describe('GET one challenge validation', function () {
+    context('with available challenge ID', function () {
+      before('create application user', async function create_user() {
+        await utils.create_user(_application_user);
+      });
+
+      it('responds a challenge status', function (done) {
+        if (api.is_internal_tests()) {
           api.endpoint
             .get(`${api.base_path}/challenge/${_challenge.id}/validation`)
             .proxy(api.proxy)
@@ -238,13 +260,28 @@ describe('KINGPIN CHALLENGE TEST SUITE', function () {
             .expect(/"type":"kingpin"/)
             .expect(/"success":true/)
             .expect(/"attempts":2/)
-            .expect(/"available":false/)
-            .expect(/"result":true/, done);
-        });
-        after('delete application user', async function delete_user() {
-          await utils.delete_user(_application_user);
-        });
+            .expect(/"result":true/)
+            .expect(/"available":false/, done);
+        }
+        else {
+          api.endpoint
+            .get(`${api.base_path}/challenge/${_challenge.id}/validation`)
+            .proxy(api.proxy)
+            .set('x-app-id', _application_user.appId)
+            .set('x-api-key', _application_user.apiKey)
+            .expect(200)
+            .expect('Content-Type', /application\/json/)
+            .expect(/"type":"kingpin"/)
+            //.expect(/"success":true/)
+            .expect(/"attempts":2/)
+            .expect(/"result":true/)
+            .expect(/"available":false/, done);
+        }
+      });
+
+      after('delete application user', async function delete_user() {
+        await utils.delete_user(_application_user);
       });
     });
-  }
+  });
 });

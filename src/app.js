@@ -1,29 +1,24 @@
 import createError from 'http-errors';
 import express from 'express';
+import { exit } from 'process';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
-import process from 'process';
-import dotenv from 'dotenv';
-import util from 'util';
 import { readFileSync } from 'node:fs';
 import cors from 'cors';
-import swaggerJsdoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
-import { dirname, resolve } from 'path';
-import { fileURLToPath } from 'url';
+import yaml from 'yaml';
 
 import onelogs from './utils/onelogs.js';
+import oneglobals from './utils/oneglobals.js';
 import tile from './routes/tile.js';
-import captcha from './routes/captcha.js';
+import kingpinRoute from './routes/kingpinroute.js';
 import challenge from './routes/challenge.js';
 import health from './routes/health.js';
 import apiKeyMiddleware from './routes/cusers.js';
 import challengeType from './routes/challengetype.js';
 import session from './routes/session.js';
 
-dotenv.config();
-onelogs.setLogLevel(process.env.LOG_LEVEL);
-onelogs.msg('debug', `process.env : ${util.inspect(process.env)}`);
+onelogs.setLogLevel(oneglobals('LOG_LEVEL'));
 
 const corsOptions = {
   origin: '*',
@@ -32,15 +27,13 @@ const corsOptions = {
 
 let openapiSpecification = null;
 try {
-  const data = readFileSync('openapi-specification.json');
-  onelogs.msg('debug', data);
-  openapiSpecification = JSON.parse(data);
-  onelogs.msg('debug', JSON.stringify(openapiSpecification));
+  const data = readFileSync('./src/spec/openapi.yaml', 'utf8');
+  openapiSpecification = yaml.parse(data);
   onelogs.msg('info', 'Open API initialized');
 }
 catch (err) {
   onelogs.msg('error', err);
-  process.exit();
+  exit(1);
 }
 
 const app = express();
@@ -51,8 +44,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(cors(corsOptions));
-if (process.env.REVERSE_PROXY === 'true') {
-  app.set('trust proxy', process.env.REVERSE_PROXY_ADDR);
+if (oneglobals('REVERSE_PROXY') === 'true') {
+  app.set('trust proxy', oneglobals('REVERSE_PROXY_ADDR'));
 }
 
 // authentication & authorization middleware
@@ -61,28 +54,26 @@ app.use(apiKeyMiddleware);
 // routes middleware
 ////////////////////
 // CHALLENGE API
-app.use(`${process.env.API_BASE_URL}/challengeTypes`, challengeType);
-app.use(`${process.env.API_BASE_URL}/challenge`, challenge);
+app.use(`${oneglobals('API_BASE_URL')}/challengeTypes`, challengeType);
+app.use(`${oneglobals('API_BASE_URL')}/challenge`, challenge);
 
 // STATUS API
-app.use(`${process.env.API_BASE_URL}/health`, health);
+app.use(`${oneglobals('API_BASE_URL')}/health`, health);
 
 // ADMIN API
-app.use(`${process.env.API_BASE_URL}/admin/captcha`, captcha);
-app.use(`${process.env.API_BASE_URL}/admin/tile`, tile);
-app.use(`${process.env.API_BASE_URL}/admin/session`, session);
+app.use(`${oneglobals('API_BASE_URL')}/admin/kingpin`, kingpinRoute);
+app.use(`${oneglobals('API_BASE_URL')}/admin/tile`, tile);
+app.use(`${oneglobals('API_BASE_URL')}/admin/session`, session);
 
-// app.use(`${process.env.API_BASE_URL}/sessions`, sessions);
-
-const openapiSpecs = swaggerJsdoc(openapiSpecification);
+//const openapiSpecs = swaggerJsdoc(openapiSpecification);
 
 app.use(
   '/api/v1/api-doc',
   swaggerUi.serve,
-  swaggerUi.setup(openapiSpecs, { explorer: true }),
+  swaggerUi.setup(openapiSpecification, { explorer: true }),
 );
 
-app.use(`${process.env.API_BASE_URL}`, express.static('static'));
+app.use(`${oneglobals('API_BASE_URL')}`, express.static('static'));
 
 // catch 404 and forward to error handler
 app.use((req, res, next) => {
