@@ -21,7 +21,10 @@ async function mkChallenge() {
 
   let question = '';
   const response = Math.round(Math.random() * 100) + 1;
+
+  //select a random order from BEFORE, BETWEEN and AFTER
   let order = _ORDERS[Math.round(Math.random() * (_ORDERS.length - 1))];
+  
   switch (order.order) {
     case 'BEFORE':
       question = order.question.replace('XX', response+1);
