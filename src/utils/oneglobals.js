@@ -18,7 +18,7 @@ function parse_env_var(param, type, state) {
       case 'endpoint':
         if (
           validator.isIP(process.env[param]) ||
-          validator.isFQDN(process.env[param],{require_tld:false})
+          validator.isFQDN(process.env[param], { require_tld: false })
         ) {
           b = true;
         }
@@ -82,7 +82,7 @@ function parse_env_var(param, type, state) {
       case 'url':
         if (
           validator.isURL(process.env[param], {
-            require_tld:false,
+            require_tld: false,
             require_protocol: true,
             require_valid_protocol: true,
             protocols: ['http', 'https'],
@@ -257,7 +257,7 @@ function setConfigGlobals() {
   _config['LAYER_ORTHO'] = 'ORTHOIMAGERY.ORTHOPHOTOS';
   _config['LAYER_PLAN'] = 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2';
   _config['LAYER_SCAN'] = 'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR';
-  
+
   // pixel size of WMTS tiles
   _config['TILE_PIXEL_SIZE'] = 256;
 

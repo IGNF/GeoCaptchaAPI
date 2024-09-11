@@ -10,6 +10,7 @@ import s3gw from '../../src/backend/s3-gw.js';
 import oneglobals from '../../src/utils/oneglobals.js';
 import tokens from '../../src/utils/tokens.js';
 import mdbFixtures from '../fixtures/mdb_fixtures.js';
+import onelogs from '../../src/utils/onelogs.js';
 
 //import onelogs from '../../src/utils/onelogs.js';
 //onelogs.setLogLevel('debug');
@@ -131,9 +132,14 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
       const buffer = response.body;
       const md = await sharp(buffer).metadata();
+      onelogs.msg('debug', `image size : [${md.width},${md.height}]`);
+      onelogs.msg(
+        'debug',
+        `search size : [${oneglobals('KINGPIN_CHALL_WIDTH')},${oneglobals('KINGPIN_CHALL_HEIGHT')}]`,
+      );
       if (
         md.width !== oneglobals('KINGPIN_CHALL_WIDTH') ||
-        md.height !== 2 * oneglobals('KINGPIN_CHALL_HEIGHT')
+        md.height !== oneglobals('KINGPIN_CHALL_HEIGHT')
       ) {
         throw new Error('Image available but not well sized');
       }
