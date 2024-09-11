@@ -17,7 +17,7 @@ let KingpinsModel = null;
 let uriMongo = null;
 let optionsMongo = null;
 
-function init(){
+function init() {
   if (oneglobals('MDB_CLUSTER_CONNECTION') === 'false') {
     uriMongo = `mongodb://${oneglobals('MDB_DATABASE_SERVER')}:${oneglobals('MDB_DATABASE_PORT')}/${oneglobals('MDB_DATABASE_NAME')}`;
     optionsMongo = {
@@ -39,14 +39,12 @@ function init(){
   }
 }
 
-
-function isReady(){
+function isReady() {
   init();
   return connect();
 }
 
-async function connect(){
-
+async function connect() {
   try {
     await mongoose.connect(uriMongo, optionsMongo);
     onelogs.msg('info', 'Database Connected Successfully!!');
@@ -105,14 +103,14 @@ async function getModel(collection) {
   return null;
 }
 
-async function start() {  
+async function start() {
   onelogs.msg('debug', `Mongo URI connection : ${uriMongo}`);
   onelogs.msg(
     'debug',
     `Mongo Options connection : ${util.inspect(optionsMongo)}`,
   );
 
-  while (!isReady()){
+  while (!isReady()) {
     return start();
   }
 
@@ -138,6 +136,7 @@ async function start() {
       oneglobals('COLLECTION_KINGPINS'),
       kingpinsSchema,
     );
+    onelogs.msg('debug', 'KingpinsModel initialized');
   }
 
   {
@@ -148,6 +147,7 @@ async function start() {
     });
 
     QuizModel = mongoose.model(oneglobals('COLLECTION_QUIZ'), quizSchema);
+    onelogs.msg('debug', 'QuizModel initialized');
   }
 
   {
@@ -171,6 +171,7 @@ async function start() {
       oneglobals('COLLECTION_SESSIONS'),
       sessionsSchema,
     );
+    onelogs.msg('debug', 'SessionsModel initialized');
   }
 
   {
@@ -184,6 +185,7 @@ async function start() {
     );
 
     CUsersModel = mongoose.model(oneglobals('COLLECTION_CUSERS'), cusersSchema);
+    onelogs.msg('debug', 'CUsersModel initialized');
   }
 
   return true;
@@ -198,6 +200,9 @@ async function findAll(collection, firstObject, nbObjects) {
   );
   let objs = [];
 
+  if (firstObject < 1) {
+    return null;
+  }
   const skipObjects = firstObject - 1;
 
   const model = await getModel(collection);
@@ -319,7 +324,7 @@ async function putObject(collection, infos) {
       obj = await currentObj.save();
     }
 
-    result = obj.id;
+    result = obj;
   }
   catch (e) {
     onelogs.msg('error', e);
@@ -331,9 +336,9 @@ async function putObject(collection, infos) {
 }
 
 // delete object based on field "name"
-async function deleteObject(collection, id) {
+async function deleteObject(collection, name) {
   onelogs.msg('verbose', 'mdb-gw / deleteObject');
-  onelogs.msg('debug', `collection: ${collection}, id: ${id}`);
+  onelogs.msg('debug', `collection: ${collection}, name: ${name}`);
   let result = false;
 
   const Model = await getModel(collection);
@@ -342,10 +347,10 @@ async function deleteObject(collection, id) {
   }
 
   try {
-    const elem = await Model.findOneAndDelete({ name: id });
-    onelogs.msg('debug', `deleting object ${id} : ${elem}`);
+    const elem = await Model.findOneAndDelete({ name });
+    onelogs.msg('debug', `deleting object ${name} : ${elem}`);
     if (elem !== null) {
-      onelogs.msg('debug', `delete object ok: ${id}`);
+      onelogs.msg('debug', `delete object ok: ${name}`);
       result = true;
     }
     else {
@@ -414,12 +419,15 @@ async function count(collection) {
   if (model === null) {
     return null;
   }
+  onelogs.msg('debug', util.inspect(model));
 
   try {
     nb = await model.estimatedDocumentCount();
+    onelogs.msg('debug', `estimatedDocumentCount: ${nb}`);
   }
   catch (e) {
     onelogs.msg('debug', e);
+    nb = null;
   }
 
   onelogs.msg('debug', `${collection} / count: ${nb}`);
@@ -451,7 +459,7 @@ async function findUser(appId, apiKey) {
   return obj.role;
 }
 
-async function distinctValues(collection, field) {
+/*async function distinctValues(collection, field) {
   onelogs.msg('verbose', 'mdb-gw / distinct field values');
 
   const model = await getModel(collection);
@@ -473,11 +481,12 @@ async function distinctValues(collection, field) {
   );
 
   return distinct;
-}
+}*/
 
 export default {
   start,
   isReady,
+  getModel, // sinon stubbing
   findAll,
   getObject,
   findObject,
@@ -488,5 +497,5 @@ export default {
   getRandomObjects,
   count,
   findUser,
-  distinctValues,
+  //distinctValues,
 };

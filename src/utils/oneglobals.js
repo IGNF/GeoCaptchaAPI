@@ -206,6 +206,8 @@ function setConfigEnv() {
   parse_env_var('TEST_API', 'test_api', 'optional');
   //// TEST_ENDPOINT=http://127.0.0.1:3000
   parse_env_var('TEST_ENDPOINT', 'url', 'optional');
+  //// TEST_MOCK=false
+  parse_env_var('TEST_MOCK', 'boolean', 'optional');
   //// TEST_BASE_URL=/api/v1
   parse_env_var('TEST_BASE_URL', 'path', 'optional');
   //// TEST_PROXY=false

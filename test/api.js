@@ -1,4 +1,4 @@
-import request from 'supertest-with-proxy';
+import request from 'supertest';
 import { exit } from 'process';
 
 import app from '../src/app.js';
@@ -9,22 +9,20 @@ const currentLogLevel = onelogs.getLogLevel();
 onelogs.setLogLevel('debug');
 onelogs.msg('debug', 'TEST SUITE : initialization');
 
-let internal_tests = false;
+let mock = false;
+if (oneglobals('TEST_MOCK') === 'true') {
+  onelogs.msg('debug', 'TEST SUITE : backends will be stubbed');
+  mock = true;
+}
+
 let endpoint = null;
 if (oneglobals('TEST_API') === 'expressjs') {
-  onelogs.msg(
-    'debug',
-    'TEST SUITE : local Endpoint (ExpressJS is instancied && all tests passed',
-  );
+  onelogs.msg('debug', 'TEST SUITE : local Endpoint (ExpressJS is instancied)');
   endpoint = request(app);
-  internal_tests = true;
 }
 else if (oneglobals('TEST_API') === 'remote') {
   const TEST_URL = `${oneglobals('TEST_ENDPOINT')}`;
-  onelogs.msg(
-    'debug',
-    `TEST SUITE : remote Endpoint (${TEST_URL}) used && no internal tests`,
-  );
+  onelogs.msg('debug', `TEST SUITE : remote Endpoint (${TEST_URL}) used`);
   endpoint = request(TEST_URL);
 }
 else {
@@ -42,7 +40,7 @@ if (oneglobals('TEST_BASE_URL') !== '') {
 }
 else onelogs.msg('debug', 'TEST SUITE : no base path');
 
-let proxy = undefined;
+let proxy = '';
 if (oneglobals('TEST_PROXY') === 'true') {
   onelogs.msg('debug', `TEST SUITE : proxy ${oneglobals('TEST_PROXY_URL')}`);
   proxy = oneglobals('TEST_PROXY_URL');
@@ -55,10 +53,10 @@ else {
   exit(1);
 }
 
-function is_internal_tests() {
-  return internal_tests;
+function is_backends_mocked() {
+  return mock;
 }
 
 onelogs.setLogLevel(currentLogLevel);
 
-export default { endpoint, base_path, proxy, is_internal_tests };
+export default { endpoint, base_path, proxy, is_backends_mocked };

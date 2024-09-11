@@ -222,7 +222,6 @@ tile.get(
     onelogs.msg('verbose', 'tiles.get tile');
     let status = 500;
     const result = {};
-    let buffer = null;
 
     const validate = validationResult(req);
 
@@ -241,16 +240,15 @@ tile.get(
     onelogs.msg('debug', `id ${id}`);
 
     try {
-      const bufferArray = await s3GW.getObject(id);
-      if (bufferArray !== null) {
-        buffer = Buffer.concat(bufferArray);
+      const buffer = await s3GW.getObject(id);
+      if (!Buffer.isBuffer(buffer)) {
+        result.msg = 'unknown error';
+        status = 500;
+      }
+      else {
         res.type('image/png');
         status = 200;
         return res.status(status).send(buffer);
-      }
-      else {
-        result.msg = 'unknown error';
-        status = 500;
       }
     }
     catch (error) {
@@ -292,15 +290,16 @@ tile.get(
     const deg = (360 - parseInt(angle)) % 360;
 
     try {
-      const bufferArray = await s3GW.getObject(id);
-      if (bufferArray !== null) {
-        buffer = Buffer.concat(bufferArray);
-      }
-      else {
-        onelogs.msg('error', 'object not found');
+      const buffer = await s3GW.getObject(id);
+      if (!Buffer.isBuffer(buffer)) {
+        onelogs.msg('error', `object ${id} not found`);
         status = 400;
         result.msg = 'object not found';
         return res.status(status).send(result);
+      }
+      else {
+        res.type('image/png');
+        status = 200;
       }
     }
     catch (error) {

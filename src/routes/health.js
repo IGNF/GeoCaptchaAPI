@@ -25,11 +25,7 @@ health.get(
     try {
       const nb = await mdb.count(oneglobals('COLLECTION_SESSIONS'));
       onelogs.msg(`locations / count : ${util.inspect(nb)}`);
-      if (nb === null) {
-        result.db = 'KO';
-        status = 500;
-      }
-      else if (Number.isInteger(nb) && nb >= 0) {
+      if (Number.isInteger(nb) && nb >= 0) {
         result.db = 'OK';
       }
       else {
@@ -39,7 +35,6 @@ health.get(
     catch (err) {
       onelogs.msg('error', err);
       result.db = 'KO';
-      status = 500;
     }
 
     // list of buckets
@@ -47,7 +42,6 @@ health.get(
       const b = await s3Gw.isBucket(oneglobals('S3_TILES_BUCKET'));
       if (b === null || b == false) {
         result.objects = 'KO';
-        status = 500;
       }
       else {
         result.objects = 'OK';
@@ -55,10 +49,10 @@ health.get(
     }
     catch (err) {
       onelogs.msg('error', err);
-      result.db = 'KO';
-      status = 500;
+      result.objects = 'KO';
     }
 
+    onelogs.msg('debug', `health: ${util.inspect(result)}`);
     res.status(status).send(result);
     return true;
   }),

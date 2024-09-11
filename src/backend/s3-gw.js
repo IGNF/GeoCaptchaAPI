@@ -1,4 +1,7 @@
 import * as Minio from 'minio';
+import util from 'util';
+import { Buffer } from 'buffer';
+
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 
@@ -16,18 +19,33 @@ const s3Config = {
   region: oneglobals('S3_REGION'),
 };
 
-onelogs.msg('verbose',`S3 conf : ${s3Config.endPoint} ${s3Config.port} ${s3Config.useSSL} ${s3Config.accessKey} ${s3Config.secretKey} ${s3Config.region} `);
+onelogs.msg(
+  'verbose',
+  `S3 conf : ${s3Config.endPoint} ${s3Config.port} ${s3Config.useSSL} ${s3Config.accessKey} ${s3Config.secretKey} ${s3Config.region}`,
+);
 
 const s3Client = new Minio.Client(s3Config);
+onelogs.msg('debug', `s3 client initialized with ${util.inspect(s3Config)}`);
 
 // List all object paths in bucket
 async function findAll(firstObject, nbObjects) {
   onelogs.msg('verbose', 's3-gw.findAll');
-  onelogs.msg('verbose', `requesting ${nbObjects} objects after ${firstObject} th`);
+  onelogs.msg(
+    'verbose',
+    `requesting ${nbObjects} objects from  the ${firstObject} th`,
+  );
   const objs = [];
-  let count = 0;
+  let count = 1;
   let readObjects = 0;
   let passed = 0;
+
+  if (firstObject < 1) {
+    onelogs.msg(
+      'error',
+      `firstObject must be greater or equal than 1, got ${firstObject}`,
+    );
+    return null;
+  }
 
   try {
     const listing = await s3Client.listObjectsV2(oneglobals('S3_TILES_BUCKET'));
@@ -79,7 +97,7 @@ async function getObject(id) {
     onelogs.msg('error', 'data streamed is nulled or 0 sized');
     return null;
   }
-  return data;
+  return Buffer.concat(data);
 }
 
 async function putObject(id, buffer) {
@@ -124,9 +142,12 @@ async function isBucket(bucketName) {
   try {
     b = await s3Client.bucketExists(bucketName);
     onelogs.msg('debug', `bucket ${bucketName} exists : ${b}`);
+    if (b === undefined) {
+      b = false;
+    }
   }
   catch (e) {
-    onelogs.msg('error',"an error has occured when requesting minio", e);
+    onelogs.msg('error', 'an error has occured when requesting minio', e);
     return null;
   }
 
