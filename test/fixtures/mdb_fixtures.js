@@ -6,8 +6,8 @@ const listOfDocuments = [
     },
     name: '570-02000',
     tileMatrix: 17,
-    backendId: '570-02000-backend.png',
-    frontendId: '570-02000-frontend.png',
+    backendId: '10725-37000-backend.png',
+    frontendId: '10725-37000-frontend.png',
     __v: 0,
   },
   {
