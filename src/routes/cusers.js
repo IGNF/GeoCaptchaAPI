@@ -53,6 +53,8 @@ cusers.use(
     const appId = matchedData(req, { locations: ['headers'] })['x-app-id'];
     const apiKey = matchedData(req, { locations: ['headers'] })['x-api-key'];
     onelogs.msg('debug', `API Keys : ${appId} / ${apiKey}`);
+    const apiKey = matchedData(req, { locations: ['headers'] })['x-api-key'];
+    onelogs.msg('debug', `API Keys : ${appId} / ${apiKey}`);
 
     // get role
     let role = null;
@@ -64,8 +66,13 @@ cusers.use(
       // bond on db / cusers
       try {
         role = await mdb.findUser(appId, apiKey);
+        role = await mdb.findUser(appId, apiKey);
         // no client
         if (!role) {
+          onelogs.msg('error', `authentication failed : ${appId} / ${apiKey}`);
+          status = 403;
+          result.msg = 'access forbidden';
+          return res.status(status).json(result);
           onelogs.msg('error', `authentication failed : ${appId} / ${apiKey}`);
           status = 403;
           result.msg = 'access forbidden';

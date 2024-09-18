@@ -133,6 +133,7 @@ async function init() {
         }
         else {
           onelogs.msg('verbose', `${elem.id} imported`);
+          onelogs.msg('verbose', `${elem.id} imported`);
         }
       }
     

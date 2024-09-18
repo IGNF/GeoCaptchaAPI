@@ -3,6 +3,7 @@
 import dialogPolyfill from 'dialog-polyfill';
 import { kingpin } from './kingpin/kingpin';
 import { a11y } from './a11y/a11y';
+import { a11y } from './a11y/a11y';
 
 import css from './captcha.css';
 
@@ -26,6 +27,8 @@ const TXTS = {
   validationSubmit: 'En cours de vérification…',
   validationSuccess: 'Vérification réussie',
   validationFail: 'Vérification échouée',
+  reloadButton: 'Demandez un nouveau captcha',
+  a11yButton: 'Demandez un nouveau captcha accessible',
   reloadButton: 'Demandez un nouveau captcha',
   a11yButton: 'Demandez un nouveau captcha accessible',
 };
@@ -152,8 +155,14 @@ function createGeoCaptcha(opts) {
   let buttonLeftContainer = document.createElement('div');
   buttonContainer.appendChild(buttonLeftContainer);
 
+  // left container
+  let buttonLeftContainer = document.createElement('div');
+  buttonContainer.appendChild(buttonLeftContainer);
+
   // add reload button
   let buttonReload = document.createElement('button');
+  buttonReload.type = 'button';
+  buttonReload.classList.add('button', 'button-icon', 'button-reload');
   buttonReload.type = 'button';
   buttonReload.classList.add('button', 'button-icon', 'button-reload');
   buttonReload.innerText = TXTS.reloadButton;
@@ -162,7 +171,24 @@ function createGeoCaptcha(opts) {
     // when user click on classic captcha
     askForA11y = false;
     createCaptchaByType(dialog);
+    // when user click on classic captcha
+    askForA11y = false;
+    createCaptchaByType(dialog);
   });
+  buttonLeftContainer.appendChild(buttonReload);
+
+  // add a11y button
+  let buttonA11y = document.createElement('button');
+  buttonA11y.type = 'button';
+  buttonA11y.classList.add('button', 'button-icon', 'button-a11y');
+  buttonA11y.innerText = TXTS.a11yButton;
+  buttonA11y.title = TXTS.a11yButton;
+  buttonA11y.addEventListener('click', () => {
+    // when user click on a11y captcha
+    askForA11y = true;
+    createCaptchaByType(dialog);
+  });
+  buttonLeftContainer.appendChild(buttonA11y);
   buttonLeftContainer.appendChild(buttonReload);
 
   // add a11y button
@@ -201,8 +227,10 @@ function createGeoCaptcha(opts) {
   // add close button
   let buttonClose = document.createElement('button');
   buttonClose.type = 'button';
+  buttonClose.type = 'button';
   buttonClose.classList.add('button-close');
   buttonClose.setAttribute('role', 'button');
+  buttonClose.setAttribute('aria-label', 'Fermer');
   buttonClose.setAttribute('aria-label', 'Fermer');
   buttonClose.addEventListener('click', () => {
     dialog.classList.remove('open');
@@ -227,6 +255,8 @@ function createGeoCaptcha(opts) {
   verification.classList.add('verification');
   verification.setAttribute('aria-live', 'assertive');
 
+  verification.setAttribute('aria-live', 'assertive');
+
   let verificationText = document.createElement('p');
   verificationText.classList.add('verification-text');
   verification.appendChild(verificationText);
@@ -245,6 +275,7 @@ function createGeoCaptcha(opts) {
     let minDelay = 500;
 
     //  verify captcha
+    // TODO : faire la vérification dans le lib de chaque type
     // TODO : faire la vérification dans le lib de chaque type
     let verifyValue = null;
     if (askForA11y == true) {
@@ -268,6 +299,9 @@ function createGeoCaptcha(opts) {
       }
     });
   });
+
+  // create specific captcha
+  createCaptchaByType(dialog);
 
   // create specific captcha
   createCaptchaByType(dialog);
@@ -304,12 +338,17 @@ function createGeoCaptcha(opts) {
 
         // create specific captcha
         createCaptchaByType(dialog);
+        createCaptchaByType(dialog);
       }, 1000);
     }
   }
 
   return dialog;
 }
+
+function createCaptchaByType(dialog) {
+  let title = dialog.querySelector('.title');
+  let captcha = dialog.querySelector('.captcha');
 
 function createCaptchaByType(dialog) {
   let title = dialog.querySelector('.title');

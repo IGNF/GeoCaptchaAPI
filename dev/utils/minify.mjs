@@ -5,6 +5,7 @@ import { Buffer } from 'buffer';
 import Jimp from 'jimp';
 import util from 'util';
 import sharp from 'sharp';
+import sharp from 'sharp';
 
 import s3GW from '../../src/backend/s3-gw.js';
 import onelogs from '../../src/utils/onelogs.js';

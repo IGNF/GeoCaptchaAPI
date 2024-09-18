@@ -4,8 +4,12 @@ import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
 import quizCaptcha from './quiz.js';
+import quizCaptcha from './quiz.js';
 import kingpinCaptcha from './kingpin.js';
 
+// create new session
+// ip : origin
+// type : type of captcha
 // create new session
 // ip : origin
 // type : type of captcha
@@ -15,6 +19,8 @@ async function create(type, ip) {
 
   let challenge = null;
   try {
+    if (type === 'quiz') {
+      challenge = await quizCaptcha.mkChallenge();
     if (type === 'quiz') {
       challenge = await quizCaptcha.mkChallenge();
     }
@@ -85,6 +91,7 @@ async function create(type, ip) {
 async function update(id, ip, infos) {
   onelogs.msg('verbose', 'session / update');
   let result = null;
+  let result = null;
 
   let doc = null;
   try {
@@ -112,6 +119,8 @@ async function update(id, ip, infos) {
     if (doc.captcha.type === 'kingpin') {
       result = kingpinCaptcha.testChallenge(doc.captcha.challenge, infos);
     }
+    else if (doc.captcha.type === 'quiz') {
+      result = quizCaptcha.testChallenge(doc.captcha.challenge, infos);
     else if (doc.captcha.type === 'quiz') {
       result = quizCaptcha.testChallenge(doc.captcha.challenge, infos);
     }
@@ -193,6 +202,8 @@ async function getResource(session) {
     if (doc.captcha.type === 'kingpin') {
       return await kingpinCaptcha.getResource(doc.captcha.challenge);
     }
+    else if (doc.captcha.type === 'quiz') {
+      return await quizCaptcha.getResource(doc.captcha.challenge);
     else if (doc.captcha.type === 'quiz') {
       return await quizCaptcha.getResource(doc.captcha.challenge);
     }

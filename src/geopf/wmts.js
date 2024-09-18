@@ -75,6 +75,7 @@ const refKeyParam = {
 
 const basePath =
   'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM';
+  'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM';
 
 function getCR(tileMatrix, coord) {
   onelogs.msg('debug', 'function WMTS / getCR (coord Lon/Lat => tile Col/Row)');
@@ -129,6 +130,7 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
     }
 
     if (response.status === 200) {
+    if (response.status === 200) {
       const data = await response.arrayBuffer();
       return await sharp(data).png({ palette: true }).toBuffer();
     }
@@ -144,6 +146,10 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
       })
         .png({ palette: true })
         .toBuffer();
+    }
+    else {
+      onelogs.msg('error', `WMTS responds : ${util.inspect(response)}`);
+      return null;
     }
     else {
       onelogs.msg('error', `WMTS responds : ${util.inspect(response)}`);
