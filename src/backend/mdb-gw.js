@@ -13,8 +13,6 @@ let SessionsModel = null;
 let CUsersModel = null;
 // kingpins Model
 let KingpinsModel = null;
-// kingpins Model
-let KingpinsModel = null;
 // MongoDB connexion
 let uriMongo = null;
 let optionsMongo = null;
@@ -437,7 +435,6 @@ async function count(collection) {
 }
 
 async function findUser(appId, apiKey) {
-async function findUser(appId, apiKey) {
   onelogs.msg('verbose', 'mdb-gw / findUser');
   let obj = null;
 
@@ -447,7 +444,6 @@ async function findUser(appId, apiKey) {
   }
 
   try {
-    obj = await model.findOne({ appId, apiKey });
     obj = await model.findOne({ appId, apiKey });
     onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
   }

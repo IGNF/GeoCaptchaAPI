@@ -17,20 +17,15 @@ async function mkChallenge() {
     );
     if (!Array.isArray(objs) || objs.length !== 1) {
       onelogs.msg('error', 'No kingpin available');
-      onelogs.msg('error', 'No kingpin available');
       return null;
     }
 
     // choix de l'image
     const { backendId, frontendId } = objs[0];
-    const { backendId, frontendId } = objs[0];
     // choix de la rotation
-    const angle = 20 + Math.round(Math.random() * 320);
     const angle = 20 + Math.round(Math.random() * 320);
 
     challenge = {
-      backendId,
-      frontendId,
       backendId,
       frontendId,
       angle,
@@ -55,7 +50,6 @@ function testChallenge(challenge, infos) {
   const ecart = Math.abs(angle - challenge.angle);
   if (ecart > 2) {
     onelogs.msg('error', 'kingpin placement error');
-    onelogs.msg('error', 'kingpin placement error');
     return false;
   }
 
@@ -64,18 +58,6 @@ function testChallenge(challenge, infos) {
 
 async function getResource(challenge) {
   onelogs.msg('verbose', 'kingpin / getResource');
-
-  const { frontendId, backendId, angle } = challenge;
-  onelogs.msg(
-    'debug',
-    `type: kingpin, images: [${frontendId}, ${backendId}], angle: ${angle}`,
-  );
-
-  // clockwise angle
-  const deg = (360 - parseInt(angle)) % 360;
-
-  let backendBuffer = null;
-  let frontendBuffer = null;
 
   const { frontendId, backendId, angle } = challenge;
   onelogs.msg(
@@ -120,12 +102,9 @@ async function getResource(challenge) {
   }
   catch (err) {
     onelogs.msg('error', `retrieving images error: ${err}`);
-  catch (err) {
-    onelogs.msg('error', `retrieving images error: ${err}`);
     return null;
   }
 
-  onelogs.msg('debug', 'images extracted from S3');
   onelogs.msg('debug', 'images extracted from S3');
 
   // metadata image
@@ -332,112 +311,15 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
     const tile19Promise = wmts.tile(
       frontendLayer,
       tileMatrix,
-      backendLayer,
-      tileMatrix,
-      tileCol - 1,
-      tileRow,
-    );
-    const tile5Promise = wmts.tile(backendLayer, tileMatrix, tileCol, tileRow);
-    const tile6Promise = wmts.tile(
-      backendLayer,
-      tileMatrix,
-      tileCol + 1,
-      tileRow,
-    );
-    const tile7Promise = wmts.tile(
-      backendLayer,
-      tileMatrix,
-      tileCol - 1,
-      tileRow + 1,
-    );
-    const tile8Promise = wmts.tile(
-      backendLayer,
-      tileMatrix,
-      tileCol,
-      tileRow + 1,
-    );
-    const tile9Promise = wmts.tile(
-      backendLayer,
-      tileMatrix,
       tileCol + 1,
       tileRow + 1,
     );
-
-    const tile11Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol - 1,
-      tileRow - 1,
-    );
-    const tile12Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol,
-      tileRow - 1,
-    );
-    const tile13Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol + 1,
-      tileRow - 1,
-    );
-    const tile14Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol - 1,
-      tileRow,
-    );
-    const tile15Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol,
-      tileRow,
-    );
-    const tile16Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol + 1,
-      tileRow,
-    );
-    const tile17Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol - 1,
-      tileRow + 1,
-    );
-    const tile18Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol,
-      tileRow + 1,
-    );
-    const tile19Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol + 1,
-      tileRow + 1,
-    );
-
 
     const asyncs = await Promise.allSettled([
       tile1Promise,
       tile2Promise,
       tile3Promise,
       tile4Promise,
-      tile5Promise,
-      tile6Promise,
-      tile7Promise,
-      tile8Promise,
-      tile9Promise,
-      tile11Promise,
-      tile12Promise,
-      tile13Promise,
-      tile14Promise,
-      tile15Promise,
-      tile16Promise,
-      tile17Promise,
-      tile18Promise,
-      tile19Promise,
       tile5Promise,
       tile6Promise,
       tile7Promise,
@@ -464,7 +346,6 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       }
     });
 
-    if (tiles.length !== 18) {
     if (tiles.length !== 18) {
       onelogs.msg('error', 'WMTS error : tile missing...');
       onelogs.msg('error', `type kingpin / Coordinates: ${tileCoord}`);
@@ -571,7 +452,6 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       .png({ palette: true })
       .toBuffer();
 
-    return [backendBuffer, frontendBuffer];
     return [backendBuffer, frontendBuffer];
   }
   catch (err) {

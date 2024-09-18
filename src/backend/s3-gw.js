@@ -77,7 +77,6 @@ async function getObject(id) {
   const data = [];
 
   let objectSize = 0;
-  let objectSize = 0;
   try {
     const stream = await s3Client.getObject(oneglobals('S3_TILES_BUCKET'), id);
     if (stream === null) {
@@ -87,12 +86,10 @@ async function getObject(id) {
     await stream.forEach(async (chunk) => {
       data.push(chunk);
       objectSize += chunk.length;
-      objectSize += chunk.length;
     });
   }
   catch (err) {
     onelogs.msg('error', err);
-    return null;
     return null;
   }
 

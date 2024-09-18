@@ -6,7 +6,6 @@ let kingpin = {
 };
 
 function create(image, dialog) {
-function create(image, dialog) {
   // add captcha
   let captcha = document.createElement('div');
   captcha.classList.add('captcha-kingpin');
@@ -19,8 +18,6 @@ function create(image, dialog) {
   inputGrab.min = -360;
   inputGrab.max = 360;
   inputGrab.value = 0;
-  // a11y
-  inputGrab.setAttribute('aria-label', kingpin.title);
   // a11y
   inputGrab.setAttribute('aria-label', kingpin.title);
   captcha.appendChild(inputGrab);
@@ -86,16 +83,9 @@ function create(image, dialog) {
       y: bbox.top + bbox.height / 2,
     };
     dialog.addEventListener('pointermove', move);
-    dialog.addEventListener('pointermove', move);
     startAngle = (getAngle(evt) - angle + 720) % 360;
   }
 
-  function stopEvents() {
-    dialog.removeEventListener('pointermove', move);
-    dialog.removeEventListener('pointerdown', down);
-    dialog.removeEventListener('pointerup', stopEvents);
-
-    dialog.classList.remove('start-events');
   function stopEvents() {
     dialog.removeEventListener('pointermove', move);
     dialog.removeEventListener('pointerdown', down);

@@ -22,15 +22,11 @@ health.get(
     const result = { health: 'OK' };
 
     // test connection
-    // test connection
     try {
       const nb = await mdb.count(oneglobals('COLLECTION_SESSIONS'));
       onelogs.msg(`locations / count : ${util.inspect(nb)}`);
       if (Number.isInteger(nb) && nb >= 0) {
         result.db = 'OK';
-      }
-      else {
-        result.db = 'KO';
       }
       else {
         result.db = 'KO';

@@ -23,7 +23,6 @@ const getchallengeSchema = {
       errorMessage: 'no challenge type',
     },
     isIn: { options: [['kingpin', 'quiz']] },
-    isIn: { options: [['kingpin', 'quiz']] },
     errorMessage: 'error parsing type parameter',
   },
 };
@@ -66,7 +65,6 @@ const challengeValidationSchema = {
 };
 
 const challengeResourceSchema = {
-const challengeResourceSchema = {
   challengeId: {
     escape: true,
     notEmpty: {
@@ -94,7 +92,6 @@ challenge.get(
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 400;
       status = 400;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
@@ -183,7 +180,6 @@ challenge.get(
       const payload = await tokens.readToken(challengeId);
       if (!payload) {
         status = 400;
-        status = 400;
         result.msg = 'Challenge ID parsing error';
         onelogs.msg('error', result);
         return res.status(status).send(result);
@@ -192,7 +188,6 @@ challenge.get(
       onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
 
       const test = await sessions.update(payload.session, req.ip, infos);
-      onelogs.msg('debug', `challenge test : ${test}`);
       onelogs.msg('debug', `challenge test : ${test}`);
 
       if (test === 1) {
@@ -275,7 +270,6 @@ challenge.get(
 challenge.get(
   '/:challengeId',
   checkSchema(challengeResourceSchema),
-  checkSchema(challengeResourceSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'challenge.get image');
     const result = {};
@@ -314,13 +308,6 @@ challenge.get(
         // png image
         res.type('image/png');
         status = 200;
-        return res.status(status).send(resource);
-      }
-      else if (typeof resource === 'object') {
-        // png image
-        res.type('application/json');
-        status = 200;
-        return res.status(status).send(resource);
         return res.status(status).send(resource);
       }
       else if (typeof resource === 'object') {

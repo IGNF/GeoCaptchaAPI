@@ -12,7 +12,6 @@ import onelogs from './utils/onelogs.js';
 import oneglobals from './utils/oneglobals.js';
 import tile from './routes/tile.js';
 import kingpinRoute from './routes/kingpinroute.js';
-import kingpinRoute from './routes/kingpinroute.js';
 import challenge from './routes/challenge.js';
 import health from './routes/health.js';
 import apiKeyMiddleware from './routes/cusers.js';

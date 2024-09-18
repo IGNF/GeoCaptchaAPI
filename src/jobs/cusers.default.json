@@ -4,7 +4,6 @@
     {
       "appId": "admin",
       "apiKey": "<(change me for admin password)>",
-      "apiKey": "<(change me for admin password)>",
       "role": "admin"
     }
   ]

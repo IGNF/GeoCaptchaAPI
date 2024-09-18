@@ -266,7 +266,6 @@ tile.get(
   checkSchema(tileIdWithTestsValuesSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'tiles.get tile with rotation');
-    onelogs.msg('verbose', 'tiles.get tile with rotation');
     let status = 500;
     const result = {};
     let buffer = null;
@@ -305,9 +304,7 @@ tile.get(
     }
     catch (error) {
       onelogs.msg('error', error);
-      onelogs.msg('error', error);
       status = 500;
-      result.msg = 'returning error from server';
       result.msg = 'returning error from server';
       return res.status(status).send(result);
     }
@@ -397,16 +394,6 @@ tile.get(
 
       onelogs.msg('debug', 'instances composed in one sprite');
 
-      res.type('image/png');
-      status = 200;
-      return res.status(status).send(Buffer.from(buffer));
-    }
-    catch (error) {
-      onelogs.msg('error', `error composing image: ${error}`);
-      status = 500;
-      result.msg = error;
-      return res.status(status).send(result);
-    }
       res.type('image/png');
       status = 200;
       return res.status(status).send(Buffer.from(buffer));
