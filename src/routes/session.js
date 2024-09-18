@@ -3,7 +3,7 @@ import util from 'util';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
 
 import onelogs from '../utils/onelogs.js';
-import asyncMiddleware from '../utils/async-wrapper.js';
+//import asyncMiddleware from '../utils/async-wrapper.js';
 import tokens from '../utils/tokens.js';
 import sessionsControler from '../captchas/sessions.js';
 
@@ -33,7 +33,8 @@ const sessionGetSchema = {
 session.get(
   '/',
   checkSchema(sessionGetSchema),
-  asyncMiddleware(async (req, res) => {
+  //asyncMiddleware(async (req, res) => {
+  async (req, res) => {
     onelogs.msg('verbose', 'sessions.get');
     let status;
     const result = {};
@@ -79,7 +80,7 @@ session.get(
     }
 
     return res.status(status).send(result);
-  }),
+  },
 );
 
 export default session;

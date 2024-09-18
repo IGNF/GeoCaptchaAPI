@@ -1,15 +1,12 @@
 import express from 'express';
-import process from 'process';
-import dotenv from 'dotenv';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import tokens from '../utils/tokens.js';
 import sessions from '../captchas/sessions.js';
+import oneglobals from '../utils/oneglobals.js';
 import { Buffer } from 'buffer';
-
-dotenv.config();
 
 const challenge = express.Router();
 
@@ -40,7 +37,8 @@ const challengeAttemptSchema = {
     matches: {
       options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
     },
-    isLength: { options: { min: 266, max: 266 } },
+    //isLength: { options: { min: 266, max: 266 } },
+    isLength: { options: { max: 266 } },
     errorMessage: 'error parsing token parameter',
   },
   value: {
@@ -60,7 +58,8 @@ const challengeValidationSchema = {
     matches: {
       options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
     },
-    isLength: { options: { min: 266, max: 266 } },
+    //isLength: { options: { min: 266, max: 266 } },
+    isLength: { options: { max: 266 } },
     errorMessage: 'error parsing token parameter',
   },
 };
@@ -75,7 +74,8 @@ const challengeResourceSchema = {
     matches: {
       options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
     },
-    isLength: { options: { min: 266, max: 266 } },
+    //isLength: { options: { min: 266, max: 266 } },
+    isLength: { options: { max: 266 } },
     errorMessage: 'error parsing token parameter',
   },
 };
@@ -127,7 +127,7 @@ challenge.get(
       try {
         const challengeId = await tokens.generateToken(
           payload,
-          process.env.TOKEN_LIFETIME,
+          oneglobals('TOKEN_LIFETIME'),
         );
         if (!challengeId) {
           status = 500;
@@ -162,7 +162,7 @@ challenge.get(
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 405;
+      status = 400;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
@@ -190,20 +190,25 @@ challenge.get(
       const test = await sessions.update(payload.session, req.ip, infos);
       onelogs.msg('debug', `challenge test : ${test}`);
 
-      if (test === true) {
+      if (test === 1) {
         status = 200;
         result.result = true;
         result.msg = 'is human';
       }
-      else if (test === false) {
+      else if (test === 0) {
         status = 200;
         result.result = false;
         result.msg = 'not human';
       }
+      else if (test > 1) {
+        status = 200;
+        result.result = false;
+        result.msg = 'too much attempts';
+      }
       else {
         // test === null or undefined
-        status = 400;
-        result.msg = 'challenge attempt not possible';
+        status = 500;
+        result.msg = 'internal server error';
       }
     }
     catch (err) {
@@ -228,7 +233,7 @@ challenge.get(
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 405;
+      status = 400;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
@@ -239,7 +244,7 @@ challenge.get(
     try {
       const payload = await tokens.readToken(challengeId);
       if (!payload) {
-        status = 401;
+        status = 400;
         result.msg = 'Challenge ID parsing error';
         onelogs.msg('error', result);
         return res.status(status).send(result);
@@ -274,7 +279,7 @@ challenge.get(
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 401;
+      status = 400;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
@@ -286,7 +291,7 @@ challenge.get(
 
     const payload = await tokens.readToken(challengeId);
     if (!payload) {
-      status = 401;
+      status = 400;
       result.msg = 'Challenge ID parsing error';
       onelogs.msg('error', result.msg);
       return res.status(status).send(result);
@@ -294,7 +299,12 @@ challenge.get(
 
     try {
       const resource = await sessions.getResource(payload.session);
-      if (Buffer.isBuffer(resource)) {
+      if (resource === null) {
+        result.msg = 'no data available';
+        status = 500;
+        onelogs.msg('error', result.msg);
+      }
+      else if (Buffer.isBuffer(resource)) {
         // png image
         res.type('image/png');
         status = 200;

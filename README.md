@@ -8,12 +8,13 @@ Captcha geographic data based
 .env (example: env.default) :
 
 variable | description | default
------ | ----- | ----- | ----- 
+----- | ----- | -----
 S3_ENDPOINT | S3 Endpoint | 127.0.0.1
 S3_PORT | S3 TCP Port | 9000
 S3_USESSL | TLS | false for debug<br>true for prod
 S3_TILES_KEY_ID | user name S3 | luser_minio
-S3_TILES_KEY_SECRET | user password S3 | <changeme(RW bucket access)> | 
+S3_TILES_KEY_SECRET | user password S3 | <changeme(RW bucket access)>
+S3_REGION | S3 region ('us-east-1' for MinIO instance, provided region for cloud services) | us-east-1
 S3_TILES_BUCKET | tiles bucket | tiles
 MDB_DATABASE_SERVER | MongoDB server hostname | 127.0.0.1
 MDB_DATABASE_PORT | MongoDB serveur TCP Port | 27017

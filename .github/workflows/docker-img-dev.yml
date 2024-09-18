@@ -62,8 +62,9 @@ jobs:
         with:
           context: ./
           build-args: |
-            API_ENDPOINT=${{ secrets.API_ENDPOINT }}
-            API_BASE_URL=${{ secrets.API_BASE_URL }}
+            API_ENDPOINT=$API_ENDPOINT
+            API_BASE_URL=$API_BASE_URL
+            API_STATIC_ENDPOINT=$API_STATIC_ENDPOINT
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

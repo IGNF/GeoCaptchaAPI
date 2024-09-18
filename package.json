@@ -10,6 +10,7 @@
     "test": "LOG_LEVEL='none' npx mocha ./test/tests.js",
     "populates": "node src/jobs/populates.js",
     "coverage": "npx c8 --check-coverage true npm run test",
+    "openapi": "npx validate-api ./src/spec/openapi.yaml",
     "api-start": "node src/bin/www.js",
     "api-dev": "nodemon src/bin/www.js",
     "cy:open": "cypress open",
@@ -45,13 +46,15 @@
     "prismjs": "^1.29.0",
     "proj4": "^2.11.0",
     "sharp": "^0.33.4",
-    "swagger-jsdoc": "^6.2.8",
-    "swagger-ui-express": "^5.0.0"
+    "swagger-ui-express": "^5.0.1",
+    "validator": "^13.12.0",
+    "yaml": "^2.5.0"
   },
   "devDependencies": {
     "@chialab/esbuild-plugin-css-import": "^0.18.0",
     "@chialab/esbuild-plugin-html": "^0.18.2",
     "@eslint/js": "^9.1.1",
+    "@seriousme/openapi-schema-validator": "^2.2.1",
     "c8": "^10.1.2",
     "chai": "^5.1.1",
     "chokidar": "^3.6.0",
@@ -69,10 +72,11 @@
     "nodemon": "^3.1.0",
     "prettier": "^3.2.5",
     "prettier-plugin-brace-style": "^0.6.0",
+    "sinon": "^18.0.0",
     "stylelint": "^16.5.0",
     "stylelint-config-standard": "^36.0.0",
     "stylelint-prettier": "^5.0.0",
-    "supertest-with-proxy": "^5.0.2",
+    "supertest": "^7.0.0",
     "svgo": "^3.3.2"
   }
 }

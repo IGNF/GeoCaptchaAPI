@@ -1,0 +1,15 @@
+#!/usr/bin/env sh
+set -eu
+
+API_PORT=${API_PORT}
+API_ENDPOINT=${API_ENDPOINT:-http://127.0.0.1}
+API_BASE_URL=${API_BASE_URL:-/api/v1}
+API_STATIC_ENDPOINT=${API_STATIC_ENDPOINT:-$API_ENDPOINT$API_BASE_URL}
+
+for file in lib.js captcha.js; do
+    envsubst < /home/node/app/static-tpl/$file.tpl > /home/node/app/static/$file
+done
+cp -r /home/node/app/static-tpl/* /home/node/app/static/
+rm -f /home/node/app/static/*.tpl
+
+exec "$@"

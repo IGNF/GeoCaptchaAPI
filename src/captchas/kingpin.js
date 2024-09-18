@@ -1,27 +1,20 @@
-import { Buffer } from 'node:buffer';
 import sharp from 'sharp';
 
+import oneglobals from '../utils/oneglobals.js';
 import wmts from '../geopf/wmts.js';
 import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
 import s3GW from '../backend/s3-gw.js';
-
-const LAYER_ORTHO = 'ORTHOIMAGERY.ORTHOPHOTOS';
-const LAYER_PLAN = 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2';
-
-const KINGPIN_CHALL_WIDTH = 300;
-const KINGPIN_CHALL_HEIGHT = 200;
-
-const TILE_PIXEL_SIZE = 256;
-const KINGPIN_WIDTH = 361; // (256 * sqrt(2))
-const KINGPIN_HEIGHT = 361; // (256 * sqrt(2))
 
 async function mkChallenge() {
   onelogs.msg('verbose', 'kingpin / mkChallenge');
   let challenge = null;
 
   try {
-    const objs = await mdb.getRandomObjects('kingpins', 1);
+    const objs = await mdb.getRandomObjects(
+      oneglobals('COLLECTION_KINGPINS'),
+      1,
+    );
     if (!Array.isArray(objs) || objs.length !== 1) {
       onelogs.msg('error', 'No kingpin available');
       return null;
@@ -83,11 +76,12 @@ async function getResource(challenge) {
     const frontendPromise = s3GW.getObject(frontendId);
 
     const asyncs = await Promise.allSettled([backendPromise, frontendPromise]);
+    onelogs.msg('debug', 'Promise.allSettled passed');
 
     {
       const backendResult = asyncs[0];
       if (backendResult.status === 'fulfilled') {
-        backendBuffer = Buffer.concat(backendResult.value);
+        backendBuffer = backendResult.value;
       }
       else {
         onelogs.msg('error', `no backend : ${backendResult.reason}`);
@@ -98,7 +92,7 @@ async function getResource(challenge) {
     {
       const frontendResult = asyncs[1];
       if (frontendResult.status === 'fulfilled') {
-        frontendBuffer = Buffer.concat(frontendResult.value);
+        frontendBuffer = frontendResult.value;
       }
       else {
         onelogs.msg('error', `no frontend : ${frontendResult.reason}`);
@@ -113,35 +107,29 @@ async function getResource(challenge) {
 
   onelogs.msg('debug', 'images extracted from S3');
 
-  // base image
-  let baseBuffer = null;
   // metadata image
-  let w = null;
-  let h = null;
   try {
     const baseImage = sharp(backendBuffer);
     const md = await baseImage.metadata();
-    w = md.width;
-    h = md.height;
-    baseBuffer = await baseImage
+    const w = md.width;
+    const h = md.height;
+    let baseBuffer = await baseImage
       .extract({
-        left: parseInt((w - KINGPIN_CHALL_WIDTH) / 2),
-        top: parseInt((h - KINGPIN_CHALL_HEIGHT) / 2),
-        width: KINGPIN_CHALL_WIDTH,
-        height: KINGPIN_CHALL_HEIGHT,
+        left: parseInt((w - oneglobals('KINGPIN_CHALL_WIDTH')) / 2),
+        top: parseInt((h - oneglobals('KINGPIN_CHALL_HEIGHT')) / 2),
+        width: oneglobals('KINGPIN_CHALL_WIDTH'),
+        height: oneglobals('KINGPIN_CHALL_HEIGHT'),
       })
       .toBuffer();
-  }
-  catch (error) {
-    onelogs.msg('error', `buffer parsing error: ${error}`);
-    return null;
-  }
 
-  onelogs.msg('debug', 'buffer charged in base image');
+    let baseCircledBuffer = await sharp('./src/captchas/resources/circle.png')
+      .composite([{input:baseBuffer,blend:'in'}]).toBuffer()
+    
+    onelogs.msg('debug', 'Background buffer is ready ');
 
-  // rotated image
-  let rotatedBuffer = null;
-  try {
+    // rotated image
+    let rotatedBuffer = null;
+
     const rad = (deg * Math.PI) / 180;
     const cosine = Math.cos(rad);
     const sine = Math.sin(rad);
@@ -155,46 +143,34 @@ async function getResource(challenge) {
         background: { r: 255, g: 255, b: 255, alpha: 0 },
       })
       .extract({
-        left: parseInt((wr - KINGPIN_CHALL_WIDTH) / 2),
-        top: parseInt((hr - KINGPIN_CHALL_HEIGHT) / 2),
-        width: KINGPIN_CHALL_WIDTH,
-        height: KINGPIN_CHALL_HEIGHT,
+        left: parseInt((wr - oneglobals('KINGPIN_CHALL_WIDTH')) / 2),
+        top: parseInt((hr - oneglobals('KINGPIN_CHALL_HEIGHT')) / 2),
+        width: oneglobals('KINGPIN_CHALL_WIDTH'),
+        height: oneglobals('KINGPIN_CHALL_HEIGHT'),
       })
       .composite([
         { input: './src/captchas/resources/circle.png', top: 0, left: 0 },
       ])
       .toBuffer();
+
+    onelogs.msg('debug', 'Foreground buffer is ready');
+      
+    // Final composition
+    let buffer = await sharp(baseCircledBuffer)
+    .composite([{input:rotatedBuffer,blend:'lighten'}])
+    .png({ palette: true })
+    .toBuffer();
+
+    onelogs.msg('debug', 'Background and Foreground are merged ');
+
+    return buffer;
+
   }
   catch (error) {
     onelogs.msg('error', `buffer parsing error: ${error}`);
     return null;
   }
 
-  onelogs.msg('debug', 'rotated instance cropped');
-
-  try {
-    onelogs.msg('debug', 'composing :');
-    const buffer = await sharp({
-      create: {
-        width: KINGPIN_CHALL_WIDTH,
-        height: 2 * KINGPIN_CHALL_HEIGHT,
-        channels: 4,
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-      },
-    })
-      .composite([
-        { input: baseBuffer, top: 0, left: 0 },
-        { input: rotatedBuffer, top: KINGPIN_CHALL_HEIGHT, left: 0 },
-      ])
-      .png({ palette: true })
-      .toBuffer();
-
-    return buffer;
-  }
-  catch (error) {
-    onelogs.msg('error', `error composing image: ${error}`);
-    return null;
-  }
 }
 
 async function mkBaseImage(tileCoord, tileMatrix, mode) {
@@ -209,18 +185,20 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
   let backendLayer = null;
   let frontendLayer = null;
   switch (mode) {
+    case 'plan|scan':
     case 'scan':
-      backendLayer = LAYER_ORTHO;
-      frontendLayer = LAYER_PLAN;
+      backendLayer = oneglobals('LAYER_PLAN');
+      frontendLayer = oneglobals('LAYER_SCAN');
       break;
+    case 'plan|ortho':
     case 'ortho':
-      backendLayer = LAYER_PLAN;
-      frontendLayer = LAYER_ORTHO;
+      backendLayer = oneglobals('LAYER_PLAN');
+      frontendLayer = oneglobals('LAYER_ORTHO');
       break;
     default:
       onelogs.msg(
         'error',
-        `error parsing mode : ${mode} not in ['scan', 'ortho']`,
+        `error parsing mode : ${mode} not in ['scan', 'ortho','plan|scan','plan|ortho']`,
       );
       return null;
   }
@@ -230,6 +208,8 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
     const tileCol = tileCoord[0];
     const tileRow = tileCoord[1];
 
+    // TODO : FAIRE du WMS ! plutôt que 18 requêtes HTTP WMTS + la composition de l'image globale ! 
+    
     const tile1Promise = wmts.tile(
       backendLayer,
       tileMatrix,
@@ -379,69 +359,95 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
   }
 
   try {
-    const x0 = (3 * TILE_PIXEL_SIZE - KINGPIN_WIDTH) / 2;
-    const y0 = (3 * TILE_PIXEL_SIZE - KINGPIN_HEIGHT) / 2;
+    const x0 =
+      (3 * oneglobals('TILE_PIXEL_SIZE') - oneglobals('KINGPIN_WIDTH')) / 2;
+    const y0 =
+      (3 * oneglobals('TILE_PIXEL_SIZE') - oneglobals('KINGPIN_HEIGHT')) / 2;
 
     const backendBuffer = await sharp({
       create: {
-        width: 3 * TILE_PIXEL_SIZE,
-        height: 3 * TILE_PIXEL_SIZE,
+        width: 3 * oneglobals('TILE_PIXEL_SIZE'),
+        height: 3 * oneglobals('TILE_PIXEL_SIZE'),
         channels: 4,
         background: { r: 0, g: 0, b: 0, alpha: 0 },
       },
     })
       .composite([
         { input: tiles[0], left: 0, top: 0 },
-        { input: tiles[1], left: TILE_PIXEL_SIZE, top: 0 },
-        { input: tiles[2], left: 2 * TILE_PIXEL_SIZE, top: 0 },
-        { input: tiles[3], left: 0, top: TILE_PIXEL_SIZE },
-        { input: tiles[4], left: TILE_PIXEL_SIZE, top: TILE_PIXEL_SIZE },
-        { input: tiles[5], left: 2 * TILE_PIXEL_SIZE, top: TILE_PIXEL_SIZE },
-        { input: tiles[6], left: 0, top: 2 * TILE_PIXEL_SIZE },
-        { input: tiles[7], left: TILE_PIXEL_SIZE, top: 2 * TILE_PIXEL_SIZE },
+        { input: tiles[1], left: oneglobals('TILE_PIXEL_SIZE'), top: 0 },
+        { input: tiles[2], left: 2 * oneglobals('TILE_PIXEL_SIZE'), top: 0 },
+        { input: tiles[3], left: 0, top: oneglobals('TILE_PIXEL_SIZE') },
+        {
+          input: tiles[4],
+          left: oneglobals('TILE_PIXEL_SIZE'),
+          top: oneglobals('TILE_PIXEL_SIZE'),
+        },
+        {
+          input: tiles[5],
+          left: 2 * oneglobals('TILE_PIXEL_SIZE'),
+          top: oneglobals('TILE_PIXEL_SIZE'),
+        },
+        { input: tiles[6], left: 0, top: 2 * oneglobals('TILE_PIXEL_SIZE') },
+        {
+          input: tiles[7],
+          left: oneglobals('TILE_PIXEL_SIZE'),
+          top: 2 * oneglobals('TILE_PIXEL_SIZE'),
+        },
         {
           input: tiles[8],
-          left: 2 * TILE_PIXEL_SIZE,
-          top: 2 * TILE_PIXEL_SIZE,
+          left: 2 * oneglobals('TILE_PIXEL_SIZE'),
+          top: 2 * oneglobals('TILE_PIXEL_SIZE'),
         },
       ])
       .extract({
         left: parseInt(x0),
         top: parseInt(y0),
-        width: KINGPIN_WIDTH,
-        height: KINGPIN_HEIGHT,
+        width: oneglobals('KINGPIN_WIDTH'),
+        height: oneglobals('KINGPIN_HEIGHT'),
       })
       .png({ palette: true })
       .toBuffer();
 
     const frontendBuffer = await sharp({
       create: {
-        width: 3 * TILE_PIXEL_SIZE,
-        height: 3 * TILE_PIXEL_SIZE,
+        width: 3 * oneglobals('TILE_PIXEL_SIZE'),
+        height: 3 * oneglobals('TILE_PIXEL_SIZE'),
         channels: 4,
         background: { r: 0, g: 0, b: 0, alpha: 0 },
       },
     })
       .composite([
         { input: tiles[9], left: 0, top: 0 },
-        { input: tiles[10], left: TILE_PIXEL_SIZE, top: 0 },
-        { input: tiles[11], left: 2 * TILE_PIXEL_SIZE, top: 0 },
-        { input: tiles[12], left: 0, top: TILE_PIXEL_SIZE },
-        { input: tiles[13], left: TILE_PIXEL_SIZE, top: TILE_PIXEL_SIZE },
-        { input: tiles[14], left: 2 * TILE_PIXEL_SIZE, top: TILE_PIXEL_SIZE },
-        { input: tiles[15], left: 0, top: 2 * TILE_PIXEL_SIZE },
-        { input: tiles[16], left: TILE_PIXEL_SIZE, top: 2 * TILE_PIXEL_SIZE },
+        { input: tiles[10], left: oneglobals('TILE_PIXEL_SIZE'), top: 0 },
+        { input: tiles[11], left: 2 * oneglobals('TILE_PIXEL_SIZE'), top: 0 },
+        { input: tiles[12], left: 0, top: oneglobals('TILE_PIXEL_SIZE') },
+        {
+          input: tiles[13],
+          left: oneglobals('TILE_PIXEL_SIZE'),
+          top: oneglobals('TILE_PIXEL_SIZE'),
+        },
+        {
+          input: tiles[14],
+          left: 2 * oneglobals('TILE_PIXEL_SIZE'),
+          top: oneglobals('TILE_PIXEL_SIZE'),
+        },
+        { input: tiles[15], left: 0, top: 2 * oneglobals('TILE_PIXEL_SIZE') },
+        {
+          input: tiles[16],
+          left: oneglobals('TILE_PIXEL_SIZE'),
+          top: 2 * oneglobals('TILE_PIXEL_SIZE'),
+        },
         {
           input: tiles[17],
-          left: 2 * TILE_PIXEL_SIZE,
-          top: 2 * TILE_PIXEL_SIZE,
+          left: 2 * oneglobals('TILE_PIXEL_SIZE'),
+          top: 2 * oneglobals('TILE_PIXEL_SIZE'),
         },
       ])
       .extract({
         left: parseInt(x0),
         top: parseInt(y0),
-        width: KINGPIN_WIDTH,
-        height: KINGPIN_HEIGHT,
+        width: oneglobals('KINGPIN_WIDTH'),
+        height: oneglobals('KINGPIN_HEIGHT'),
       })
       .png({ palette: true })
       .toBuffer();

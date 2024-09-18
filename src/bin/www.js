@@ -6,12 +6,11 @@
 
 import debug from 'debug';
 import http from 'http';
-import process from 'process';
-import dotenv from 'dotenv';
+import { exit } from 'process';
 import app from '../app.js';
 import onelogs from '../utils/onelogs.js';
+import oneglobals from '../utils/oneglobals.js';
 
-dotenv.config();
 debug('api:server');
 
 /**
@@ -55,11 +54,11 @@ function onError(error, port) {
   switch (error.code) {
     case 'EACCES':
       onelogs.msg('error', `${bind} requires elevated privileges`);
-      process.exit(1);
+      exit(1);
       break;
     case 'EADDRINUSE':
       onelogs.msg('error', `${bind} is already in use`);
-      process.exit(1);
+      exit(1);
       break;
     default:
       throw error;
@@ -81,7 +80,7 @@ function onListening() {
  * Get port from environment and store in Express.
  */
 
-const port = normalizePort(process.env.API_PORT || '3000');
+const port = normalizePort(oneglobals('API_PORT') || '3000');
 onelogs.msg('debug', `port: ${port}`);
 app.set('port', port);
 

@@ -3,6 +3,7 @@ import util from 'util';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
 
 import onelogs from '../utils/onelogs.js';
+import oneglobals from '../utils/oneglobals.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import mdb from '../backend/mdb-gw.js';
 import kingpin from '../captchas/kingpin.js';
@@ -131,8 +132,8 @@ const kingpinPostSchema = {
       errorMessage: 'no mode',
     },
     isIn: {
-      options: [['ortho', 'scan']],
-      errorMessage: 'modes available : ortho or scan',
+      options: [['ortho', 'scan','plan|ortho','plan|scan']],
+      errorMessage: 'modes available : ortho, scan, plan|ortho , plan|scan',
     },
     errorMessage: 'error parsing mode parameter',
   },
@@ -167,14 +168,20 @@ kingpinRoute.get(
       return true;
     }
 
-    const { firstObject, nbObjects } = req.query;
+    const { firstObject, nbObjects } = matchedData(req, {
+      locations: ['params'],
+    });
     onelogs.msg(
       'debug',
       `requesting kingpins from # ${firstObject} to ${nbObjects}`,
     );
 
     try {
-      result.kingpin = await mdb.findAll('kingpins', firstObject, nbObjects);
+      result.kingpin = await mdb.findAll(
+        oneglobals('COLLECTION_KINGPINS'),
+        firstObject,
+        nbObjects,
+      );
       status = 200;
       if (result.kingpin === null) {
         result.msg = 'no object';
@@ -216,7 +223,9 @@ kingpinRoute.post(
       return true;
     }
 
-    const { id, zipcode, x, y, z, mode, ok } = matchedData(req, 'body');
+    const { id, zipcode, x, y, z, mode, ok } = matchedData(req, {
+      locations: ['body'],
+    });
 
     if (ok === '0') {
       status = 200;
@@ -229,7 +238,7 @@ kingpinRoute.post(
     }
     else {
       status = 400;
-      result.msg = 'error parsig ok property';
+      result.msg = 'error parsing ok property';
       res.status(status).send(result);
       return true;
     }
@@ -261,6 +270,8 @@ kingpinRoute.post(
       return true;
     }
 
+    onelogs.msg('debug', 'mkBaseImage succedeed');
+
     infos.backendId = `${infos.name}-backend.png`;
     infos.frontendId = `${infos.name}-frontend.png`;
 
@@ -279,7 +290,7 @@ kingpinRoute.post(
 
     // store kingpin kingpin
     try {
-      const doc = await mdb.putObject('kingpins', infos);
+      const doc = await mdb.putObject(oneglobals('COLLECTION_KINGPINS'), infos);
       if (doc === null) {
         status = 500;
         result.msg = 'db service unavailable';
@@ -328,7 +339,10 @@ kingpinRoute.get(
     onelogs.msg('debug', `id : ${kingpinId}`);
 
     try {
-      const doc = await mdb.findObject('kingpins', kingpinId);
+      const doc = await mdb.findObject(
+        oneglobals('COLLECTION_KINGPINS'),
+        kingpinId,
+      );
       onelogs.msg('debug', `findObject result: ${util.inspect(doc)}`);
       if (doc !== null) {
         result.kingpin = doc;
@@ -375,7 +389,10 @@ kingpinRoute.delete(
     result.kingpinId = kingpinId;
 
     try {
-      const delStatus = await mdb.deleteObject('kingpins', kingpinId);
+      const delStatus = await mdb.deleteObject(
+        oneglobals('COLLECTION_KINGPINS'),
+        kingpinId,
+      );
       if (delStatus) {
         status = 204;
         result.msg = 'kingpin deleted';
@@ -397,17 +414,31 @@ kingpinRoute.delete(
 
 kingpinRoute.delete(
   '/',
+  checkSchema(kingpinSchemaName),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'kingpin.delete all');
     onelogs.msg('verbose', 'deactivated');
-    const status = 200;
-    const result = { msg: 'not deleting...' };
+    let status = 200;
+    let result = {};
 
     onelogs.msg('debug', onelogs.fmtRequest(req));
 
-    /*
+    const validate = validationResult(req);
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { kingpinId } = matchedData(req, { locations: ['params'] });
+
     try {
-      const delStatus = await mdb.deleteAllObjects('kingpins');
+      const delStatus = await mdb.deleteObject(
+        oneglobals('COLLECTION_KINGPINS'),
+        kingpinId,
+      );
       if (delStatus >= 0) {
         status = 200;
         result = { deleted: delStatus };
@@ -421,7 +452,7 @@ kingpinRoute.delete(
       status = 500;
       result = e;
     }
-    */
+
     res.status(status).send(result);
     return true;
   }),

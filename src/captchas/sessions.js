@@ -1,6 +1,7 @@
 import util from 'util';
 
 import onelogs from '../utils/onelogs.js';
+import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
 import quizCaptcha from './quiz.js';
 import kingpinCaptcha from './kingpin.js';
@@ -58,7 +59,7 @@ async function create(type, ip) {
 
   let doc = null;
   try {
-    doc = await mdb.createObject('sessions', data);
+    doc = await mdb.createObject(oneglobals('COLLECTION_SESSIONS'), data);
     if (doc === null) {
       return null;
     }
@@ -77,8 +78,9 @@ async function create(type, ip) {
 // ip => origin ip
 // infos => parameters of request
 // returns :
-//   true => attempt success
-//   false => attempt failure or nulber of attempts > 1
+//   0 => attempt failure
+//   1 => attempt success
+//   N => number of attempts (N) > 1
 //   null => error in attempt control
 async function update(id, ip, infos) {
   onelogs.msg('verbose', 'session / update');
@@ -86,7 +88,7 @@ async function update(id, ip, infos) {
 
   let doc = null;
   try {
-    doc = await mdb.getObject('sessions', id);
+    doc = await mdb.getObject(oneglobals('COLLECTION_SESSIONS'), id);
     if (doc === null) {
       onelogs.msg('error', `no session id ${id} available`);
       return null;
@@ -100,7 +102,12 @@ async function update(id, ip, infos) {
   doc.attempts += 1;
 
   // first attempt ?
-  if (doc.attempts === 1) {
+  if (doc.attempts > 1) {
+    result = doc.attempts;
+    doc.available = false;
+    onelogs.msg('debug', 'too much attempts');
+  }
+  else if (doc.attempts === 1) {
     doc.ip = ip;
     if (doc.captcha.type === 'kingpin') {
       result = kingpinCaptcha.testChallenge(doc.captcha.challenge, infos);
@@ -114,18 +121,17 @@ async function update(id, ip, infos) {
     }
 
     if (result == true) {
+      result = 1;
       doc.success = true;
       doc.end = Date.now();
     }
-  }
-  else {
-    doc.available = false;
-    onelogs.msg('too much attempts');
-    result = false;
+    else {
+      result = 0;
+    }
   }
 
   try {
-    await doc.save();
+    await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
   }
   catch (err) {
     onelogs.msg('error', err);
@@ -142,7 +148,7 @@ async function read(id) {
 
   let doc = null;
   try {
-    doc = await mdb.getObject('sessions', id);
+    doc = await mdb.getObject(oneglobals('COLLECTION_SESSIONS'), id);
     if (doc === null) {
       onelogs.msg('error', `no session id ${id} available`);
       return null;
@@ -172,7 +178,7 @@ async function getResource(session) {
 
   let doc = null;
   try {
-    doc = await mdb.getObject('sessions', session);
+    doc = await mdb.getObject(oneglobals('COLLECTION_SESSIONS'), session);
     if (doc === null) {
       onelogs.msg('error', `no session id ${session} available`);
       return null;

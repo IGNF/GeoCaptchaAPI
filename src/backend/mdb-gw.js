@@ -1,15 +1,10 @@
 import mongoose, { Schema } from 'mongoose';
 import util from 'util';
-import process from 'process';
-import dotenv from 'dotenv';
 import onelogs from '../utils/onelogs.js';
-
-dotenv.config();
+import oneglobals from '../utils/oneglobals.js';
 
 // MongoDB instance available
 let BInit = false;
-// Locations Model
-let LocationsModel = null;
 // Quiz Model
 let QuizModel = null;
 // Sessions Model
@@ -22,24 +17,44 @@ let KingpinsModel = null;
 let uriMongo = null;
 let optionsMongo = null;
 
-if (process.env.MDB_CLUSTER_CONNECTION === 'false') {
-  uriMongo = `mongodb://${process.env.MDB_DATABASE_SERVER}:${process.env.MDB_DATABASE_PORT}/${process.env.MDB_DATABASE_NAME}`;
-  optionsMongo = {
-    auth: {
-      username: process.env.MDB_DATABASE_USER,
-      password: process.env.MDB_DATABASE_PASSWORD,
-    },
-  };
+function init() {
+  if (oneglobals('MDB_CLUSTER_CONNECTION') === 'false') {
+    uriMongo = `mongodb://${oneglobals('MDB_DATABASE_SERVER')}:${oneglobals('MDB_DATABASE_PORT')}/${oneglobals('MDB_DATABASE_NAME')}`;
+    optionsMongo = {
+      auth: {
+        username: oneglobals('MDB_DATABASE_USER'),
+        password: oneglobals('MDB_DATABASE_PASSWORD'),
+      },
+    };
+  }
+  else {
+    uriMongo = `mongodb+srv://${oneglobals('MDB_DATABASE_SERVER')}/${oneglobals('MDB_DATABASE_NAME')}`;
+    optionsMongo = {
+      auth: {
+        username: oneglobals('MDB_DATABASE_USER'),
+        password: oneglobals('MDB_DATABASE_PASSWORD'),
+      },
+      authSource: 'admin',
+    };
+  }
 }
-else {
-  uriMongo = `mongodb+srv://${process.env.MDB_DATABASE_SERVER}/${process.env.MDB_DATABASE_NAME}`;
-  optionsMongo = {
-    auth: {
-      username: process.env.MDB_DATABASE_USER,
-      password: process.env.MDB_DATABASE_PASSWORD,
-    },
-    authSource: 'admin',
-  };
+
+function isReady() {
+  init();
+  return connect();
+}
+
+async function connect() {
+  try {
+    await mongoose.connect(uriMongo, optionsMongo);
+    onelogs.msg('info', 'Database Connected Successfully!!');
+    return true;
+  }
+  catch (error) {
+    onelogs.msg('error', 'Could not connect to the database');
+    onelogs.msg('error', error);
+    return false;
+  }
 }
 
 async function getModel(collection) {
@@ -56,35 +71,28 @@ async function getModel(collection) {
     }
   }
 
-  if (collection === 'locations') {
-    if (LocationsModel === null) {
-      onelogs.msg('error', 'init db error / LocationsModel is null');
-    }
-    return LocationsModel;
-  }
-
-  if (collection === 'kingpins') {
+  if (collection === oneglobals('COLLECTION_KINGPINS')) {
     if (KingpinsModel === null) {
       onelogs.msg('error', 'init db error / KingpinsModel is null');
     }
     return KingpinsModel;
   }
 
-  if (collection === 'quiz') {
+  if (collection === oneglobals('COLLECTION_QUIZ')) {
     if (QuizModel === null) {
       onelogs.msg('error', 'init db error / QuizModel is null');
     }
     return QuizModel;
   }
 
-  if (collection === 'sessions') {
+  if (collection === oneglobals('COLLECTION_SESSIONS')) {
     if (SessionsModel === null) {
       onelogs.msg('error', 'init db error / SessionsModel is null');
     }
     return SessionsModel;
   }
 
-  if (collection === 'cusers') {
+  if (collection === oneglobals('COLLECTION_CUSERS')) {
     if (CUsersModel === null) {
       onelogs.msg('error', 'init db error / CUsersModel is null');
     }
@@ -102,33 +110,8 @@ async function start() {
     `Mongo Options connection : ${util.inspect(optionsMongo)}`,
   );
 
-  try {
-    await mongoose.connect(uriMongo, optionsMongo);
-    onelogs.msg('info', 'Database Connected Successfully!!');
-  }
-  catch (error) {
-    onelogs.msg('error', 'Could not connect to the database');
-    onelogs.msg('error', error);
-    return false;
-  }
-
-  {
-    const locationsSchema = new mongoose.Schema({
-      name: String,
-      coordinates: {
-        x: Number,
-        y: Number,
-      },
-      puzzle: {
-        pieces: [String],
-        context: String,
-      },
-      kingpin: {
-        extract: String,
-      },
-    });
-
-    LocationsModel = mongoose.model('locations', locationsSchema);
+  while (!isReady()) {
+    return start();
   }
 
   {
@@ -149,7 +132,11 @@ async function start() {
       { typeKey: '$type' },
     );
 
-    KingpinsModel = mongoose.model('kingpins', kingpinsSchema);
+    KingpinsModel = mongoose.model(
+      oneglobals('COLLECTION_KINGPINS'),
+      kingpinsSchema,
+    );
+    onelogs.msg('debug', 'KingpinsModel initialized');
   }
 
   {
@@ -159,7 +146,8 @@ async function start() {
       response: String,
     });
 
-    QuizModel = mongoose.model('quiz', quizSchema);
+    QuizModel = mongoose.model(oneglobals('COLLECTION_QUIZ'), quizSchema);
+    onelogs.msg('debug', 'QuizModel initialized');
   }
 
   {
@@ -179,7 +167,11 @@ async function start() {
       { typeKey: '$type' },
     );
 
-    SessionsModel = mongoose.model('sessions', sessionsSchema);
+    SessionsModel = mongoose.model(
+      oneglobals('COLLECTION_SESSIONS'),
+      sessionsSchema,
+    );
+    onelogs.msg('debug', 'SessionsModel initialized');
   }
 
   {
@@ -192,7 +184,8 @@ async function start() {
       { typeKey: '$type' },
     );
 
-    CUsersModel = mongoose.model('cusers', cusersSchema);
+    CUsersModel = mongoose.model(oneglobals('COLLECTION_CUSERS'), cusersSchema);
+    onelogs.msg('debug', 'CUsersModel initialized');
   }
 
   return true;
@@ -207,6 +200,9 @@ async function findAll(collection, firstObject, nbObjects) {
   );
   let objs = [];
 
+  if (firstObject < 1) {
+    return null;
+  }
   const skipObjects = firstObject - 1;
 
   const model = await getModel(collection);
@@ -328,7 +324,7 @@ async function putObject(collection, infos) {
       obj = await currentObj.save();
     }
 
-    result = obj.id;
+    result = obj;
   }
   catch (e) {
     onelogs.msg('error', e);
@@ -340,9 +336,9 @@ async function putObject(collection, infos) {
 }
 
 // delete object based on field "name"
-async function deleteObject(collection, id) {
+async function deleteObject(collection, name) {
   onelogs.msg('verbose', 'mdb-gw / deleteObject');
-  onelogs.msg('debug', `collection: ${collection}, id: ${id}`);
+  onelogs.msg('debug', `collection: ${collection}, name: ${name}`);
   let result = false;
 
   const Model = await getModel(collection);
@@ -351,10 +347,10 @@ async function deleteObject(collection, id) {
   }
 
   try {
-    const elem = await Model.findOneAndDelete({ name: id });
-    onelogs.msg('debug', `deleting object ${id} : ${elem}`);
+    const elem = await Model.findOneAndDelete({ name });
+    onelogs.msg('debug', `deleting object ${name} : ${elem}`);
     if (elem !== null) {
-      onelogs.msg('debug', `delete object ok: ${id}`);
+      onelogs.msg('debug', `delete object ok: ${name}`);
       result = true;
     }
     else {
@@ -423,12 +419,15 @@ async function count(collection) {
   if (model === null) {
     return null;
   }
+  onelogs.msg('debug', util.inspect(model));
 
   try {
     nb = await model.estimatedDocumentCount();
+    onelogs.msg('debug', `estimatedDocumentCount: ${nb}`);
   }
   catch (e) {
     onelogs.msg('debug', e);
+    nb = null;
   }
 
   onelogs.msg('debug', `${collection} / count: ${nb}`);
@@ -439,7 +438,7 @@ async function findUser(appId, apiKey) {
   onelogs.msg('verbose', 'mdb-gw / findUser');
   let obj = null;
 
-  const model = await getModel('cusers');
+  const model = await getModel(oneglobals('COLLECTION_CUSERS'));
   if (model === null) {
     return null;
   }
@@ -460,7 +459,7 @@ async function findUser(appId, apiKey) {
   return obj.role;
 }
 
-async function distinctValues(collection, field) {
+/*async function distinctValues(collection, field) {
   onelogs.msg('verbose', 'mdb-gw / distinct field values');
 
   const model = await getModel(collection);
@@ -482,10 +481,12 @@ async function distinctValues(collection, field) {
   );
 
   return distinct;
-}
+}*/
 
 export default {
   start,
+  isReady,
+  getModel, // sinon stubbing
   findAll,
   getObject,
   findObject,
@@ -496,5 +497,5 @@ export default {
   getRandomObjects,
   count,
   findUser,
-  distinctValues,
+  //distinctValues,
 };

@@ -3,30 +3,81 @@ import util from 'util';
 import { Buffer } from 'buffer';
 import multer from 'multer';
 import sharp from 'sharp';
+import { validationResult, checkSchema, matchedData } from 'express-validator';
 
 import s3GW from '../backend/s3-gw.js';
 import onelogs from '../utils/onelogs.js';
+import oneglobals from '../utils/oneglobals.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
-
-const KINGPIN_CHALL_WIDTH = 300;
-const KINGPIN_CHALL_HEIGHT = 200;
 
 const tile = express.Router();
 
-const storage = multer.memoryStorage();
-const multerConfig = {
-  storage,
-  limits: {
-    fileSize: 1000000,
+const tileGetSchema = {
+  firstObject: {
+    notEmpty: {
+      errorMessage: 'no parameter firstObject',
+    },
+    escape: true,
+    isInt: {
+      options: {
+        min: 1,
+      },
+      errorMessage: 'parameter firstObject error',
+    },
   },
-  fileFilter(req, file, cb) {
-    if (!file.originalname.match(/\.(png)$/)) {
-      cb(new Error('Please upload a valid image file'));
-    }
-    cb(null, true);
+  nbObjects: {
+    notEmpty: {
+      errorMessage: 'no parameter nbObjects',
+    },
+    escape: true,
+    isInt: {
+      options: {
+        min: 1,
+        max: 20,
+      },
+      errorMessage: 'parameter nbObjects not in 1..20',
+    },
   },
 };
-const upload = multer(multerConfig);
+
+const tileIdSchema = {
+  id: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no id parameter',
+    },
+    matches: {
+      options: [/^[\w-_]+\.png$/],
+      errorMessage: 'parameter id inconsistant',
+    },
+    errorMessage: 'error parsing id parameter',
+  },
+};
+
+const tileIdWithTestsValuesSchema = {
+  id: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no id parameter',
+    },
+    matches: {
+      options: [/^[\w-_]+\.png$/],
+      errorMessage: 'parameter id inconsistant',
+    },
+    errorMessage: 'error parsing id parameter',
+  },
+  angle: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no angle parameter',
+    },
+    isInt: {
+      min: 20,
+      max: 340,
+    },
+    errorMessage: 'error parsing angle parameter',
+  },
+};
 
 tile.use((req, res, next) => {
   onelogs.msg('debug', onelogs.fmtRequest(req));
@@ -36,39 +87,29 @@ tile.use((req, res, next) => {
 
 tile.get(
   '/',
+  checkSchema(tileGetSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'tiles.get');
     let status = 500;
     const result = {};
-    let firstObject = 0;
-    let nbObjects = 0;
 
-    if (req.query.firstObject !== 'undefined') {
-      firstObject = req.query.firstObject;
-    }
-    else {
-      status = 404;
-      result.msg = 'firstObject undefined';
-      onelogs.msg('verbose', result.msg);
-      return res.status(status).send(result);
+    const validate = validationResult(req);
+
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
     }
 
-    if (req.query.nbObjects !== 'undefined') {
-      nbObjects = req.query.nbObjects;
-    }
-    else {
-      status = 404;
-      result.msg = 'nbObjects undefined';
-      onelogs.msg('verbose', result.msg);
-      return res.status(status).send(result);
-    }
-
-    if (nbObjects > 20) {
-      status = 404;
-      result.msg = 'nbObjects not between 1 and 20';
-      onelogs.msg('verbose', result.msg);
-      return res.status(status).send(result);
-    }
+    const { firstObject, nbObjects } = matchedData(req, {
+      locations: ['query'],
+    });
+    onelogs.msg(
+      'debug',
+      `requesting tiles from # ${firstObject} to ${nbObjects}`,
+    );
 
     try {
       const theTiles = await s3GW.findAll(firstObject, nbObjects);
@@ -93,27 +134,52 @@ tile.get(
   }),
 );
 
+const storage = multer.memoryStorage();
+const multerConfig = {
+  storage,
+  limits: {
+    fileSize: 1000000,
+  },
+  fileFilter(req, file, cb) {
+    if (!file.originalname.match(/^[\w-_]+\.(png)$/)) {
+      cb(new Error('Please upload a valid image file'));
+    }
+    cb(null, true);
+  },
+};
+const upload = multer(multerConfig);
+
 tile.post(
   '/',
-  upload.single('image_filename'),
+  upload.single('fileName'),
+  checkSchema(tileIdSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'tiles.post');
-    let status;
-    let result;
+    let status = 500;
+    let result = {};
 
-    onelogs.msg('debug', onelogs.fmtRequest(req));
+    const validate = validationResult(req);
 
-    const { id } = req.body;
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { id } = matchedData(req, {
+      locations: ['body'],
+    });
 
     if (id === 'undefined') {
       onelogs.msg('debug', 'id undefined');
-      status = 404;
+      status = 400;
       result = 'no tile ID';
       onelogs.msg('error', result);
     }
     else {
-      onelogs.msg('debug', 'id defined');
-      onelogs.msg('verbose', `id: ${id}`);
+      onelogs.msg('verbose', `object name: ${id}`);
 
       if (req.file) {
         onelogs.msg('debug', util.inspect(req.file));
@@ -138,7 +204,7 @@ tile.post(
         }
       }
       else {
-        status = 404;
+        status = 400;
         result = 'no image filename';
         onelogs.msg('error', result);
       }
@@ -151,31 +217,42 @@ tile.post(
 
 tile.get(
   '/:id',
+  checkSchema(tileIdSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'tiles.get tile');
-    let status;
-    let result;
+    let status = 500;
+    const result = {};
 
-    onelogs.msg('debug', onelogs.fmtRequest(req));
+    const validate = validationResult(req);
 
-    const { id } = req.params;
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { id } = matchedData(req, {
+      locations: ['params'],
+    });
+
     onelogs.msg('debug', `id ${id}`);
 
     try {
-      const bufferArray = await s3GW.getObject(id);
-      if (bufferArray !== null) {
-        result = Buffer.concat(bufferArray);
-        res.type('image/png');
-        // res.attachment(`${id}.png`);
-        status = 200;
+      const buffer = await s3GW.getObject(id);
+      if (!Buffer.isBuffer(buffer)) {
+        result.msg = 'unknown error';
+        status = 500;
       }
       else {
-        result = 'unknown error';
-        status = 500;
+        res.type('image/png');
+        status = 200;
+        return res.status(status).send(buffer);
       }
     }
     catch (error) {
-      result = error;
+      result.msg = error;
       status = 500;
     }
 
@@ -186,30 +263,43 @@ tile.get(
 
 tile.get(
   '/:id/rotate/:angle',
+  checkSchema(tileIdWithTestsValuesSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'tiles.get tile with rotation');
     let status = 500;
     const result = {};
     let buffer = null;
 
-    onelogs.msg('debug', onelogs.fmtRequest(req));
+    const validate = validationResult(req);
 
-    const { id, angle } = req.params;
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { id, angle } = matchedData(req, {
+      locations: ['params'],
+    });
+
     onelogs.msg('debug', `GET id ${id} with rotation ${angle}`);
 
     // clockwise angle
     const deg = (360 - parseInt(angle)) % 360;
 
     try {
-      const bufferArray = await s3GW.getObject(id);
-      if (bufferArray !== null) {
-        buffer = Buffer.concat(bufferArray);
-      }
-      else {
-        onelogs.msg('error', 'object not found');
+      const buffer = await s3GW.getObject(id);
+      if (!Buffer.isBuffer(buffer)) {
+        onelogs.msg('error', `object ${id} not found`);
         status = 400;
         result.msg = 'object not found';
         return res.status(status).send(result);
+      }
+      else {
+        res.type('image/png');
+        status = 200;
       }
     }
     catch (error) {
@@ -233,10 +323,10 @@ tile.get(
       h = md.height;
       baseBuffer = await baseImage
         .extract({
-          left: parseInt((w - KINGPIN_CHALL_WIDTH) / 2),
-          top: parseInt((h - KINGPIN_CHALL_HEIGHT) / 2),
-          width: KINGPIN_CHALL_WIDTH,
-          height: KINGPIN_CHALL_HEIGHT,
+          left: parseInt((w - oneglobals('KINGPIN_CHALL_WIDTH')) / 2),
+          top: parseInt((h - oneglobals('KINGPIN_CHALL_HEIGHT')) / 2),
+          width: oneglobals('KINGPIN_CHALL_WIDTH'),
+          height: oneglobals('KINGPIN_CHALL_HEIGHT'),
         })
         .toBuffer();
     }
@@ -265,10 +355,10 @@ tile.get(
           background: { r: 255, g: 255, b: 255, alpha: 0 },
         })
         .extract({
-          left: parseInt((wr - KINGPIN_CHALL_WIDTH) / 2),
-          top: parseInt((hr - KINGPIN_CHALL_HEIGHT) / 2),
-          width: KINGPIN_CHALL_WIDTH,
-          height: KINGPIN_CHALL_HEIGHT,
+          left: parseInt((wr - oneglobals('KINGPIN_CHALL_WIDTH')) / 2),
+          top: parseInt((hr - oneglobals('KINGPIN_CHALL_HEIGHT')) / 2),
+          width: oneglobals('KINGPIN_CHALL_WIDTH'),
+          height: oneglobals('KINGPIN_CHALL_HEIGHT'),
         })
         .toBuffer();
     }
@@ -285,15 +375,19 @@ tile.get(
       onelogs.msg('debug', 'composing :');
       buffer = await sharp({
         create: {
-          width: KINGPIN_CHALL_WIDTH,
-          height: 2 * KINGPIN_CHALL_HEIGHT,
+          width: oneglobals('KINGPIN_CHALL_WIDTH'),
+          height: 2 * oneglobals('KINGPIN_CHALL_HEIGHT'),
           channels: 4,
           background: { r: 0, g: 0, b: 0, alpha: 0 },
         },
       })
         .composite([
           { input: baseBuffer, top: 0, left: 0 },
-          { input: rotatedBuffer, top: KINGPIN_CHALL_HEIGHT, left: 0 },
+          {
+            input: rotatedBuffer,
+            top: oneglobals('KINGPIN_CHALL_HEIGHT'),
+            left: 0,
+          },
         ])
         .png({ palette: true })
         .toBuffer();
@@ -315,33 +409,45 @@ tile.get(
 
 tile.delete(
   '/:id',
+  checkSchema(tileIdSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'tiles.delete tile');
-    let status;
-    let result;
+    let status = 500;
+    let result = {};
 
-    onelogs.msg('debug', onelogs.fmtRequest(req));
+    const validate = validationResult(req);
 
-    const { id } = req.params;
-    onelogs.msg('debug', `id : ${id}`);
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { id } = matchedData(req, {
+      locations: ['params'],
+    });
+
+    onelogs.msg('debug', `id ${id}`);
 
     try {
       const delStatus = await s3GW.deleteObject(id);
       if (delStatus) {
         status = 204;
-        result = { tileId: id };
+        result.msg = `object ${id} suppressed`;
       }
       else {
-        status = 404;
-        result = `Error : deleting object ${id} failed`;
+        status = 400;
+        result.msg = `Error : deleting object ${id} failed`;
       }
     }
     catch (e) {
       status = 500;
-      result = e;
+      result.msg = e;
     }
 
-    return res.status(status).json(result);
+    return res.status(status).send(result);
   }),
 );
 

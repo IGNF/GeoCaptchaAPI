@@ -3,15 +3,15 @@ import onelogs from '../utils/onelogs.js';
 const _ORDERS = [
   {
     order: 'BEFORE',
-    question: 'quel nombre est avant XX ?',
+    question: 'Quel nombre est avant XX ?',
   },
   {
     order: 'BETWEEN',
-    question: 'quel nombre est entre XX et YY ?',
+    question: 'Quel nombre est entre XX et YY ?',
   },
   {
     order: 'AFTER',
-    question: 'quel nombre est après XX ?',
+    question: 'Quel nombre est après XX ?',
   },
 ];
 
