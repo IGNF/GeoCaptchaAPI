@@ -7,7 +7,7 @@
   "reporter": "mochawesome",
   "reporter-options": ["reportDir=./qa/mocha"],
   "slow": "100",
-  "timeout": "10000",
+  "timeout": "20000",
   "ui": "bdd",
   "recursive": true,
   "watch-files": ["src/**/*.js", "test/**/*.js"],

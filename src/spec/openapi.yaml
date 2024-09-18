@@ -955,6 +955,6 @@ components:
           y: 44689
         name: 570-02000
         tileMatrix: 17
-        backendI: 570-02000-backend.png
+        backendId: 570-02000-backend.png
         frontendId: 570-02000-frontend.png
         mode: scan

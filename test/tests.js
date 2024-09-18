@@ -8,3 +8,4 @@ import './admin/kingpinroute.test.js';
 import './admin/tile.test.js';
 import './admin/session.test.js';
 import './utils/utils.test.js';
+import './utils/sharp.test.js';
