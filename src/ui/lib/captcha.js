@@ -277,16 +277,11 @@ function createGeoCaptcha(opts) {
     let start = Date.now();
     let minDelay = 500;
 
-    //  verify captcha
-    // TODO : faire la vérification dans le lib de chaque type
-    let verifyValue = null;
-    if (askForA11y == true) {
-      verifyValue = a11y.createVerifyValue();
-    }
-    else if (CHALLENGE_TYPE === 'kingpin') {
-      verifyValue = kingpin.createVerifyValue(kingpin.angle);
-    }
+    // create verify value
+    let captchaType = getCaptchaType();
+    let verifyValue = captchaType.createVerifyValue();
 
+    // now, verify captcha
     verifyCaptcha(verifyValue).then((result) => {
       let now = Date.now();
       let remainingTime = minDelay - (now - start);
@@ -356,63 +351,61 @@ function createCaptchaByType(dialog) {
   loader.classList.add('loader');
   captcha.appendChild(loader);
 
-  // switch challenge type if asking for a11y
-  let challengeType = CHALLENGE_TYPE;
-  if (askForA11y) {
-    challengeType = 'a11y';
-  }
+  // get challenge/captcha type
+  let challengeType = getChallengeType();
+  let captchaType = getCaptchaType();
 
-  // if challenge is a11y
-  // TODO : il faudra "interfaciser" tout ça , chaque challenge doit être traité de manière identique par héritage.
+  // set title
+  title.innerText = captchaType.title;
 
-  if (challengeType === 'a11y') {
-    //set title
-    title.innerText = a11y.title;
-
-    fetchAPI(`${API_CHALLENGE}?type=quiz`).then((data) => {
-      captchaToken = data.challengeId;
-      fetchAPI(`${API_CHALLENGE}/${captchaToken}`).then((data) => {
-        let captchaBox = a11y.create(data.question);
-        // be sure to remove
-        captcha.innerText = '';
-        // append
-        captcha.appendChild(captchaBox.captcha);
-        // onAppend hook
-        if (captchaBox.onAppend) {
-          captchaBox.onAppend();
-        }
-      });
-    });
-  }
-  // other challenges
-  else {
-    // set title for challenge
-    if (CHALLENGE_TYPE === 'kingpin') {
-      title.innerText = kingpin.title;
+  // fetch data
+  fetchAPI(`${API_CHALLENGE}?type=${challengeType}`).then((data) => {
+    // get token
+    captchaToken = data.challengeId;
+    // fetch resource based on captcha type (text for quiz, images for kingpin)
+    if (challengeType === 'quiz') {
+      fetchAPI(`${API_CHALLENGE}/${captchaToken}`).then(onResponse);
     }
-    // fetch new image
-    fetchAPI(`${API_CHALLENGE}?type=${challengeType}`).then((data) => {
-      captchaToken = data.challengeId;
-      // add images
+    else if (challengeType === 'kingpin') {
       let image = new Image();
       image.crossOrigin = 'anonymous';
       image.src = `${API_CHALLENGE}/${captchaToken}`;
-      image.onload = () => {
-        let captchaBox = null;
-        if (CHALLENGE_TYPE === 'kingpin') {
-          captchaBox = kingpin.create(image, dialog);
-        }
-        // be sure to remove
-        captcha.innerText = '';
-        // append
-        captcha.appendChild(captchaBox.captcha);
-        // onAppend hook
-        if (captchaBox.onAppend) {
-          captchaBox.onAppend();
-        }
-      };
-    });
+      image.onload = () => onResponse(image);
+    }
+  });
+
+  function onResponse(response) {
+    // create specific captcha
+    let captchaBox = captchaType.create(response, dialog);
+    // be sure to remove
+    captcha.innerText = '';
+    // append
+    captcha.appendChild(captchaBox.captcha);
+    // onAppend hook
+    if (captchaBox.onAppend) {
+      captchaBox.onAppend();
+    }
   }
+}
+
+function getChallengeType() {
+  let challengeType = CHALLENGE_TYPE;
+  if (askForA11y) {
+    challengeType = 'quiz';
+  }
+  return challengeType;
+}
+
+function getCaptchaType() {
+  let challengeType = getChallengeType();
+  let captchaType = null;
+  if (challengeType === 'quiz') {
+    captchaType = a11y;
+  }
+  else if (challengeType === 'kingpin') {
+    captchaType = kingpin;
+  }
+  return captchaType;
 }
 
 function verifyCaptcha(verifyValue) {
