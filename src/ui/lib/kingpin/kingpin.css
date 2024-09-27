@@ -59,15 +59,11 @@
     background-color: hsl(199deg 33% 21%);
   }
 
-  .grab:hover {
-    background-color: hsl(199deg 73% 53%);
-  }
-
+  .grab:hover,
+  .start-events & .grab,
   .input-hidden:focus ~ .layer .grab {
-    outline: 2px solid hsl(199deg 73% 53%);
-  }
-
-  .input-hidden:focus-visible ~ .layer .grab {
-    outline: 1px auto;
+    box-shadow:
+      0 0 0 2px white,
+      0 0 0 4px hsl(163deg 100% 35%);
   }
 }
