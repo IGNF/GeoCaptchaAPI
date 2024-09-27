@@ -29,7 +29,8 @@ const TXTS = {
   validationSuccess: 'Vérification réussie',
   validationFail: 'Vérification échouée',
   reloadButton: 'Demandez un nouveau captcha',
-  a11yButton: 'Demandez un nouveau captcha accessible',
+  a11yLink: 'J’ai besoin d’un captcha accessible',
+  a11yGoBackLink: 'Retour au captcha visuel',
 };
 
 // get geocaptcha
@@ -125,9 +126,14 @@ function createGeoCaptcha(opts) {
   card.classList.add('card');
   dialogWrapper.appendChild(card);
 
+  // add card inner
+  let cardInner = document.createElement('div');
+  cardInner.classList.add('card-inner');
+  card.appendChild(cardInner);
+
   // add form
   let form = document.createElement('form');
-  card.appendChild(form);
+  cardInner.appendChild(form);
 
   // add fieldset + legend
   let fieldset = document.createElement('fieldset');
@@ -163,24 +169,10 @@ function createGeoCaptcha(opts) {
   buttonReload.innerText = TXTS.reloadButton;
   buttonReload.title = TXTS.reloadButton;
   buttonReload.addEventListener('click', () => {
-    // when user click on classic captcha
-    askForA11y = false;
+    // when user click
     createCaptchaByType(dialog);
   });
   buttonLeftContainer.appendChild(buttonReload);
-
-  // add a11y button
-  let buttonA11y = document.createElement('button');
-  buttonA11y.type = 'button';
-  buttonA11y.classList.add('button', 'button-icon', 'button-a11y');
-  buttonA11y.innerText = TXTS.a11yButton;
-  buttonA11y.title = TXTS.a11yButton;
-  buttonA11y.addEventListener('click', () => {
-    // when user click on a11y captcha
-    askForA11y = true;
-    createCaptchaByType(dialog);
-  });
-  buttonLeftContainer.appendChild(buttonA11y);
 
   // add verify button
   let buttonVerify = document.createElement('button');
@@ -225,6 +217,42 @@ function createGeoCaptcha(opts) {
   buttonClose.appendChild(closeIcon);
 
   dialogHeader.appendChild(buttonClose);
+
+  // add a11y switcher
+  let a11ySwitcher = document.createElement('p');
+  a11ySwitcher.classList.add('a11y-switcher');
+
+  let linkA11y = document.createElement('a');
+  linkA11y.href = '#';
+  linkA11y.setAttribute('role', 'button');
+  linkA11y.innerText = TXTS.a11yLink;
+
+  function switchA11yTexts() {
+    if (!askForA11y) {
+      linkA11y.innerText = TXTS.a11yLink;
+    }
+    else {
+      linkA11y.innerText = TXTS.a11yGoBackLink;
+    }
+  }
+
+  // switch texts
+  switchA11yTexts();
+
+  linkA11y.addEventListener('click', () => {
+    // remove focus
+    linkA11y.blur();
+    // then, create new captcha type
+    askForA11y = !askForA11y;
+    createCaptchaByType(dialog);
+
+    // switch texts
+    switchA11yTexts();
+  });
+
+  // append elements
+  a11ySwitcher.appendChild(linkA11y);
+  card.appendChild(a11ySwitcher);
 
   // add verification
   let verification = document.createElement('div');
