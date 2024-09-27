@@ -22,6 +22,7 @@ const ERRORS = {
 };
 
 const TXTS = {
+  brandText: 'GéoCaptcha ⋅ IGN',
   validationButton: 'Vérifiez',
   validationSubmit: 'En cours de vérification…',
   validationSuccess: 'Vérification réussie',
@@ -195,7 +196,7 @@ function createGeoCaptcha(opts) {
   // add brand
   let brand = document.createElement('p');
   brand.classList.add('brand');
-  brand.innerText = 'GéoCaptcha ⋅ IGN';
+  brand.innerText = TXTS.brandText;
   dialogHeader.appendChild(brand);
 
   // add close button
