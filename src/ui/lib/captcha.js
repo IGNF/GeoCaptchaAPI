@@ -45,6 +45,7 @@ geoCaptcha.launch = (opts = {}) => {
   // TODO: how to deal with already launched geocaptcha => handle by dev?
   let dialogGeoCaptcha = createGeoCaptcha(opts);
   dialogGeoCaptcha.showModal();
+  dialogGeoCaptcha.focus();
   dialogGeoCaptcha.classList.add('open');
 };
 
