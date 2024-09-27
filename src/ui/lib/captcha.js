@@ -22,6 +22,7 @@ const ERRORS = {
 };
 
 const TXTS = {
+  dialogLabel: 'GéoCaptcha',
   brandText: 'GéoCaptcha ⋅ IGN',
   validationButton: 'Vérifiez',
   validationSubmit: 'En cours de vérification…',
@@ -93,6 +94,8 @@ function createGeoCaptcha(opts) {
   // the dialog
   dialog = document.createElement('dialog');
   dialog.classList.add('geocaptcha');
+  dialog.setAttribute('tabindex', -1);
+  dialog.setAttribute('aria-label', TXTS.dialogLabel);
   dialogShadow.append(dialog);
 
   // polyfill
