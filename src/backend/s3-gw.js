@@ -148,6 +148,7 @@ async function isBucket(bucketName) {
   }
   catch (e) {
     onelogs.msg('error', 'an error has occured when requesting minio', e);
+    onelogs.msg('error', e);
     return null;
   }
 
