@@ -31,7 +31,8 @@ mc mb geos3/${MINIO_TILES_BUCKET}
 mc admin user add geos3 ${MINIO_TILES_USER} ${MINIO_TILES_PASSWORD} 
 
 # creation policy letiler
-mc admin policy create geos3 letiler letiler_policy.json
+sed -e "s/MINIO_TILES_BUCKET/${MINIO_TILES_BUCKET}/g" letiler_policy.json.envsubst > /tmp/letiler_policy.json
+mc admin policy create geos3 letiler /tmp/letiler_policy.json
 
 # donne la policy letiler au user letiler
 mc admin policy attach geos3 letiler --user ${MINIO_TILES_USER}
