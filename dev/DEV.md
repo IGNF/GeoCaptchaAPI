@@ -70,6 +70,14 @@ Si vous voulez repartir de zéro et également détruire les données minio et m
 `docker volume rm dev_geocaptcha-minio dev_geocaptcha-mongo`
 
 
+## Construire l'image docker en local
+
+Pour construire l'image à partir des sources, utiliser la commande suivante:
+
+``docker buildx build --build-arg 'API_STATIC_ENDPOINT=$API_STATIC_ENDPOINT' --build-arg 'API_ENDPOINT=$API_ENDPOINT' --build-arg 'API_BASE_URL=$API_BASE_URL' --tag <nom_de_l_image> .``
+
+Si l'on veut utliser le docker compose, penser à mettre à jour le nom de l'image docker à utiliser.
+
 ## La méthode des barbus
 
 ### installation Node.JS
