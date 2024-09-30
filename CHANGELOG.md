@@ -5,7 +5,40 @@ Tout les changement notables seront documenté dans ce fichier.
 Le format est basée sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
-## [Unreleased] - yyyy-mm-dd
+## [1.8] - 2024-11-
+
+### Added
+
+
+### Changed
+
+
+### Fixed
+
+
+## [1.7] - 2024-10-
+
+### Added
+
+
+### Changed
+
+
+### Fixed
+
+
+## [1.6] - 2024-10-04
+
+### Added
+
+
+### Changed
+
+
+### Fixed
+
+
+## [1.5] - 2024-09-
 
 ### Added
 
