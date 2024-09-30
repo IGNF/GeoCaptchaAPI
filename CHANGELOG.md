@@ -42,15 +42,15 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Added
 
-- UI: Deal with API errors to inform users (#67)
+- UI: Gestion des retour erreur pour l’utilisateur (#67)
 - UI: Bascule entre mode visuel/accessible via un lien (#102)
 - UI: Ajoute un champ honeypot (#100)
 
 ### Changed
 
-- UI: Allow users to move whole circle instead of only grab (#68)
-- UI: Allow users to use enter to validate a11y captcha (#90)
+- UI: Permet de faire la rotation sur la pastille, et pas seulement la poignée (#68)
+- UI: Validation du captcha accessible par la touche Entrée (#90)
 
 ### Fixed
 
-- UI: Fix sprite position (#89)
+- UI: Fixe la position du sprite (#89)
