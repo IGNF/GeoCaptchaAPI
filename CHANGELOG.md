@@ -44,6 +44,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 - UI: Deal with API errors to inform users (#67)
 - UI: Bascule entre mode visuel/accessible via un lien (#102)
+- UI: Ajoute un champ honeypot (#100)
 
 ### Changed
 

@@ -3,6 +3,7 @@
 import dialogPolyfill from 'dialog-polyfill';
 import { kingpin } from './kingpin/kingpin';
 import { a11y } from './a11y/a11y';
+import honeypot from './mixins/honeypot';
 
 import css from './captcha.css';
 
@@ -281,6 +282,9 @@ function createGeoCaptcha(opts) {
     let captchaType = getCaptchaType();
     let verifyValue = captchaType.createVerifyValue();
 
+    // add honeypot verify value
+    verifyValue = honeypot.createVerifyValue(verifyValue);
+
     // now, verify captcha
     verifyCaptcha(verifyValue).then((result) => {
       let now = Date.now();
@@ -385,6 +389,7 @@ function createCaptchaByType(dialog) {
     if (captchaBox.onAppend) {
       captchaBox.onAppend();
     }
+    honeypot.create(captchaBox.captcha);
   }
 }
 
