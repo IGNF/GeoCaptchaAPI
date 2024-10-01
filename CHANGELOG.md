@@ -31,9 +31,12 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+- UI: Ajoute un champ honeypot (#100)
 
 ### Changed
 
+- UI: Bascule entre mode visuel/accessible via un lien (#102)
+- UI: Harmonisation des couleurs (boutons, liens, icones)
 
 ### Fixed
 
@@ -43,8 +46,6 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 ### Added
 
 - UI: Gestion des retour erreur pour l’utilisateur (#67)
-- UI: Bascule entre mode visuel/accessible via un lien (#102)
-- UI: Ajoute un champ honeypot (#100)
 
 ### Changed
 
