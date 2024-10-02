@@ -7,8 +7,6 @@ import 'dotenv/config';
 import htmlPlugin from '@chialab/esbuild-plugin-html';
 import cssImportPlugin from '@chialab/esbuild-plugin-css-import';
 
-import onelogs from '../utils/onelogs.js';
-
 // modified "esbuild-css-as-string" plugin
 const cssAsStringPlugin = {
   name: 'esbuild-css-as-string',
@@ -44,12 +42,10 @@ const cssAsStringPlugin = {
 
 // API URLs
 const API_URL = `${process.env.API_ENDPOINT}${process.env.API_BASE_URL}`;
-onelogs.msg('debug', `API_URL == ${API_URL}`);
 let API_STATIC_URL = API_URL;
 if ('API_STATIC_ENDPOINT' in process.env) {
   API_STATIC_URL = `${process.env.API_STATIC_ENDPOINT}`;
 }
-onelogs.msg('debug', `API_STATIC_URL == ${API_STATIC_URL}`);
 
 // build options
 let opts = {
