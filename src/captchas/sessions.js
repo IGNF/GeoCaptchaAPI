@@ -73,6 +73,21 @@ async function create(type, ip) {
   return doc;
 }
 
+// true : honeypot field is not available or is available but not empty (anormal behavior)
+// false : honeypot field is available and empty (normal behavior)
+function honeypot_activated(infos) {
+  onelogs.msg('verbose', 'function sessions / honeypot_activated');
+
+  const field = oneglobals('HONEYPOT');
+  if (field in infos && infos[field] === '') {
+    return false;
+  }
+  else {
+    onelogs.msg('error', `honeypot action: ${util.inspect(infos)}`);
+    return true;
+  }
+}
+
 // update session with attempt
 // id => challenge session id
 // ip => origin ip
@@ -109,7 +124,10 @@ async function update(id, ip, infos) {
   }
   else if (doc.attempts === 1) {
     doc.ip = ip;
-    if (doc.captcha.type === 'kingpin') {
+    if (honeypot_activated(infos) === true) {
+      result = false;
+    }
+    else if (doc.captcha.type === 'kingpin') {
       result = kingpinCaptcha.testChallenge(doc.captcha.challenge, infos);
     }
     else if (doc.captcha.type === 'quiz') {

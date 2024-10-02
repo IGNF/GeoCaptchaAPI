@@ -42,7 +42,10 @@ const cssAsStringPlugin = {
 
 // API URLs
 const API_URL = `${process.env.API_ENDPOINT}${process.env.API_BASE_URL}`;
-const API_STATIC_URL = `${process.env.API_STATIC_ENDPOINT}` || API_URL;
+let API_STATIC_URL = API_URL;
+if ('API_STATIC_ENDPOINT' in process.env) {
+  API_STATIC_URL = `${process.env.API_STATIC_ENDPOINT}`;
+}
 
 // build options
 let opts = {

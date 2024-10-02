@@ -130,7 +130,8 @@ function create(image, dialog) {
   };
 }
 
-function createVerifyValue(angle) {
+function createVerifyValue() {
+  let angle = kingpin.angle;
   return btoa(
     JSON.stringify({
       angle: Math.round(Math.abs(angle - 360)),

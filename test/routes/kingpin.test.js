@@ -93,18 +93,6 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       if (!('type' in payload) || payload.type !== 'challenge') {
         throw new Error('Payload / type not equals challenge');
       }
-      /*if ('session' in payload) {
-        const obj = await mdb.getObject(
-          oneglobals('COLLECTION_SESSIONS'),
-          payload.session,
-        );
-        if (obj === null) {
-          throw new Error('Mongo / session unavailable');
-        }
-      }
-      else {
-        throw new Error('Payload / session unavailable');
-      }*/
     });
 
     it('with unavailable type, it returns a code HTTP 400', async function () {
@@ -212,8 +200,10 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         oneglobals('COLLECTION_SESSIONS'),
         payload.session,
       ); // session from db
+      const h = oneglobals('HONEYPOT');
       const infos = {
         angle: obj.captcha.challenge.angle,
+        [h]: '',
       };
       const stringJson = JSON.stringify(infos);
       const stringBuffer = Buffer.from(stringJson);

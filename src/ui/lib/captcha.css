@@ -1,6 +1,7 @@
 @import url("dialog-polyfill/dist/dialog-polyfill.css");
 @import url("./kingpin/kingpin.css");
 @import url("./a11y/a11y.css");
+@import url("./mixins/honeypot.css");
 
 .geocaptcha {
   /* prevent unwanted gesture */
@@ -43,6 +44,14 @@
   &.start-events {
     user-select: none;
   }
+
+  :focus-visible {
+    /* removing and faking outline */
+    outline: none;
+    box-shadow:
+      0 0 0 2px white,
+      0 0 0 4px hsl(163deg 100% 35%) !important;
+  }
 }
 
 .geocaptcha-wrapper {
@@ -72,15 +81,23 @@
 }
 
 .card {
-  background: white;
+  display: flex;
+  flex-direction: column;
+  color: hsl(199deg 33% 21%);
   border-radius: 6px;
   border-top: solid 6px hsl(163deg 100% 45%);
   box-shadow:
     0 1px 2px rgb(60 64 67 / 35%),
     0 2px 6px 2px rgb(60 64 67 / 20%),
     0 0 85px 35px;
+}
+
+.card-inner {
+  z-index: 1;
+  background: white;
+  border-radius: 0 0 6px 6px;
   padding: 20px;
-  color: hsl(199deg 33% 21%);
+  box-shadow: 0 1px 2px rgb(60 64 67 / 35%);
 }
 
 .fieldset {
@@ -158,6 +175,7 @@
 }
 
 .captcha {
+  position: relative;
   min-height: 200px;
   box-shadow: 0 0 0 1px;
   background: lightgray;
@@ -178,6 +196,46 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+.a11y-switcher {
+  z-index: 0;
+  color: hsla(199deg 33% 21% / 80%);
+  text-align: center;
+  font-size: 0.7em;
+  background: #d5d5d5;
+  border-radius: 0 0 6px 6px;
+
+  /* default: show  */
+  opacity: 1;
+  height: auto;
+  padding: 1.2em 0 1em;
+  margin: 0;
+  margin-top: -6px;
+
+  /* if focus-within support */
+  &:not(:focus-within) {
+    /* hide */
+    opacity: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  &:focus-within {
+    /* show  */
+    opacity: 1;
+    height: auto;
+    padding: 1.2em 0 1em;
+    margin: 0;
+    margin-top: -6px;
+  }
+
+  a {
+    color: hsl(199deg 60% 29%);
+    cursor: pointer;
+    border-radius: 2px;
   }
 }
 
@@ -285,7 +343,7 @@
   cursor: pointer;
   user-select: none;
   color: #fff;
-  background-color: hsl(199deg 73% 53%);
+  background-color: hsl(199deg 33% 21%);
   border: none;
   padding: 0.375rem 0.75rem;
   font-size: 1rem;
@@ -298,12 +356,16 @@
     box-shadow 0.15s ease-in-out;
 }
 
+.button:hover,
+.button:focus {
+  background-color: hsl(199deg 33% 31%);
+}
+
 .button-icon {
-  color: hsl(199deg 73% 50%);
   min-width: 38px;
   max-width: 38px;
   text-indent: -9999px;
-  background-color: transparent;
+  background-color: rgb(0 0 0 / 0%);
   background-repeat: no-repeat;
   background-position: center;
   background-size: 26px;
@@ -315,9 +377,6 @@
 }
 
 .button-reload {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='-4 -4 40 40' fill='hsl(199deg 33% 21%)'%3E%3Cpath d='M27.802 5.197c-2.925-3.194-7.13-5.197-11.803-5.197-8.837 0-16 7.163-16 16h3c0-7.18 5.82-13 13-13 3.844 0 7.298 1.669 9.678 4.322l-4.678 4.678h11v-11l-4.198 4.197z'%3E%3C/path%3E%3Cpath d='M29 16c0 7.18-5.82 13-13 13-3.844 0-7.298-1.669-9.678-4.322l4.678-4.678h-11v11l4.197-4.197c2.925 3.194 7.13 5.197 11.803 5.197 8.837 0 16-7.163 16-16h-3z'%3E%3C/path%3E%3C/svg%3E");
-}
-
-.button-a11y {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='hsl(199deg 33% 21%)' class='bi bi-eye-slash' viewBox='0 0 16 16'%3E%3Cpath d='M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z'/%3E%3Cpath d='M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829'/%3E%3Cpath d='M3.35 5.47q-.27.24-.518.487A13 13 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7 7 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12z'/%3E%3C/svg%3E");
+  /* icon : rotate from fontawesome.com */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='-30 -30 572 572' fill='hsl(199deg 33% 21%)'%3E%3Cpath d='M142.9 142.9c-17.5 17.5-30.1 38-37.8 59.8c-5.9 16.7-24.2 25.4-40.8 19.5s-25.4-24.2-19.5-40.8C55.6 150.7 73.2 122 97.6 97.6c87.2-87.2 228.3-87.5 315.8-1L455 55c6.9-6.9 17.2-8.9 26.2-5.2s14.8 12.5 14.8 22.2l0 128c0 13.3-10.7 24-24 24l-8.4 0c0 0 0 0 0 0L344 224c-9.7 0-18.5-5.8-22.2-14.8s-1.7-19.3 5.2-26.2l41.1-41.1c-62.6-61.5-163.1-61.2-225.3 1zM16 312c0-13.3 10.7-24 24-24l7.6 0 .7 0L168 288c9.7 0 18.5 5.8 22.2 14.8s1.7 19.3-5.2 26.2l-41.1 41.1c62.6 61.5 163.1 61.2 225.3-1c17.5-17.5 30.1-38 37.8-59.8c5.9-16.7 24.2-25.4 40.8-19.5s25.4 24.2 19.5 40.8c-10.8 30.6-28.4 59.3-52.9 83.8c-87.2 87.2-228.3 87.5-315.8 1L57 457c-6.9 6.9-17.2 8.9-26.2 5.2S16 449.7 16 440l0-119.6 0-.7 0-7.6z'%3E%3C/path%3E%3C/svg%3E");
 }
