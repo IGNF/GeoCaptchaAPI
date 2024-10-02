@@ -201,6 +201,8 @@ function setConfigEnv() {
   parse_env_var('HTTPS_PROXY', 'boolean', 'optional');
   //// HTTPS_PROXY_URL=*******
   parse_env_var('HTTPS_PROXY_URL', 'url', 'optional');
+  //// HONEYPOT=******
+  parse_env_var('HONEYPOT', 'alphanumeric', 'mandatory');
   // Tests :
   //// TEST_API=expressjs # expressjs | remote
   parse_env_var('TEST_API', 'test_api', 'optional');
