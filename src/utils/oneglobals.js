@@ -181,6 +181,8 @@ function setConfigEnv() {
   parse_env_var('LOG_LEVEL', 'log_level', 'mandatory');
   //// API_ENDPOINT=http://127.0.0.1:3000
   parse_env_var('API_ENDPOINT', 'url', 'mandatory');
+  //// API_STATIC_ENDPOINT=http://127.0.0.1:3000/api/v1
+  parse_env_var('API_STATIC_ENDPOINT', 'url', 'optional');
   //// API_PORT=3000
   parse_env_var('API_PORT', 'port', 'mandatory');
   //// API_BASE_URL=/api/v1
