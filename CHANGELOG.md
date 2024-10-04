@@ -5,17 +5,54 @@ Tout les changement notables seront documenté dans ce fichier.
 Le format est basée sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
-## [Unreleased] - yyyy-mm-dd
+## [1.8] - 2024-11-
 
 ### Added
 
-- UI: Deal with API errors to inform users (#67)
 
 ### Changed
 
-- UI: Allow users to move whole circle instead of only grab (#68)
-- UI: Allow users to use enter to validate a11y captcha (#90)
 
 ### Fixed
 
-- UI: Fix sprite position (#89)
+
+## [1.7] - 2024-10-
+
+### Added
+
+
+### Changed
+
+
+### Fixed
+
+
+## [1.6] - 2024-10-04
+
+### Added
+
+- UI: Ajoute un champ honeypot (#100)
+
+### Changed
+
+- UI: Bascule entre mode visuel/accessible via un lien (#102)
+- UI: Harmonisation des couleurs (boutons, liens, icones)
+
+### Fixed
+
+
+## [1.5] - 2024-09-
+
+### Added
+
+- API: logs des statistiques sur la réussite des captchas "kingpin" avec le loglevel 'info'
+- UI: Gestion des retour erreur pour l’utilisateur (#67)
+
+### Changed
+
+- UI: Permet de faire la rotation sur la pastille, et pas seulement la poignée (#68)
+- UI: Validation du captcha accessible par la touche Entrée (#90)
+
+### Fixed
+
+- UI: Fixe la position du sprite (#89)

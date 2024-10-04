@@ -132,7 +132,7 @@ const kingpinPostSchema = {
       errorMessage: 'no mode',
     },
     isIn: {
-      options: [['ortho', 'scan','plan|ortho','plan|scan']],
+      options: [['ortho', 'scan', 'plan|ortho', 'plan|scan']],
       errorMessage: 'modes available : ortho, scan, plan|ortho , plan|scan',
     },
     errorMessage: 'error parsing mode parameter',

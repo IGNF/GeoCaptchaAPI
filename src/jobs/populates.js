@@ -5,6 +5,7 @@ import https from 'https';
 import http from 'http';
 import util from 'util';
 import { exit } from 'process';
+import { setTimeout } from 'node:timers/promises';
 
 import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
@@ -14,10 +15,10 @@ async function init() {
   let bOk = true;
 
   // wait for Mongo
-  while(true){
-    if(mdb.isReady())break;
+  while (true) {
+    if (mdb.isReady()) break;
     //wait 2s
-    await new Promise(r => setTimeout(r, 2000));
+    await new Promise((r) => setTimeout(r, 2000));
   }
 
   // TODO : Better try/catch
@@ -29,14 +30,9 @@ async function init() {
   let appId = null;
   let apiKey = null;
 
-  const cusersDataString = fs.readFileSync(
-    oneglobals('POPULATES_CUSERS_PATH'),
-  );
+  const cusersDataString = fs.readFileSync(oneglobals('POPULATES_CUSERS_PATH'));
   const cusersData = JSON.parse(cusersDataString);
-  onelogs.msg(
-    'verbose',
-    `number of cusers found : ${cusersData.users.length}`,
-  );
+  onelogs.msg('verbose', `number of cusers found : ${cusersData.users.length}`);
   for (const elem of cusersData.users) {
     onelogs.msg('debug', `importing: ${util.inspect(elem)}`);
     // recherche d'un compte admin pour utiliser les fonctions admin de l'API par la suite
@@ -90,8 +86,8 @@ async function init() {
     }
 
     //wait for API
-    while(true){
-      try{
+    while (true) {
+      try {
         const url = `${oneglobals('API_ENDPOINT')}${oneglobals('API_BASE_URL')}/health`;
         const response = await fetch(url, {
           method: 'get',
@@ -100,20 +96,27 @@ async function init() {
         });
 
         if (response.status == 200) {
-          onelogs.msg('verbose',`API is responding on ${url} : ${response.statusText}`);
+          onelogs.msg(
+            'verbose',
+            `API is responding on ${url} : ${response.statusText}`,
+          );
           break;
-        }else {
-          onelogs.msg('verbose',`API not ready on ${url} : ${response.statusText}`);
         }
-      } catch (err) {
+        else {
+          onelogs.msg(
+            'verbose',
+            `API not ready on ${url} : ${response.statusText}`,
+          );
+        }
+      }
+      catch (err) {
         onelogs.msg('error', `API not ready : ${err.message} `);
       }
       //wait 2s
-      await new Promise(r => setTimeout(r, 2000));
-
+      await new Promise((r) => setTimeout(r, 2000));
     }
 
-    try{
+    try {
       for (const elem of kingpinsData.captchas) {
         onelogs.msg('debug', `importing ${util.inspect(elem)}`);
         const url = `${oneglobals('API_ENDPOINT')}${oneglobals('API_BASE_URL')}/admin/kingpin`;
@@ -135,7 +138,6 @@ async function init() {
           onelogs.msg('verbose', `${elem.id} imported`);
         }
       }
-    
     }
     catch (err) {
       onelogs.msg('error', err.message);

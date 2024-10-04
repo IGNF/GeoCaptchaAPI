@@ -6,7 +6,7 @@ let a11y = {
   createVerifyValue,
 };
 
-function create(question) {
+function create(response) {
   // add captcha
   let captcha = document.createElement('div');
   captcha.classList.add('captcha-a11y');
@@ -18,8 +18,7 @@ function create(question) {
 
   // add question
   let questionLabel = document.createElement('label');
-  //questionLabel.innerText = 'Quel nombre arrive après ' + Math.round(Math.random() * 98) + ' ?';
-  questionLabel.innerText = question;
+  questionLabel.innerText = response.question;
   questionLabel.htmlFor = 'question';
   container.appendChild(questionLabel);
 
@@ -28,7 +27,6 @@ function create(question) {
   a11y.input.id = 'question';
   a11y.input.type = 'text';
   a11y.input.setAttribute('inputmode', 'numeric');
-  //input.setAttribute('placeholder', '42');
   container.appendChild(a11y.input);
 
   return {

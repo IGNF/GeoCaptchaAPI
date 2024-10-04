@@ -3,6 +3,7 @@
 import dialogPolyfill from 'dialog-polyfill';
 import { kingpin } from './kingpin/kingpin';
 import { a11y } from './a11y/a11y';
+import honeypot from './mixins/honeypot';
 
 import css from './captcha.css';
 
@@ -22,12 +23,15 @@ const ERRORS = {
 };
 
 const TXTS = {
+  dialogLabel: 'GéoCaptcha',
+  brandText: 'GéoCaptcha ⋅ IGN',
   validationButton: 'Vérifiez',
   validationSubmit: 'En cours de vérification…',
   validationSuccess: 'Vérification réussie',
   validationFail: 'Vérification échouée',
   reloadButton: 'Demandez un nouveau captcha',
-  a11yButton: 'Demandez un nouveau captcha accessible',
+  a11yLink: 'J’ai besoin d’un captcha accessible',
+  a11yGoBackLink: 'Retour au captcha visuel',
 };
 
 // get geocaptcha
@@ -42,6 +46,7 @@ geoCaptcha.launch = (opts = {}) => {
   // TODO: how to deal with already launched geocaptcha => handle by dev?
   let dialogGeoCaptcha = createGeoCaptcha(opts);
   dialogGeoCaptcha.showModal();
+  dialogGeoCaptcha.focus();
   dialogGeoCaptcha.classList.add('open');
 };
 
@@ -92,6 +97,8 @@ function createGeoCaptcha(opts) {
   // the dialog
   dialog = document.createElement('dialog');
   dialog.classList.add('geocaptcha');
+  dialog.setAttribute('tabindex', -1);
+  dialog.setAttribute('aria-label', TXTS.dialogLabel);
   dialogShadow.append(dialog);
 
   // polyfill
@@ -121,9 +128,14 @@ function createGeoCaptcha(opts) {
   card.classList.add('card');
   dialogWrapper.appendChild(card);
 
+  // add card inner
+  let cardInner = document.createElement('div');
+  cardInner.classList.add('card-inner');
+  card.appendChild(cardInner);
+
   // add form
   let form = document.createElement('form');
-  card.appendChild(form);
+  cardInner.appendChild(form);
 
   // add fieldset + legend
   let fieldset = document.createElement('fieldset');
@@ -159,24 +171,10 @@ function createGeoCaptcha(opts) {
   buttonReload.innerText = TXTS.reloadButton;
   buttonReload.title = TXTS.reloadButton;
   buttonReload.addEventListener('click', () => {
-    // when user click on classic captcha
-    askForA11y = false;
+    // when user click
     createCaptchaByType(dialog);
   });
   buttonLeftContainer.appendChild(buttonReload);
-
-  // add a11y button
-  let buttonA11y = document.createElement('button');
-  buttonA11y.type = 'button';
-  buttonA11y.classList.add('button', 'button-icon', 'button-a11y');
-  buttonA11y.innerText = TXTS.a11yButton;
-  buttonA11y.title = TXTS.a11yButton;
-  buttonA11y.addEventListener('click', () => {
-    // when user click on a11y captcha
-    askForA11y = true;
-    createCaptchaByType(dialog);
-  });
-  buttonLeftContainer.appendChild(buttonA11y);
 
   // add verify button
   let buttonVerify = document.createElement('button');
@@ -195,7 +193,7 @@ function createGeoCaptcha(opts) {
   // add brand
   let brand = document.createElement('p');
   brand.classList.add('brand');
-  brand.innerText = 'GéoCaptcha ⋅ IGN';
+  brand.innerText = TXTS.brandText;
   dialogHeader.appendChild(brand);
 
   // add close button
@@ -222,6 +220,42 @@ function createGeoCaptcha(opts) {
 
   dialogHeader.appendChild(buttonClose);
 
+  // add a11y switcher
+  let a11ySwitcher = document.createElement('p');
+  a11ySwitcher.classList.add('a11y-switcher');
+
+  let linkA11y = document.createElement('a');
+  linkA11y.href = '#';
+  linkA11y.setAttribute('role', 'button');
+  linkA11y.innerText = TXTS.a11yLink;
+
+  function switchA11yTexts() {
+    if (!askForA11y) {
+      linkA11y.innerText = TXTS.a11yLink;
+    }
+    else {
+      linkA11y.innerText = TXTS.a11yGoBackLink;
+    }
+  }
+
+  // switch texts
+  switchA11yTexts();
+
+  linkA11y.addEventListener('click', () => {
+    // remove focus
+    linkA11y.blur();
+    // then, create new captcha type
+    askForA11y = !askForA11y;
+    createCaptchaByType(dialog);
+
+    // switch texts
+    switchA11yTexts();
+  });
+
+  // append elements
+  a11ySwitcher.appendChild(linkA11y);
+  card.appendChild(a11ySwitcher);
+
   // add verification
   let verification = document.createElement('div');
   verification.classList.add('verification');
@@ -244,16 +278,14 @@ function createGeoCaptcha(opts) {
     let start = Date.now();
     let minDelay = 500;
 
-    //  verify captcha
-    // TODO : faire la vérification dans le lib de chaque type
-    let verifyValue = null;
-    if (askForA11y == true) {
-      verifyValue = a11y.createVerifyValue();
-    }
-    else if (CHALLENGE_TYPE === 'kingpin') {
-      verifyValue = kingpin.createVerifyValue(kingpin.angle);
-    }
+    // create verify value
+    let captchaType = getCaptchaType();
+    let verifyValue = captchaType.createVerifyValue();
 
+    // add honeypot verify value
+    verifyValue = honeypot.createVerifyValue(verifyValue);
+
+    // now, verify captcha
     verifyCaptcha(verifyValue).then((result) => {
       let now = Date.now();
       let remainingTime = minDelay - (now - start);
@@ -323,63 +355,62 @@ function createCaptchaByType(dialog) {
   loader.classList.add('loader');
   captcha.appendChild(loader);
 
-  // switch challenge type if asking for a11y
-  let challengeType = CHALLENGE_TYPE;
-  if (askForA11y) {
-    challengeType = 'a11y';
-  }
+  // get challenge/captcha type
+  let challengeType = getChallengeType();
+  let captchaType = getCaptchaType();
 
-  // if challenge is a11y
-  // TODO : il faudra "interfaciser" tout ça , chaque challenge doit être traité de manière identique par héritage.
+  // set title
+  title.innerText = captchaType.title;
 
-  if (challengeType === 'a11y') {
-    //set title
-    title.innerText = a11y.title;
-
-    fetchAPI(`${API_CHALLENGE}?type=quiz`).then((data) => {
-      captchaToken = data.challengeId;
-      fetchAPI(`${API_CHALLENGE}/${captchaToken}`).then((data) => {
-        let captchaBox = a11y.create(data.question);
-        // be sure to remove
-        captcha.innerText = '';
-        // append
-        captcha.appendChild(captchaBox.captcha);
-        // onAppend hook
-        if (captchaBox.onAppend) {
-          captchaBox.onAppend();
-        }
-      });
-    });
-  }
-  // other challenges
-  else {
-    // set title for challenge
-    if (CHALLENGE_TYPE === 'kingpin') {
-      title.innerText = kingpin.title;
+  // fetch data
+  fetchAPI(`${API_CHALLENGE}?type=${challengeType}`).then((data) => {
+    // get token
+    captchaToken = data.challengeId;
+    // fetch resource based on captcha type (text for quiz, images for kingpin)
+    if (challengeType === 'quiz') {
+      fetchAPI(`${API_CHALLENGE}/${captchaToken}`).then(onResponse);
     }
-    // fetch new image
-    fetchAPI(`${API_CHALLENGE}?type=${challengeType}`).then((data) => {
-      captchaToken = data.challengeId;
-      // add images
+    else if (challengeType === 'kingpin') {
       let image = new Image();
       image.crossOrigin = 'anonymous';
       image.src = `${API_CHALLENGE}/${captchaToken}`;
-      image.onload = () => {
-        let captchaBox = null;
-        if (CHALLENGE_TYPE === 'kingpin') {
-          captchaBox = kingpin.create(image, dialog);
-        }
-        // be sure to remove
-        captcha.innerText = '';
-        // append
-        captcha.appendChild(captchaBox.captcha);
-        // onAppend hook
-        if (captchaBox.onAppend) {
-          captchaBox.onAppend();
-        }
-      };
-    });
+      image.onload = () => onResponse(image);
+    }
+  });
+
+  function onResponse(response) {
+    // create specific captcha
+    let captchaBox = captchaType.create(response, dialog);
+    // be sure to remove
+    captcha.innerText = '';
+    // append
+    captcha.appendChild(captchaBox.captcha);
+    // onAppend hook
+    if (captchaBox.onAppend) {
+      captchaBox.onAppend();
+    }
+    honeypot.create(captchaBox.captcha);
   }
+}
+
+function getChallengeType() {
+  let challengeType = CHALLENGE_TYPE;
+  if (askForA11y) {
+    challengeType = 'quiz';
+  }
+  return challengeType;
+}
+
+function getCaptchaType() {
+  let challengeType = getChallengeType();
+  let captchaType = null;
+  if (challengeType === 'quiz') {
+    captchaType = a11y;
+  }
+  else if (challengeType === 'kingpin') {
+    captchaType = kingpin;
+  }
+  return captchaType;
 }
 
 function verifyCaptcha(verifyValue) {

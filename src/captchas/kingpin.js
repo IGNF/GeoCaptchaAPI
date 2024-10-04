@@ -21,11 +21,12 @@ async function mkChallenge() {
     }
 
     // choix de l'image
-    const { backendId, frontendId } = objs[0];
+    const {name, backendId, frontendId } = objs[0];
     // choix de la rotation
     const angle = 20 + Math.round(Math.random() * 320);
 
     challenge = {
+      name,
       backendId,
       frontendId,
       angle,
@@ -50,7 +51,10 @@ function testChallenge(challenge, infos) {
   const ecart = Math.abs(angle - challenge.angle);
   if (ecart > 2) {
     onelogs.msg('error', 'kingpin placement error');
+    onelogs.msg('info', `stat: kingpin,${challenge.name},echec,${ecart}`);
     return false;
+  }else{
+    onelogs.msg('info', `stat: kingpin,${challenge.name},reussite,${ecart}`);
   }
 
   return true;
@@ -113,18 +117,20 @@ async function getResource(challenge) {
     const md = await baseImage.metadata();
     const w = md.width;
     const h = md.height;
-    let baseBuffer = await baseImage
+    baseImage
       .extract({
         left: parseInt((w - oneglobals('KINGPIN_CHALL_WIDTH')) / 2),
         top: parseInt((h - oneglobals('KINGPIN_CHALL_HEIGHT')) / 2),
         width: oneglobals('KINGPIN_CHALL_WIDTH'),
         height: oneglobals('KINGPIN_CHALL_HEIGHT'),
       })
-      .toBuffer();
+      .composite([
+        {
+          input: './src/captchas/resources/circle.png',
+          blend: 'dest-in',
+        },
+      ]);
 
-    let baseCircledBuffer = await sharp('./src/captchas/resources/circle.png')
-      .composite([{input:baseBuffer,blend:'in'}]).toBuffer()
-    
     onelogs.msg('debug', 'Background buffer is ready ');
 
     // rotated image
@@ -149,28 +155,33 @@ async function getResource(challenge) {
         height: oneglobals('KINGPIN_CHALL_HEIGHT'),
       })
       .composite([
-        { input: './src/captchas/resources/circle.png', top: 0, left: 0 },
+        {
+          input: './src/captchas/resources/circle.png',
+          blend: 'dest-out',
+        },
       ])
       .toBuffer();
 
     onelogs.msg('debug', 'Foreground buffer is ready');
-      
-    // Final composition
-    let buffer = await sharp(baseCircledBuffer)
-    .composite([{input:rotatedBuffer,blend:'lighten'}])
-    .png({ palette: true })
-    .toBuffer();
+
+    // composing sprite
+    const buffer = await baseImage
+      .composite([
+        {
+          input: rotatedBuffer,
+          blend: 'atop',
+        },
+      ])
+      .toBuffer();
 
     onelogs.msg('debug', 'Background and Foreground are merged ');
 
     return buffer;
-
   }
   catch (error) {
     onelogs.msg('error', `buffer parsing error: ${error}`);
     return null;
   }
-
 }
 
 async function mkBaseImage(tileCoord, tileMatrix, mode) {
@@ -208,8 +219,8 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
     const tileCol = tileCoord[0];
     const tileRow = tileCoord[1];
 
-    // TODO : FAIRE du WMS ! plutôt que 18 requêtes HTTP WMTS + la composition de l'image globale ! 
-    
+    // TODO : FAIRE du WMS ! plutôt que 18 requêtes HTTP WMTS + la composition de l'image globale !
+
     const tile1Promise = wmts.tile(
       backendLayer,
       tileMatrix,

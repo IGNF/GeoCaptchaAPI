@@ -56,19 +56,20 @@ const refTileMatrix = [
 ];
 
 const refImageFormat = {
-  'ORTHOIMAGERY.ORTHOPHOTOS':'image/jpeg',
+  'ORTHOIMAGERY.ORTHOPHOTOS': 'image/jpeg',
   'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2': 'image/png',
   'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR': 'image/jpeg',
 };
 
 const refBaseUrl = {
-  'ORTHOIMAGERY.ORTHOPHOTOS':'https://data.geopf.fr/wmts',
+  'ORTHOIMAGERY.ORTHOPHOTOS': 'https://data.geopf.fr/wmts',
   'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2': 'https://data.geopf.fr/wmts',
-  'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR': 'https://data.geopf.fr/private/wmts',
+  'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR':
+    'https://data.geopf.fr/private/wmts',
 };
 
 const refKeyParam = {
-  'ORTHOIMAGERY.ORTHOPHOTOS':'',
+  'ORTHOIMAGERY.ORTHOPHOTOS': '',
   'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2': '',
   'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR': 'apikey=ign_scan_ws&',
 };
