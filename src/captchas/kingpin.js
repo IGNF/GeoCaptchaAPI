@@ -21,11 +21,12 @@ async function mkChallenge() {
     }
 
     // choix de l'image
-    const { backendId, frontendId } = objs[0];
+    const {name, backendId, frontendId } = objs[0];
     // choix de la rotation
     const angle = 20 + Math.round(Math.random() * 320);
 
     challenge = {
+      name,
       backendId,
       frontendId,
       angle,
@@ -50,7 +51,10 @@ function testChallenge(challenge, infos) {
   const ecart = Math.abs(angle - challenge.angle);
   if (ecart > 2) {
     onelogs.msg('error', 'kingpin placement error');
+    onelogs.msg('info', `stat: kingpin,${challenge.name},echec,${ecart}`);
     return false;
+  }else{
+    onelogs.msg('info', `stat: kingpin,${challenge.name},reussite,${ecart}`);
   }
 
   return true;

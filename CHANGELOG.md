@@ -45,6 +45,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+- API: logs des statistiques sur la réussite des captchas "kingpin" avec le loglevel 'info'
 - UI: Gestion des retour erreur pour l’utilisateur (#67)
 
 ### Changed

@@ -8,8 +8,8 @@ dotenv.config();
 const LogLevels = {
   none: 0, // no message (used for mocha testing)
   error: 1,
-  warn: 2,
-  info: 3,
+  info: 2,
+  warn: 3,
   verbose: 4,
   debug: 5,
 };
