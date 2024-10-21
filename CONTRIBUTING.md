@@ -97,3 +97,31 @@ git push origin feature/nom-de-la-fonctionnalité
 - Comment tester ces changements (si applicable).
 
 Merci de suivre le format des Pull Requests existantes pour uniformiser les contributions.
+
+
+# Style de code
+
+Pour garantir une qualité de code cohérente:
+
+- Suivez les conventions définies dans le [STYLE.md]()
+- Utiliser l'indentation, les noms de varaibles et les bonnes pratiques spécifiques au langage du projet
+- Exécuter un linter avent de soumettre votre PR pour corriger automatiquement les erreurs de style
+
+# Tests et vérifications
+
+Avant de soumettre une PR:
+
+- Vérifiez que tous les tests passent localement avec la commande :
+```bash
+TODO
+```
+- Ajouter des tests pour toute nouvelle fonctionnalité ou correction de bug.
+- Si vous ne savez pas comment écrire un test, nh'ésitez pas à demander de l'aide dans votre PR ou issue.
+
+# Communiquer avec nous
+
+Si vous avez des questions, des doutes, ou besoin d'aide, n'hésitez pas à nous contacter via :
+ - **Issues GitHub**: Pour les discussions liées au projet et aux bugs.
+ - **Email** ? autre ?
+
+ 
