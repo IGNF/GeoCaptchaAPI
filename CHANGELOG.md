@@ -16,7 +16,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 ### Fixed
 
 
-## [1.7] - 2024-10-
+## [1.7] - 2024-11-
 
 ### Added
 
