@@ -26,6 +26,8 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+- UI: Les styles du site hôte modifient le captcha (#123)
+
 
 ## [1.6] - 2024-10-04
 
