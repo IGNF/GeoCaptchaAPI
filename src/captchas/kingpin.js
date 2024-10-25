@@ -216,135 +216,41 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
 
   const tiles = [];
   try {
-    const tileCol = tileCoord[0];
-    const tileRow = tileCoord[1];
+    const tileCol = Number(tileCoord[0]);
+    const tileRow = Number(tileCoord[1]);
+ 
+    onelogs.msg('debug',`col ${tileCol} | row ${tileRow}`);
 
-    // TODO : FAIRE du WMS ! plutôt que 18 requêtes HTTP WMTS + la composition de l'image globale !
-
-    const tile1Promise = wmts.tile(
-      backendLayer,
-      tileMatrix,
-      tileCol - 1,
-      tileRow - 1,
-    );
-    const tile2Promise = wmts.tile(
-      backendLayer,
-      tileMatrix,
-      tileCol,
-      tileRow - 1,
-    );
-    const tile3Promise = wmts.tile(
-      backendLayer,
-      tileMatrix,
-      tileCol + 1,
-      tileRow - 1,
-    );
-    const tile4Promise = wmts.tile(
+    const tileBackLeftPromise = wmts.tile(
       backendLayer,
       tileMatrix,
       tileCol - 1,
       tileRow,
     );
-    const tile5Promise = wmts.tile(backendLayer, tileMatrix, tileCol, tileRow);
-    const tile6Promise = wmts.tile(
+    const tileBackCenterPromise = wmts.tile(
+      backendLayer,
+      tileMatrix,
+      tileCol,
+      tileRow,
+    );
+    const tileBackRightPromise = wmts.tile(
       backendLayer,
       tileMatrix,
       tileCol + 1,
       tileRow,
     );
-    const tile7Promise = wmts.tile(
-      backendLayer,
-      tileMatrix,
-      tileCol - 1,
-      tileRow + 1,
-    );
-    const tile8Promise = wmts.tile(
-      backendLayer,
-      tileMatrix,
-      tileCol,
-      tileRow + 1,
-    );
-    const tile9Promise = wmts.tile(
-      backendLayer,
-      tileMatrix,
-      tileCol + 1,
-      tileRow + 1,
-    );
-
-    const tile11Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol - 1,
-      tileRow - 1,
-    );
-    const tile12Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol,
-      tileRow - 1,
-    );
-    const tile13Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol + 1,
-      tileRow - 1,
-    );
-    const tile14Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol - 1,
-      tileRow,
-    );
-    const tile15Promise = wmts.tile(
+    const tileFrontPromise = wmts.tile(
       frontendLayer,
       tileMatrix,
       tileCol,
       tileRow,
-    );
-    const tile16Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol + 1,
-      tileRow,
-    );
-    const tile17Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol - 1,
-      tileRow + 1,
-    );
-    const tile18Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol,
-      tileRow + 1,
-    );
-    const tile19Promise = wmts.tile(
-      frontendLayer,
-      tileMatrix,
-      tileCol + 1,
-      tileRow + 1,
     );
 
     const asyncs = await Promise.allSettled([
-      tile1Promise,
-      tile2Promise,
-      tile3Promise,
-      tile4Promise,
-      tile5Promise,
-      tile6Promise,
-      tile7Promise,
-      tile8Promise,
-      tile9Promise,
-      tile11Promise,
-      tile12Promise,
-      tile13Promise,
-      tile14Promise,
-      tile15Promise,
-      tile16Promise,
-      tile17Promise,
-      tile18Promise,
-      tile19Promise,
+      tileBackLeftPromise,
+      tileBackCenterPromise,
+      tileBackRightPromise,
+      tileFrontPromise
     ]);
     onelogs.msg('debug', 'WMTS passed');
 
@@ -357,7 +263,7 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       }
     });
 
-    if (tiles.length !== 18) {
+    if (tiles.length !== 4) {
       onelogs.msg('error', 'WMTS error : tile missing...');
       onelogs.msg('error', `type kingpin / Coordinates: ${tileCoord}`);
       return null;
@@ -370,98 +276,60 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
   }
 
   try {
-    const x0 =
-      (3 * oneglobals('TILE_PIXEL_SIZE') - oneglobals('KINGPIN_WIDTH')) / 2;
-    const y0 =
-      (3 * oneglobals('TILE_PIXEL_SIZE') - oneglobals('KINGPIN_HEIGHT')) / 2;
+    const x0 = Math.floor((3 * oneglobals('TILE_PIXEL_SIZE') - oneglobals('KINGPIN_WIDTH'))/2);
+    const y0 = Math.floor((3 * oneglobals('TILE_PIXEL_SIZE') - oneglobals('KINGPIN_HEIGHT'))/2);
 
-    const backendBuffer = await sharp({
+
+    onelogs.msg('debug', "pixelsize "+oneglobals('TILE_PIXEL_SIZE'))
+    onelogs.msg('debug',"kingpinwidth "+oneglobals('KINGPIN_WIDTH')+" / "+oneglobals('KINGPIN_HEIGHT'))
+    onelogs.msg('debug',`x0 ${x0} | y0 ${y0}`);
+
+    let tempBackendBuffer = await sharp({
       create: {
         width: 3 * oneglobals('TILE_PIXEL_SIZE'),
         height: 3 * oneglobals('TILE_PIXEL_SIZE'),
         channels: 4,
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
+        background: { r: 0, g: 0, b: 0, alpha: 100 },
       },
-    })
-      .composite([
-        { input: tiles[0], left: 0, top: 0 },
-        { input: tiles[1], left: oneglobals('TILE_PIXEL_SIZE'), top: 0 },
-        { input: tiles[2], left: 2 * oneglobals('TILE_PIXEL_SIZE'), top: 0 },
-        { input: tiles[3], left: 0, top: oneglobals('TILE_PIXEL_SIZE') },
-        {
-          input: tiles[4],
-          left: oneglobals('TILE_PIXEL_SIZE'),
-          top: oneglobals('TILE_PIXEL_SIZE'),
-        },
-        {
-          input: tiles[5],
-          left: 2 * oneglobals('TILE_PIXEL_SIZE'),
-          top: oneglobals('TILE_PIXEL_SIZE'),
-        },
-        { input: tiles[6], left: 0, top: 2 * oneglobals('TILE_PIXEL_SIZE') },
-        {
-          input: tiles[7],
-          left: oneglobals('TILE_PIXEL_SIZE'),
-          top: 2 * oneglobals('TILE_PIXEL_SIZE'),
-        },
-        {
-          input: tiles[8],
-          left: 2 * oneglobals('TILE_PIXEL_SIZE'),
-          top: 2 * oneglobals('TILE_PIXEL_SIZE'),
-        },
-      ])
-      .extract({
-        left: parseInt(x0),
-        top: parseInt(y0),
-        width: oneglobals('KINGPIN_WIDTH'),
-        height: oneglobals('KINGPIN_HEIGHT'),
-      })
-      .png({ palette: true })
-      .toBuffer();
+    }).composite([
+      { input: tiles[0], 
+        left: 0, 
+        top: oneglobals('TILE_PIXEL_SIZE') },
+      { input: tiles[1], 
+        left: oneglobals('TILE_PIXEL_SIZE'), 
+        top: oneglobals('TILE_PIXEL_SIZE') },
+      { input: tiles[2], 
+        left: 2 * oneglobals('TILE_PIXEL_SIZE'), 
+        top: oneglobals('TILE_PIXEL_SIZE') }
+    ]).png().toBuffer();
+    
+    // Use of temporary buffer to avoid Sharp pipeline behavior (composite at the end)
+    let backendBuffer = await sharp(tempBackendBuffer).extract({
+      left: x0,
+      top: y0,
+      width: oneglobals('KINGPIN_WIDTH'),
+      height: oneglobals('KINGPIN_HEIGHT'),
+    }).png({ palette: true }).toBuffer();
 
-    const frontendBuffer = await sharp({
-      create: {
-        width: 3 * oneglobals('TILE_PIXEL_SIZE'),
-        height: 3 * oneglobals('TILE_PIXEL_SIZE'),
-        channels: 4,
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-      },
-    })
-      .composite([
-        { input: tiles[9], left: 0, top: 0 },
-        { input: tiles[10], left: oneglobals('TILE_PIXEL_SIZE'), top: 0 },
-        { input: tiles[11], left: 2 * oneglobals('TILE_PIXEL_SIZE'), top: 0 },
-        { input: tiles[12], left: 0, top: oneglobals('TILE_PIXEL_SIZE') },
-        {
-          input: tiles[13],
-          left: oneglobals('TILE_PIXEL_SIZE'),
-          top: oneglobals('TILE_PIXEL_SIZE'),
-        },
-        {
-          input: tiles[14],
-          left: 2 * oneglobals('TILE_PIXEL_SIZE'),
-          top: oneglobals('TILE_PIXEL_SIZE'),
-        },
-        { input: tiles[15], left: 0, top: 2 * oneglobals('TILE_PIXEL_SIZE') },
-        {
-          input: tiles[16],
-          left: oneglobals('TILE_PIXEL_SIZE'),
-          top: 2 * oneglobals('TILE_PIXEL_SIZE'),
-        },
-        {
-          input: tiles[17],
-          left: 2 * oneglobals('TILE_PIXEL_SIZE'),
-          top: 2 * oneglobals('TILE_PIXEL_SIZE'),
-        },
-      ])
-      .extract({
-        left: parseInt(x0),
-        top: parseInt(y0),
+
+    const tempFrontendBuffer = await sharp({
+    create: {
+      width: 3 * oneglobals('TILE_PIXEL_SIZE'),
+      height: 3 * oneglobals('TILE_PIXEL_SIZE'),
+      channels: 4,
+      background: { r: 0, g: 0, b: 0, alpha: 100 },
+    }}).composite([
+    { input: tiles[3], 
+      left: oneglobals('TILE_PIXEL_SIZE'), 
+      top: oneglobals('TILE_PIXEL_SIZE') }
+    ]).png().toBuffer();
+
+    const frontendBuffer = await sharp(tempFrontendBuffer).extract({
+        left: x0,
+        top: y0,
         width: oneglobals('KINGPIN_WIDTH'),
-        height: oneglobals('KINGPIN_HEIGHT'),
-      })
-      .png({ palette: true })
-      .toBuffer();
+        height: oneglobals('KINGPIN_HEIGHT')
+    }).png({ palette: true }).toBuffer();
 
     return [backendBuffer, frontendBuffer];
   }
