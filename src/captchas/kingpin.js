@@ -21,7 +21,7 @@ async function mkChallenge() {
     }
 
     // choix de l'image
-    const {name, backendId, frontendId } = objs[0];
+    const { name, backendId, frontendId } = objs[0];
     // choix de la rotation
     const angle = 20 + Math.round(Math.random() * 320);
 
@@ -53,7 +53,8 @@ function testChallenge(challenge, infos) {
     onelogs.msg('error', 'kingpin placement error');
     onelogs.msg('info', `stat: kingpin,${challenge.name},echec,${ecart}`);
     return false;
-  }else{
+  }
+  else {
     onelogs.msg('info', `stat: kingpin,${challenge.name},reussite,${ecart}`);
   }
 
@@ -92,7 +93,6 @@ async function getResource(challenge) {
         return null;
       }
     }
-
     {
       const frontendResult = asyncs[1];
       if (frontendResult.status === 'fulfilled') {
@@ -146,7 +146,12 @@ async function getResource(challenge) {
     const hr = Math.ceil(Math.abs(w * sine) + Math.abs(h * cosine)) + 1;
     rotatedBuffer = await sharp(frontendBuffer)
       .rotate(deg, {
-        background: { r: 255, g: 255, b: 255, alpha: 0 },
+        background: {
+          r: 255,
+          g: 255,
+          b: 255,
+          alpha: 0,
+        },
       })
       .extract({
         left: parseInt((wr - oneglobals('KINGPIN_CHALL_WIDTH')) / 2),
@@ -218,8 +223,8 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
   try {
     const tileCol = Number(tileCoord[0]);
     const tileRow = Number(tileCoord[1]);
- 
-    onelogs.msg('debug',`col ${tileCol} | row ${tileRow}`);
+
+    onelogs.msg('debug', `col ${tileCol} | row ${tileRow}`);
 
     const tileBackLeftPromise = wmts.tile(
       backendLayer,
@@ -250,7 +255,7 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       tileBackLeftPromise,
       tileBackCenterPromise,
       tileBackRightPromise,
-      tileFrontPromise
+      tileFrontPromise,
     ]);
     onelogs.msg('debug', 'WMTS passed');
 
@@ -276,60 +281,99 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
   }
 
   try {
-    const x0 = Math.floor((3 * oneglobals('TILE_PIXEL_SIZE') - oneglobals('KINGPIN_WIDTH'))/2);
-    const y0 = Math.floor((3 * oneglobals('TILE_PIXEL_SIZE') - oneglobals('KINGPIN_HEIGHT'))/2);
+    const x0 = Math.floor(
+      (3 * oneglobals('TILE_PIXEL_SIZE') - oneglobals('KINGPIN_WIDTH')) / 2,
+    );
+    const y0 = Math.floor(
+      (3 * oneglobals('TILE_PIXEL_SIZE') - oneglobals('KINGPIN_HEIGHT')) / 2,
+    );
 
-
-    onelogs.msg('debug', "pixelsize "+oneglobals('TILE_PIXEL_SIZE'))
-    onelogs.msg('debug',"kingpinwidth "+oneglobals('KINGPIN_WIDTH')+" / "+oneglobals('KINGPIN_HEIGHT'))
-    onelogs.msg('debug',`x0 ${x0} | y0 ${y0}`);
+    onelogs.msg('debug', 'pixelsize ' + oneglobals('TILE_PIXEL_SIZE'));
+    onelogs.msg(
+      'debug',
+      'kingpinwidth ' +
+        oneglobals('KINGPIN_WIDTH') +
+        ' / ' +
+        oneglobals('KINGPIN_HEIGHT'),
+    );
+    onelogs.msg('debug', `x0 ${x0} | y0 ${y0}`);
 
     let tempBackendBuffer = await sharp({
       create: {
         width: 3 * oneglobals('TILE_PIXEL_SIZE'),
         height: 3 * oneglobals('TILE_PIXEL_SIZE'),
         channels: 4,
-        background: { r: 0, g: 0, b: 0, alpha: 100 },
+        background: {
+          r: 0,
+          g: 0,
+          b: 0,
+          alpha: 100,
+        },
       },
-    }).composite([
-      { input: tiles[0], 
-        left: 0, 
-        top: oneglobals('TILE_PIXEL_SIZE') },
-      { input: tiles[1], 
-        left: oneglobals('TILE_PIXEL_SIZE'), 
-        top: oneglobals('TILE_PIXEL_SIZE') },
-      { input: tiles[2], 
-        left: 2 * oneglobals('TILE_PIXEL_SIZE'), 
-        top: oneglobals('TILE_PIXEL_SIZE') }
-    ]).png().toBuffer();
-    
+    })
+      .composite([
+        {
+          input: tiles[0],
+          left: 0,
+          top: oneglobals('TILE_PIXEL_SIZE'),
+        },
+        {
+          input: tiles[1],
+          left: oneglobals('TILE_PIXEL_SIZE'),
+          top: oneglobals('TILE_PIXEL_SIZE'),
+        },
+        {
+          input: tiles[2],
+          left: 2 * oneglobals('TILE_PIXEL_SIZE'),
+          top: oneglobals('TILE_PIXEL_SIZE'),
+        },
+      ])
+      .png()
+      .toBuffer();
+
     // Use of temporary buffer to avoid Sharp pipeline behavior (composite at the end)
-    let backendBuffer = await sharp(tempBackendBuffer).extract({
-      left: x0,
-      top: y0,
-      width: oneglobals('KINGPIN_WIDTH'),
-      height: oneglobals('KINGPIN_HEIGHT'),
-    }).png({ palette: true }).toBuffer();
-
-
-    const tempFrontendBuffer = await sharp({
-    create: {
-      width: 3 * oneglobals('TILE_PIXEL_SIZE'),
-      height: 3 * oneglobals('TILE_PIXEL_SIZE'),
-      channels: 4,
-      background: { r: 0, g: 0, b: 0, alpha: 100 },
-    }}).composite([
-    { input: tiles[3], 
-      left: oneglobals('TILE_PIXEL_SIZE'), 
-      top: oneglobals('TILE_PIXEL_SIZE') }
-    ]).png().toBuffer();
-
-    const frontendBuffer = await sharp(tempFrontendBuffer).extract({
+    let backendBuffer = await sharp(tempBackendBuffer)
+      .extract({
         left: x0,
         top: y0,
         width: oneglobals('KINGPIN_WIDTH'),
-        height: oneglobals('KINGPIN_HEIGHT')
-    }).png({ palette: true }).toBuffer();
+        height: oneglobals('KINGPIN_HEIGHT'),
+      })
+      .png({ palette: true })
+      .toBuffer();
+
+    const tempFrontendBuffer = await sharp({
+      create: {
+        width: 3 * oneglobals('TILE_PIXEL_SIZE'),
+        height: 3 * oneglobals('TILE_PIXEL_SIZE'),
+        channels: 4,
+        background: {
+          r: 0,
+          g: 0,
+          b: 0,
+          alpha: 100,
+        },
+      },
+    })
+      .composite([
+        {
+          input: tiles[3],
+          left: oneglobals('TILE_PIXEL_SIZE'),
+          top: oneglobals('TILE_PIXEL_SIZE'),
+        },
+      ])
+      .png()
+      .toBuffer();
+
+    const frontendBuffer = await sharp(tempFrontendBuffer)
+      .extract({
+        left: x0,
+        top: y0,
+        width: oneglobals('KINGPIN_WIDTH'),
+        height: oneglobals('KINGPIN_HEIGHT'),
+      })
+      .png({ palette: true })
+      .toBuffer();
 
     return [backendBuffer, frontendBuffer];
   }
