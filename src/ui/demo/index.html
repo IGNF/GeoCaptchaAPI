@@ -113,11 +113,11 @@
 
       <p>Il existe deux solutions pour faire appel au GéoCaptcha coté client, en fonction de vos besoins. Ensuite, demandez la validation du GéoCaptcha coté serveur.</p>
 
-      <h3>Intégration client : mode simple</h3>
-
-      <p>Chargez l’API JavaScript</p>
+      <p>Dans les deux cas, il faut d’abord charger l’API JavaScript</p>
 
       <pre><code class="language-html">&lt;script src="https://geocaptcha-api.mut-dev.ign.fr/api/v1/lib.js">&lt;/script></code></pre>
+
+      <h3>Intégration client : mode simple</h3>
 
       <p>Ajoutez un attribut <code class="language-html">data-geocaptcha</code> au bouton du formulaire à contrôler, et passez une fonction de <em>callback</em> (ici <code class="language-js">onSubmit</code>)</p>
 
@@ -126,15 +126,14 @@
   &lt;button <mark>data-geocaptcha</mark>="onSubmit">Valider&lt;/button>
 &lt;/form></code></pre>
 
-      <p>Créez votre fonction de <em>callback</em> et appliquez votre logique après vérification (validation automatique du formulaire, appel API, etc.)</p>
+      <p>Créez votre fonction de <em>callback</em> et appliquez votre logique après vérification (validation automatique du formulaire, appel API, etc.). Voici deux exemples :</p>
 
-      <pre><code class="language-js">// exemples
-// validation du formulaire
+      <pre><code class="language-js">// validation classique du formulaire
 function onSubmit() {
   document.getElementById('form').submit();
-}
+}</code></pre>
 
-// appel API et gestion du token
+      <pre><code class="language-js">// appel API d’authentification
 function onSubmit(token) {
   fetch('/register?token=' + token)
 }</code></pre>
@@ -145,14 +144,15 @@ function onSubmit(token) {
 
       <h3>Intégration client : mode avancé</h3>
 
-      <p>Pour un contrôle avancé, il est possible de déclencher le GéoCaptcha au moment voulu. Par exemple :</p>
+      <p>Pour un contrôle avancé (pré-validation du formulaire par exemple), il est possible de déclencher le GéoCaptcha au moment voulu. Pour cela, pas d’utilisation de l’attribut <code>data-geocaptcha</code>, mais appel à <code>geoCaptcha.launch()</code>. Par exemple :</p>
 
       <pre><code class="language-html">&lt;form action="/route" id="form">
   &lt;!-- plein de champs HTML -->
   &lt;button>Valider&lt;/button>
 &lt;/form>
 </code></pre>
-<pre><code class="language-js">form.addEventListener('submit', evt => {
+<pre><code class="language-js">let form = document.getElementById('form');
+form.addEventListener('submit', evt => {
   evt.preventDefault();
   <mark>geoCaptcha.launch</mark>({
     submit(token){
@@ -163,7 +163,8 @@ function onSubmit(token) {
 
       <p>Dans ce cas, le token ne sera pas ajouté au formulaire. Si vous souhaitez quand même l’ajouter automatiquement, passez l’objet formulaire dans l’option <code class="language-js">form</code> du GéoCaptcha.</p>
 
-      <pre><code class="language-js">form.addEventListener('submit', evt => {
+      <pre><code class="language-js">let form = document.getElementById('form');
+form.addEventListener('submit', evt => {
   evt.preventDefault();
   geoCaptcha.launch({
     form: form,
