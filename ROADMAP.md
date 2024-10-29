@@ -24,18 +24,15 @@ Le projet Géocaptcha vise à fournir un capthca en se basant sur la données g�
 - **Fonctionnalité 5** : Mise à jour du site de démo + [Moyen] + [en cours]
 - **Fonctionnalité 6** : Création d'un bundle symfony + [Basse] + [terminé]
 - **Fonctionnalité 7** : Amélioration UX/UI + [Basse] + [terminé]
+- **Fonctionnalité 8** : Mise en place d'un processus d'inscription + [Haute] + [A faire]
 
   
-### Phase 2 : [Nouveau défi IA] - [Période estimée]
+### Phase 2 : [Nouveau défi IA] - [4 semaines]
 
 - **Fonctionnalité 1** : Implémentation d'un calcul de hash simple + [haute] + [A faire]
 - **Fonctionnalité 2** : Implémentation d'un défi de reconnaissance sur image + [Haute] + [En cours]
 - **Fonctionalité 3** : gestion des préférences utilisateurs + [Moyen] + [A faire]
   
-### Phase 3 : [Nom de la phase] - [Période estimée]
-
-- **Fonctionnalité 1** : Description + [Priorité] + [Statut]
-- **Fonctionnalité 2** : Description + [Priorité] + [Statut]
 
 ---
 
@@ -43,14 +40,15 @@ Le projet Géocaptcha vise à fournir un capthca en se basant sur la données g�
 
 - **Idée 1** : Amélioration de l'ux/ui
 - **Idée 2** : Créaion d'un défis slides
+- **Idére 3**: Création d'un outils de suivie pour les utilisateurs/dev
 
 ---
 
 ## Challenges
 
 
-- **Challenge 1** : équipe full distanciel
-- **Challenge 2** : Temps homme sur le projet faible
+- **Challenge 1** : Equipe full distanciel
+- **Challenge 2** : ETP faible sur le projet
 - **Challenge 3** : Conrainte technique
 
 ---
