@@ -21,7 +21,12 @@ Merci de votre intérêt pour contribuer au projet Géocaptcha ! Avant de commen
 
 ## Code de conduite
 
-Notre projet suit un [Code de Conduite](./CODE_OF_CONDUCT.md) afin d'assurer un environnement respectueux et inclusif pour tous. Veuillez vous y conformer dans toutes vos interactions avec la communauté.
+Notre projet suit un [Code de Conduite](./doc/developpeur/Code_de_conduite/) afin d'assurer un environnement respectueux et inclusif pour tous. Veuillez vous y conformer dans toutes vos interactions avec la communauté. Vous y trouverez notamment des documentations sur  :
+
+- les bonnes pratique de [commmit](./doc/developpeur/Code_de_conduite/doc_commit.md)
+- la création d'issue []()
+- les règles de tests []()
+- 
 
 ---
 
