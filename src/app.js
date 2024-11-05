@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
 import yaml from 'yaml';
+import compression from 'compression';
 
 import onelogs from './utils/onelogs.js';
 import oneglobals from './utils/oneglobals.js';
@@ -47,6 +48,9 @@ app.use(cors(corsOptions));
 if (oneglobals('REVERSE_PROXY') === 'true') {
   app.set('trust proxy', oneglobals('REVERSE_PROXY_ADDR'));
 }
+
+// compression (GZIP) middleware
+app.use(compression());
 
 // authentication & authorization middleware
 app.use(apiKeyMiddleware);
