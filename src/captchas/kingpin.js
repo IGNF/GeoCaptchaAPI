@@ -186,6 +186,7 @@ async function getResource(challenge) {
           blend: 'atop',
         },
       ])
+      .png({ palette: true, quality: 20 })
       .toBuffer();
 
     onelogs.msg('debug', 'Background and Foreground are merged ');
