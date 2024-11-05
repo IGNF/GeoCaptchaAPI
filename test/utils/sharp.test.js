@@ -51,7 +51,7 @@ describe('UTILS / SHARP', function () {
     it('rotates PNG image', async function () {
       // reading & rotating
       const img1 = sharp('./test/fixtures/test.png').rotate(30);
-      await img1.png().toFile('test-rotated-by-sharp.png');
+      await img1.png().toFile('.temp/test-rotated-by-sharp.png');
       // reading pre-rotated image (Graphics magick)
       // $ gm convert -background black -rotate 30 test/fixtures/test.png test/fixtures/test-rotated-30.png
       const img2 = sharp('./test/fixtures/test-rotated-30.png');
