@@ -686,6 +686,31 @@ const oneKingpinSession = {
   end: null,
 };
 
+const oneKingpinSessionSuccessfull = {
+  _id: '5e1a0651741b255ddda996c4',
+  // challenge of captcha type
+  captcha: {
+    type: 'kingpin',
+    challenge: {
+      backendId: listOfDocuments[0].backendId,
+      frontendId: listOfDocuments[0].frontendId,
+      angle: 35,
+    },
+  },
+  // source ip (socket or x-forward if behind a reverse proxy)
+  ip: '10.123.123.123',
+  // client has send a good response on first attempt
+  success: false,
+  // number of attempts
+  attempts: 0,
+  // waiting for client response
+  available: true,
+  // creation date of the challenge
+  begin: '1723627240488',
+  // end of the challenge (on success or failure)
+  end: null,
+};
+
 const oneQuizSession = {
   _id: '5e1a0651741b255ddda996c4',
   // challenge of captcha type
@@ -723,6 +748,7 @@ const oneInKingpin = {
 export default {
   listOfDocuments,
   oneKingpinSession,
+  oneKingpinSessionSuccessfull,
   oneQuizSession,
   oneInKingpin,
 };

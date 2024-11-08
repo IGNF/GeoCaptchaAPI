@@ -310,7 +310,7 @@ async function putObject(collection, infos) {
   let obj = null;
 
   try {
-    const currentObj = await findObject(collection, infos.name);
+    const currentObj = await getObject(collection, infos._id);
     if (currentObj === null) {
       onelogs.msg('debug', 'creating new object');
       const newobj = new Model(infos);
@@ -318,7 +318,7 @@ async function putObject(collection, infos) {
     }
     else {
       onelogs.msg('debug', 'updating object');
-      for (const [key, value] of Object.entries(currentObj)) {
+      for (const [key, value] of Object.entries(infos)) {
         currentObj[key] = value;
       }
       obj = await currentObj.save();
