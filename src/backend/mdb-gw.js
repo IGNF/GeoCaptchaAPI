@@ -228,6 +228,11 @@ async function getObject(collection, id) {
   onelogs.msg('verbose', 'mdb-gw / getObject');
   onelogs.msg('debug', `id: ${id}`);
 
+  // see undefined behavior : https://mongoosejs.com/docs/api/model.html#Model.findById()
+  if (id === null || id === undefined) {
+    return null;
+  }
+
   let obj = null;
 
   const model = await getModel(collection);

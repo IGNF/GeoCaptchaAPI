@@ -661,6 +661,29 @@ const listOfDocuments = [
   },
 ];
 
+const docTestPutObject = {
+  tileCoord: {
+    x: 16600,
+    y: 12012,
+  },
+  name: '3126-11000',
+  tileMatrix: 15,
+  backendId: '3126-11000-backend.png',
+  frontendId: '3126-11000-frontend.png',
+  _id: '5e1a0651741b255ddda996c4',
+};
+
+const newDocTestPutObject = {
+  tileCoord: {
+    x: 16600,
+    y: 12012,
+  },
+  name: '3126-11000',
+  tileMatrix: 15,
+  backendId: '3126-11000-backend.png',
+  frontendId: '3126-11000-frontend.png',
+};
+
 const oneKingpinSession = {
   _id: '5e1a0651741b255ddda996c4',
   // challenge of captcha type
@@ -751,4 +774,6 @@ export default {
   oneKingpinSessionSuccessfull,
   oneQuizSession,
   oneInKingpin,
+  docTestPutObject,
+  newDocTestPutObject,
 };

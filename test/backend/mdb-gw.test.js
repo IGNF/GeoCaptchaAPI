@@ -21,12 +21,12 @@ describe('MDB-GW TEST SUITE', function () {
         });
         const stubFindAll = sandbox.stub(mongoose.Model, 'find');
         stubFindAll.callsFake(async () => {
-          return mdbFixtures.listOfDocuments.slice(4, 7);
+          return mdbFixtures.listOfDocuments.slice(2, 5);
         });
       }
     });
     it('Fetch docs...', async function () {
-      const docs = await mdb.findAll('kingpins', 5, 3);
+      const docs = await mdb.findAll('kingpins', 1, 3);
       expect(docs).to.be.an.instanceof(Array).to.have.lengthOf(3);
       expect(docs[0])
         .to.have.keys(
@@ -37,7 +37,7 @@ describe('MDB-GW TEST SUITE', function () {
           'frontendId',
           '__v',
         )
-        .to.eql(mdbFixtures.listOfDocuments[4]);
+        .to.eql(mdbFixtures.listOfDocuments[2]);
     });
     it('controls firstobject is not 0', async function () {
       const b = await mdb.findAll('kigpins', 0, 3);
@@ -177,48 +177,34 @@ describe('MDB-GW TEST SUITE', function () {
         sandbox.stub(mongoose, 'connect').callsFake(async () => {
           return true;
         });
-        const stubFindOne = sandbox.stub(mongoose.Model, 'findOne');
-        stubFindOne
-          .withArgs({ name: '570-02000' }, '-_id')
+        const stubGetOne = sandbox.stub(mongoose.Model, 'findById');
+        stubGetOne
+          .withArgs(mdbFixtures.docTestPutObject._id)
           .callsFake(async () => {
             const model = await mdb.getModel('kingpins');
-            return new model(mdbFixtures.listOfDocuments[0]);
+            return new model(mdbFixtures.docTestPutObject);
           });
-        stubFindOne
-          .withArgs({ name: '814-03000' }, '-_id')
-          .callsFake(async () => {
-            return null;
-          });
+        stubGetOne.withArgs('5e1a0651741b255ddda996e7').callsFake(async () => {
+          return null;
+        });
         const stubSave = sandbox.stub(mongoose.Model.prototype, 'save');
         stubSave.callsFake(async () => {
-          return {
-            ...mdbFixtures.listOfDocuments[0],
-            _id: '5e1a0651741b255ddda996c4',
-          };
+          return mdbFixtures.docTestPutObject;
         });
-        updateDocument = mdbFixtures.listOfDocuments[0];
+        updateDocument = mdbFixtures.docTestPutObject;
         updateDocument.tileMatrix = 120;
       }
     });
     it('PUT new document...', async function () {
       const doc = await mdb.putObject(
         'kingpins',
-        mdbFixtures.listOfDocuments[1],
+        mdbFixtures.newDocTestPutObject,
       );
-      expect(doc).to.eql({
-        ...mdbFixtures.listOfDocuments[0],
-        _id: '5e1a0651741b255ddda996c4',
-      });
+      expect(doc).to.eql(mdbFixtures.docTestPutObject);
     });
     it('UPDATE document', async function () {
-      const doc = await mdb.putObject(
-        'kingpins',
-        mdbFixtures.listOfDocuments[0],
-      );
-      expect(doc).to.eql({
-        ...updateDocument,
-        _id: '5e1a0651741b255ddda996c4',
-      });
+      const doc = await mdb.putObject('kingpins', mdbFixtures.docTestPutObject);
+      expect(doc).to.eql(mdbFixtures.docTestPutObject);
     });
     after('restore stubbed', function () {
       if (api.is_backends_mocked()) {
