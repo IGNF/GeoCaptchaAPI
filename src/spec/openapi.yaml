@@ -38,19 +38,19 @@ paths:
             text/html:
               examples:
                 geocaptcha user guide:
-                  value: '<html><body><title>GéoCaptcha - Démo</title>...'
+                  value: "<html><body><title>GéoCaptcha - Démo</title>..."
         404:
           description: not found
           content:
             application/json:
               schema:
-                $ref: '#/components/responses/ResponseError'
+                $ref: "#/components/responses/ResponseError"
               examples:
                 not found:
                   value:
                     msg: user guide not found
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
   /lib.js:
     get:
@@ -64,7 +64,7 @@ paths:
           content:
             text/javascript:
               examples:
-                lib.js: 
+                lib.js:
                   value: |
                     /* global API_ENDPOINT, API_BASE_URL */
 
@@ -90,13 +90,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/responses/ResponseError'
+                $ref: "#/components/responses/ResponseError"
               examples:
                 not found:
                   value:
                     msg: javascript client lib not found
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
   /challenge:
     get:
@@ -109,7 +109,7 @@ paths:
           name: type
           description: Type of challenge to return
           schema:
-            $ref: '#/components/schemas/ChallengeType'
+            $ref: "#/components/schemas/ChallengeType"
           required: true
       responses:
         200:
@@ -127,9 +127,9 @@ paths:
                   value:
                     challengeId: eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..-WVjDIm--gJOa9G4kZfYyg.e4Yo6t3HX0J6IrCbnhOG92CA1Oo2WsrHEHiNOMBAQFgqjn2U6h3BSJ5Ajaortu238wKGxKSNm8FwRj_zteA4sLasQhsIVIzzok-9CLuK6W77I8LZedWho9M8m5G34S8ja_Iy0lZExdSA164ovTky8g.7QUzXhDCm0akL6Ns9QPqPD7lSLqkBaKU3ETn-pzyYIs
         400:
-          $ref: '#/components/responses/400'
+          $ref: "#/components/responses/400"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
   /challenge/{challengeId}:
     get:
@@ -159,9 +159,9 @@ paths:
                     type: string
                     example: quel nombre est avant 458 ?
         400:
-          $ref: '#/components/responses/400'
+          $ref: "#/components/responses/400"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
   /challenge/{challengeId}/attempt:
     get:
@@ -181,7 +181,7 @@ paths:
           description: the challenge response
           required: true
           schema:
-            $ref: '#/components/schemas/ChallengeProposal'
+            $ref: "#/components/schemas/ChallengeProposal"
       responses:
         200:
           description: Challenge result
@@ -212,9 +212,9 @@ paths:
                     result: false
                     msg: too much attempts
         400:
-          $ref: '#/components/responses/400'
+          $ref: "#/components/responses/400"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
   /challenge/{challengeId}/validation:
     get:
@@ -252,7 +252,7 @@ paths:
                     type: boolean
                     description: result of first session attempt (another ones are not saved)
                   captcha:
-                    $ref: '#/components/schemas/ChallengeType'
+                    $ref: "#/components/schemas/ChallengeType"
                   ip:
                     type: string
                     format: ipv4
@@ -300,29 +300,29 @@ paths:
                     attempts: 50
                     available: false
                     begin: 2020-05-12T23:50:21.817Z
-                    end: null                              
+                    end: null
         400:
-          $ref: '#/components/responses/400'
+          $ref: "#/components/responses/400"
         403:
-          $ref: '#/components/responses/403'
+          $ref: "#/components/responses/403"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
   /health:
     get:
       tags:
         - STATUS API
       summary: application status
-      description: 'application status: Endpoint, database and objects storage'
+      description: "application status: Endpoint, database and objects storage"
       responses:
         200:
           description: Endpoint availability
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Health'
+                $ref: "#/components/schemas/Health"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
   /challengeTypes:
     get:
@@ -336,16 +336,16 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ChallengeTypes'
+                $ref: "#/components/schemas/ChallengeTypes"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
   /admin/kingpin:
     get:
       tags:
         - ADMIN API
       summary: get all kingpin captchas pre-calculated
-      description: 'get all pre-calculated challenges from captcha type : Kingpin'
+      description: "get all pre-calculated challenges from captcha type : Kingpin"
       security:
         - apiKey: []
           appId: []
@@ -376,17 +376,17 @@ paths:
                   captcha:
                     type: array
                     items:
-                      $ref: '#/components/schemas/KingpinCaptcha'
+                      $ref: "#/components/schemas/KingpinCaptcha"
                   nbObjects:
                     type: integer
                     description: number of objects in listing
                     example: 1
         400:
-          $ref: '#/components/responses/400'
+          $ref: "#/components/responses/400"
         403:
-          $ref: '#/components/responses/403'
+          $ref: "#/components/responses/403"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
     post:
       tags:
@@ -402,16 +402,16 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TinderKingpin'
+              $ref: "#/components/schemas/TinderKingpin"
       responses:
         201:
           description: Successful added
         400:
-          $ref: '#/components/responses/400'
+          $ref: "#/components/responses/400"
         403:
-          $ref: '#/components/responses/403'
+          $ref: "#/components/responses/403"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
   /admin/kingpin/{kingpinId}:
     get:
@@ -431,13 +431,13 @@ paths:
             type: string
       responses:
         200:
-          $ref: '#/components/schemas/KingpinCaptcha'
+          $ref: "#/components/schemas/KingpinCaptcha"
         400:
-          $ref: '#/components/responses/400'
+          $ref: "#/components/responses/400"
         403:
-          $ref: '#/components/responses/403'
+          $ref: "#/components/responses/403"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
     delete:
       tags:
@@ -458,11 +458,11 @@ paths:
         204:
           description: captcha deleted
         400:
-          $ref: '#/components/responses/400'
+          $ref: "#/components/responses/400"
         403:
-          $ref: '#/components/responses/403'
+          $ref: "#/components/responses/403"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
   /admin/tile:
     get:
@@ -500,17 +500,17 @@ paths:
                   tiles:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Tile'
+                      $ref: "#/components/schemas/Tile"
                   nbObjects:
                     type: integer
                     description: number of objects in listing
                     example: 1
         400:
-          $ref: '#/components/responses/400'
+          $ref: "#/components/responses/400"
         403:
-          $ref: '#/components/responses/403'
+          $ref: "#/components/responses/403"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
     post:
       tags:
@@ -538,11 +538,11 @@ paths:
         201:
           description: Successful added
         400:
-          $ref: '#/components/responses/400'
+          $ref: "#/components/responses/400"
         403:
-          $ref: '#/components/responses/403'
+          $ref: "#/components/responses/403"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
   /admin/tile/{id}:
     get:
@@ -570,11 +570,11 @@ paths:
                 format: binary
                 example: buffer of PNG sprite
         400:
-          $ref: '#/components/responses/400'
+          $ref: "#/components/responses/400"
         403:
-          $ref: '#/components/responses/403'
+          $ref: "#/components/responses/403"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
     delete:
       tags:
         - ADMIN API
@@ -594,11 +594,11 @@ paths:
         204:
           description: captcha deleted
         400:
-          $ref: '#/components/responses/400'
+          $ref: "#/components/responses/400"
         403:
-          $ref: '#/components/responses/403'
+          $ref: "#/components/responses/403"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
   /admin/tile/{id}/rotate/{angle}:
     get:
@@ -634,11 +634,11 @@ paths:
                 format: binary
                 example: buffer of PNG sprite
         400:
-          $ref: '#/components/responses/400'
+          $ref: "#/components/responses/400"
         403:
-          $ref: '#/components/responses/403'
+          $ref: "#/components/responses/403"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
 
   /admin/session:
     get:
@@ -662,7 +662,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Session'
+                $ref: "#/components/schemas/Session"
               example:
                 captcha: kinpin
                 ip: 123.123.123.123
@@ -672,11 +672,181 @@ paths:
                 begin: 2020-05-12T23:50:21.817Z
                 end: 2020-05-12T23:53:12.543Z
         400:
-          $ref: '#/components/responses/400'
+          $ref: "#/components/responses/400"
         403:
-          $ref: '#/components/responses/403'
+          $ref: "#/components/responses/403"
         500:
-          $ref: '#/components/responses/500'
+          $ref: "#/components/responses/500"
+
+  /admin/cuser:
+    get:
+      tags:
+        - ADMIN API
+      summary: get all captcha users
+      description: "get all captcha users"
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - in: query
+          name: firstObject
+          description: index of first object (1 indexed array)
+          required: true
+          schema:
+            type: integer
+            minimum: 0
+        - in: query
+          name: nbObjects
+          description: number of objects to retrieve
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+      responses:
+        200:
+          description: cusers listing
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  captcha:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Cuser"
+                  nbObjects:
+                    type: integer
+                    description: number of objects in listing
+                    example: 1
+        400:
+          $ref: "#/components/responses/400"
+        403:
+          $ref: "#/components/responses/403"
+        500:
+          $ref: "#/components/responses/500"
+
+    post:
+      tags:
+        - ADMIN API
+      summary: Add / modify a captcha user
+      description: Add / modify a captcha user
+      security:
+        - apiKey: []
+          appId: []
+      requestBody:
+        description: captcha user information
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Cuser"
+      responses:
+        201:
+          description: captcha user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cuser"
+              example:
+                appId: ApplicationClient1
+                apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
+                email: support@application-client1.eu
+                referer: https://application-client1.eu/
+                role: private
+        400:
+          $ref: "#/components/responses/400"
+        403:
+          $ref: "#/components/responses/403"
+        500:
+          $ref: "#/components/responses/500"
+
+  /admin/cuser/{appId}:
+    get:
+      tags:
+        - ADMIN API
+      summary: get a captcha user
+      description: get a captcha user
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - name: appId
+          in: path
+          required: true
+          description: The captcha name
+          schema:
+            type: string
+      responses:
+        200:
+          description: captcha user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cuser:
+                    $ref: "#/components/schemas/Cuser"
+                    example:
+                      appId: ApplicationClient1
+                      apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
+                      email: support@application-client1.eu
+                      referer: https://application-client1.eu/
+                      role: private
+                  msg:
+                    type: string
+                    example: "cuser ApplicationClient1 found"
+        400:
+          $ref: "#/components/responses/400"
+        404:
+          description: np captcha user found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    example: "user ApplicationClient1 not found"
+        403:
+          $ref: "#/components/responses/403"
+        500:
+          $ref: "#/components/responses/500"
+
+    delete:
+      tags:
+        - ADMIN API
+      summary: Delete a captcha user
+      description: Delete a captcha user
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - name: appId
+          in: path
+          required: true
+          description: The Id of the captcha user to delete
+          schema:
+            type: string
+      responses:
+        204:
+          description: captcha user deleted
+        404:
+          description: no captcha user found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    example: "user ApplicationClient1 not found"
+        400:
+          $ref: "#/components/responses/400"
+        403:
+          $ref: "#/components/responses/403"
+        500:
+          $ref: "#/components/responses/500"
 
 components:
   securitySchemes:
@@ -740,7 +910,7 @@ components:
     ChallengeTypes:
       type: array
       items:
-        $ref: '#/components/schemas/ChallengeType'
+        $ref: "#/components/schemas/ChallengeType"
       example:
         ChallengeTypes:
           - kingpin
@@ -759,21 +929,21 @@ components:
       properties:
         health:
           type: string
-          enum: 
-            - 'OK'
-            - 'KO'
+          enum:
+            - "OK"
+            - "KO"
           description: service status
         db:
           type: string
-          enum: 
-            - 'OK'
-            - 'KO'
+          enum:
+            - "OK"
+            - "KO"
           description: database status
         objects:
           type: string
-          enum: 
-            - 'OK'
-            - 'KO'
+          enum:
+            - "OK"
+            - "KO"
           description: Objects storage status
       example:
         health: OK
@@ -825,7 +995,7 @@ components:
         - end
       properties:
         captcha:
-          $ref: '#/components/schemas/ChallengeType'
+          $ref: "#/components/schemas/ChallengeType"
         ip:
           type: string
           format: ipv4
@@ -891,10 +1061,10 @@ components:
           description: layers stack of the sprite
         ok:
           type: string
-          enum: 
-            - '0'
-            - '1'
-          description: 'availability of the captcha (1: ok, 0: ko)'
+          enum:
+            - "0"
+            - "1"
+          description: "availability of the captcha (1: ok, 0: ko)"
       example:
         id: 570
         x: 66857
@@ -939,7 +1109,7 @@ components:
           maximum: 21
         mode:
           type: string
-          enum: 
+          enum:
             - ortho
             - scan
           description: layers stack of the sprite
@@ -958,3 +1128,33 @@ components:
         backendId: 570-02000-backend.png
         frontendId: 570-02000-frontend.png
         mode: scan
+    Cuser:
+      type: object
+      required:
+        - appId
+        - email
+        - referer
+        - role
+      properties:
+        appId:
+          type: string
+          minimum: 5
+        apiKey:
+          type: string
+          minimum: 50
+        email:
+          type: string
+          format: email
+        referer:
+          type: string
+          format: uri
+        role:
+          type: string
+          enum:
+            - private
+            - admin
+      example:
+        appId: ApplicationClient1
+        email: support@application-client1.eu
+        referer: https://application-client1.eu/
+        role: private

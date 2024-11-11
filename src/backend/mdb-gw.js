@@ -180,6 +180,8 @@ async function start() {
         appId: { $type: String },
         apiKey: { $type: String },
         role: { $type: String },
+        referer: { $type: String },
+        email: { $type: String },
       },
       { typeKey: '$type' },
     );
@@ -252,8 +254,8 @@ async function getObject(collection, id) {
   return obj;
 }
 
-async function findObject(collection, name) {
-  onelogs.msg('verbose', 'mdb-gw / findObject');
+async function findObjectByName(collection, name) {
+  onelogs.msg('verbose', 'mdb-gw / findObjectByName');
   onelogs.msg('debug', `name: ${name}`);
 
   let obj = null;
@@ -272,7 +274,7 @@ async function findObject(collection, name) {
     obj = null;
   }
 
-  onelogs.msg('debug', `findObject: ${util.inspect(obj)}`);
+  onelogs.msg('debug', `findObjectByName: ${util.inspect(obj)}`);
   return obj;
 }
 
@@ -302,7 +304,7 @@ async function createObject(collection, infos) {
   return result;
 }
 
-// put (create or update) an object based on field "name"
+// put (create or update)
 async function putObject(collection, infos) {
   onelogs.msg('verbose', 'mdb-gw / putObject');
   let result = null;
@@ -341,8 +343,8 @@ async function putObject(collection, infos) {
 }
 
 // delete object based on field "name"
-async function deleteObject(collection, name) {
-  onelogs.msg('verbose', 'mdb-gw / deleteObject');
+async function deleteObjectByName(collection, name) {
+  onelogs.msg('verbose', 'mdb-gw / deleteObjectByName');
   onelogs.msg('debug', `collection: ${collection}, name: ${name}`);
   let result = false;
 
@@ -439,8 +441,8 @@ async function count(collection) {
   return nb;
 }
 
-async function findUser(appId, apiKey) {
-  onelogs.msg('verbose', 'mdb-gw / findUser');
+async function findUserCredentials(appId, apiKey) {
+  onelogs.msg('verbose', 'mdb-gw / findUserCredentials');
   let obj = null;
 
   const model = await getModel(oneglobals('COLLECTION_CUSERS'));
@@ -457,11 +459,65 @@ async function findUser(appId, apiKey) {
     obj = null;
   }
 
-  onelogs.msg('debug', `findObject: ${util.inspect(obj)}`);
+  onelogs.msg('debug', `findUserCredentials: ${util.inspect(obj)}`);
   if (!obj) {
     return null;
   }
   return obj.role;
+}
+
+async function findUser(appId) {
+  onelogs.msg('verbose', 'mdb-gw / findUser');
+  let obj = null;
+
+  const model = await getModel(oneglobals('COLLECTION_CUSERS'));
+  if (model === null) {
+    return null;
+  }
+
+  try {
+    obj = await model.findOne({ appId });
+    onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
+  }
+  catch (e) {
+    onelogs.msg('debug', e);
+    obj = null;
+  }
+
+  onelogs.msg('debug', `findUser: ${util.inspect(obj)}`);
+  if (!obj) {
+    return null;
+  }
+  return obj;
+}
+
+async function deleteUser(appId) {
+  onelogs.msg('verbose', 'mdb-gw / deleteUser');
+  let result = false;
+
+  const Model = await getModel(oneglobals('COLLECTION_CUSERS'));
+  if (Model === null) {
+    return null;
+  }
+
+  try {
+    const elem = await Model.findOneAndDelete({ appId });
+
+    if (elem !== null) {
+      onelogs.msg('debug', `delete cuser ${appId}`);
+      result = true;
+    }
+    else {
+      onelogs.msg('debug', `no cuser ${appId}`);
+      result = false;
+    }
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+    result = false;
+  }
+
+  return result;
 }
 
 /*async function distinctValues(collection, field) {
@@ -494,13 +550,15 @@ export default {
   getModel, // sinon stubbing
   findAll,
   getObject,
-  findObject,
+  findObjectByName,
   createObject,
   putObject,
-  deleteObject,
+  deleteObjectByName,
   deleteAllObjects,
   getRandomObjects,
   count,
+  findUserCredentials,
   findUser,
+  deleteUser,
   //distinctValues,
 };

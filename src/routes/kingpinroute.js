@@ -339,11 +339,11 @@ kingpinRoute.get(
     onelogs.msg('debug', `id : ${kingpinId}`);
 
     try {
-      const doc = await mdb.findObject(
+      const doc = await mdb.findObjectByName(
         oneglobals('COLLECTION_KINGPINS'),
         kingpinId,
       );
-      onelogs.msg('debug', `findObject result: ${util.inspect(doc)}`);
+      onelogs.msg('debug', `findObjectByName result: ${util.inspect(doc)}`);
       if (doc !== null) {
         result.kingpin = doc;
         status = 200;
@@ -389,7 +389,7 @@ kingpinRoute.delete(
     result.kingpinId = kingpinId;
 
     try {
-      const delStatus = await mdb.deleteObject(
+      const delStatus = await mdb.deleteObjectByName(
         oneglobals('COLLECTION_KINGPINS'),
         kingpinId,
       );
@@ -435,7 +435,7 @@ kingpinRoute.delete(
     const { kingpinId } = matchedData(req, { locations: ['params'] });
 
     try {
-      const delStatus = await mdb.deleteObject(
+      const delStatus = await mdb.deleteObjectByName(
         oneglobals('COLLECTION_KINGPINS'),
         kingpinId,
       );

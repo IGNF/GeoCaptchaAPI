@@ -8,7 +8,7 @@ import mdb from '../backend/mdb-gw.js';
 
 const API_BASE_URL_SIZE = oneglobals('API_BASE_URL').length;
 
-const cusers = express.Router();
+const authRoute = express.Router();
 
 const cUsersSchema = {
   'x-app-id': {
@@ -31,7 +31,7 @@ const cUsersSchema = {
   },
 };
 
-cusers.use(
+authRoute.use(
   checkSchema(cUsersSchema),
   asyncMiddleware(async (req, res, next) => {
     onelogs.msg('verbose', 'API Key Middleware / check');
@@ -63,7 +63,7 @@ cusers.use(
     else {
       // bond on db / cusers
       try {
-        role = await mdb.findUser(appId, apiKey);
+        role = await mdb.findUserCredentials(appId, apiKey);
         // no client
         if (!role) {
           onelogs.msg('error', `authentication failed : ${appId} / ${apiKey}`);
@@ -128,4 +128,4 @@ cusers.use(
   }),
 );
 
-export default cusers;
+export default authRoute;

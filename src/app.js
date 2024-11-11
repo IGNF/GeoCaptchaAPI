@@ -15,7 +15,8 @@ import tile from './routes/tile.js';
 import kingpinRoute from './routes/kingpinroute.js';
 import challenge from './routes/challenge.js';
 import health from './routes/health.js';
-import apiKeyMiddleware from './routes/cusers.js';
+import authRoute from './routes/authroute.js';
+import cuserRoute from './routes/cuserroute.js';
 import challengeType from './routes/challengetype.js';
 import session from './routes/session.js';
 
@@ -53,7 +54,7 @@ if (oneglobals('REVERSE_PROXY') === 'true') {
 app.use(compression());
 
 // authentication & authorization middleware
-app.use(apiKeyMiddleware);
+app.use(authRoute);
 
 // routes middleware
 ////////////////////
@@ -68,7 +69,7 @@ app.use(`${oneglobals('API_BASE_URL')}/health`, health);
 app.use(`${oneglobals('API_BASE_URL')}/admin/kingpin`, kingpinRoute);
 app.use(`${oneglobals('API_BASE_URL')}/admin/tile`, tile);
 app.use(`${oneglobals('API_BASE_URL')}/admin/session`, session);
-
+app.use(`${oneglobals('API_BASE_URL')}/admin/cuser`, cuserRoute);
 //const openapiSpecs = swaggerJsdoc(openapiSpecification);
 
 app.use(

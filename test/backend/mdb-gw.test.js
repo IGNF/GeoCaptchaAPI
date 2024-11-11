@@ -102,7 +102,7 @@ describe('MDB-GW TEST SUITE', function () {
     });
   });
 
-  context('testing findObject...', function () {
+  context('testing findObjectByName...', function () {
     let sandbox = null;
     before('stubbing', async function () {
       if (api.is_backends_mocked()) {
@@ -124,11 +124,11 @@ describe('MDB-GW TEST SUITE', function () {
       }
     });
     it('GET existing document...', async function () {
-      const doc = await mdb.findObject('kingpins', '570-02000');
+      const doc = await mdb.findObjectByName('kingpins', '570-02000');
       expect(doc).to.be.an('object').to.eql(mdbFixtures.listOfDocuments[0]);
     });
     it('Get null if no document', async function () {
-      const doc = await mdb.findObject('kingpins', '570-02000ddd');
+      const doc = await mdb.findObjectByName('kingpins', '570-02000ddd');
       expect(doc).to.be.null;
     });
     after('restore stubbed', function () {
@@ -239,15 +239,18 @@ describe('MDB-GW TEST SUITE', function () {
       }
     });
     it('DEL existing document...', async function () {
-      const doc = await mdb.deleteObject('kingpins', '570-02000');
+      const doc = await mdb.deleteObjectByName('kingpins', '570-02000');
       expect(doc).to.be.true;
     });
     it('Get true with no existing document', async function () {
-      const doc = await mdb.deleteObject('kingpins', '570-02000ddd');
+      const doc = await mdb.deleteObjectByName('kingpins', '570-02000ddd');
       expect(doc).to.be.true;
     });
     it('GET null if collection not existing', async function () {
-      const doc = await mdb.deleteObject('kingpinsddd', '570-02000dddttt');
+      const doc = await mdb.deleteObjectByName(
+        'kingpinsddd',
+        '570-02000dddttt',
+      );
       expect(doc).to.be.null;
     });
     after('restore stubbed', function () {
@@ -277,7 +280,10 @@ describe('MDB-GW TEST SUITE', function () {
       expect(n).to.eql(20);
     });
     it('GET null if collection not existing', async function () {
-      const doc = await mdb.deleteObject('kingpinsddd', '570-02000dddttt');
+      const doc = await mdb.deleteObjectByName(
+        'kingpinsddd',
+        '570-02000dddttt',
+      );
       expect(doc).to.be.null;
     });
     after('restore stubbed', function () {
@@ -354,7 +360,7 @@ describe('MDB-GW TEST SUITE', function () {
     });
   });
 
-  context('testing findUser...', function () {
+  context('testing findUserCredentials...', function () {
     let sandbox = null;
     before('stubbing', async function () {
       if (api.is_backends_mocked()) {
@@ -376,11 +382,11 @@ describe('MDB-GW TEST SUITE', function () {
       }
     });
     it('Finds existing user...', async function () {
-      const role = await mdb.findUser('l_appId', 'l_apiKey');
+      const role = await mdb.findUserCredentials('l_appId', 'l_apiKey');
       expect(role).to.eql('private');
     });
     it('Get null if no user', async function () {
-      const role = await mdb.findUser('fake_appId', 'fake_apiKey');
+      const role = await mdb.findUserCredentials('fake_appId', 'fake_apiKey');
       expect(role).to.be.null;
     });
     after('restore stubbed', function () {
