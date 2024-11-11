@@ -1,0 +1,271 @@
+import express from 'express';
+import util from 'util';
+import { validationResult, checkSchema, matchedData } from 'express-validator';
+
+import onelogs from '../utils/onelogs.js';
+import mdb from '../backend/mdb-gw.js';
+import oneglobals from '../utils/oneglobals.js';
+
+const sessionRoute = express.Router();
+
+sessionRoute.use((req, res, next) => {
+  onelogs.msg('debug', onelogs.fmtRequest(req));
+
+  next();
+});
+
+const sessionGetSchema = {
+  firstObject: {
+    notEmpty: {
+      errorMessage: 'no parameter firstObject',
+    },
+    escape: true,
+    isInt: {
+      options: {
+        min: 1,
+      },
+      errorMessage: 'parameter firstObject error',
+    },
+  },
+  nbObjects: {
+    notEmpty: {
+      errorMessage: 'no parameter nbObjects',
+    },
+    escape: true,
+    isInt: {
+      options: {
+        min: 1,
+        max: 20,
+      },
+      errorMessage: 'parameter nbObjects not in 1..20',
+    },
+  },
+};
+
+const challengeIdSchema = {
+  challengeId: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no challenge token',
+    },
+    isString: true,
+    matches: {
+      options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
+    },
+    isLength: { options: { min: 266, max: 266 } },
+    errorMessage: 'error parsing token parameter',
+  },
+};
+
+const sessionIdSchema = {
+  sessionId: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no mongo Id',
+    },
+    isString: true,
+    errorMessage: 'error parsing mongo ObjectID parameter',
+  },
+};
+
+sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
+  onelogs.msg('verbose', 'session.get');
+  let status = 500;
+  const result = {};
+
+  const validate = validationResult(req);
+
+  if (!validate.isEmpty()) {
+    onelogs.msg('error', validate.array());
+    status = 400;
+    result.msg = validate.array()[0].msg;
+    res.status(status).send(result);
+    return true;
+  }
+
+  const { firstObject, nbObjects } = matchedData(req, {
+    locations: ['query'],
+  });
+  onelogs.msg(
+    'debug',
+    `requesting cusers from # ${firstObject} to ${nbObjects}`,
+  );
+
+  try {
+    result.sessions = await mdb.findAll(
+      oneglobals('COLLECTION_SESSIONS'),
+      firstObject,
+      nbObjects,
+    );
+    status = 200;
+    if (result.sessions === null) {
+      result.msg = 'no object';
+    }
+    else {
+      result.nbObjects = result.sessions.length;
+    }
+  }
+  catch (err) {
+    status = 500;
+    onelogs.msg('verbose', err);
+    result.msg = 'internal server error';
+  }
+
+  onelogs.msg('debug', `result sessions.get: ${util.inspect(result)}`);
+  res.status(status).send(result);
+  return true;
+});
+
+sessionRoute.get(
+  '/:challengeId',
+  checkSchema(challengeIdSchema),
+  async (req, res) => {
+    onelogs.msg('verbose', 'session.get challengeId');
+    let status = 500;
+    const result = {};
+
+    const validate = validationResult(req);
+
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { challengeId } = matchedData(req, {
+      locations: ['params'],
+    });
+
+    try {
+      const doc = await mdb.findSession(challengeId);
+      onelogs.msg('debug', `session read: ${util.inspect(doc)}`);
+      if (doc !== null) {
+        result.session = doc;
+        status = 200;
+      }
+      else {
+        result.msg = 'no object';
+        status = 404;
+      }
+    }
+    catch (error) {
+      onelogs.msg('error', error);
+      result.msg = 'service unvailable';
+      status = 500;
+    }
+
+    return res.status(status).send(result);
+  },
+);
+
+sessionRoute.delete(
+  '/:challengeId',
+  checkSchema(challengeIdSchema),
+  async (req, res) => {
+    onelogs.msg('verbose', 'sessionRoute.delete challengeId');
+    let status = 500;
+    let result = {};
+
+    const validate = validationResult(req);
+
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { challengeId } = matchedData(req, {
+      locations: ['params'],
+    });
+
+    if (
+      challengeId === undefined ||
+      challengeId === '' ||
+      challengeId === null
+    ) {
+      onelogs.msg('error', 'deleting unavailable challengeId');
+      status = 400;
+      result.msg = 'no challengeId parameter available';
+      res.status(status).send(result);
+      return true;
+    }
+    try {
+      const deleted = await mdb.deleteSession(challengeId);
+      if (deleted) {
+        status = 204;
+        result.msg = `${challengeId} deleted`;
+      }
+      else {
+        status = 404;
+        result.msg = `${challengeId} not found`;
+      }
+    }
+    catch (err) {
+      onelogs.msg('error', err);
+      status = 500;
+      result.msg = 'error deleting session';
+      res.status(status).json(result);
+      return true;
+    }
+
+    return res.status(status).send(result);
+  },
+);
+
+sessionRoute.delete(
+  '/:sessionId',
+  checkSchema(sessionIdSchema),
+  async (req, res) => {
+    onelogs.msg('verbose', 'sessionRoute.delete sessionId');
+    let status = 500;
+    let result = {};
+
+    const validate = validationResult(req);
+
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { sessionId } = matchedData(req, {
+      locations: ['params'],
+    });
+
+    if (sessionId === undefined || sessionId === '' || sessionId === null) {
+      onelogs.msg('error', 'deleting unavailable sessionId');
+      status = 400;
+      result.msg = 'no sessionId parameter available';
+      res.status(status).send(result);
+      return true;
+    }
+    try {
+      const deleted = await mdb.deleteObjectById(sessionId);
+      if (deleted) {
+        status = 204;
+        result.msg = `${sessionId} deleted`;
+      }
+      else {
+        status = 404;
+        result.msg = `${sessionId} not found`;
+      }
+    }
+    catch (err) {
+      onelogs.msg('error', err);
+      status = 500;
+      result.msg = 'error deleting session';
+      res.status(status).json(result);
+      return true;
+    }
+
+    return res.status(status).send(result);
+  },
+);
+
+export default sessionRoute;

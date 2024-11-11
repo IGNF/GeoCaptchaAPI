@@ -2,6 +2,7 @@ import mongoose, { Schema } from 'mongoose';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
+import validator from 'validator';
 
 // MongoDB instance available
 let BInit = false;
@@ -163,6 +164,9 @@ async function start() {
         available: { $type: Boolean, default: true },
         begin: { $type: Date, default: Date.now },
         end: { $type: Date, default: null },
+        referer: { $type: String },
+        visited: { $type: Boolean, default: false },
+        challengeId: { $type: String, default: '' },
       },
       { typeKey: '$type' },
     );
@@ -372,6 +376,35 @@ async function deleteObjectByName(collection, name) {
   return result;
 }
 
+// delete object based on field "name"
+async function deleteObjectById(collection, id) {
+  onelogs.msg('verbose', 'mdb-gw / deleteObjectById');
+  onelogs.msg('debug', `collection: ${collection}, id: ${id}`);
+  let result = false;
+
+  const Model = await getModel(collection);
+  if (Model === null) {
+    return null;
+  }
+
+  try {
+    const elem = await Model.findOneAndDelete({ _id: id });
+    if (elem !== null) {
+      result = true;
+    }
+    else {
+      onelogs.msg('debug', `object not deleted: ${id}`);
+      result = false;
+    }
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+    result = false;
+  }
+
+  return result;
+}
+
 async function deleteAllObjects(collection) {
   onelogs.msg('verbose', 'mdb-gw / deleteAllObjects');
   let result = -1;
@@ -520,6 +553,71 @@ async function deleteUser(appId) {
   return result;
 }
 
+async function findSession(challengeId) {
+  onelogs.msg('verbose', 'mdb-gw / findSession');
+  let obj = null;
+
+  if (
+    challengeId === undefined ||
+    !validator.matches(challengeId, {
+      options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
+    }) ||
+    !validator.isLength(challengeId, { min: 266, max: 266 })
+  ) {
+    onelogs.msg('error', 'no challengeId avalaible');
+    return false;
+  }
+
+  const model = await getModel(oneglobals('COLLECTION_SESSIONS'));
+  if (model === null) {
+    return null;
+  }
+
+  try {
+    obj = await model.findOne({ challengeId });
+    onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
+  }
+  catch (e) {
+    onelogs.msg('debug', e);
+    obj = null;
+  }
+
+  onelogs.msg('debug', `findSession: ${util.inspect(obj)}`);
+  if (!obj) {
+    return null;
+  }
+  return obj;
+}
+
+async function deleteSession(challengeId) {
+  onelogs.msg('verbose', 'mdb-gw / deleteSession');
+  let result = false;
+
+  const Model = await getModel(oneglobals('COLLECTION_SESSIONS'));
+  if (Model === null) {
+    return null;
+  }
+
+  try {
+    const elem = await Model.findOneAndDelete({ challengeId });
+
+    if (elem !== null) {
+      onelogs.msg('debug', `delete session ${challengeId}`);
+      result = true;
+    }
+    else {
+      onelogs.msg('debug', `no session ${challengeId}`);
+      result = false;
+    }
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+    result = false;
+  }
+
+  return result;
+}
+
 /*async function distinctValues(collection, field) {
   onelogs.msg('verbose', 'mdb-gw / distinct field values');
 
@@ -554,11 +652,14 @@ export default {
   createObject,
   putObject,
   deleteObjectByName,
+  deleteObjectById,
   deleteAllObjects,
   getRandomObjects,
   count,
   findUserCredentials,
   findUser,
   deleteUser,
+  findSession,
+  deleteSession,
   //distinctValues,
 };
