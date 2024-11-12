@@ -23,7 +23,6 @@ Le système est dépourvu de technologies de traçage ou de cookies intrusifs, a
 - **Respect de la vie privée** : Aucun traçage ou cookie invasif n'est utilisé.
 - **Défis alternatifs** : Si un défi n'est pas accessible à tous, nous proposons un défi alternatif pour garantir une équité maximale.
 - **Sécurité renforcée** : Chaque défi est conçu individuellement pour protéger contre les attaques de bots, y compris ceux utilisant des IA ou des fermes à clics.
-- **Bundle Symfony** : Un bundle pour faciliter l'intégration du Géocaptcha dans vos projets Symfony. Consultez la page suivante pour plus d'informations : [Bundle Symfony](https://github.com/IGNF/GeocaptchaBundle).
 
 ## Défis disponibles
 
@@ -53,7 +52,10 @@ Pour plus d'informations, vous pouvez consulter la page : [Configuration.md](./d
 Consultez la page [démo](https://geocaptcha.ign.fr/api/v1/) pour avoir des exemples d'utilisation. Vous y trouverez notamment des tutoriels d'intégration du CAPTCHA côté client et back-end.  
 Vous pouvez également consulter la documentation [Guide_utilisateur.md](./doc/user-guide.md) pour plus de détails sur l'intégration de Géocaptcha dans vos projets.
 
-Une documentation [swagger]() de l'API est disponible. Vous pouvez également consulter la doc [API](./doc/API.md)
+
+Une documentation [swagger]() de l'API est disponible. Vous pouvez également consulter la doc [API](./doc/API.md)*
+
+Un bundle pour faciliter l'intégration du Géocaptcha dans vos projets **Symfony** et disponible. Consultez la page suivante pour plus d'informations : [Bundle Symfony](https://github.com/IGNF/GeocaptchaBundle).
 
 ## Technologies Utilisées
 
@@ -84,7 +86,6 @@ Pour plus de détails, consultez le fichier [LICENSE](./LICENSE).
 
 Si vous avez des questions, des suggestions ou des problèmes avec le projet, n'hésitez pas à nous contacter. Nous serons ravis de vous aider ou de discuter de vos idées.
 
-- **Email** : [votre.email@example.com](mailto:votre.email@example.com)
 - **GitHub Issues** : Pour signaler un bug ou demander une nouvelle fonctionnalité, vous pouvez ouvrir une issue sur notre dépôt GitHub : [Issues](https://github.com/votre-projet/issues)
 - **Site Web** : Vous pouvez également visiter notre [site démo](https://geocaptcha.ign.fr/api/v1/) pour en savoir plus ou tester le projet en direct.
 
