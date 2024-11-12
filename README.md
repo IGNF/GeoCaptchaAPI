@@ -1,4 +1,4 @@
-# Géocaptcha
+# GéoCaptcha
 
 ## Description
 
@@ -26,7 +26,7 @@ Le système est dépourvu de technologies de traçage ou de cookies intrusifs, a
 
 ## Défis disponibles
 
-Voici les défis actuellement proposés par **Géocaptcha** :
+Voici les défis actuellement proposés par **GéoCaptcha** :
 
 1. **Défi Kingpin** : Un défi qui demande à l'utilisateur de reconstituer une carte. Différents fonds de carte sont utilisés (cartes topographiques, vues aériennes, etc.), avec un focus sur les localités françaises. Le défi teste la capacité à s'orienter avec des cartes variées, rendant la tâche difficile pour les bots.
 
@@ -43,19 +43,19 @@ Pour installer le projet après avoir cloner ce dépot deux méthodes s'offre à
 - via [**Docker**](./doc/installation-docker.md)
 - via une installation [**classique**](./doc/developpeur/installation.md).
 
-Nous vous recommandons l'utilisation de docker sauf si vous souhaite effectuer des modifications sur l'API GéoCaptcha
+Nous vous recommandons l'utilisation de docker sauf si vous souhaitez effectuer des modifications sur l'API GéoCaptcha
 
 Pour plus d'informations, vous pouvez consulter la page : [Configuration.md](./doc/developpeur/Configuration.md).
 
 ## Utilisation
 
 Consultez la page [démo](https://geocaptcha.ign.fr/api/v1/) pour avoir des exemples d'utilisation. Vous y trouverez notamment des tutoriels d'intégration du CAPTCHA côté client et back-end.  
-Vous pouvez également consulter la documentation [Guide_utilisateur.md](./doc/user-guide.md) pour plus de détails sur l'intégration de Géocaptcha dans vos projets.
+Vous pouvez également consulter la documentation [Guide_utilisateur.md](./doc/user-guide.md) pour plus de détails sur l'intégration de GéoCaptcha dans vos projets.
 
 
 Une documentation [swagger]() de l'API est disponible. Vous pouvez également consulter la doc [API](./doc/API.md)*
 
-Un bundle pour faciliter l'intégration du Géocaptcha dans vos projets **Symfony** et disponible. Consultez la page suivante pour plus d'informations : [Bundle Symfony](https://github.com/IGNF/GeocaptchaBundle).
+Un bundle pour faciliter l'intégration du GéoCaptcha dans vos projets **Symfony** et disponible. Consultez la page suivante pour plus d'informations : [Bundle Symfony](https://github.com/IGNF/GeocaptchaBundle).
 
 ## Technologies Utilisées
 
@@ -65,7 +65,7 @@ Des bundles sont en cours de développement pour une intégration simplifiée av
 
 ## Contribuer
 
-Géocaptcha est un projet collaboratif. Si vous souhaitez suggérer des améliorations ou des modifications, nous vous invitons à consulter notre guide de contribution dans [Contributing.md](./Contributing.md).
+GéoCaptcha est un projet collaboratif. Si vous souhaitez suggérer des améliorations ou des modifications, nous vous invitons à consulter notre guide de contribution dans [Contributing.md](./Contributing.md).
 
 Vous pouvez également ouvrir une issue sur le projet et y exposer l'amélioration souhaité ou reporter un bug. Merci de vérifier au pralable la roadmap et les issues existante afin d'éviter un doublon.
 
