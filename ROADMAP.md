@@ -24,7 +24,7 @@ Le projet Géocaptcha vise à fournir un capthca en se basant sur la données g�
 - **Fonctionnalité 5** : Mise à jour du site de démo + [Moyen] + [en cours]
 - **Fonctionnalité 6** : Création d'un bundle symfony + [Basse] + [terminé]
 - **Fonctionnalité 7** : Amélioration UX/UI + [Basse] + [terminé]
-- **Fonctionnalité 8** : Mise en place d'un processus d'inscription + [Haute] + [A faire]
+- **Fonctionnalité 8** : Mise en place d'un processus d'inscription + [Haute] + [En cours]
 
   
 ### Phase 2 : [Nouveau défi IA] - [4 semaines]
