@@ -197,6 +197,7 @@ async function update(id, ip, referer, infos) {
 }
 
 // return public fields to client
+// marked as Visited !
 async function read(id) {
   onelogs.msg('verbose', 'session / read');
 
@@ -223,6 +224,15 @@ async function read(id) {
     end: doc.end,
     referer: doc.referer,
   };
+
+  try {
+    doc.visited = true;
+    await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    return null;
+  }
 
   onelogs.msg('debug', data);
   return data;
