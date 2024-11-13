@@ -9,7 +9,8 @@ import kingpinCaptcha from './kingpin.js';
 // create new session
 // ip : origin
 // type : type of captcha
-async function create(type, ip) {
+// referer : referer of client application
+async function create(type, ip, referer) {
   onelogs.msg('verbose', 'Session / create');
   onelogs.msg('debug', `session creation : ${type} from ${ip}`);
 
@@ -55,6 +56,9 @@ async function create(type, ip) {
     begin: Date.now(),
     // end of the challenge (on success or failure)
     end: null,
+    referer,
+    visited: false,
+    challengeId: '',
   };
 
   let doc = null;
@@ -88,16 +92,47 @@ function honeypot_activated(infos) {
   }
 }
 
+async function add_challenge(sessionId, challengeId) {
+  onelogs.msg('verbose', 'session / add_challenge');
+  let result = null;
+
+  let doc = null;
+  try {
+    doc = await mdb.getObject(oneglobals('COLLECTION_SESSIONS'), sessionId);
+    if (doc === null) {
+      onelogs.msg('error', `no session id ${sessionId} available`);
+      return null;
+    }
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    return null;
+  }
+
+  try {
+    doc.challengeId = challengeId;
+    await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    return null;
+  }
+
+  onelogs.msg('debug', doc);
+  return result;
+}
+
 // update session with attempt
 // id => challenge session id
 // ip => origin ip
+// referer => referer of client application
 // infos => parameters of request
 // returns :
 //   0 => attempt failure
 //   1 => attempt success
 //   N => number of attempts (N) > 1
 //   null => error in attempt control
-async function update(id, ip, infos) {
+async function update(id, ip, referer, infos) {
   onelogs.msg('verbose', 'session / update');
   let result = null;
 
@@ -124,6 +159,7 @@ async function update(id, ip, infos) {
   }
   else if (doc.attempts === 1) {
     doc.ip = ip;
+    doc.referer = referer;
     if (honeypot_activated(infos) === true) {
       result = false;
     }
@@ -185,6 +221,7 @@ async function read(id) {
     available: doc.available,
     begin: doc.begin,
     end: doc.end,
+    referer: doc.referer,
   };
 
   onelogs.msg('debug', data);
@@ -194,28 +231,15 @@ async function read(id) {
 async function getResource(session) {
   onelogs.msg('verbose', 'sessions / getResource');
 
-  let doc = null;
   try {
-    doc = await mdb.getObject(oneglobals('COLLECTION_SESSIONS'), session);
-    if (doc === null) {
-      onelogs.msg('error', `no session id ${session} available`);
-      return null;
+    if (session.captcha.type === 'kingpin') {
+      return await kingpinCaptcha.getResource(session.captcha.challenge);
     }
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    return null;
-  }
-
-  try {
-    if (doc.captcha.type === 'kingpin') {
-      return await kingpinCaptcha.getResource(doc.captcha.challenge);
-    }
-    else if (doc.captcha.type === 'quiz') {
-      return await quizCaptcha.getResource(doc.captcha.challenge);
+    else if (session.captcha.type === 'quiz') {
+      return await quizCaptcha.getResource(session.captcha.challenge);
     }
     else {
-      onelogs.msg('error', `no captcha in ${util.inspect(doc)}`);
+      onelogs.msg('error', `no captcha in ${util.inspect(session)}`);
     }
   }
   catch (error) {
@@ -225,4 +249,4 @@ async function getResource(session) {
   return null;
 }
 
-export default { create, update, read, getResource };
+export default { create, update, read, getResource, add_challenge };
