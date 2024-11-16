@@ -130,7 +130,7 @@ async function start() {
         backendId: String,
         frontendId: String,
       },
-      { typeKey: '$type' },
+      { typeKey: '$type', timestamps: true },
     );
 
     KingpinsModel = mongoose.model(
@@ -141,11 +141,14 @@ async function start() {
   }
 
   {
-    const quizSchema = new mongoose.Schema({
-      name: String,
-      question: String,
-      response: String,
-    });
+    const quizSchema = new mongoose.Schema(
+      {
+        name: String,
+        question: String,
+        response: String,
+      },
+      { timestamps: true },
+    );
 
     QuizModel = mongoose.model(oneglobals('COLLECTION_QUIZ'), quizSchema);
     onelogs.msg('debug', 'QuizModel initialized');
@@ -168,7 +171,7 @@ async function start() {
         visited: { $type: Boolean, default: false },
         challengeId: { $type: String, default: '' },
       },
-      { typeKey: '$type' },
+      { typeKey: '$type', timestamps: true },
     );
 
     SessionsModel = mongoose.model(
@@ -187,7 +190,7 @@ async function start() {
         referer: { $type: String },
         email: { $type: String },
       },
-      { typeKey: '$type' },
+      { typeKey: '$type', timestamps: true },
     );
 
     CUsersModel = mongoose.model(oneglobals('COLLECTION_CUSERS'), cusersSchema);
