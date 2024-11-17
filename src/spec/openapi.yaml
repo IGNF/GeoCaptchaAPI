@@ -22,6 +22,8 @@ tags:
     description: Client API for GEO CAPTCHA
   - name: ADMIN API
     description: GEO CAPTCHA Management API
+  - name: RESET API
+    description: Resource reseting API
   - name: STATUS API
     description: GEO CAPTCHA status API
 paths:
@@ -413,6 +415,62 @@ paths:
         500:
           $ref: "#/components/responses/500"
 
+  /admin/kingpin/reset:
+    post:
+      tags:
+        - RESET API
+      summary: Reset captcha resources
+      description: Reset captcha resources
+      security:
+        - apiKey: []
+          appId: []
+      requestBody:
+        description: reset parameters
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - all
+              properties:
+                begin:
+                  type: string
+                  format: date-time
+                  example: 2017-07-29T14:32:00Z
+                end:
+                  type: string
+                  format: date-time
+                  example: 2017-07-21T17:32:28Z
+                full-no-remorse-no-regret:
+                  type: boolean
+                  example: false
+      responses:
+        200:
+          description: kingpins reseted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deletedKingpins:
+                    type: integer
+                    description: number of kingpins deleted
+                    example: 12
+                  deletedTiles:
+                    type: integer
+                    description: number of tiles deleted
+                    example: 24
+                  msg:
+                    type: string
+                    example: "Kingpins reseted"
+        400:
+          $ref: "#/components/responses/400"
+        403:
+          $ref: "#/components/responses/403"
+        500:
+          $ref: "#/components/responses/500"
+
   /admin/kingpin/{kingpinId}:
     get:
       tags:
@@ -537,6 +595,50 @@ paths:
       responses:
         201:
           description: Successful added
+        400:
+          $ref: "#/components/responses/400"
+        403:
+          $ref: "#/components/responses/403"
+        500:
+          $ref: "#/components/responses/500"
+
+  /admin/tile/reset:
+    post:
+      tags:
+        - RESET API
+      summary: Reset unused tiles
+      description: Reset unuset tiles (tiles not referenced ba kingpins)
+      security:
+        - apiKey: []
+          appId: []
+      requestBody:
+        description: reset parameters
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - all
+              properties:
+                full-no-remorse-no-regret:
+                  type: boolean
+                  example: false
+      responses:
+        200:
+          description: tiles reseted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deletedTiles:
+                    type: integer
+                    description: number of tiles deleted
+                    example: 24
+                  msg:
+                    type: string
+                    example: "Kingpins reseted"
         400:
           $ref: "#/components/responses/400"
         403:

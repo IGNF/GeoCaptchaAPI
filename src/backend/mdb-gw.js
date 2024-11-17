@@ -220,7 +220,7 @@ async function findAll(collection, firstObject, nbObjects) {
   }
 
   try {
-    objs = await model.find({}, '-_id', {
+    objs = await model.find({}, null, {
       limit: nbObjects,
       skip: skipObjects,
     });
@@ -621,6 +621,31 @@ async function deleteSession(challengeId) {
   return result;
 }
 
+// given a tile name
+// returns kingpins referencing this tile
+async function tileLinkedToKingpin(name) {
+  onelogs.msg('verbose', 'mdb-gw / tileLinkedToKingpin');
+  let result = null;
+
+  const model = await getModel(oneglobals('COLLECTION_KINGPINS'));
+  if (model === null) {
+    return null;
+  }
+
+  try {
+    result = await model.find({
+      $or: [{ backendId: name }, { frontendId: name }],
+    });
+    onelogs.msg('debug', `find result: ${util.inspect(result)}`);
+  }
+  catch (e) {
+    onelogs.msg('debug', e);
+    result = null;
+  }
+
+  return result;
+}
+
 /*async function distinctValues(collection, field) {
   onelogs.msg('verbose', 'mdb-gw / distinct field values');
 
@@ -664,5 +689,7 @@ export default {
   deleteUser,
   findSession,
   deleteSession,
+  tileLinkedToKingpin,
+
   //distinctValues,
 };
