@@ -233,6 +233,28 @@ async function findAll(collection, firstObject, nbObjects) {
   return objs;
 }
 
+// List first objects
+async function findAllNoRestriction(collection) {
+  onelogs.msg('verbose', 'mdb-gw.findAllNoRestriction');
+  onelogs.msg('debug', `iterating over ${collection}`);
+  let objs = [];
+
+  const model = await getModel(collection);
+  if (model === null) {
+    return null;
+  }
+
+  try {
+    objs = await model.find({});
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+    throw new Error(e);
+  }
+
+  return objs;
+}
+
 async function getObject(collection, id) {
   onelogs.msg('verbose', 'mdb-gw / getObject');
   onelogs.msg('debug', `id: ${id}`);
@@ -419,6 +441,29 @@ async function deleteAllObjects(collection) {
 
   try {
     const nb = await Model.deleteMany({});
+    onelogs.msg('debug', `nb objects deleted : ${nb.deletedCount}`);
+    result = nb.deletedCount;
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+  }
+
+  return result;
+}
+
+async function deleteObjectsInInterval(collection, begin, end) {
+  onelogs.msg('verbose', 'mdb-gw / deleteObjectsInInterval');
+  let result = -1;
+
+  const Model = await getModel(collection);
+  if (Model === null) {
+    return result;
+  }
+
+  try {
+    const nb = await Model.deleteMany({
+      updatedAt: { $gt: begin, $lt: end },
+    });
     onelogs.msg('debug', `nb objects deleted : ${nb.deletedCount}`);
     result = nb.deletedCount;
   }
@@ -675,6 +720,7 @@ export default {
   isReady,
   getModel, // sinon stubbing
   findAll,
+  findAllNoRestriction,
   getObject,
   findObjectByName,
   createObject,
@@ -682,6 +728,7 @@ export default {
   deleteObjectByName,
   deleteObjectById,
   deleteAllObjects,
+  deleteObjectsInInterval,
   getRandomObjects,
   count,
   findUserCredentials,

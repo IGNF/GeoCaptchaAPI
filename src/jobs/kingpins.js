@@ -37,62 +37,39 @@ async function reset_kingpins(full, begin, end) {
   }
 
   // reseting kingpins...
-  const index = 1;
-  const slice = 100;
-  let notEmpty = true;
-  while (notEmpty) {
-    try {
-      onelogs.msg(
-        'debug',
-        `searching Kingpins from ${index} of length ${slice}`,
-      );
-      const elems = await mdb.findAll(
-        oneglobals('COLLECTION_KINGPINS'),
-        index,
-        slice,
-      );
-      if (elems === null || elems.length === 0) {
-        onelogs.msg('debug', 'no documents retrieved');
-        notEmpty = false;
-      }
-      else {
-        onelogs.msg('debug', `${elems.length} documents retrieved`);
+  try {
+    const elems = await mdb.findAllNoRestriction(
+      oneglobals('COLLECTION_KINGPINS'),
+    );
+    onelogs.msg('debug', `${elems.length} documents retrieved`);
 
-        for (const elem of elems) {
-          if (
-            full ||
-            (elem.updatedAt.getTime() >= date1 &&
-              elem.updatedAt.getTime() <= date2)
-          ) {
-            // search for tiles
-            const { _id, frontendId, backendId } = elem;
-            onelogs.msg('debug', `reseting: ${elem}`);
-            // delete kingpin
-            if (
-              await mdb.deleteObjectById(oneglobals('COLLECTION_KINGPINS'), _id)
-            ) {
-              deletedKingpins += 1;
-            }
-            // delete tiles
-            if (await s3Gw.deleteObject(frontendId)) {
-              deletedTiles += 1;
-            }
-            if (await s3Gw.deleteObject(backendId)) {
-              deletedTiles += 1;
-            }
-          }
+    for (const elem of elems) {
+      if (
+        full ||
+        (elem.updatedAt.getTime() >= date1 && elem.updatedAt.getTime() <= date2)
+      ) {
+        // search for tiles
+        const { _id, frontendId, backendId } = elem;
+        onelogs.msg('debug', `reseting: ${elem._id}`);
+        // delete kingpin
+        if (
+          await mdb.deleteObjectById(oneglobals('COLLECTION_KINGPINS'), _id)
+        ) {
+          deletedKingpins += 1;
         }
-
-        if (elems.length < 100) {
-          // empty stack
-          notEmpty = false;
+        // delete tiles
+        if (await s3Gw.deleteObject(frontendId)) {
+          deletedTiles += 1;
+        }
+        if (await s3Gw.deleteObject(backendId)) {
+          deletedTiles += 1;
         }
       }
     }
-    catch (err) {
-      onelogs.msg('error', err);
-      return null;
-    }
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    return null;
   }
 
   return { deletedKingpins, deletedTiles };

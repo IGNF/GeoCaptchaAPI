@@ -437,11 +437,11 @@ paths:
                 begin:
                   type: string
                   format: date-time
-                  example: 2017-07-29T14:32:00Z
+                  example: 2017-07-21T14:32:00Z
                 end:
                   type: string
                   format: date-time
-                  example: 2017-07-21T17:32:28Z
+                  example: 2017-07-24T17:32:28Z
                 full-no-remorse-no-regret:
                   type: boolean
                   example: false
@@ -953,6 +953,58 @@ paths:
                     type: integer
                     description: number of objects in listing
                     example: 1
+        400:
+          $ref: "#/components/responses/400"
+        403:
+          $ref: "#/components/responses/403"
+        500:
+          $ref: "#/components/responses/500"
+
+  /admin/session/reset:
+    post:
+      tags:
+        - RESET API
+      summary: Reset sessions resources
+      description: Reset sessions resources
+      security:
+        - apiKey: []
+          appId: []
+      requestBody:
+        description: reset parameters
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - all
+              properties:
+                begin:
+                  type: string
+                  format: date-time
+                  example: 2017-07-19T14:32:00Z
+                end:
+                  type: string
+                  format: date-time
+                  example: 2017-07-21T17:32:28Z
+                full-no-remorse-no-regret:
+                  type: boolean
+                  example: false
+      responses:
+        200:
+          description: sessions reseted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deletedSessions:
+                    type: integer
+                    description: number of sessions deleted
+                    example: 12
+                  msg:
+                    type: string
+                    example: "Sessions reseted"
         400:
           $ref: "#/components/responses/400"
         403:
