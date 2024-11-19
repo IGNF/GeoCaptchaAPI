@@ -20,6 +20,7 @@ const value = parseInt(argValue);
 
 const infos = {
   [field]: value,
+  h: '',
 };
 
 const stringJson = JSON.stringify(infos);

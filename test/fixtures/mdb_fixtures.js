@@ -661,7 +661,55 @@ const listOfDocuments = [
   },
 ];
 
+const docTestPutObject = {
+  tileCoord: {
+    x: 16600,
+    y: 12012,
+  },
+  name: '3126-11000',
+  tileMatrix: 15,
+  backendId: '3126-11000-backend.png',
+  frontendId: '3126-11000-frontend.png',
+  _id: '5e1a0651741b255ddda996c4',
+};
+
+const newDocTestPutObject = {
+  tileCoord: {
+    x: 16600,
+    y: 12012,
+  },
+  name: '3126-11000',
+  tileMatrix: 15,
+  backendId: '3126-11000-backend.png',
+  frontendId: '3126-11000-frontend.png',
+};
+
 const oneKingpinSession = {
+  _id: '5e1a0651741b255ddda996c4',
+  // challenge of captcha type
+  captcha: {
+    type: 'kingpin',
+    challenge: {
+      backendId: listOfDocuments[0].backendId,
+      frontendId: listOfDocuments[0].frontendId,
+      angle: 35,
+    },
+  },
+  // source ip (socket or x-forward if behind a reverse proxy)
+  ip: '10.123.123.123',
+  // client has send a good response on first attempt
+  success: false,
+  // number of attempts
+  attempts: 0,
+  // waiting for client response
+  available: true,
+  // creation date of the challenge
+  begin: '1723627240488',
+  // end of the challenge (on success or failure)
+  end: null,
+};
+
+const oneKingpinSessionSuccessfull = {
   _id: '5e1a0651741b255ddda996c4',
   // challenge of captcha type
   captcha: {
@@ -723,6 +771,9 @@ const oneInKingpin = {
 export default {
   listOfDocuments,
   oneKingpinSession,
+  oneKingpinSessionSuccessfull,
   oneQuizSession,
   oneInKingpin,
+  docTestPutObject,
+  newDocTestPutObject,
 };

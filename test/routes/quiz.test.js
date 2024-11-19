@@ -147,7 +147,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
         sandbox = sinon.createSandbox();
 
         // get cuser
-        const stubFindUser = sandbox.stub(mdb, 'findUser');
+        const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
         stubFindUser
           .withArgs(_application_user.appId, _application_user.apiKey)
           .callsFake(async () => {

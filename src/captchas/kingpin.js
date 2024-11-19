@@ -136,14 +136,15 @@ async function getResource(challenge) {
     // rotated image
     let rotatedBuffer = null;
 
-    const rad = (deg * Math.PI) / 180;
+    /*const rad = (deg * Math.PI) / 180;
     const cosine = Math.cos(rad);
     const sine = Math.sin(rad);
 
     // http://stackoverflow.com/questions/3231176/how-to-get-size-of-a-rotated-rectangle
     // Plus 1 border pixel to ensure to show all rotated result for some cases.
-    const wr = Math.ceil(Math.abs(w * cosine) + Math.abs(h * sine)) + 1;
-    const hr = Math.ceil(Math.abs(w * sine) + Math.abs(h * cosine)) + 1;
+    const wr = Math.ceil(Math.abs(w * cosine) + Math.abs(h * sine));
+    const hr = Math.ceil(Math.abs(w * sine) + Math.abs(h * cosine));*/
+
     rotatedBuffer = await sharp(frontendBuffer)
       .rotate(deg, {
         background: {
@@ -153,6 +154,14 @@ async function getResource(challenge) {
           alpha: 0,
         },
       })
+      .toBuffer();
+
+    const frontImage = sharp(rotatedBuffer);
+    const mr = await frontImage.metadata();
+    const wr = mr.width;
+    const hr = mr.height;
+
+    const frontBuffer = await frontImage
       .extract({
         left: parseInt((wr - oneglobals('KINGPIN_CHALL_WIDTH')) / 2),
         top: parseInt((hr - oneglobals('KINGPIN_CHALL_HEIGHT')) / 2),
@@ -173,10 +182,11 @@ async function getResource(challenge) {
     const buffer = await baseImage
       .composite([
         {
-          input: rotatedBuffer,
+          input: frontBuffer,
           blend: 'atop',
         },
       ])
+      .png({ palette: true, quality: 60 })
       .toBuffer();
 
     onelogs.msg('debug', 'Background and Foreground are merged ');
@@ -331,6 +341,10 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       .png()
       .toBuffer();
 
+
+    onelogs.msg('debug', 'backend composed');
+
+
     // Use of temporary buffer to avoid Sharp pipeline behavior (composite at the end)
     let backendBuffer = await sharp(tempBackendBuffer)
       .extract({
@@ -341,6 +355,8 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       })
       .png({ palette: true })
       .toBuffer();
+
+    onelogs.msg('debug', 'backend cropped');
 
     const tempFrontendBuffer = await sharp({
       create: {
@@ -365,6 +381,10 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       .png()
       .toBuffer();
 
+
+    onelogs.msg('debug', 'frontend composed');
+
+
     const frontendBuffer = await sharp(tempFrontendBuffer)
       .extract({
         left: x0,
@@ -374,6 +394,8 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       })
       .png({ palette: true })
       .toBuffer();
+
+    onelogs.msg('debug', 'frontend cropped');
 
     return [backendBuffer, frontendBuffer];
   }

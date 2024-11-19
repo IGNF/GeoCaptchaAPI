@@ -9,6 +9,8 @@ import mdb from '../backend/mdb-gw.js';
 import kingpin from '../captchas/kingpin.js';
 import s3Gw from '../backend/s3-gw.js';
 
+import rk from '../jobs/kingpins.js';
+
 const kingpinRoute = express.Router();
 
 kingpinRoute.use((req, res, next) => {
@@ -150,6 +152,29 @@ const kingpinPostSchema = {
   },
 };
 
+const kingpinResetSchema = {
+  'full-no-remorse-no-regret': {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no all parameter',
+    },
+    isBoolean: true,
+    errorMessage: 'error parsing all parameter',
+  },
+  begin: {
+    optional: true,
+    escape: true,
+    isISO8601: { strict: true, strictSeparator: true },
+    errorMessage: 'error parsing begin Date - Time parameter',
+  },
+  end: {
+    optional: true,
+    escape: true,
+    isISO8601: { strict: true, strictSeparator: true },
+    errorMessage: 'error parsing begin Date - Time parameter',
+  },
+};
+
 kingpinRoute.get(
   '/',
   checkSchema(kingpinGetSchema),
@@ -169,7 +194,7 @@ kingpinRoute.get(
     }
 
     const { firstObject, nbObjects } = matchedData(req, {
-      locations: ['params'],
+      locations: ['query'],
     });
     onelogs.msg(
       'debug',
@@ -314,6 +339,70 @@ kingpinRoute.post(
   }),
 );
 
+kingpinRoute.post(
+  '/reset',
+  checkSchema(kingpinResetSchema),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'kingpin/reset POST');
+    let status = 500;
+    const result = {};
+
+    onelogs.msg('debug', onelogs.fmtRequest(req));
+
+    const validate = validationResult(req);
+
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    let full = matchedData(req, {
+      locations: ['body'],
+    })['full-no-remorse-no-regret'];
+    const { begin, end } = matchedData(req, {
+      locations: ['body'],
+    });
+
+    if (full === 'true') {
+      full = true;
+    }
+    else if (full === 'false') {
+      full = false;
+    }
+    else {
+      onelogs.msg('error', 'full is not available');
+      status = 400;
+      result.msg = 'full is not available';
+      res.status(status).send(result);
+      return true;
+    }
+
+    onelogs.msg(
+      'debug',
+      `Resting : all: ${full} / from : ${begin} to :  ${end}`,
+    );
+
+    try {
+      const kr = await rk.reset_kingpins(full, begin, end);
+      if (kr !== null) {
+        status = 200;
+        result.msg = 'kingpins reseted';
+        result.deletedKingpins = kr.deletedKingpins;
+        result.deletedTiles = kr.deletedTiles;
+      }
+    }
+    catch (err) {
+      onelogs.msg('error', err);
+    }
+
+    res.status(status).json(result);
+    return true;
+  }),
+);
+
 kingpinRoute.get(
   '/:kingpinId',
   checkSchema(kingpinSchemaName),
@@ -339,11 +428,11 @@ kingpinRoute.get(
     onelogs.msg('debug', `id : ${kingpinId}`);
 
     try {
-      const doc = await mdb.findObject(
+      const doc = await mdb.findObjectByName(
         oneglobals('COLLECTION_KINGPINS'),
         kingpinId,
       );
-      onelogs.msg('debug', `findObject result: ${util.inspect(doc)}`);
+      onelogs.msg('debug', `findObjectByName result: ${util.inspect(doc)}`);
       if (doc !== null) {
         result.kingpin = doc;
         status = 200;
@@ -389,7 +478,7 @@ kingpinRoute.delete(
     result.kingpinId = kingpinId;
 
     try {
-      const delStatus = await mdb.deleteObject(
+      const delStatus = await mdb.deleteObjectByName(
         oneglobals('COLLECTION_KINGPINS'),
         kingpinId,
       );
@@ -435,7 +524,7 @@ kingpinRoute.delete(
     const { kingpinId } = matchedData(req, { locations: ['params'] });
 
     try {
-      const delStatus = await mdb.deleteObject(
+      const delStatus = await mdb.deleteObjectByName(
         oneglobals('COLLECTION_KINGPINS'),
         kingpinId,
       );

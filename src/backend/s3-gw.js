@@ -72,6 +72,26 @@ async function findAll(firstObject, nbObjects) {
   return objs;
 }
 
+// List all object paths in bucket
+async function findAllNoRestriction() {
+  onelogs.msg('verbose', 's3-gw.findAllNoRestriction');
+  onelogs.msg('verbose', `requesting objects`);
+  const objs = [];
+
+  try {
+    const listing = await s3Client.listObjectsV2(oneglobals('S3_TILES_BUCKET'));
+    await listing.every(async (obj) => {
+      objs.push(obj);
+      return true;
+    });
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+  }
+
+  return objs;
+}
+
 async function getObject(id) {
   onelogs.msg('verbose', 's3-gw / getObject');
   const data = [];
@@ -157,6 +177,7 @@ async function isBucket(bucketName) {
 
 export default {
   findAll,
+  findAllNoRestriction,
   getObject,
   putObject,
   deleteObject,

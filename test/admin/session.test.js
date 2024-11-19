@@ -64,7 +64,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
         sandbox = sinon.createSandbox();
 
         // get cuser
-        const stubFindUser = sandbox.stub(mdb, 'findUser');
+        const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
         stubFindUser
           .withArgs(_admin_user.appId, _admin_user.apiKey)
           .callsFake(async () => {

@@ -99,7 +99,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
         sandbox = sinon.createSandbox();
 
         /* definition des bouchons pour MongoDB */
-        const stubFindUser = sandbox.stub(mdb, 'findUser');
+        const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
         stubFindUser
           .withArgs(_admin_user.appId, _admin_user.apiKey)
           .callsFake(async () => {

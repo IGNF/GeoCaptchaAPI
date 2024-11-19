@@ -7,16 +7,18 @@ import { readFileSync } from 'node:fs';
 import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
 import yaml from 'yaml';
+import compression from 'compression';
 
 import onelogs from './utils/onelogs.js';
 import oneglobals from './utils/oneglobals.js';
-import tile from './routes/tile.js';
+import tileRoute from './routes/tileroute.js';
 import kingpinRoute from './routes/kingpinroute.js';
 import challenge from './routes/challenge.js';
 import health from './routes/health.js';
-import apiKeyMiddleware from './routes/cusers.js';
+import authRoute from './routes/authroute.js';
+import cuserRoute from './routes/cuserroute.js';
 import challengeType from './routes/challengetype.js';
-import session from './routes/session.js';
+import sessionRoute from './routes/sessionroute.js';
 
 onelogs.setLogLevel(oneglobals('LOG_LEVEL'));
 
@@ -48,8 +50,11 @@ if (oneglobals('REVERSE_PROXY') === 'true') {
   app.set('trust proxy', oneglobals('REVERSE_PROXY_ADDR'));
 }
 
+// compression (GZIP) middleware
+app.use(compression());
+
 // authentication & authorization middleware
-app.use(apiKeyMiddleware);
+app.use(authRoute);
 
 // routes middleware
 ////////////////////
@@ -62,9 +67,9 @@ app.use(`${oneglobals('API_BASE_URL')}/health`, health);
 
 // ADMIN API
 app.use(`${oneglobals('API_BASE_URL')}/admin/kingpin`, kingpinRoute);
-app.use(`${oneglobals('API_BASE_URL')}/admin/tile`, tile);
-app.use(`${oneglobals('API_BASE_URL')}/admin/session`, session);
-
+app.use(`${oneglobals('API_BASE_URL')}/admin/tile`, tileRoute);
+app.use(`${oneglobals('API_BASE_URL')}/admin/session`, sessionRoute);
+app.use(`${oneglobals('API_BASE_URL')}/admin/cuser`, cuserRoute);
 //const openapiSpecs = swaggerJsdoc(openapiSpecification);
 
 app.use(

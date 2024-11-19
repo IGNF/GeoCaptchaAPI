@@ -34,7 +34,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
         sandbox = sinon.createSandbox();
 
         // get cuser
-        const stubFindUser = sandbox.stub(mdb, 'findUser');
+        const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
         stubFindUser
           .withArgs(_admin_user.appId, _admin_user.apiKey)
           .callsFake(async () => {
@@ -108,7 +108,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
         sandbox = sinon.createSandbox();
 
         // get cuser
-        const stubFindUser = sandbox.stub(mdb, 'findUser');
+        const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
         stubFindUser
           .withArgs(_admin_user.appId, _admin_user.apiKey)
           .callsFake(async () => {
@@ -184,7 +184,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
         sandbox = sinon.createSandbox();
 
         // get cuser
-        const stubFindUser = sandbox.stub(mdb, 'findUser');
+        const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
         stubFindUser
           .withArgs(_admin_user.appId, _admin_user.apiKey)
           .callsFake(async () => {
@@ -192,7 +192,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
           });
 
         // create one kingpin
-        const stubFindObject = sandbox.stub(mdb, 'findObject');
+        const stubFindObject = sandbox.stub(mdb, 'findObjectByName');
         stubFindObject
           .withArgs('kingpins', mdbFixtures.listOfDocuments[0].name)
           .callsFake(async () => {
@@ -214,57 +214,6 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
         .set('x-api-key', _admin_user.apiKey)
         .expect(200)
         .expect('Content-Type', /application\/json/);
-
-      /*.end(async (err, response) => {
-          if (err) return done(err);
-          if (response.body.kingpin.name !== _kingpinName) {
-            return done(new Error('no name'));
-          }
-          if (
-            !(
-              'x' in response.body.kingpin.tileCoord &&
-              'y' in response.body.kingpin.tileCoord
-            )
-          ) {
-            return done(new Error('no coordinates'));
-          }
-          if (
-            response.body.kingpin.frontendId !== `${_kingpinName}-frontend.png`
-          ) {
-            return done(new Error('no frontend image'));
-          }
-          if (
-            response.body.kingpin.backendId !== `${_kingpinName}-backend.png`
-          ) {
-            return done(new Error('no backend image'));
-          }
-          try {
-            const doc = await mdb.findObject(
-              oneglobals('COLLECTION_KINGPINS'),
-              _kingpinName,
-            );
-            if (doc === null) {
-              return done(new Error('kingpin not found in db'));
-            }
-            for (const suffix of ['backend', 'frontend']) {
-              const tile = await s3GW.getObject(
-                `${_kingpinName}-${suffix}.png`,
-              );
-              if (tile === null) {
-                return done(
-                  new Error(
-                    `image ${_kingpinName}-${suffix}.png not found in S3`,
-                  ),
-                );
-              }
-            }
-          }
-          catch (err) {
-            return done(err);
-          }
-
-          return done();
-        });*/
     });
 
     it('with inexistant captcha name, it should return a code HTTP 400', async function () {
@@ -292,7 +241,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
         sandbox = sinon.createSandbox();
 
         // get cuser
-        const stubFindUser = sandbox.stub(mdb, 'findUser');
+        const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
         stubFindUser
           .withArgs(_admin_user.appId, _admin_user.apiKey)
           .callsFake(async () => {
@@ -300,7 +249,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
           });
 
         // delete one kingpin
-        const stubDeleteObject = sandbox.stub(mdb, 'deleteObject');
+        const stubDeleteObject = sandbox.stub(mdb, 'deleteObjectByName');
         stubDeleteObject
           .withArgs('kingpins', mdbFixtures.listOfDocuments[0].name)
           .callsFake(async () => {
