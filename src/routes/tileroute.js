@@ -9,8 +9,9 @@ import s3GW from '../backend/s3-gw.js';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
+import tr from '../jobs/tiles.js';
 
-const tile = express.Router();
+const tileRoute = express.Router();
 
 const tileGetSchema = {
   firstObject: {
@@ -79,13 +80,25 @@ const tileIdWithTestsValuesSchema = {
   },
 };
 
-tile.use((req, res, next) => {
+// parametre full-no-remorse-no-regret est uniquement là pour que la requête ne soit pas lancée par erreur...
+const tilesResetSchema = {
+  'full-no-remorse-no-regret': {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no all parameter',
+    },
+    isBoolean: true,
+    errorMessage: 'error parsing all parameter',
+  },
+};
+
+tileRoute.use((req, res, next) => {
   onelogs.msg('debug', onelogs.fmtRequest(req));
 
   next();
 });
 
-tile.get(
+tileRoute.get(
   '/',
   checkSchema(tileGetSchema),
   asyncMiddleware(async (req, res) => {
@@ -149,7 +162,7 @@ const multerConfig = {
 };
 const upload = multer(multerConfig);
 
-tile.post(
+tileRoute.post(
   '/',
   upload.single('fileName'),
   checkSchema(tileIdSchema),
@@ -215,7 +228,7 @@ tile.post(
   }),
 );
 
-tile.get(
+tileRoute.get(
   '/:id',
   checkSchema(tileIdSchema),
   asyncMiddleware(async (req, res) => {
@@ -261,7 +274,7 @@ tile.get(
   }),
 );
 
-tile.get(
+tileRoute.get(
   '/:id/rotate/:angle',
   checkSchema(tileIdWithTestsValuesSchema),
   asyncMiddleware(async (req, res) => {
@@ -407,7 +420,74 @@ tile.get(
   }),
 );
 
-tile.delete(
+tileRoute.post(
+  '/reset',
+  checkSchema(tilesResetSchema),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'tile/reset POST');
+    let status = 500;
+    const result = {};
+
+    onelogs.msg('debug', onelogs.fmtRequest(req));
+
+    const validate = validationResult(req);
+
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const full = matchedData(req, {
+      locations: ['body'],
+    })['full-no-remorse-no-regret'];
+
+    if (full !== 'true') {
+      onelogs.msg(
+        'debug',
+        'paremeter full-no-remorse-no-regret not populated ?',
+      );
+      status = 400;
+      result.msg = 'paremeter full-no-remorse-no-regret not populated ?';
+      res.status(status).send(result);
+      return true;
+    }
+    else {
+      onelogs.msg(
+        'debug',
+        'paremeter full-no-remorse-no-regret populated to true, proceeding...',
+      );
+    }
+
+    try {
+      const rt = await tr.reset_tiles();
+      if (rt !== null) {
+        if (rt.ok) {
+          status = 200;
+          result.msg = 'tiles reseted';
+          result.deletedTiles = rt.deletedTiles;
+          result.linkedTiles = rt.linkedTiles;
+        }
+        else {
+          status = 500;
+          result.msg = 'error reseting tiles';
+          result.deletedTiles = rt.deletedTiles;
+          result.linkedTiles = rt.linkedTiles;
+        }
+      }
+    }
+    catch (err) {
+      onelogs.msg('error', err);
+    }
+
+    res.status(status).json(result);
+    return true;
+  }),
+);
+
+tileRoute.delete(
   '/:id',
   checkSchema(tileIdSchema),
   asyncMiddleware(async (req, res) => {
@@ -451,4 +531,4 @@ tile.delete(
   }),
 );
 
-export default tile;
+export default tileRoute;

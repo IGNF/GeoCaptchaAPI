@@ -130,7 +130,7 @@ async function start() {
         backendId: String,
         frontendId: String,
       },
-      { typeKey: '$type' },
+      { typeKey: '$type', timestamps: true },
     );
 
     KingpinsModel = mongoose.model(
@@ -141,11 +141,14 @@ async function start() {
   }
 
   {
-    const quizSchema = new mongoose.Schema({
-      name: String,
-      question: String,
-      response: String,
-    });
+    const quizSchema = new mongoose.Schema(
+      {
+        name: String,
+        question: String,
+        response: String,
+      },
+      { timestamps: true },
+    );
 
     QuizModel = mongoose.model(oneglobals('COLLECTION_QUIZ'), quizSchema);
     onelogs.msg('debug', 'QuizModel initialized');
@@ -168,7 +171,7 @@ async function start() {
         visited: { $type: Boolean, default: false },
         challengeId: { $type: String, default: '' },
       },
-      { typeKey: '$type' },
+      { typeKey: '$type', timestamps: true },
     );
 
     SessionsModel = mongoose.model(
@@ -187,7 +190,7 @@ async function start() {
         referer: { $type: String },
         email: { $type: String },
       },
-      { typeKey: '$type' },
+      { typeKey: '$type', timestamps: true },
     );
 
     CUsersModel = mongoose.model(oneglobals('COLLECTION_CUSERS'), cusersSchema);
@@ -217,10 +220,32 @@ async function findAll(collection, firstObject, nbObjects) {
   }
 
   try {
-    objs = await model.find({}, '-_id', {
+    objs = await model.find({}, null, {
       limit: nbObjects,
       skip: skipObjects,
     });
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+    throw new Error(e);
+  }
+
+  return objs;
+}
+
+// List first objects
+async function findAllNoRestriction(collection) {
+  onelogs.msg('verbose', 'mdb-gw.findAllNoRestriction');
+  onelogs.msg('debug', `iterating over ${collection}`);
+  let objs = [];
+
+  const model = await getModel(collection);
+  if (model === null) {
+    return null;
+  }
+
+  try {
+    objs = await model.find({});
   }
   catch (e) {
     onelogs.msg('error', e);
@@ -426,6 +451,29 @@ async function deleteAllObjects(collection) {
   return result;
 }
 
+async function deleteObjectsInInterval(collection, begin, end) {
+  onelogs.msg('verbose', 'mdb-gw / deleteObjectsInInterval');
+  let result = -1;
+
+  const Model = await getModel(collection);
+  if (Model === null) {
+    return result;
+  }
+
+  try {
+    const nb = await Model.deleteMany({
+      updatedAt: { $gt: begin, $lt: end },
+    });
+    onelogs.msg('debug', `nb objects deleted : ${nb.deletedCount}`);
+    result = nb.deletedCount;
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+  }
+
+  return result;
+}
+
 async function getRandomObjects(collection, nbObjects) {
   onelogs.msg('verbose', 'mdb-gw / getRandomObject');
   let objs = null;
@@ -618,6 +666,31 @@ async function deleteSession(challengeId) {
   return result;
 }
 
+// given a tile name
+// returns kingpins referencing this tile
+async function tileLinkedToKingpin(name) {
+  onelogs.msg('verbose', 'mdb-gw / tileLinkedToKingpin');
+  let result = null;
+
+  const model = await getModel(oneglobals('COLLECTION_KINGPINS'));
+  if (model === null) {
+    return null;
+  }
+
+  try {
+    result = await model.find({
+      $or: [{ backendId: name }, { frontendId: name }],
+    });
+    onelogs.msg('debug', `find result: ${util.inspect(result)}`);
+  }
+  catch (e) {
+    onelogs.msg('debug', e);
+    result = null;
+  }
+
+  return result;
+}
+
 /*async function distinctValues(collection, field) {
   onelogs.msg('verbose', 'mdb-gw / distinct field values');
 
@@ -647,6 +720,7 @@ export default {
   isReady,
   getModel, // sinon stubbing
   findAll,
+  findAllNoRestriction,
   getObject,
   findObjectByName,
   createObject,
@@ -654,6 +728,7 @@ export default {
   deleteObjectByName,
   deleteObjectById,
   deleteAllObjects,
+  deleteObjectsInInterval,
   getRandomObjects,
   count,
   findUserCredentials,
@@ -661,5 +736,7 @@ export default {
   deleteUser,
   findSession,
   deleteSession,
+  tileLinkedToKingpin,
+
   //distinctValues,
 };
