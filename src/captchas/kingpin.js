@@ -341,7 +341,9 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       .png()
       .toBuffer();
 
+
     onelogs.msg('debug', 'backend composed');
+
 
     // Use of temporary buffer to avoid Sharp pipeline behavior (composite at the end)
     let backendBuffer = await sharp(tempBackendBuffer)
@@ -379,7 +381,9 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       .png()
       .toBuffer();
 
+
     onelogs.msg('debug', 'frontend composed');
+
 
     const frontendBuffer = await sharp(tempFrontendBuffer)
       .extract({
