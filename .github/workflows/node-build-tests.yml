@@ -86,6 +86,7 @@ jobs:
         # Application :
         LOG_LEVEL: debug
         API_ENDPOINT: http://127.0.0.1:3000
+        API_STATIC_ENDPOINT: http://127.0.0.1:3000/api/v1
         API_PORT: 3000
         API_BASE_URL: /api/v1
         API_USE_SSL: false
