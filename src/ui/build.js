@@ -41,7 +41,12 @@ const cssAsStringPlugin = {
 };
 
 // API URLs
-const API_URL = `${process.env.API_ENDPOINT}${process.env.API_BASE_URL}`;
+// eslint-disable-next-line prettier/prettier
+const API_ENDPOINT = process.env.API_ENDPOINT == undefined ? '$API_ENDPOINT' : process.env.API_ENDPOINT;
+// eslint-disable-next-line prettier/prettier
+const API_BASE_URL = process.env.API_BASE_URL == undefined ? '$API_BASE_URL' : process.env.API_BASE_URL;
+
+const API_URL = `${API_ENDPOINT}${API_BASE_URL}`;
 let API_STATIC_URL = API_URL;
 if ('API_STATIC_ENDPOINT' in process.env) {
   API_STATIC_URL = `${process.env.API_STATIC_ENDPOINT}`;
