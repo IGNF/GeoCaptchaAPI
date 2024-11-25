@@ -178,9 +178,11 @@ function createGeoCaptcha(opts) {
 
   // add verify button
   let buttonVerify = document.createElement('button');
-  buttonVerify.classList.add('button');
+  buttonVerify.classList.add('button', 'button-verify');
   buttonVerify.innerText = TXTS.validationButton;
   buttonVerify.setAttribute('role', 'button');
+  // disabled by default
+  buttonVerify.disabled = true;
   buttonContainer.appendChild(buttonVerify);
 
   fieldset.appendChild(buttonContainer);
@@ -347,6 +349,10 @@ function createCaptchaByType(dialog) {
   let title = dialog.querySelector('.title');
   let captcha = dialog.querySelector('.captcha');
 
+  // disable button each time a new captcha is created
+  let buttonVerify = dialog.querySelector('.button-verify');
+  buttonVerify.disabled = true;
+
   // remove
   captcha.innerText = '';
 
@@ -390,6 +396,8 @@ function createCaptchaByType(dialog) {
       captchaBox.onAppend();
     }
     honeypot.create(captchaBox.captcha);
+    // if ok, enable button
+    buttonVerify.disabled = false;
   }
 }
 
