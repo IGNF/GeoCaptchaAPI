@@ -363,6 +363,10 @@
   background-color: hsl(199deg 33% 31%);
 }
 
+.button[disabled] {
+  cursor: default;
+}
+
 .button-icon {
   min-width: 38px;
   max-width: 38px;
