@@ -255,7 +255,7 @@ form.addEventListener('submit', evt => {
 form.addEventListener('submit', evt => {
   evt.preventDefault();
   geoCaptcha.launch({
-    form: form,
+    <mark>form: form</mark>,
     submit(){
       form.submit();
     }
@@ -271,7 +271,53 @@ form.addEventListener('submit', evt => {
             URL :
             <code class="language-html">/challenge/{token}/validation</code>
           </li>
+          <li>
+            Headers : <code class="language-text">X-App-Id</code> et
+            <code class="language-text">X-Api-Key</code> (nous contacter pour
+            obtenir vos identifiants)
+          </li>
         </ul>
+
+        <pre><code class="language-php">// exemple en PHP
+$baseUrl = "https://geocaptcha.ign.fr/api/v1/challenge";
+
+if (isset($_POST["geocaptchaToken"])) {
+  $token = $_POST["geocaptchaToken"];
+  $url = "$baseUrl/$token/validation";
+
+  $curl = curl_init($url);
+  curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+  curl_setopt($curl, CURLOPT_HTTPHEADER, [
+    'X-App-Id: <mark>&lt;votre-app-id></mark>',
+    'X-Api-Key: <mark>&lt;votre-api-key></mark>'
+  ]);
+  $response = curl_exec($curl);
+
+  $json = json_decode($response, true);
+
+  // test returned value
+  if ($json["success"]) {
+    // captcha ok
+  } else {
+    // captcha nok
+  }
+}</code></pre>
+
+        <h2>Aller plus loin</h2>
+        <ul>
+          <li>
+            Dépot GitHub
+            <a href="https://github.com/IGNF/GeocaptchaAPI"
+              >https://github.com/IGNF/GeocaptchaAPI</a
+            >
+          </li>
+          <li>
+            <a href="https://geocaptcha.ign.fr/api/v1/api-doc/"
+              >Documentation complète de l’API (Swagger)</a
+            >
+          </li>
+        </ul>
+      </div>
     </div>
     <script src="app.js"></script>
     <script src="lib.js"></script>

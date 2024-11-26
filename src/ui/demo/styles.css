@@ -102,6 +102,10 @@ p {
   margin-top: 1rem;
 }
 
+a {
+  color: hsl(154deg 100% 25%);
+}
+
 .testez-moi {
   color: var(--gc-color);
 }
@@ -161,4 +165,8 @@ mark {
 
 mark * {
   color: black !important;
+}
+
+.language-php .token.variable {
+  color: #ccc;
 }
