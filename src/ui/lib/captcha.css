@@ -80,6 +80,12 @@
     transform: translateY(-50px);
     opacity: 0;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    & {
+      transition-duration: 1ms !important;
+    }
+  }
 }
 
 .card {
