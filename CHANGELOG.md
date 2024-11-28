@@ -9,6 +9,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+- UI: Les préférences d’animations de l’utilisateur sont respectées (#35)
 
 ### Changed
 
