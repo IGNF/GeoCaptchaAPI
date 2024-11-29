@@ -33,46 +33,44 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
   context('GET one challenge', function () {
     let sandbox = null;
     before('stubbing', function () {
-      if (api.is_backends_mocked()) {
-        sandbox = sinon.createSandbox();
+      sandbox = sinon.createSandbox();
 
-        // get kingpin challenge
-        const stubGetRandomObjects = sandbox.stub(mdb, 'getRandomObjects');
-        stubGetRandomObjects.callsFake(async () => {
-          return [mdbFixtures.listOfDocuments[0]];
-        });
+      // get kingpin challenge
+      const stubGetRandomObjects = sandbox.stub(mdb, 'getRandomObjects');
+      stubGetRandomObjects.callsFake(async () => {
+        return [mdbFixtures.listOfDocuments[0]];
+      });
 
-        // create new session
-        const stubCreateObject = sandbox.stub(mdb, 'createObject');
-        stubCreateObject.callsFake(async () => {
+      // create new session
+      const stubCreateObject = sandbox.stub(mdb, 'createObject');
+      stubCreateObject.callsFake(async () => {
+        return mdbFixtures.oneKingpinSession;
+      });
+
+      // get session
+      const stubGetObject = sandbox.stub(mdb, 'getObject');
+      stubGetObject
+        .withArgs('sessions', '5e1a0651741b255ddda996c4')
+        .callsFake(async () => {
           return mdbFixtures.oneKingpinSession;
         });
 
-        // get session
-        const stubGetObject = sandbox.stub(mdb, 'getObject');
-        stubGetObject
-          .withArgs('sessions', '5e1a0651741b255ddda996c4')
-          .callsFake(async () => {
-            return mdbFixtures.oneKingpinSession;
-          });
-
-        // get images
-        const stubGetImage = sandbox.stub(s3gw, 'getObject');
-        stubGetImage
-          .withArgs(mdbFixtures.listOfDocuments[0].frontendId)
-          .callsFake(async () => {
-            return readFileSync(
-              `./test/fixtures/${mdbFixtures.listOfDocuments[0].frontendId}`,
-            );
-          });
-        stubGetImage
-          .withArgs(mdbFixtures.listOfDocuments[0].backendId)
-          .callsFake(async () => {
-            return readFileSync(
-              `./test/fixtures/${mdbFixtures.listOfDocuments[0].backendId}`,
-            );
-          });
-      }
+      // get images
+      const stubGetImage = sandbox.stub(s3gw, 'getObject');
+      stubGetImage
+        .withArgs(mdbFixtures.listOfDocuments[0].frontendId)
+        .callsFake(async () => {
+          return readFileSync(
+            `./test/fixtures/${mdbFixtures.listOfDocuments[0].frontendId}`,
+          );
+        });
+      stubGetImage
+        .withArgs(mdbFixtures.listOfDocuments[0].backendId)
+        .callsFake(async () => {
+          return readFileSync(
+            `./test/fixtures/${mdbFixtures.listOfDocuments[0].backendId}`,
+          );
+        });
     });
     it('with type kingpin, responds with challenge ID', async function () {
       const response = await api.endpoint
@@ -168,32 +166,28 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     });
 
     after('restore stubbed', function () {
-      if (api.is_backends_mocked()) {
-        sandbox.restore();
-      }
+      sandbox.restore();
     });
   });
 
   context('GET one challenge attempt', function () {
     let sandbox = null;
     before('init stubs', async function () {
-      if (api.is_backends_mocked()) {
-        sandbox = sinon.createSandbox();
+      sandbox = sinon.createSandbox();
 
-        // get session
-        const stubGetObject = sandbox.stub(mdb, 'getObject');
-        stubGetObject
-          .withArgs('sessions', '5e1a0651741b255ddda996c4')
-          .callsFake(async () => {
-            return mdbFixtures.oneKingpinSession;
-          });
-
-        // update session
-        const stubPutObject = sandbox.stub(mdb, 'putObject');
-        stubPutObject.callsFake(async () => {
+      // get session
+      const stubGetObject = sandbox.stub(mdb, 'getObject');
+      stubGetObject
+        .withArgs('sessions', '5e1a0651741b255ddda996c4')
+        .callsFake(async () => {
           return mdbFixtures.oneKingpinSession;
         });
-      }
+
+      // update session
+      const stubPutObject = sandbox.stub(mdb, 'putObject');
+      stubPutObject.callsFake(async () => {
+        return mdbFixtures.oneKingpinSession;
+      });
 
       const payload = await tokens.readToken(_challenge.id); // payload from encrypted token
       const obj = await mdb.getObject(
@@ -230,33 +224,29 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     });
 
     after('restore stubbed', function () {
-      if (api.is_backends_mocked()) {
-        sandbox.restore();
-      }
+      sandbox.restore();
     });
   });
 
   context('GET one challenge validation', function () {
     let sandbox = null;
     before('init stubs', function () {
-      if (api.is_backends_mocked()) {
-        sandbox = sinon.createSandbox();
-        // get cuser
-        const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-        stubFindUser
-          .withArgs(_application_user.appId, _application_user.apiKey)
-          .callsFake(async () => {
-            return 'private';
-          });
+      sandbox = sinon.createSandbox();
+      // get cuser
+      const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
+      stubFindUser
+        .withArgs(_application_user.appId, _application_user.apiKey)
+        .callsFake(async () => {
+          return 'private';
+        });
 
-        // get session
-        const stubGetObject = sandbox.stub(mdb, 'getObject');
-        stubGetObject
-          .withArgs('sessions', '5e1a0651741b255ddda996c4')
-          .callsFake(async () => {
-            return mdbFixtures.oneKingpinSession;
-          });
-      }
+      // get session
+      const stubGetObject = sandbox.stub(mdb, 'getObject');
+      stubGetObject
+        .withArgs('sessions', '5e1a0651741b255ddda996c4')
+        .callsFake(async () => {
+          return mdbFixtures.oneKingpinSession;
+        });
     });
 
     it('with available challenge ID, it responds a challenge status', async function () {
@@ -274,9 +264,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     });
 
     after('restore stubbed', function () {
-      if (api.is_backends_mocked()) {
-        sandbox.restore();
-      }
+      sandbox.restore();
     });
   });
 });

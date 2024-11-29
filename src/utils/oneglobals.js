@@ -205,27 +205,6 @@ function setConfigEnv() {
   parse_env_var('HTTPS_PROXY_URL', 'url', 'optional');
   //// HONEYPOT=******
   parse_env_var('HONEYPOT', 'alphanumeric', 'mandatory');
-  // Tests :
-  //// TEST_API=expressjs # expressjs | remote
-  parse_env_var('TEST_API', 'test_api', 'optional');
-  //// TEST_ENDPOINT=http://127.0.0.1:3000
-  parse_env_var('TEST_ENDPOINT', 'url', 'optional');
-  //// TEST_MOCK=false
-  parse_env_var('TEST_MOCK', 'boolean', 'optional');
-  //// TEST_BASE_URL=/api/v1
-  parse_env_var('TEST_BASE_URL', 'path', 'optional');
-  //// TEST_PROXY=false
-  parse_env_var('TEST_PROXY', 'boolean', 'optional');
-  //// TEST_PROXY_URL=http://proxy.ign.fr:3128/
-  parse_env_var('TEST_PROXY_URL', 'url', 'optional');
-  //// TEST_ADMIN_APPID=******
-  parse_env_var('TEST_ADMIN_APPID', 'alphanumeric', 'optional');
-  //// TEST_ADMIN_APIKEY=******
-  parse_env_var('TEST_ADMIN_APIKEY', 'alphanumeric', 'optional');
-  //// TEST_APP_APPID=******
-  parse_env_var('TEST_APP_APPID', 'alphanumeric', 'optional');
-  //// TEST_APP_APIKEY=******
-  parse_env_var('TEST_APP_APIKEY', 'alphanumeric', 'optional');
 
   // Populates :
   //// POPULATES_KINGPINS_PATH='./.jobs/kingpins.j# MINIO (for local tests)

@@ -112,7 +112,7 @@ sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
   });
   onelogs.msg(
     'debug',
-    `requesting cusers from # ${firstObject} to ${nbObjects}`,
+    `requesting sessions from # ${firstObject} of ${nbObjects} objects`,
   );
 
   try {
@@ -122,7 +122,7 @@ sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
       nbObjects,
     );
     status = 200;
-    if (result.sessions === null) {
+    if (result.sessions === null || result.sessions === undefined) {
       result.msg = 'no object';
     }
     else {
@@ -131,7 +131,7 @@ sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
   }
   catch (err) {
     status = 500;
-    onelogs.msg('verbose', err);
+    onelogs.msg('error', err);
     result.msg = 'internal server error';
   }
 

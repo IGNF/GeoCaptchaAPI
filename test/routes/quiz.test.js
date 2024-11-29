@@ -23,23 +23,21 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
   context('GET one challenge', function () {
     let sandbox = null;
     before('stubbing', function () {
-      if (api.is_backends_mocked()) {
-        sandbox = sinon.createSandbox();
+      sandbox = sinon.createSandbox();
 
-        // create new session
-        const stubCreateObject = sandbox.stub(mdb, 'createObject');
-        stubCreateObject.callsFake(async () => {
+      // create new session
+      const stubCreateObject = sandbox.stub(mdb, 'createObject');
+      stubCreateObject.callsFake(async () => {
+        return mdbFixtures.oneQuizSession;
+      });
+
+      // get session
+      const stubGetObject = sandbox.stub(mdb, 'getObject');
+      stubGetObject
+        .withArgs('sessions', '5e1a0651741b255ddda996c4')
+        .callsFake(async () => {
           return mdbFixtures.oneQuizSession;
         });
-
-        // get session
-        const stubGetObject = sandbox.stub(mdb, 'getObject');
-        stubGetObject
-          .withArgs('sessions', '5e1a0651741b255ddda996c4')
-          .callsFake(async () => {
-            return mdbFixtures.oneQuizSession;
-          });
-      }
     });
 
     it('with type quiz, it responds with challenge ID', async function () {
@@ -72,32 +70,28 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
     });
 
     after('restore stubbed', function () {
-      if (api.is_backends_mocked()) {
-        sandbox.restore();
-      }
+      sandbox.restore();
     });
   });
 
   context('GET one challenge attempt', function () {
     let sandbox = null;
     before('stubbing', async function () {
-      if (api.is_backends_mocked()) {
-        sandbox = sinon.createSandbox();
+      sandbox = sinon.createSandbox();
 
-        // get session
-        const stubGetObject = sandbox.stub(mdb, 'getObject');
-        stubGetObject
-          .withArgs('sessions', '5e1a0651741b255ddda996c4')
-          .callsFake(async () => {
-            return mdbFixtures.oneQuizSession;
-          });
-
-        // update session
-        const stubPutObject = sandbox.stub(mdb, 'putObject');
-        stubPutObject.callsFake(async () => {
+      // get session
+      const stubGetObject = sandbox.stub(mdb, 'getObject');
+      stubGetObject
+        .withArgs('sessions', '5e1a0651741b255ddda996c4')
+        .callsFake(async () => {
           return mdbFixtures.oneQuizSession;
         });
-      }
+
+      // update session
+      const stubPutObject = sandbox.stub(mdb, 'putObject');
+      stubPutObject.callsFake(async () => {
+        return mdbFixtures.oneQuizSession;
+      });
 
       const payload = await tokens.readToken(_challenge.id); // payload from encrypted token
       const obj = await mdb.getObject(
@@ -134,34 +128,30 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
     });
 
     after('restore stubbed', function () {
-      if (api.is_backends_mocked()) {
-        sandbox.restore();
-      }
+      sandbox.restore();
     });
   });
 
   context('GET one challenge validation', function () {
     let sandbox = null;
     before('stubbing', async function () {
-      if (api.is_backends_mocked()) {
-        sandbox = sinon.createSandbox();
+      sandbox = sinon.createSandbox();
 
-        // get cuser
-        const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-        stubFindUser
-          .withArgs(_application_user.appId, _application_user.apiKey)
-          .callsFake(async () => {
-            return 'private';
-          });
+      // get cuser
+      const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
+      stubFindUser
+        .withArgs(_application_user.appId, _application_user.apiKey)
+        .callsFake(async () => {
+          return 'private';
+        });
 
-        // get session
-        const stubGetObject = sandbox.stub(mdb, 'getObject');
-        stubGetObject
-          .withArgs('sessions', '5e1a0651741b255ddda996c4')
-          .callsFake(async () => {
-            return mdbFixtures.oneQuizSession;
-          });
-      }
+      // get session
+      const stubGetObject = sandbox.stub(mdb, 'getObject');
+      stubGetObject
+        .withArgs('sessions', '5e1a0651741b255ddda996c4')
+        .callsFake(async () => {
+          return mdbFixtures.oneQuizSession;
+        });
     });
 
     it('with available challenge ID, it responds a challenge status', async function () {
@@ -179,9 +169,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
     });
 
     after('restore stubbed', function () {
-      if (api.is_backends_mocked()) {
-        sandbox.restore();
-      }
+      sandbox.restore();
     });
   });
 });

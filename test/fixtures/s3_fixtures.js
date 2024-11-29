@@ -61,4 +61,15 @@ const listOfTiles = [
   },
 ];
 
-export default { listOfTiles };
+const statObject = {
+  id: '10478-36000-backend.png',
+  stats: {
+    size: 25445,
+    metaData: { 'content-type': 'binary/octet-stream' },
+    lastModified: '2024-11-22T22:29:08.000Z',
+    versionId: null,
+    etag: '58597139a8384a614e7c9d00c12eb472',
+  },
+};
+
+export default { listOfTiles, statObject };

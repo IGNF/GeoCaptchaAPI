@@ -1,11 +1,14 @@
 import api from '../api.js';
 
 import sinon from 'sinon';
+import { expect } from 'chai';
 import util from 'util';
+import mongoose from 'mongoose';
 
 import mdb from '../../src/backend/mdb-gw.js';
 import mdbFixtures from '../fixtures/mdb_fixtures.js';
 import onelogs from '../../src/utils/onelogs.js';
+import oneglobals from '../../src/utils/oneglobals.js';
 
 const _admin_user = {
   appId: 'admin-test',
@@ -19,24 +22,87 @@ const FALSE_TOKEN_1 =
 const _challenge = {};
 
 describe('ADMIN / SESSION TEST SUITE', function () {
+  context('GET sessions list', function () {
+    let sandbox = null;
+    let stubFindUser = null;
+    let stubGetObjects = null;
+    const firstObject = 2;
+    const nbObjects = 2;
+
+    before('stubbing', function () {
+      sandbox = sinon.createSandbox();
+
+      sandbox.stub(mongoose, 'connect').callsFake(async () => {
+        return true;
+      });
+
+      // get cuser
+      stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
+      stubFindUser
+        .withArgs(_admin_user.appId, _admin_user.apiKey)
+        .callsFake(async () => {
+          return 'admin';
+        });
+
+      // get sessions list
+      stubGetObjects = sandbox.stub(mdb, 'findAll');
+      stubGetObjects
+        .withArgs(oneglobals('COLLECTION_SESSIONS'), firstObject, nbObjects)
+        .callsFake(async (collection, first, nb) => {
+          onelogs.msg('debug', `args: ${collection}, ${first}, ${nb}`);
+          const resp = mdbFixtures.listOfSessions.slice(
+            firstObject - 1,
+            nbObjects + 1,
+          );
+          onelogs.msg('debug', `findAll stub : ${resp}`);
+          return resp;
+        });
+    });
+
+    it('with available parameters, it responds with listing', async function () {
+      await api.endpoint
+        .get(`${api.base_path}/admin/session`)
+        .set('x-app-id', _admin_user.appId)
+        .set('x-api-key', _admin_user.apiKey)
+        .query({ firstObject, nbObjects })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"nbObjects":2/);
+
+      expect(
+        stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount,
+      ).to.eql(1);
+
+      expect(
+        stubGetObjects.withArgs(
+          oneglobals('COLLECTION_SESSIONS'),
+          firstObject,
+          nbObjects,
+        ).callCount,
+      ).to.eql(1);
+    });
+
+    after('restore stubbed', function () {
+      sandbox.restore();
+    });
+  });
+
   context('GET one challenge', function () {
     let sandbox = null;
     before('stubbing', function () {
-      if (api.is_backends_mocked()) {
-        sandbox = sinon.createSandbox();
+      sandbox = sinon.createSandbox();
 
-        // get kingpin challenge
-        const stubGetRandomObjects = sandbox.stub(mdb, 'getRandomObjects');
-        stubGetRandomObjects.callsFake(async () => {
-          return [mdbFixtures.listOfDocuments[0]];
-        });
+      // get kingpin challenge
+      const stubGetRandomObjects = sandbox.stub(mdb, 'getRandomObjects');
+      stubGetRandomObjects.callsFake(async () => {
+        return [mdbFixtures.listOfDocuments[0]];
+      });
 
-        // create new session
-        const stubCreateObject = sandbox.stub(mdb, 'createObject');
-        stubCreateObject.callsFake(async () => {
-          return mdbFixtures.oneKingpinSession;
-        });
-      }
+      // create new session
+      const stubCreateObject = sandbox.stub(mdb, 'createObject');
+      stubCreateObject.callsFake(async () => {
+        return mdbFixtures.oneKingpinSession;
+      });
     });
 
     it('with type kingpin, it responds with challenge ID', async function () {
@@ -51,34 +117,30 @@ describe('ADMIN / SESSION TEST SUITE', function () {
     });
 
     after('restore stubbed', function () {
-      if (api.is_backends_mocked()) {
-        sandbox.restore();
-      }
+      sandbox.restore();
     });
   });
 
   context('GET one session generated', function () {
     let sandbox = null;
     before('stubbing', function () {
-      if (api.is_backends_mocked()) {
-        sandbox = sinon.createSandbox();
+      sandbox = sinon.createSandbox();
 
-        // get cuser
-        const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-        stubFindUser
-          .withArgs(_admin_user.appId, _admin_user.apiKey)
-          .callsFake(async () => {
-            return 'admin';
-          });
+      // get cuser
+      const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
+      stubFindUser
+        .withArgs(_admin_user.appId, _admin_user.apiKey)
+        .callsFake(async () => {
+          return 'admin';
+        });
 
-        // get session
-        const stubGetObject = sandbox.stub(mdb, 'getObject');
-        stubGetObject
-          .withArgs('sessions', '5e1a0651741b255ddda996c4')
-          .callsFake(async () => {
-            return mdbFixtures.oneKingpinSession;
-          });
-      }
+      // get session
+      const stubGetObject = sandbox.stub(mdb, 'getObject');
+      stubGetObject
+        .withArgs('sessions', '5e1a0651741b255ddda996c4')
+        .callsFake(async () => {
+          return mdbFixtures.oneKingpinSession;
+        });
     });
 
     it('with available parameters, it responds with success', async function () {
@@ -95,10 +157,6 @@ describe('ADMIN / SESSION TEST SUITE', function () {
         .expect(/"available":false/);
 
       onelogs.msg('debug', `response.body ==> ${util.inspect(response.body)}`);
-
-      /*if (isNaN(Date.parse(response.body.session.begin))) {
-        throw new Error('begin : date unavailable');
-      }*/
     });
 
     it('with inexistant challenge ID, it should return a code HTTP 400', async function () {
@@ -113,9 +171,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
     });
 
     after('restore stubbed', function () {
-      if (api.is_backends_mocked()) {
-        sandbox.restore();
-      }
+      sandbox.restore();
     });
   });
 });
