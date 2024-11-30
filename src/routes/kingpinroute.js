@@ -501,6 +501,57 @@ kingpinRoute.delete(
   }),
 );
 
+kingpinRoute.post(
+  '/:kingpinId/deactivate',
+  checkSchema(kingpinSchemaName),
+  asyncMiddleware(async (req, res) => {
+    onelogs.msg('verbose', 'kingpin.deactivate name');
+    let status;
+    const result = {};
+
+    onelogs.msg('debug', onelogs.fmtRequest(req));
+
+    const validate = validationResult(req);
+    if (!validate.isEmpty()) {
+      onelogs.msg('error', validate.array());
+      status = 400;
+      result.msg = validate.array()[0].msg;
+      res.status(status).send(result);
+      return true;
+    }
+
+    const { kingpinId } = matchedData(req, { locations: ['params'] });
+
+    onelogs.msg('debug', `id : ${kingpinId}`);
+    result.kingpinId = kingpinId;
+
+    try {
+      const b = await mdb.deactivate(
+        oneglobals('COLLECTION_KINGPINS'),
+        kingpinId,
+      );
+      if (b === null) {
+        status = 500;
+        result.msg = 'no doc available';
+        res.status(status).json(result);
+        return true;
+      }
+    }
+    catch (err) {
+      onelogs.msg('error', err);
+      status = 500;
+      result.msg = 'db service unavailable';
+      res.status(status).json(result);
+      return true;
+    }
+
+    status = 200;
+    result.msg = 'kingpin deactivated';
+    res.status(status).json(result);
+    return true;
+  }),
+);
+
 kingpinRoute.delete(
   '/',
   checkSchema(kingpinSchemaName),
