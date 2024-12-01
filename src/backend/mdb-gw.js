@@ -490,7 +490,7 @@ async function getRandomObjects(collection, nbObjects) {
 
   try {
     objs = await model.aggregate([
-      { $match: { inactive: { $ne: false } } },
+      { $match: { inactive: false } },
       { $sample: { size: nbObjects } },
     ]);
   }
