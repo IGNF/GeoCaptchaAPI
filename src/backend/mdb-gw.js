@@ -707,10 +707,11 @@ async function deactivate(collection, id) {
   try {
     const currentObj = await getObject(collection, id);
     if (currentObj === null) {
+      onelogs.msg('no doc found');
       return null;
     }
     else {
-      onelogs.msg('debug', 'object found');
+      onelogs.msg('debug', 'doc found');
       currentObj['inactive'] = true;
       await currentObj.save();
       return true;

@@ -154,6 +154,14 @@ const kingpinPostSchema = {
 };
 
 const kingpinResetSchema = {
+  'reset-inactive-only': {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no all parameter',
+    },
+    isBoolean: true,
+    errorMessage: 'error parsing all parameter',
+  },
   'full-no-remorse-no-regret': {
     escape: true,
     notEmpty: {
@@ -360,12 +368,15 @@ kingpinRoute.post(
       return true;
     }
 
-    let full = matchedData(req, {
-      locations: ['body'],
-    })['full-no-remorse-no-regret'];
+    // timestamps used for reseting if full-no-remorse-no-regret is false
     const { begin, end } = matchedData(req, {
       locations: ['body'],
     });
+
+    // full used for reseting all kingpins
+    let full = matchedData(req, {
+      locations: ['body'],
+    })['full-no-remorse-no-regret'];
 
     if (full === 'true') {
       full = true;
@@ -381,13 +392,32 @@ kingpinRoute.post(
       return true;
     }
 
+    // inactive constraint : limits reseting to inactive kingpins
+    let inactive = matchedData(req, {
+      locations: ['body'],
+    })['reset-inactive-only'];
+
+    if (inactive === 'true') {
+      inactive = true;
+    }
+    else if (full === 'false') {
+      inactive = false;
+    }
+    else {
+      onelogs.msg('error', 'inactive state is not available');
+      status = 400;
+      result.msg = 'inactive state is not available';
+      res.status(status).send(result);
+      return true;
+    }
+
     onelogs.msg(
       'debug',
-      `Resting : all: ${full} / from : ${begin} to :  ${end}`,
+      `Resting : all: ${full} / inactive: ${inactive} / from : ${begin} to :  ${end}`,
     );
 
     try {
-      const kr = await rk.reset_kingpins(full, begin, end);
+      const kr = await rk.reset_kingpins(full, begin, end, inactive);
       if (kr !== null) {
         status = 200;
         result.msg = 'kingpins reseted';
@@ -505,7 +535,7 @@ kingpinRoute.delete(
 kingpinRoute.post(
   '/:kingpinId/deactivate',
   checkSchema(kingpinSchemaName),
-  asyncMiddleware(async (req, res) => {
+  async (req, res) => {
     onelogs.msg('verbose', 'kingpin.deactivate name');
     let status;
     const result = {};
@@ -523,7 +553,7 @@ kingpinRoute.post(
 
     const { kingpinId } = matchedData(req, { locations: ['params'] });
 
-    onelogs.msg('debug', `id : ${kingpinId}`);
+    onelogs.msg('debug', `id for deactivation: ${kingpinId}`);
     result.kingpinId = kingpinId;
 
     try {
@@ -531,11 +561,18 @@ kingpinRoute.post(
         oneglobals('COLLECTION_KINGPINS'),
         kingpinId,
       );
+
       if (b === null) {
         status = 500;
+        result.msg = 'server error';
+      }
+      else if (b === false) {
+        status = 400;
         result.msg = 'no doc available';
-        res.status(status).json(result);
-        return true;
+      }
+      else {
+        status = 200;
+        result.msg = 'kingpin deactivated';
       }
     }
     catch (err) {
@@ -546,11 +583,8 @@ kingpinRoute.post(
       return true;
     }
 
-    status = 200;
-    result.msg = 'kingpin deactivated';
-    res.status(status).json(result);
-    return true;
-  }),
+    return res.status(status).json(result);
+  },
 );
 
 kingpinRoute.delete(
