@@ -39,12 +39,14 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         // get kingpin challenge
         const stubGetRandomObjects = sandbox.stub(mdb, 'getRandomObjects');
         stubGetRandomObjects.callsFake(async () => {
+          onelogs.msg('debug', 'fake : getRandomObjects');
           return [mdbFixtures.listOfDocuments[0]];
         });
 
         // create new session
         const stubCreateObject = sandbox.stub(mdb, 'createObject');
         stubCreateObject.callsFake(async () => {
+          onelogs.msg('debug', 'fake : create session');
           return mdbFixtures.oneKingpinSession;
         });
 
@@ -53,8 +55,15 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         stubGetObject
           .withArgs('sessions', '5e1a0651741b255ddda996c4')
           .callsFake(async () => {
+            onelogs.msg('debug', 'fake / getObject : 5e1a0651741b255ddda996c4');
             return mdbFixtures.oneKingpinSession;
           });
+
+        const stubPutObject = sandbox.stub(mdb, 'putObject');
+        stubPutObject.callsFake(async () => {
+          onelogs.msg('debug', 'fake / putObject : 5e1a0651741b255ddda996c4');
+          return mdbFixtures.oneKingpinSession;
+        });
 
         // get images
         const stubGetImage = sandbox.stub(s3gw, 'getObject');
@@ -77,6 +86,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     it('with type kingpin, responds with challenge ID', async function () {
       const response = await api.endpoint
         .get(`${api.base_path}/challenge`)
+        .set('referer', 'http://app.test')
         .query({ type: 'kingpin' })
         .expect(200)
         .expect('Content-Type', /application\/json/)
@@ -115,6 +125,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     it('with available challenge ID, it responds with PNG sprite', async function () {
       const response = await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}`)
+        .set('referer', 'http://app.test')
         .expect(200)
         .expect('Content-Type', /image\/png/);
 
@@ -213,6 +224,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     it('with available challenge ID and available angle, it responds you are human ;-) at first try', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
+        .set('referer', 'http://app.test')
         .query({ value: _challenge.value })
         .expect(200)
         .expect('Content-Type', /application\/json/)
@@ -223,6 +235,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
         .query({ value: _challenge.value })
+        .set('referer', 'http://app.test')
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"result":false/)
@@ -246,6 +259,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         stubFindUser
           .withArgs(_application_user.appId, _application_user.apiKey)
           .callsFake(async () => {
+            onelogs.msg('debug', 'fake : private role for user');
             return 'private';
           });
 
@@ -254,8 +268,15 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         stubGetObject
           .withArgs('sessions', '5e1a0651741b255ddda996c4')
           .callsFake(async () => {
+            onelogs.msg('debug', 'fake : getObject 5e1a0651741b255ddda996c4');
             return mdbFixtures.oneKingpinSession;
           });
+
+        const stubPutObject = sandbox.stub(mdb, 'putObject');
+        stubPutObject.callsFake(async () => {
+          onelogs.msg('debug', 'fake / putObject : 5e1a0651741b255ddda996c4');
+          return mdbFixtures.oneKingpinSession;
+        });
       }
     });
 
@@ -264,6 +285,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         .get(`${api.base_path}/challenge/${_challenge.id}/validation`)
         .set('x-app-id', _application_user.appId)
         .set('x-api-key', _application_user.apiKey)
+        .set('referer', 'http://app.test')
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"type":"kingpin"/)

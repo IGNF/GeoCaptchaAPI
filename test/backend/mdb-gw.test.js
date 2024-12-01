@@ -35,7 +35,9 @@ describe('MDB-GW TEST SUITE', function () {
           'tileMatrix',
           'backendId',
           'frontendId',
-          '__v',
+          'inactive',
+          'createdAt',
+          'updatedAt',
         )
         .to.eql(mdbFixtures.listOfDocuments[2]);
     });
@@ -304,7 +306,7 @@ describe('MDB-GW TEST SUITE', function () {
         });
         const stubAggregate = sandbox.stub(mongoose.Model, 'aggregate');
         stubAggregate
-          .withArgs([{ $sample: { size: 5 } }])
+          .withArgs([{ $match: { inactive: false } }, { $sample: { size: 5 } }])
           .callsFake(async () => {
             return mdbFixtures.listOfDocuments.slice(4, 9);
           });

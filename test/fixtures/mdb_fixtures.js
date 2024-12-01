@@ -830,6 +830,7 @@ const oneKingpinSession = {
   begin: '1723627240488',
   // end of the challenge (on success or failure)
   end: null,
+  referer: 'http://app.test',
 };
 
 const oneKingpinSessionSuccessfull = {
@@ -879,6 +880,7 @@ const oneQuizSession = {
   begin: '1723627240488',
   // end of the challenge (on success or failure)
   end: null,
+  referer: 'http://app.test',
 };
 
 const oneInKingpin = {
