@@ -2,7 +2,6 @@ import api from '../api.js';
 
 import sinon from 'sinon';
 import { expect } from 'chai';
-import util from 'util';
 
 import oneglobals from '../../src/utils/oneglobals.js';
 import s3gw from '../../src/backend/s3-gw.js';
