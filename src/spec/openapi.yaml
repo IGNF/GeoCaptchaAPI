@@ -442,6 +442,9 @@ paths:
                   type: string
                   format: date-time
                   example: 2017-07-24T17:32:28Z
+                reset-inactive-only:
+                  type: boolean
+                  example: true
                 full-no-remorse-no-regret:
                   type: boolean
                   example: false

@@ -1,8 +1,10 @@
 import api from '../api.js';
 
 import sinon from 'sinon';
+import { expect } from 'chai';
+import util from 'util';
 
-//import oneglobals from '../../src/utils/oneglobals.js';
+import oneglobals from '../../src/utils/oneglobals.js';
 import s3gw from '../../src/backend/s3-gw.js';
 import mdb from '../../src/backend/mdb-gw.js';
 import wmts from '../../src/geopf/wmts.js';
@@ -10,7 +12,7 @@ import { readFileSync } from 'fs';
 
 import mdbFixtures from '../fixtures/mdb_fixtures.js';
 
-//import onelogs from '../../src/utils/onelogs.js';
+import onelogs from '../../src/utils/onelogs.js';
 //onelogs.setLogLevel('debug');
 
 const _admin_user = {
@@ -282,6 +284,75 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
         .expect(400)
         .expect('Content-Type', /application\/json/)
         .expect(/"msg":".*"/);
+    });
+
+    after('restore stubbed', function () {
+      if (api.is_backends_mocked()) {
+        sandbox.restore();
+      }
+    });
+  });
+
+  context('POST deactivate one kingpin ', function () {
+    let sandbox = null;
+    let doc = null;
+
+    before('stubbing', function () {
+      if (api.is_backends_mocked()) {
+        sandbox = sinon.createSandbox();
+
+        // get cuser
+        const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
+        stubFindUser
+          .withArgs(_admin_user.appId, _admin_user.apiKey)
+          .callsFake(async () => {
+            return 'admin';
+          });
+
+        doc = mdbFixtures.docTestPutObject;
+
+        // create new kingpin
+        const stubDeactivateObject = sandbox.stub(mdb, 'deactivate');
+        stubDeactivateObject
+          .withArgs(oneglobals('COLLECTION_KINGPINS'), doc._id)
+          .callsFake(async () => {
+            onelogs.msg('debug', 'calls fake deactivate : ok');
+            doc = {
+              ...doc,
+              inactive: true,
+            };
+
+            return doc;
+          });
+
+        stubDeactivateObject
+          .withArgs(oneglobals('COLLECTION_KINGPINS'), 'bad-id')
+          .callsFake(async () => {
+            onelogs.msg('debug', 'calls fake deactivate : ko');
+            return false;
+          });
+      }
+    });
+
+    it('with available kingpin, it deactivates', async function () {
+      await api.endpoint
+        .post(
+          `${api.base_path}/admin/kingpin/${mdbFixtures.docTestPutObject._id}/deactivate`,
+        )
+        .set('x-app-id', _admin_user.appId)
+        .set('x-api-key', _admin_user.apiKey)
+        .expect(200)
+        .expect(/"msg":"kingpin deactivated"/);
+
+      expect(doc.inactive).to.be.true;
+    });
+
+    it('with unavailable kingpin, it responds with error', async function () {
+      await api.endpoint
+        .post(`${api.base_path}/admin/kingpin/bad-id/deactivate`)
+        .set('x-app-id', _admin_user.appId)
+        .set('x-api-key', _admin_user.apiKey)
+        .expect(400);
     });
 
     after('restore stubbed', function () {
