@@ -137,20 +137,16 @@ function createGeoCaptcha(opts) {
   let form = document.createElement('form');
   cardInner.appendChild(form);
 
-  // add fieldset + legend
-  let fieldset = document.createElement('fieldset');
-  fieldset.classList.add('fieldset');
-  form.appendChild(fieldset);
-
   // add a title
-  let title = document.createElement('legend');
+  let title = document.createElement('p');
   title.classList.add('title');
-  fieldset.appendChild(title);
+  title.id = 'title-label';
+  form.appendChild(title);
 
   // add captcha box
   let captcha = document.createElement('div');
   captcha.classList.add('captcha');
-  fieldset.appendChild(captcha);
+  form.appendChild(captcha);
   // prevent unwanted gesture (on mobile)
   captcha.addEventListener('touchstart', (evt) => {
     evt.preventDefault();
@@ -185,7 +181,7 @@ function createGeoCaptcha(opts) {
   buttonVerify.disabled = true;
   buttonContainer.appendChild(buttonVerify);
 
-  fieldset.appendChild(buttonContainer);
+  form.appendChild(buttonContainer);
 
   // add header (brand + close button)
   let dialogHeader = document.createElement('div');
