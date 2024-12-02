@@ -66,8 +66,8 @@ jobs:
         API_BASE_URL: /api/v1
 
     # tests fonctionnels : nécessitent un backend (S3 / MongoDB) fonctionnel
-    - name: run tests & code coverage
-      run: npm run coverage
+    - name: run backend tests & code coverage
+      run: npm run test:coverage:backend
       env:
         # S3 :
         S3_ENDPOINT: 127.0.0.1
@@ -86,20 +86,27 @@ jobs:
         # Application :
         LOG_LEVEL: debug
         API_ENDPOINT: http://127.0.0.1:3000
-        API_STATIC_ENDPOINT: http://127.0.0.1:3000/api/v1
-        API_PORT: 3000
-        API_BASE_URL: /api/v1
-        API_USE_SSL: false
-        TOKEN_LIFETIME: 1h
-        JWT_SECRET_KEY: jshdgbfsjhdbgfxjhdvgxfzhjgvxzhjgvzhjgzjhcgxdxzjhgxzjhdexgzjhxdfgzvjhfzgj543543543543543543543hfgzx
-        NODE_ENV: production
-        REVERSE_PROXY: false
-        HTTPS_PROXY: false
-        # Tests :
-        TEST_API: expressjs
-        TEST_ENDPOINT: http://127.0.0.1:3000
-        TEST_BASE_URL: /api/v1
-        TEST_PROXY: false
+
+    - name: run frontend tests & code coverage
+      run: npm run test:coverage:frontend
+      env:
+        # S3 :
+        S3_ENDPOINT: 127.0.0.1
+        S3_PORT: 9000
+        S3_USESSL: false
+        S3_TILES_KEY_ID: luser_minio
+        S3_TILES_KEY_SECRET: secret_minio
+        S3_TILES_BUCKET: tiles
+        # MONGODB :
+        MDB_DATABASE_SERVER: 127.0.0.1
+        MDB_DATABASE_PORT: 27017
+        MDB_DATABASE_NAME: challenges
+        MDB_DATABASE_USER: luser_mdb
+        MDB_DATABASE_PASSWORD: secret
+        MDB_CLUSTER_CONNECTION: false
+        # Application :
+        LOG_LEVEL: debug
+        API_ENDPOINT: http://127.0.0.1:3000
 
     - name: lint reporting
       if: ${{ always() }}
