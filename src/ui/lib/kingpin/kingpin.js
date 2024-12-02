@@ -123,10 +123,7 @@ function create(image, dialog) {
 
   return {
     captcha,
-    onAppend() {
-      // set focus on input
-      inputGrab.focus();
-    },
+    focusableElement: inputGrab,
   };
 }
 

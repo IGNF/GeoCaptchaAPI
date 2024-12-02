@@ -14,6 +14,8 @@ let askForA11y = false;
 let captchaToken = null;
 // the dialog
 let dialog = null;
+let firstFocusableElement = null;
+let lastFocusableElement = null;
 
 const ERRORS = {
   network: 'Erreur de réseau',
@@ -207,6 +209,16 @@ function createGeoCaptcha(opts) {
     };
   });
 
+  // button close is last focusable element
+  // we need to trap focus inside dialog
+  lastFocusableElement = buttonClose;
+  lastFocusableElement.onkeydown = (evt) => {
+    if (evt.keyCode === 9 && !evt.shiftKey && firstFocusableElement) {
+      evt.preventDefault();
+      firstFocusableElement.focus();
+    }
+  };
+
   let escText = document.createElement('span');
   escText.classList.add('button-close-esc');
   escText.innerText = 'ESC';
@@ -349,6 +361,17 @@ function createCaptchaByType(dialog) {
   let buttonVerify = dialog.querySelector('.button-verify');
   buttonVerify.disabled = true;
 
+  // temporary first focusable element
+  // (while captcha is loading/error)
+  let buttonReload = dialog.querySelector('.button-reload');
+  firstFocusableElement = buttonReload;
+  firstFocusableElement.onkeydown = (evt) => {
+    if (evt.keyCode === 9 && evt.shiftKey) {
+      evt.preventDefault();
+      lastFocusableElement.focus();
+    }
+  };
+
   // remove
   captcha.innerText = '';
 
@@ -387,9 +410,21 @@ function createCaptchaByType(dialog) {
     captcha.innerText = '';
     // append
     captcha.appendChild(captchaBox.captcha);
-    // onAppend hook
-    if (captchaBox.onAppend) {
-      captchaBox.onAppend();
+    //focusable element?
+    if (captchaBox.focusableElement) {
+      // focus element
+      captchaBox.focusableElement.focus();
+      // then, we need to trap focus inside dialog
+      // first, remove keydown on temporary first focusable element,
+      // then switch first focusable element and add new event
+      firstFocusableElement.onkeydown = null;
+      firstFocusableElement = captchaBox.focusableElement;
+      firstFocusableElement.onkeydown = (evt) => {
+        if (evt.keyCode === 9 && evt.shiftKey) {
+          evt.preventDefault();
+          lastFocusableElement.focus();
+        }
+      };
     }
     honeypot.create(captchaBox.captcha);
     // if ok, enable button
