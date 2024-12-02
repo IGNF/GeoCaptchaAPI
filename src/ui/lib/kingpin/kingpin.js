@@ -19,7 +19,7 @@ function create(image, dialog) {
   inputGrab.max = 360;
   inputGrab.value = 0;
   // a11y
-  inputGrab.setAttribute('aria-label', kingpin.title);
+  inputGrab.setAttribute('aria-labelledBy', 'title-label');
   captcha.appendChild(inputGrab);
 
   // events
