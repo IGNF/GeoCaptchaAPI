@@ -67,7 +67,7 @@ jobs:
 
     # tests fonctionnels : nécessitent un backend (S3 / MongoDB) fonctionnel
     - name: run backend tests & code coverage
-      run: npm run test:coverage:backend
+      run: npm run coverage:backend
       env:
         # S3 :
         S3_ENDPOINT: 127.0.0.1
@@ -88,7 +88,7 @@ jobs:
         API_ENDPOINT: http://127.0.0.1:3000
 
     - name: run frontend tests & code coverage
-      run: npm run test:coverage:frontend
+      run: npm run coverage:frontend
       env:
         # S3 :
         S3_ENDPOINT: 127.0.0.1
