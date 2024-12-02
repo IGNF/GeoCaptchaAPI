@@ -1325,7 +1325,7 @@ components:
           pattern: '^\d{5}$'
         mode:
           type: string
-          enum: [ortho, scan]
+          enum: [ortho, scan, plan-sur-plan]
           description: layers stack of the sprite
         ok:
           type: string
@@ -1380,6 +1380,7 @@ components:
           enum:
             - ortho
             - scan
+            - plan-sur-plan
           description: layers stack of the sprite
         backendId:
           type: string
