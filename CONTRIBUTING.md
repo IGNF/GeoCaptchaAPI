@@ -23,9 +23,9 @@ Merci de votre intérêt pour contribuer au projet Géocaptcha ! Avant de commen
 
 Notre projet suit un [Code de Conduite](./doc/developpeur/Code_de_conduite/) afin d'assurer un environnement respectueux et inclusif pour tous. Veuillez vous y conformer dans toutes vos interactions avec la communauté. Vous y trouverez notamment des documentations sur  :
 
-- les bonnes pratique de [commmit](./doc/developpeur/Code_de_conduite/doc_commit.md)
-- la création d'issue []()
-- les règles de tests []()
+- les bonnes pratique de [commmit](./doc/developpeur/doc_commit.md)
+- la création d'[issue](./doc/doc_issues.md)
+- les règles de [tests](./doc/developpeur/tests.md)
 - 
 
 ---
@@ -82,7 +82,7 @@ git checkout -b feature/nom-de-la-fonctionnalité
 
 Une fois vos changements terminées:
 
-1. Assurez-vous que le projet est bien à jour par à la branche principale:
+1. Assurez-vous que le projet est bien à jour avec la branche principale:
 
 ```bash
 fit fetch origin
@@ -98,10 +98,11 @@ git push origin feature/nom-de-la-fonctionnalité
 
 3. Ouvrez une pull request (PR) vers le dépôt principal, en décrivant clairement:
 - Les changements effectués
-- Les raisosns de ces changements
+- Les raisons de ces changements
 - Comment tester ces changements (si applicable).
 
-Merci de suivre le format des Pull Requests existantes pour uniformiser les contributions.
+Merci de suivre le [format des Pull Requests](.github/pull_request_template.md) existantes pour uniformiser les contributions.
+
 
 
 # Style de code
