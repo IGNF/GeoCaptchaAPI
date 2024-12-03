@@ -1,0 +1,16 @@
+{
+  "reporter": ["cobertura","html"],
+  "report-dir": "./qa/coverage",
+  "all": true,
+  "src": ["./src"],
+  "include": [],
+  "extension": [".js", ".mjs"],
+  "clean": true,
+  "watermarks":
+  {
+    "lines": [80, 95],
+    "functions": [80, 95],
+    "branches": [80, 95],
+    "statements": [80, 95]
+  }
+}
