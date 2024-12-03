@@ -10,6 +10,14 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 ### Added
 
 
+
+- Ajout de l'état inactif sur les captchas pour préparer leur suppression
+  - modèle kingpin a un champ inactive qui peut être mis à true pour empêcher son utilisation
+  - route est proposée pour rendre un kingpin inactif (/admin/kingpin/id/deactivate)
+  - le tirage au sort des kingpins ne propose que des kingpins actifs
+  - la route reset des kingpins tient compte de l'état du kingpin
+
+
 ### Changed
 
 
