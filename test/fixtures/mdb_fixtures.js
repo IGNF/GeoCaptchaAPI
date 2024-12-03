@@ -8,7 +8,9 @@ const listOfDocuments = [
     tileMatrix: 17,
     backendId: '10725-37000-backend.png',
     frontendId: '10725-37000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -19,7 +21,9 @@ const listOfDocuments = [
     tileMatrix: 17,
     backendId: '814-03000-backend.png',
     frontendId: '814-03000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -30,7 +34,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '962-04000-backend.png',
     frontendId: '962-04000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -41,7 +47,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '2222-08000-backend.png',
     frontendId: '2222-08000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -52,7 +60,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '2490-09000-backend.png',
     frontendId: '2490-09000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -63,7 +73,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '3126-11000-backend.png',
     frontendId: '3126-11000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -74,7 +86,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '3987-15000-backend.png',
     frontendId: '3987-15000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -85,7 +99,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '4336-16000-backend.png',
     frontendId: '4336-16000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -96,7 +112,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '4623-17000-backend.png',
     frontendId: '4623-17000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -107,7 +125,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '4650-17000-backend.png',
     frontendId: '4650-17000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -118,7 +138,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '7963-28000-backend.png',
     frontendId: '7963-28000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -129,7 +151,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '8290-29000-backend.png',
     frontendId: '8290-29000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -140,7 +164,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '8295-29000-backend.png',
     frontendId: '8295-29000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-02T10:59:47.951Z',
+    updatedAt: '2024-12-02T13:43:47.951Z',
   },
   {
     tileCoord: {
@@ -151,7 +177,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '8309-29000-backend.png',
     frontendId: '8309-29000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-02T10:59:47.951Z',
+    updatedAt: '2024-12-02T13:43:47.951Z',
   },
   {
     tileCoord: {
@@ -162,7 +190,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '8324-29000-backend.png',
     frontendId: '8324-29000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-02T10:59:47.951Z',
+    updatedAt: '2024-12-02T13:43:47.951Z',
   },
   {
     tileCoord: {
@@ -173,7 +203,9 @@ const listOfDocuments = [
     tileMatrix: 17,
     backendId: '8756-30000-backend.png',
     frontendId: '8756-30000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-02T10:59:47.951Z',
+    updatedAt: '2024-12-02T13:43:47.951Z',
   },
   {
     tileCoord: {
@@ -184,7 +216,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '8877-31000-backend.png',
     frontendId: '8877-31000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-02T10:59:47.951Z',
+    updatedAt: '2024-12-02T13:43:47.951Z',
   },
   {
     tileCoord: {
@@ -195,7 +229,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '9852-34000-backend.png',
     frontendId: '9852-34000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-02T10:59:47.951Z',
+    updatedAt: '2024-12-02T13:43:47.951Z',
   },
   {
     tileCoord: {
@@ -206,7 +242,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '10478-36000-backend.png',
     frontendId: '10478-36000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -217,7 +255,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '10725-37000-backend.png',
     frontendId: '10725-37000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -228,7 +268,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '11040-38000-backend.png',
     frontendId: '11040-38000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -239,7 +281,9 @@ const listOfDocuments = [
     tileMatrix: 17,
     backendId: '11870-40000-backend.png',
     frontendId: '11870-40000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -250,7 +294,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '12314-42000-backend.png',
     frontendId: '12314-42000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -261,7 +307,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '12895-44000-backend.png',
     frontendId: '12895-44000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -272,7 +320,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '13804-47000-backend.png',
     frontendId: '13804-47000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -283,7 +333,9 @@ const listOfDocuments = [
     tileMatrix: 17,
     backendId: '13932-47000-backend.png',
     frontendId: '13932-47000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -294,7 +346,9 @@ const listOfDocuments = [
     tileMatrix: 17,
     backendId: '14957-50000-backend.png',
     frontendId: '14957-50000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -305,7 +359,9 @@ const listOfDocuments = [
     tileMatrix: 17,
     backendId: '16078-54000-backend.png',
     frontendId: '16078-54000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -316,7 +372,9 @@ const listOfDocuments = [
     tileMatrix: 17,
     backendId: '16094-54000-backend.png',
     frontendId: '16094-54000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -327,7 +385,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '16534-56000-backend.png',
     frontendId: '16534-56000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -338,7 +398,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '17515-59000-backend.png',
     frontendId: '17515-59000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -349,7 +411,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '18672-63000-backend.png',
     frontendId: '18672-63000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -360,7 +424,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '18707-63000-backend.png',
     frontendId: '18707-63000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -371,7 +437,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '18735-63000-backend.png',
     frontendId: '18735-63000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -382,7 +450,9 @@ const listOfDocuments = [
     tileMatrix: 17,
     backendId: '18773-63000-backend.png',
     frontendId: '18773-63000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -393,7 +463,9 @@ const listOfDocuments = [
     tileMatrix: 17,
     backendId: '19432-65000-backend.png',
     frontendId: '19432-65000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -404,7 +476,9 @@ const listOfDocuments = [
     tileMatrix: 17,
     backendId: '19754-66000-backend.png',
     frontendId: '19754-66000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -415,7 +489,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '19899-67000-backend.png',
     frontendId: '19899-67000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -426,7 +502,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '21421-73000-backend.png',
     frontendId: '21421-73000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -437,7 +515,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '25428-87000-backend.png',
     frontendId: '25428-87000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -448,7 +528,9 @@ const listOfDocuments = [
     tileMatrix: 17,
     backendId: '25611-87000-backend.png',
     frontendId: '25611-87000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -459,7 +541,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '25757-88000-backend.png',
     frontendId: '25757-88000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -470,7 +554,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '26359-90000-backend.png',
     frontendId: '26359-90000-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -481,7 +567,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '27525-22050-backend.png',
     frontendId: '27525-22050-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -492,7 +580,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '27840-18033-backend.png',
     frontendId: '27840-18033-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -503,7 +593,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '28060-86194-backend.png',
     frontendId: '28060-86194-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -514,7 +606,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '28176-13056-backend.png',
     frontendId: '28176-13056-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -525,7 +619,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '28182-17415-backend.png',
     frontendId: '28182-17415-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -536,7 +632,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '28216-86194-backend.png',
     frontendId: '28216-86194-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -547,7 +645,9 @@ const listOfDocuments = [
     tileMatrix: 17,
     backendId: '28245-62765-backend.png',
     frontendId: '28245-62765-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -558,7 +658,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '28327-31555-backend.png',
     frontendId: '28327-31555-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -569,7 +671,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '28331-78646-backend.png',
     frontendId: '28331-78646-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -580,7 +684,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '28333-33394-backend.png',
     frontendId: '28333-33394-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -591,7 +697,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '28334-65192-backend.png',
     frontendId: '28334-65192-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -602,7 +710,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '28337-81004-backend.png',
     frontendId: '28337-81004-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -613,7 +723,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '28339-80021-backend.png',
     frontendId: '28339-80021-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -624,7 +736,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '28350-97424-backend.png',
     frontendId: '28350-97424-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -635,7 +749,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '28408-67482-backend.png',
     frontendId: '28408-67482-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -646,7 +762,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '28427-11069-backend.png',
     frontendId: '28427-11069-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -657,7 +775,9 @@ const listOfDocuments = [
     tileMatrix: 15,
     backendId: '28554-18033-backend.png',
     frontendId: '28554-18033-frontend.png',
-    __v: 0,
+    inactive: false,
+    createdAt: '2024-12-01T10:59:47.951Z',
+    updatedAt: '2024-12-01T10:59:47.951Z',
   },
 ];
 
@@ -671,6 +791,9 @@ const docTestPutObject = {
   backendId: '3126-11000-backend.png',
   frontendId: '3126-11000-frontend.png',
   _id: '5e1a0651741b255ddda996c4',
+  createdAt: '2024-12-01T10:59:47.951Z',
+  updatedAt: '2024-12-01T10:59:47.951Z',
+  inactive: false,
 };
 
 const newDocTestPutObject = {
@@ -707,6 +830,7 @@ const oneKingpinSession = {
   begin: '1723627240488',
   // end of the challenge (on success or failure)
   end: null,
+  referer: 'http://app.test',
 };
 
 const oneKingpinSessionSuccessfull = {
@@ -756,6 +880,7 @@ const oneQuizSession = {
   begin: '1723627240488',
   // end of the challenge (on success or failure)
   end: null,
+  referer: 'http://app.test',
 };
 
 const oneInKingpin = {
