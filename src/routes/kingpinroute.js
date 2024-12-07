@@ -400,11 +400,11 @@ kingpinRoute.post(
     if (inactive === 'true') {
       inactive = true;
     }
-    else if (full === 'false') {
+    else if (inactive === 'false') {
       inactive = false;
     }
     else {
-      onelogs.msg('error', 'inactive state is not available');
+      onelogs.msg('error', `inactive state is not available : ${inactive}`);
       status = 400;
       result.msg = 'inactive state is not available';
       res.status(status).send(result);
