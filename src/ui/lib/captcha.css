@@ -80,6 +80,12 @@
     transform: translateY(-50px);
     opacity: 0;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    & {
+      transition-duration: 1ms !important;
+    }
+  }
 }
 
 .card {
@@ -100,19 +106,6 @@
   border-radius: 0 0 6px 6px;
   padding: 20px;
   box-shadow: 0 1px 2px rgb(60 64 67 / 35%);
-}
-
-.fieldset {
-  margin: 0;
-  padding: 0;
-  border: 0;
-
-  legend {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    padding: 0;
-  }
 }
 
 .header {
@@ -361,6 +354,10 @@
 .button:hover,
 .button:focus {
   background-color: hsl(199deg 33% 31%);
+}
+
+.button[disabled] {
+  cursor: default;
 }
 
 .button-icon {

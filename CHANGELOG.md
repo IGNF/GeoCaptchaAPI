@@ -9,11 +9,23 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+- UI: Les préférences d’animations de l’utilisateur sont respectées (#35)
+- UI (a11y): Respect du pattern ARIA pour dialog (le focus reste bloqué dans le dialog)
+
+
+- Ajout de l'état inactif sur les captchas pour préparer leur suppression
+  - modèle kingpin a un champ inactive qui peut être mis à true pour empêcher son utilisation
+  - route est proposée pour rendre un kingpin inactif (/admin/kingpin/id/deactivate)
+  - le tirage au sort des kingpins ne propose que des kingpins actifs
+  - la route reset des kingpins tient compte de l'état du kingpin
+
 
 ### Changed
 
 
 ### Fixed
+
+- UI: Le bouton de vérification est inactif quand il n'y a pas de captcha
 
 
 ## [1.7] - 2024-10-

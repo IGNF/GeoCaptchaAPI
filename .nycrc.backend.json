@@ -1,0 +1,19 @@
+{
+  "reporter": ["cobertura", "html"],
+  "report-dir": "./qa/coverage/backend",
+  "all": true,
+  "include": ["src/backend/*.js", "src/captchas/*.js", "src/jobs/*.js", "src/models/*.js", "src/routes/*.js", "src/services/*.js", "src/utils/*.js"],
+  "extension": [".js", ".mjs"],
+  "clean": true,
+  "check-coverage": true,
+  "lines": 0,
+  "functions": 0,
+  "branches": 0,
+  "statements": 0,
+  "watermarks": {
+    "lines": [0, 0],
+    "functions": [0, 0],
+    "branches": [0, 0],
+    "statements": [0, 0]
+  }
+}

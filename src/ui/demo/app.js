@@ -2,6 +2,8 @@
 
 // Prism: highlighting code blocks
 import 'prismjs';
+import 'prismjs/components/prism-markup-templating';
+import 'prismjs/components/prism-php';
 import 'prismjs/plugins/keep-markup/prism-keep-markup';
 
 // launch geocaptcha

@@ -14,6 +14,8 @@ let askForA11y = false;
 let captchaToken = null;
 // the dialog
 let dialog = null;
+let firstFocusableElement = null;
+let lastFocusableElement = null;
 
 const ERRORS = {
   network: 'Erreur de réseau',
@@ -137,20 +139,16 @@ function createGeoCaptcha(opts) {
   let form = document.createElement('form');
   cardInner.appendChild(form);
 
-  // add fieldset + legend
-  let fieldset = document.createElement('fieldset');
-  fieldset.classList.add('fieldset');
-  form.appendChild(fieldset);
-
   // add a title
-  let title = document.createElement('legend');
+  let title = document.createElement('p');
   title.classList.add('title');
-  fieldset.appendChild(title);
+  title.id = 'title-label';
+  form.appendChild(title);
 
   // add captcha box
   let captcha = document.createElement('div');
   captcha.classList.add('captcha');
-  fieldset.appendChild(captcha);
+  form.appendChild(captcha);
   // prevent unwanted gesture (on mobile)
   captcha.addEventListener('touchstart', (evt) => {
     evt.preventDefault();
@@ -178,12 +176,14 @@ function createGeoCaptcha(opts) {
 
   // add verify button
   let buttonVerify = document.createElement('button');
-  buttonVerify.classList.add('button');
+  buttonVerify.classList.add('button', 'button-verify');
   buttonVerify.innerText = TXTS.validationButton;
   buttonVerify.setAttribute('role', 'button');
+  // disabled by default
+  buttonVerify.disabled = true;
   buttonContainer.appendChild(buttonVerify);
 
-  fieldset.appendChild(buttonContainer);
+  form.appendChild(buttonContainer);
 
   // add header (brand + close button)
   let dialogHeader = document.createElement('div');
@@ -208,6 +208,16 @@ function createGeoCaptcha(opts) {
       dialog.close();
     };
   });
+
+  // button close is last focusable element
+  // we need to trap focus inside dialog
+  lastFocusableElement = buttonClose;
+  lastFocusableElement.onkeydown = (evt) => {
+    if (evt.keyCode === 9 && !evt.shiftKey && firstFocusableElement) {
+      evt.preventDefault();
+      firstFocusableElement.focus();
+    }
+  };
 
   let escText = document.createElement('span');
   escText.classList.add('button-close-esc');
@@ -347,6 +357,21 @@ function createCaptchaByType(dialog) {
   let title = dialog.querySelector('.title');
   let captcha = dialog.querySelector('.captcha');
 
+  // disable button each time a new captcha is created
+  let buttonVerify = dialog.querySelector('.button-verify');
+  buttonVerify.disabled = true;
+
+  // temporary first focusable element
+  // (while captcha is loading/error)
+  let buttonReload = dialog.querySelector('.button-reload');
+  firstFocusableElement = buttonReload;
+  firstFocusableElement.onkeydown = (evt) => {
+    if (evt.keyCode === 9 && evt.shiftKey) {
+      evt.preventDefault();
+      lastFocusableElement.focus();
+    }
+  };
+
   // remove
   captcha.innerText = '';
 
@@ -385,11 +410,25 @@ function createCaptchaByType(dialog) {
     captcha.innerText = '';
     // append
     captcha.appendChild(captchaBox.captcha);
-    // onAppend hook
-    if (captchaBox.onAppend) {
-      captchaBox.onAppend();
+    //focusable element?
+    if (captchaBox.focusableElement) {
+      // focus element
+      captchaBox.focusableElement.focus();
+      // then, we need to trap focus inside dialog
+      // first, remove keydown on temporary first focusable element,
+      // then switch first focusable element and add new event
+      firstFocusableElement.onkeydown = null;
+      firstFocusableElement = captchaBox.focusableElement;
+      firstFocusableElement.onkeydown = (evt) => {
+        if (evt.keyCode === 9 && evt.shiftKey) {
+          evt.preventDefault();
+          lastFocusableElement.focus();
+        }
+      };
     }
     honeypot.create(captchaBox.captcha);
+    // if ok, enable button
+    buttonVerify.disabled = false;
   }
 }
 
