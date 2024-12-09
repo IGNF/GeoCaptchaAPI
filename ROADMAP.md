@@ -2,14 +2,15 @@
 
 ## Vision globale
 
-Le projet Géocaptcha vise à fournir un capthca en se basant sur la données géographique de l'IGN. L'objectif est de fournir un cpathc a résilien aux differents ... tout en restants inclusifs, accessible et respectueux de la vie privée des usagers. 
+Le projet Géocaptcha a pour objectif d'implémenter des tests de Turing se basant sur les produits IGN. Le projet veut fournir un capthca résilien, inclusifs et accessible tout en étant respectueux de la vie privée des usagers. 
 
 ---
 
 ## Objectifs à long terme
 
-- **Objectif 1** : Mettre en valeur les données géographique de l'ign et contribuez à certains porjet IGN
-- **Objectif 2** : Créer un captcha ludique qui mettent en diffuculté un maximum de bot tout en respectant la vie privée de ses utilisateurs
+- **Objectif 1** : Mettre en valeur les produits IGN et contribuez à certains porjet.
+- **Objectif 2** : Créer un captcha ludique mais efficace.
+- **Objectif 3** : Un captcha respectueux de la vie privée de ses utilisateurs.
 
 ---
 
@@ -20,11 +21,11 @@ Le projet Géocaptcha vise à fournir un capthca en se basant sur la données g�
 - **Fonctionnalité 1** : Mise en place de métrique + [Haute] + [en cours]
 - **Fonctionnalité 2** : Mise à jour des défis + [Haute] + [en cours]
 - **Fonctionnalité 3** : Compléxification du défis accessibles + [Haute] + [terminé]
-- **Fonxtionnalité 4** : Gestion de la durée de vie d'une sesson + [Haute] + [A faire]
-- **Fonctionnalité 5** : Mise à jour du site de démo + [Moyen] + [en cours]
+- **Fonxtionnalité 4** : Gestion de la durée de vie d'une sesson + [Haute] + [En cours]
+- **Fonctionnalité 5** : Mise à jour du site de démo + [Moyen] + [terminé]
 - **Fonctionnalité 6** : Création d'un bundle symfony + [Basse] + [terminé]
 - **Fonctionnalité 7** : Amélioration UX/UI + [Basse] + [terminé]
-- **Fonctionnalité 8** : Mise en place d'un processus d'inscription + [Haute] + [En cours]
+- **Fonctionnalité 8** : Mise en place d'un processus d'inscription + [Haute] + [terminé]
 
   
 ### Phase 2 : [Nouveau défi IA] - [4 semaines]
@@ -57,4 +58,6 @@ Le projet Géocaptcha vise à fournir un capthca en se basant sur la données g�
 
 Historique des mises à jour de la roadmap.
 
+- **[09/12/2024]** : Mise à jour 2 - reprises des objectifs et de la présentation
 - **[22/10/2024]** : Mise à jour 1 - Création de la RoadMap
+
