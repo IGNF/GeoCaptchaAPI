@@ -38,12 +38,12 @@ Nous travaillons notamment sur de nouveaux défis capables de détecter et contr
 
 ## Installation
 
-Pour installer le projet après avoir cloner ce dépot deux méthodes s'offre à vous : 
+Pour installer le projet après avoir cloné ce dépot, deux méthodes s'offrent à vous : 
 
 - via [**Docker**](./doc/installation-docker.md)
 - via une installation [**classique**](./doc/developpeur/installation.md).
 
-Nous vous recommandons l'utilisation de docker sauf si vous souhaitez effectuer des modifications sur l'API GéoCaptcha
+Nous vous recommandons l'utilisation de Docker sauf si vous souhaitez effectuer des modifications sur l'API GéoCaptcha
 
 Pour plus d'informations, vous pouvez consulter la page : [Configuration.md](./doc/developpeur/Configuration.md).
 
@@ -53,9 +53,9 @@ Consultez la page [démo](https://geocaptcha.ign.fr/api/v1/) pour avoir des exem
 Vous pouvez également consulter la documentation [Guide_utilisateur.md](./doc/user-guide.md) pour plus de détails sur l'intégration de GéoCaptcha dans vos projets.
 
 
-Une documentation [swagger]() de l'API est disponible. Vous pouvez également consulter la doc [API](./doc/API.md)*
+Une documentation [swagger](https://geocaptcha.ign.fr/api/v1/api-doc) de l'API est disponible. Vous pouvez également consulter la doc [API](./doc/API.md)*
 
-Un bundle pour faciliter l'intégration du GéoCaptcha dans vos projets **Symfony** et disponible. Consultez la page suivante pour plus d'informations : [Bundle Symfony](https://github.com/IGNF/GeocaptchaBundle).
+Un bundle pour faciliter l'intégration du GéoCaptcha dans vos projets **Symfony** est disponible. Consultez la page suivante pour plus d'informations : [Bundle Symfony](https://github.com/IGNF/GeocaptchaBundle).
 
 ## Technologies Utilisées
 
@@ -67,7 +67,7 @@ Des bundles sont en cours de développement pour une intégration simplifiée av
 
 GéoCaptcha est un projet collaboratif. Si vous souhaitez suggérer des améliorations ou des modifications, nous vous invitons à consulter notre guide de contribution dans [Contributing.md](./Contributing.md).
 
-Vous pouvez également ouvrir une issue sur le projet et y exposer l'amélioration souhaité ou reporter un bug. Merci de vérifier au pralable la roadmap et les issues existante afin d'éviter un doublon.
+Vous pouvez également ouvrir une issue sur le projet et y exposer l'amélioration souhaitée ou reporter un bug. Merci de vérifier au préalable la roadmap et les issues existantes afin d'éviter un doublon.
 
 ## Licence
 
