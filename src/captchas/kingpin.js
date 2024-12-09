@@ -65,13 +65,14 @@ async function getResource(challenge) {
   onelogs.msg('verbose', 'kingpin / getResource');
 
   const { frontendId, backendId, angle } = challenge;
-  onelogs.msg(
-    'debug',
-    `type: kingpin, images: [${frontendId}, ${backendId}], angle: ${angle}`,
-  );
 
   // clockwise angle
   const deg = (360 - parseInt(angle)) % 360;
+
+  onelogs.msg(
+    'debug',
+    `type: kingpin, images: [${frontendId}, ${backendId}], angle (clockwise): ${deg}`,
+  );
 
   let backendBuffer = null;
   let frontendBuffer = null;
@@ -113,25 +114,29 @@ async function getResource(challenge) {
 
   // metadata image
   try {
+    const chall_width = parseInt(oneglobals('KINGPIN_CHALL_WIDTH'));
+    const chall_height = parseInt(oneglobals('KINGPIN_CHALL_HEIGHT'));
+
     const baseImage = sharp(backendBuffer);
     const md = await baseImage.metadata();
     const w = md.width;
     const h = md.height;
-    baseImage
-      .extract({
-        left: parseInt((w - oneglobals('KINGPIN_CHALL_WIDTH')) / 2),
-        top: parseInt((h - oneglobals('KINGPIN_CHALL_HEIGHT')) / 2),
-        width: oneglobals('KINGPIN_CHALL_WIDTH'),
-        height: oneglobals('KINGPIN_CHALL_HEIGHT'),
-      })
-      .composite([
-        {
-          input: './src/captchas/resources/circle.png',
-          blend: 'dest-in',
-        },
-      ]);
+    const left = parseInt((w - chall_width) / 2);
+    const top = parseInt((h - chall_height) / 2);
+    const width = chall_width;
+    const height = chall_height;
 
-    onelogs.msg('debug', 'Background buffer is ready ');
+    baseImage.extract({ left, top, width, height }).composite([
+      {
+        input: './src/captchas/resources/circle.png',
+        blend: 'dest-in',
+      },
+    ]);
+
+    onelogs.msg(
+      'debug',
+      `Background buffer is extracted: [${left},${top},${width},${height}]`,
+    );
 
     // rotated image
     let rotatedBuffer = null;
@@ -163,10 +168,10 @@ async function getResource(challenge) {
 
     const frontBuffer = await frontImage
       .extract({
-        left: parseInt((wr - oneglobals('KINGPIN_CHALL_WIDTH')) / 2),
-        top: parseInt((hr - oneglobals('KINGPIN_CHALL_HEIGHT')) / 2),
-        width: oneglobals('KINGPIN_CHALL_WIDTH'),
-        height: oneglobals('KINGPIN_CHALL_HEIGHT'),
+        left: parseInt((wr - chall_width) / 2),
+        top: parseInt((hr - chall_height) / 2),
+        width: chall_width,
+        height: chall_height,
       })
       .composite([
         {
@@ -211,6 +216,10 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
   let backendLayer = null;
   let frontendLayer = null;
   switch (mode) {
+    case 'plan-sur-plan':
+      backendLayer = oneglobals('LAYER_PLAN');
+      frontendLayer = oneglobals('LAYER_PLAN');
+      break;
     case 'plan|scan':
     case 'scan':
       backendLayer = oneglobals('LAYER_PLAN');
