@@ -68,13 +68,13 @@ jobs:
           cache-to: type=gha,mode=max
   deploy:
     runs-on: ubuntu-latest
-    environment: dev
     needs: build
+    environment: dev
     steps:
       - name: Call Gitlab API
         env:
           GITLAB_API_URL: "https://gitlab.gpf-tech.ign.fr/ign-mut/geocaptcha/deploiement"
-          GITLAB_TOKEN: ${{secrets.GITLAB_TOKEN}}
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: |
           echo "Triggering Gitlab pipeline..."
           response=$(curl --request POST \
