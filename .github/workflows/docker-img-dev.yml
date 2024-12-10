@@ -73,7 +73,7 @@ jobs:
     steps:
       - name: Call Gitlab API
         env:
-          GITLAB_API_URL: "https://gitlab.gpf-tech.ign.fr/ign-mut/geocaptcha/deploiement/trigger/pipeline"
+          GITLAB_API_URL: "https://gitlab.gpf-tech.ign.fr/api/v4/ign-mut/geocaptcha/deploiement/trigger/pipeline"
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: |
           echo "Triggering Gitlab pipeline..."
