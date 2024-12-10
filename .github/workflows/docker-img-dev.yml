@@ -24,7 +24,6 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     environment: dev
-    needs: build
     permissions:
       contents: read
       packages: write
@@ -70,14 +69,23 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: dev
+    needs: build
     steps:
       - name: Call Gitlab API
         env:
           GITLAB_API_URL: "https://gitlab.gpf-tech.ign.fr/ign-mut/geocaptcha/deploiement"
           GITLAB_TOKEN: ${{secrets.GITLAB_TOKEN}}
         run: |
-          curl --request POST \
-               --form "token=${GITLAB_TOKEN}" \
-               --form "ref=main" \
-               "$GITLAB_API_URL"
+          echo "Triggering Gitlab pipeline..."
+          response=$(curl --request POST \
+                --form "token=${GITLAB_TOKEN}" \
+                --form "ref=main" \
+                "$GITLAB_API_URL")
+          if [ "$response" -ne 201 ]; then
+              echo "GitLab pipeline trigger failed with status code $response."
+              exit 1
+            fi
+
+            echo "GitLab pipeline triggered successfully!"
+
 
