@@ -22,7 +22,6 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     environment: dev
-    needs: build
     permissions:
       contents: read
       packages: write
