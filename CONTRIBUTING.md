@@ -1,6 +1,6 @@
 # Guide de Contribution
 
-Merci de votre intérêt pour contribuer au projet Géocaptcha ! Avant de commencer, veuillez prendre un moment pour lire les instructions ci-dessous afin de comprendre comment vous pouvez contribuer efficacement.
+Merci de votre intérêt pour contribuer au projet GéoCaptcha ! Avant de commencer, veuillez prendre un moment pour lire les instructions ci-dessous afin de comprendre comment vous pouvez contribuer efficacement.
 
 ## Table des matières
 
@@ -21,12 +21,11 @@ Merci de votre intérêt pour contribuer au projet Géocaptcha ! Avant de commen
 
 ## Code de conduite
 
-Notre projet suit un [Code de Conduite](./doc/developpeur/Code_de_conduite/) afin d'assurer un environnement respectueux et inclusif pour tous. Veuillez vous y conformer dans toutes vos interactions avec la communauté. Vous y trouverez notamment des documentations sur  :
+Notre projet suit un [Code de Conduite](./doc/developpeur/Code_de_conduite/) afin d'assurer un environnement respectueux et inclusif pour tous. Veuillez-vous y conformer dans toutes vos interactions avec la communauté. Vous y trouverez notamment des documentations sur :
 
-- les bonnes pratique de [commmit](./doc/developpeur/doc_commit.md)
-- la création d'[issue](./doc/doc_issues.md)
+- les bonnes pratiques de [commmits](./doc/developpeur/doc_commit.md)
+- la création d'[issues](./doc/doc_issues.md)
 - les règles de [tests](./doc/developpeur/tests.md)
-- 
 
 ---
 
@@ -36,12 +35,12 @@ Notre projet suit un [Code de Conduite](./doc/developpeur/Code_de_conduite/) afi
 
 Si vous trouvez un bug, veuillez :
 1. Vérifier que le bug n'a pas déjà été signalé en consultant les [issues ouvertes](https://github.com/[nom-du-projet]/issues).
-2. Si ce n'est pas le cas, créez un nouvel issue en décrivant clairement :
+2. Si ce n'est pas le cas, créez une nouvelle issue en décrivant clairement :
    - Les étapes pour reproduire le problème.
    - Le comportement attendu vs. le comportement observé.
    - La version utilisée (si applicable).
 
-Des templates sont a votre disposition lorsque vous ouvrez une issue. Merci d'utiliser le template bug dans ce cas.
+Des templates sont à votre disposition lorsque vous ouvrez une issue. Merci d'utiliser le template bug dans ce cas.
 
 ### Suggérer une fonctionnalité
 
@@ -50,7 +49,7 @@ Vous avez une idée pour améliorer le projet ? Exposez-la sous forme d'issue, e
 - Une proposition de mise en œuvre.
 - Les bénéfices attendus pour les utilisateurs.
 
-Vous pouvez utiliser le template propser une nouvelle fonctionalité.
+Vous pouvez utiliser le template pour proposer une nouvelle fonctionalité.
 
 ### Améliorer la documentation
 
@@ -80,23 +79,22 @@ git checkout -b feature/nom-de-la-fonctionnalité
 
 ## Envoyer une Pull Request (PR)
 
-Une fois vos changements terminées:
+Une fois vos changements terminés :
 
-1. Assurez-vous que le projet est bien à jour avec la branche principale:
+1. Assurez-vous que le projet est bien à jour avec la branche principale :
 
 ```bash
-fit fetch origin
+git fetch origin
 git merge origin/main
 ```
 
-2. Poussez votre branche vers votre dépôt forké:
+2. Poussez votre branche vers votre dépôt forké :
 
 ```bash
-
 git push origin feature/nom-de-la-fonctionnalité
 ```
 
-3. Ouvrez une pull request (PR) vers le dépôt principal, en décrivant clairement:
+3. Ouvrez une pull request (PR) vers le dépôt principal, en décrivant clairement :
 - Les changements effectués
 - Les raisons de ces changements
 - Comment tester ces changements (si applicable).
@@ -110,7 +108,7 @@ Merci de suivre le [format des Pull Requests](.github/pull_request_template.md) 
 Pour garantir une qualité de code cohérente:
 
 - Suivez les conventions définies dans le [STYLE.md]()
-- Utiliser l'indentation, les noms de varaibles et les bonnes pratiques spécifiques au langage du projet
+- Utiliser l'indentation, les noms de variables et les bonnes pratiques spécifiques au langage du projet
 - Exécuter un linter avent de soumettre votre PR pour corriger automatiquement les erreurs de style
 
 # Tests et vérifications
@@ -129,5 +127,3 @@ TODO
 Si vous avez des questions, des doutes, ou besoin d'aide, n'hésitez pas à nous contacter via :
  - **Issues GitHub**: Pour les discussions liées au projet et aux bugs.
  - **Email** ? autre ?
-
- 
