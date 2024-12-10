@@ -77,10 +77,11 @@ jobs:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: |
           echo "Triggering Gitlab pipeline..."
-          response=$(curl --request POST \
-                --form "token=${GITLAB_TOKEN}" \
-                --form "ref=main" \
-                "$GITLAB_API_URL")
+          response=$(curl -X POST \
+                --fail\
+                -F token=${GITLAB_TOKEN} \
+                -F ref=main \
+                "${GITLAB_API_URL}")
           if [ "$response" -ne 201 ]; then
               echo "GitLab pipeline trigger failed with status code $response."
               exit 1
