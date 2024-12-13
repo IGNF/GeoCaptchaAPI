@@ -442,6 +442,9 @@ paths:
                   type: string
                   format: date-time
                   example: 2017-07-24T17:32:28Z
+                reset-inactive-only:
+                  type: boolean
+                  example: true
                 full-no-remorse-no-regret:
                   type: boolean
                   example: false
@@ -515,6 +518,32 @@ paths:
       responses:
         204:
           description: captcha deleted
+        400:
+          $ref: "#/components/responses/400"
+        403:
+          $ref: "#/components/responses/403"
+        500:
+          $ref: "#/components/responses/500"
+
+  /admin/kingpin/{kingpinId}/deactivate:
+    post:
+      tags:
+        - ADMIN API
+      summary: deactivate a kingpin captcha
+      description: deactivate a kingpin captcha
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - name: kingpinId
+          in: path
+          required: true
+          description: The captcha name
+          schema:
+            type: string
+      responses:
+        200:
+          description: captcha deactivated
         400:
           $ref: "#/components/responses/400"
         403:
@@ -1325,7 +1354,7 @@ components:
           pattern: '^\d{5}$'
         mode:
           type: string
-          enum: [ortho, scan]
+          enum: [ortho, scan, plan-sur-plan]
           description: layers stack of the sprite
         ok:
           type: string
@@ -1380,6 +1409,7 @@ components:
           enum:
             - ortho
             - scan
+            - plan-sur-plan
           description: layers stack of the sprite
         backendId:
           type: string

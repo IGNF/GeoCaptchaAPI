@@ -1,0 +1,19 @@
+{
+  "reporter": ["cobertura", "html"],
+  "report-dir": "./qa/coverage/frontend",
+  "all": true,
+  "include": ["src/ui/*.js", "src/ui/**/*.js"],
+  "extension": [".js", ".mjs"],
+  "clean": true,
+  "check-coverage": true,
+  "lines": 0,
+  "functions": 0,
+  "branches": 0,
+  "statements": 0,
+  "watermarks": {
+    "lines": [0, 0],
+    "functions": [0, 0],
+    "branches": [0, 0],
+    "statements": [0, 0]
+  }
+}

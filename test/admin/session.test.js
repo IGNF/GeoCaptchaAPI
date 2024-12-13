@@ -141,6 +141,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
       const response = await api.endpoint
         .get(`${api.base_path}/challenge`)
         .query({ type: 'kingpin' })
+        .set('referer', 'http://app.test')
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"challengeId":".*"/);
@@ -180,6 +181,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
         .get(`${api.base_path}/admin/session`)
         .set('x-app-id', _admin_user.appId)
         .set('x-api-key', _admin_user.apiKey)
+        .set('referer', 'http://app.test')
         .query({ challengeId: _challenge.id })
         .expect('Content-Type', /application\/json/)
         .expect(/"type":"kingpin"/)
@@ -196,6 +198,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
         .get(`${api.base_path}/admin/session`)
         .set('x-app-id', _admin_user.appId)
         .set('x-api-key', _admin_user.apiKey)
+        .set('referer', 'http://app.test')
         .query({ challengeId: FALSE_TOKEN_1 })
         .expect(400)
         .expect('Content-Type', /application\/json/)

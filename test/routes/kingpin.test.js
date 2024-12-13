@@ -75,6 +75,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     it('with type kingpin, responds with challenge ID', async function () {
       const response = await api.endpoint
         .get(`${api.base_path}/challenge`)
+        .set('referer', 'http://app.test')
         .query({ type: 'kingpin' })
         .expect(200)
         .expect('Content-Type', /application\/json/)
@@ -113,6 +114,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     it('with available challenge ID, it responds with PNG sprite', async function () {
       const response = await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}`)
+        .set('referer', 'http://app.test')
         .expect(200)
         .expect('Content-Type', /image\/png/);
 
@@ -207,6 +209,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     it('with available challenge ID and available angle, it responds you are human ;-) at first try', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
+        .set('referer', 'http://app.test')
         .query({ value: _challenge.value })
         .expect(200)
         .expect('Content-Type', /application\/json/)
@@ -217,6 +220,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
         .query({ value: _challenge.value })
+        .set('referer', 'http://app.test')
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"result":false/)
@@ -254,6 +258,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         .get(`${api.base_path}/challenge/${_challenge.id}/validation`)
         .set('x-app-id', _application_user.appId)
         .set('x-api-key', _application_user.apiKey)
+        .set('referer', 'http://app.test')
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"type":"kingpin"/)

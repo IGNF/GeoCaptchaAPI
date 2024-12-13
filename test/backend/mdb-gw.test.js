@@ -31,7 +31,9 @@ describe('MDB-GW TEST SUITE', function () {
           'tileMatrix',
           'backendId',
           'frontendId',
-          '__v',
+          'inactive',
+          'createdAt',
+          'updatedAt',
         )
         .to.eql(mdbFixtures.listOfDocuments[2]);
     });

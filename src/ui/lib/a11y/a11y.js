@@ -31,10 +31,7 @@ function create(response) {
 
   return {
     captcha,
-    onAppend() {
-      // set focus on input
-      a11y.input.focus();
-    },
+    focusableElement: a11y.input,
   };
 }
 

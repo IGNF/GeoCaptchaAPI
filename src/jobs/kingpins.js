@@ -8,7 +8,8 @@ import oneglobals from '../utils/oneglobals.js';
 // arguments :
 // full == true => all kingpins are reseted
 // full == false => kingpins between [begin, end] date-times are reseted
-async function reset_kingpins(full, begin, end) {
+// inactive == true => only inactive kingpins are considered
+async function reset_kingpins(full, begin, end, inactive) {
   onelogs.msg('verbose', 'Jobs / Kingpins / Reset');
 
   let deletedKingpins = 0;
@@ -44,6 +45,12 @@ async function reset_kingpins(full, begin, end) {
     onelogs.msg('debug', `${elems.length} documents retrieved`);
 
     for (const elem of elems) {
+      // inactive == true => non inactive elements are by-passed
+      if (inactive && elem.inactive == false) {
+        continue;
+      }
+
+      // full or timestamped elements are considered
       if (
         full ||
         (elem.updatedAt.getTime() >= date1 && elem.updatedAt.getTime() <= date2)
