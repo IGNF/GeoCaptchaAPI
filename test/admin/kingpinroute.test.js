@@ -279,40 +279,38 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
     let doc = null;
 
     before('stubbing', function () {
-      if (api.is_backends_mocked()) {
-        sandbox = sinon.createSandbox();
+      sandbox = sinon.createSandbox();
 
-        // get cuser
-        const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-        stubFindUser
-          .withArgs(_admin_user.appId, _admin_user.apiKey)
-          .callsFake(async () => {
-            return 'admin';
-          });
+      // get cuser
+      const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
+      stubFindUser
+        .withArgs(_admin_user.appId, _admin_user.apiKey)
+        .callsFake(async () => {
+          return 'admin';
+        });
 
-        doc = mdbFixtures.docTestPutObject;
+      doc = mdbFixtures.docTestPutObject;
 
-        // create new kingpin
-        const stubDeactivateObject = sandbox.stub(mdb, 'deactivate');
-        stubDeactivateObject
-          .withArgs(oneglobals('COLLECTION_KINGPINS'), doc._id)
-          .callsFake(async () => {
-            onelogs.msg('debug', 'calls fake deactivate : ok');
-            doc = {
-              ...doc,
-              inactive: true,
-            };
+      // create new kingpin
+      const stubDeactivateObject = sandbox.stub(mdb, 'deactivate');
+      stubDeactivateObject
+        .withArgs(oneglobals('COLLECTION_KINGPINS'), doc._id)
+        .callsFake(async () => {
+          onelogs.msg('debug', 'calls fake deactivate : ok');
+          doc = {
+            ...doc,
+            inactive: true,
+          };
 
-            return doc;
-          });
+          return doc;
+        });
 
-        stubDeactivateObject
-          .withArgs(oneglobals('COLLECTION_KINGPINS'), 'bad-id')
-          .callsFake(async () => {
-            onelogs.msg('debug', 'calls fake deactivate : ko');
-            return false;
-          });
-      }
+      stubDeactivateObject
+        .withArgs(oneglobals('COLLECTION_KINGPINS'), 'bad-id')
+        .callsFake(async () => {
+          onelogs.msg('debug', 'calls fake deactivate : ko');
+          return false;
+        });
     });
 
     it('with available kingpin, it deactivates', async function () {
@@ -337,9 +335,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
     });
 
     after('restore stubbed', function () {
-      if (api.is_backends_mocked()) {
-        sandbox.restore();
-      }
+      sandbox.restore();
     });
   });
 });

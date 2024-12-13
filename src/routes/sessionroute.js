@@ -43,7 +43,7 @@ const sessionGetSchema = {
   },
 };
 
-const challengeIdSchema = {
+/*const challengeIdSchema = {
   challengeId: {
     escape: true,
     notEmpty: {
@@ -56,7 +56,7 @@ const challengeIdSchema = {
     isLength: { options: { min: 266, max: 266 } },
     errorMessage: 'error parsing token parameter',
   },
-};
+};*/
 
 const sessionIdSchema = {
   sessionId: {
@@ -141,10 +141,10 @@ sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
 });
 
 sessionRoute.get(
-  '/:challengeId',
-  checkSchema(challengeIdSchema),
+  '/:sessionId',
+  checkSchema(sessionIdSchema),
   async (req, res) => {
-    onelogs.msg('verbose', 'session.get challengeId');
+    onelogs.msg('verbose', 'session.get sessionId');
     let status = 500;
     const result = {};
 
@@ -158,12 +158,15 @@ sessionRoute.get(
       return true;
     }
 
-    const { challengeId } = matchedData(req, {
+    const { sessionId } = matchedData(req, {
       locations: ['params'],
     });
 
     try {
-      const doc = await mdb.findSession(challengeId);
+      const doc = await mdb.getObject(
+        oneglobals('COLLECTION_SESSIONS'),
+        sessionId,
+      );
       onelogs.msg('debug', `session read: ${util.inspect(doc)}`);
       if (doc !== null) {
         result.session = doc;
@@ -185,10 +188,10 @@ sessionRoute.get(
 );
 
 sessionRoute.delete(
-  '/:challengeId',
-  checkSchema(challengeIdSchema),
+  '/:sessionId',
+  checkSchema(sessionIdSchema),
   async (req, res) => {
-    onelogs.msg('verbose', 'sessionRoute.delete challengeId');
+    onelogs.msg('verbose', 'sessionRoute.delete sessionId');
     let status = 500;
     let result = {};
 
@@ -202,15 +205,11 @@ sessionRoute.delete(
       return true;
     }
 
-    const { challengeId } = matchedData(req, {
+    const { sessionId } = matchedData(req, {
       locations: ['params'],
     });
 
-    if (
-      challengeId === undefined ||
-      challengeId === '' ||
-      challengeId === null
-    ) {
+    if (sessionId === undefined || sessionId === '' || sessionId === null) {
       onelogs.msg('error', 'deleting unavailable challengeId');
       status = 400;
       result.msg = 'no challengeId parameter available';
@@ -218,14 +217,17 @@ sessionRoute.delete(
       return true;
     }
     try {
-      const deleted = await mdb.deleteSession(challengeId);
+      const deleted = await mdb.deleteObjectById(
+        oneglobals('COLLECTION_SESSIONS'),
+        sessionId,
+      );
       if (deleted) {
         status = 204;
-        result.msg = `${challengeId} deleted`;
+        result.msg = `${sessionId} deleted`;
       }
       else {
         status = 404;
-        result.msg = `${challengeId} not found`;
+        result.msg = `${sessionId} not found`;
       }
     }
     catch (err) {

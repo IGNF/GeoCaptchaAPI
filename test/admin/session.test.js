@@ -27,8 +27,8 @@ describe('ADMIN / SESSION TEST SUITE', function () {
     let sandbox = null;
     let stubFindUser = null;
     let stubGetObjects = null;
-    const firstObject = 2;
-    const nbObjects = 2;
+    const firstObject = '2';
+    const nbObjects = '2';
 
     before('stubbing', function () {
       sandbox = sinon.createSandbox();
@@ -59,8 +59,8 @@ describe('ADMIN / SESSION TEST SUITE', function () {
         .callsFake(async (collection, first, nb) => {
           onelogs.msg('debug', `args: ${collection}, ${first}, ${nb}`);
           const resp = mdbFixtures.listOfSessions.slice(
-            firstObject - 1,
-            nbObjects + 1,
+            parseInt(firstObject) - 1,
+            parseInt(nbObjects) + 1,
           );
           onelogs.msg('debug', `findAll stub : ${resp}`);
           return resp;
@@ -111,7 +111,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
           firstObject,
           nbObjects,
         ).callCount,
-      ).to.eql(0);
+      ).to.eql(1);
     });
 
     after('restore stubbed', function () {
@@ -178,17 +178,13 @@ describe('ADMIN / SESSION TEST SUITE', function () {
 
     it('with available parameters, it responds with success', async function () {
       const response = await api.endpoint
-        .get(`${api.base_path}/admin/session`)
+        .get(`${api.base_path}/admin/session/5e1a0651741b255ddda996c4`)
         .set('x-app-id', _admin_user.appId)
         .set('x-api-key', _admin_user.apiKey)
         .set('referer', 'http://app.test')
-        .query({ challengeId: _challenge.id })
-        .expect('Content-Type', /application\/json/)
-        .expect(/"type":"kingpin"/)
-        .expect(/"ip":".*"/)
-        .expect(/"success":true/)
-        .expect(/"attempts":2/)
-        .expect(/"available":false/);
+        .expect(200);
+
+      expect(response.body.session).to.eql(mdbFixtures.oneKingpinSession);
 
       onelogs.msg('debug', `response.body ==> ${util.inspect(response.body)}`);
     });
