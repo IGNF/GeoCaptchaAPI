@@ -15,6 +15,7 @@ const _admin_user = {
   apiKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
   role: 'admin',
 };
+const false_api_key = 'qsdfqsfazertzare';
 
 const FALSE_TOKEN_1 =
   'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..hPnCCdqYFn7rAZERTYUILQ.DUEi54e2NTKzJeOVxMeSOhJK88rWcNs-BaJEHqpnlVipMKhMQY460EemjrRhW17hY0dewiaF3lQ48MUxSFPom0LPSoJeB3K0nx8utAGNmgpsweCoKDrxDSZIg36H3odjUo6fjwnK41FabThsaT2J0A.tTQEQzGuclg9Z5EVO9KrX9Xm8rt_IC9SLG43M6lBxBA';
@@ -41,7 +42,14 @@ describe('ADMIN / SESSION TEST SUITE', function () {
       stubFindUser
         .withArgs(_admin_user.appId, _admin_user.apiKey)
         .callsFake(async () => {
+          onelogs.msg('debug', 'finduser / admin user');
           return 'admin';
+        });
+      stubFindUser
+        .withArgs(_admin_user.appId, false_api_key)
+        .callsFake(async () => {
+          onelogs.msg('debug', 'finduser / fake api_key');
+          return null;
         });
 
       // get sessions list
@@ -64,6 +72,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
         .get(`${api.base_path}/admin/session`)
         .set('x-app-id', _admin_user.appId)
         .set('x-api-key', _admin_user.apiKey)
+        .set('referer', 'http://127.0.0.1:3000/api/v1/')
         .query({ firstObject, nbObjects })
         .expect(200)
         .expect('Content-Type', /application\/json/)
@@ -80,6 +89,29 @@ describe('ADMIN / SESSION TEST SUITE', function () {
           nbObjects,
         ).callCount,
       ).to.eql(1);
+    });
+
+    it('with unavailable user, it responds with acees forbidden', async function () {
+      await api.endpoint
+        .get(`${api.base_path}/admin/session`)
+        .set('x-app-id', _admin_user.appId)
+        .set('x-api-key', false_api_key)
+        .query({ firstObject, nbObjects })
+        .expect(403)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"msg":"access forbidden"/);
+
+      expect(
+        stubFindUser.withArgs(_admin_user.appId, false_api_key).callCount,
+      ).to.eql(1);
+
+      expect(
+        stubGetObjects.withArgs(
+          oneglobals('COLLECTION_SESSIONS'),
+          firstObject,
+          nbObjects,
+        ).callCount,
+      ).to.eql(0);
     });
 
     after('restore stubbed', function () {
