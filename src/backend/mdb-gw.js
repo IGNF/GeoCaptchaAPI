@@ -476,10 +476,11 @@ async function deleteObjectsInInterval(collection, begin, end) {
 }
 
 async function getRandomObjects(collection, nbObjects) {
-  onelogs.msg('verbose', 'mdb-gw / getRandomObject');
+  onelogs.msg('verbose', 'mdb-gw / getRandomObjects');
   let objs = null;
+  const count = parseInt(nbObjects);
 
-  if (!Number.isInteger(nbObjects) || nbObjects < 1) {
+  if (!Number.isInteger(count) || count < 1 || count > 1000) {
     return null;
   }
 
@@ -491,7 +492,7 @@ async function getRandomObjects(collection, nbObjects) {
   try {
     objs = await model.aggregate([
       { $match: { inactive: false } },
-      { $sample: { size: nbObjects } },
+      { $sample: { size: count } },
     ]);
   }
   catch (e) {

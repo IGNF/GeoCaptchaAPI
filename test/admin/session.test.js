@@ -20,8 +20,6 @@ const false_api_key = 'qsdfqsfazertzare';
 const FALSE_TOKEN_1 =
   'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..hPnCCdqYFn7rAZERTYUILQ.DUEi54e2NTKzJeOVxMeSOhJK88rWcNs-BaJEHqpnlVipMKhMQY460EemjrRhW17hY0dewiaF3lQ48MUxSFPom0LPSoJeB3K0nx8utAGNmgpsweCoKDrxDSZIg36H3odjUo6fjwnK41FabThsaT2J0A.tTQEQzGuclg9Z5EVO9KrX9Xm8rt_IC9SLG43M6lBxBA';
 
-const _challenge = {};
-
 describe('ADMIN / SESSION TEST SUITE', function () {
   context('GET sessions list', function () {
     let sandbox = null;
@@ -57,12 +55,15 @@ describe('ADMIN / SESSION TEST SUITE', function () {
       stubGetObjects
         .withArgs(oneglobals('COLLECTION_SESSIONS'), firstObject, nbObjects)
         .callsFake(async (collection, first, nb) => {
-          onelogs.msg('debug', `args: ${collection}, ${first}, ${nb}`);
+          onelogs.msg(
+            'debug',
+            `calls fale mdb / findAll with args: ${collection}, ${first}, ${nb}`,
+          );
           const resp = mdbFixtures.listOfSessions.slice(
             parseInt(firstObject) - 1,
             parseInt(nbObjects) + 1,
           );
-          onelogs.msg('debug', `findAll stub : ${resp}`);
+          onelogs.msg('debug', `returns ${resp}`);
           return resp;
         });
     });
@@ -91,7 +92,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
       ).to.eql(1);
     });
 
-    it('with unavailable user, it responds with acees forbidden', async function () {
+    it('with unavailable user, it responds with access forbidden', async function () {
       await api.endpoint
         .get(`${api.base_path}/admin/session`)
         .set('x-app-id', _admin_user.appId)
@@ -119,42 +120,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
     });
   });
 
-  context('GET one challenge', function () {
-    let sandbox = null;
-    before('stubbing', function () {
-      sandbox = sinon.createSandbox();
-
-      // get kingpin challenge
-      const stubGetRandomObjects = sandbox.stub(mdb, 'getRandomObjects');
-      stubGetRandomObjects.callsFake(async () => {
-        return [mdbFixtures.listOfDocuments[0]];
-      });
-
-      // create new session
-      const stubCreateObject = sandbox.stub(mdb, 'createObject');
-      stubCreateObject.callsFake(async () => {
-        return mdbFixtures.oneKingpinSession;
-      });
-    });
-
-    it('with type kingpin, it responds with challenge ID', async function () {
-      const response = await api.endpoint
-        .get(`${api.base_path}/challenge`)
-        .query({ type: 'kingpin' })
-        .set('referer', 'http://app.test')
-        .expect(200)
-        .expect('Content-Type', /application\/json/)
-        .expect(/"challengeId":".*"/);
-
-      _challenge.id = response.body.challengeId;
-    });
-
-    after('restore stubbed', function () {
-      sandbox.restore();
-    });
-  });
-
-  context('GET one session generated', function () {
+  context('GET one session', function () {
     let sandbox = null;
     before('stubbing', function () {
       sandbox = sinon.createSandbox();
@@ -176,7 +142,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
         });
     });
 
-    it('with available parameters, it responds with success', async function () {
+    it('with available session ID, it responds with success', async function () {
       const response = await api.endpoint
         .get(`${api.base_path}/admin/session/5e1a0651741b255ddda996c4`)
         .set('x-app-id', _admin_user.appId)
@@ -197,6 +163,67 @@ describe('ADMIN / SESSION TEST SUITE', function () {
         .set('referer', 'http://app.test')
         .query({ challengeId: FALSE_TOKEN_1 })
         .expect(400)
+        .expect('Content-Type', /application\/json/)
+        .expect(/{"msg":".*"}/);
+    });
+
+    after('restore stubbed', function () {
+      sandbox.restore();
+    });
+  });
+
+  context('DELETE one session', function () {
+    let sandbox = null;
+    before('stubbing', function () {
+      sandbox = sinon.createSandbox();
+
+      // get cuser
+      const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
+      stubFindUser
+        .withArgs(_admin_user.appId, _admin_user.apiKey)
+        .callsFake(async () => {
+          return 'admin';
+        });
+
+      // get session
+      const stubDelObject = sandbox.stub(mdb, 'deleteObjectById');
+      stubDelObject
+        .withArgs('sessions', '5e1a0651741b255ddda996c4')
+        .callsFake(async () => {
+          onelogs.msg(
+            'debug',
+            'calls fake mdb / deleteObjectById with 5e1a0651741b255ddda996c4',
+          );
+
+          return true;
+        });
+      stubDelObject
+        .withArgs('sessions', '5e1a0651741b255eeeeeeeee')
+        .callsFake(async () => {
+          onelogs.msg(
+            'debug',
+            'calls fake mdb / deleteObjectById with 5e1a0651741b255eeeeeeeee',
+          );
+          return false;
+        });
+    });
+
+    it('with available session ID, it deletes with success', async function () {
+      await api.endpoint
+        .del(`${api.base_path}/admin/session/5e1a0651741b255ddda996c4`)
+        .set('x-app-id', _admin_user.appId)
+        .set('x-api-key', _admin_user.apiKey)
+        .set('referer', 'http://app.test')
+        .expect(204);
+    });
+
+    it('with inexistant session ID, it should return a code HTTP 400', async function () {
+      await api.endpoint
+        .del(`${api.base_path}/admin/session/5e1a0651741b255eeeeeeeee`)
+        .set('x-app-id', _admin_user.appId)
+        .set('x-api-key', _admin_user.apiKey)
+        .set('referer', 'http://app.test')
+        .expect(404)
         .expect('Content-Type', /application\/json/)
         .expect(/{"msg":".*"}/);
     });

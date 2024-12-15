@@ -4,9 +4,8 @@ import mongoose from 'mongoose';
 
 import mdb from '../../src/backend/mdb-gw.js';
 import mdbFixtures from '../fixtures/mdb_fixtures.js';
-
-//import onelogs from '../../src/utils/onelogs.js';
-//onelogs.setLogLevel('debug');
+import onelogs from '../../src/utils/onelogs.js';
+import oneglobals from '../../src/utils/oneglobals.js';
 
 describe('MDB-GW TEST SUITE', function () {
   context('testing findAll...', function () {
@@ -14,15 +13,17 @@ describe('MDB-GW TEST SUITE', function () {
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
+        onelogs.msg('debug', 'calls fake monggose / connect');
         return true;
       });
       const stubFindAll = sandbox.stub(mongoose.Model, 'find');
       stubFindAll.callsFake(async () => {
+        onelogs.msg('debug', 'calls fake mongoose / model');
         return mdbFixtures.listOfDocuments.slice(2, 5);
       });
     });
     it('Fetch docs...', async function () {
-      const docs = await mdb.findAll('kingpins', 1, 3);
+      const docs = await mdb.findAll(oneglobals('COLLECTION_KINGPINS'), 1, 3);
       expect(docs).to.be.an.instanceof(Array).to.have.lengthOf(3);
       expect(docs[0])
         .to.have.keys(
@@ -267,15 +268,25 @@ describe('MDB-GW TEST SUITE', function () {
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
+        onelogs.msg('debug', 'calls fake mongoose connect');
         return true;
       });
       const stubAggregate = sandbox.stub(mongoose.Model, 'aggregate');
-      stubAggregate.withArgs([{ $sample: { size: 5 } }]).callsFake(async () => {
-        return mdbFixtures.listOfDocuments.slice(4, 9);
-      });
+      stubAggregate
+        .withArgs([{ $match: { inactive: false } }, { $sample: { size: 5 } }])
+        .callsFake(async () => {
+          onelogs.msg(
+            'debug',
+            'calls fake model / agggregate with [{ $match: { inactive: false } }, { $sample: { size: 5 } }]',
+          );
+          return mdbFixtures.listOfDocuments.slice(4, 9);
+        });
     });
     it('GET random documents...', async function () {
-      const docs = await mdb.getRandomObjects('kingpins', 5);
+      const docs = await mdb.getRandomObjects(
+        oneglobals('COLLECTION_KINGPINS'),
+        5,
+      );
       expect(docs).to.be.an.instanceof(Array).to.be.lengthOf(5);
       expect(docs[0]).to.eql(mdbFixtures.listOfDocuments[4]);
     });

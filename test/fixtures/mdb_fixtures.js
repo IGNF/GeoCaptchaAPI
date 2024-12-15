@@ -909,6 +909,8 @@ const oneKingpinSession = {
   // end of the challenge (on success or failure)
   end: null,
   referer: 'http://app.test',
+  challengeId:
+    'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..bPpIgZOdVEBCfAOzYByI4g.3ptAlCr9aRwUbTRgXljqXkQk4nFQZa_zDV68MVe1XnPgBTszk0JMrl8z18iORdIKur683M6Vn2fPe_jgOWk2ng.8mDVgphTL-945HU4--RqKfR_-UMni65U3FnZ5q7Khgo',
 };
 
 const oneKingpinSessionSuccessfull = {

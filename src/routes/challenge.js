@@ -165,9 +165,15 @@ challenge.get(
           onelogs.msg('error', 'tokens.generateToken error');
         }
 
-        status = 200;
-        result.challengeId = challengeId;
-        await sessions.add_challenge(currSession._id, challengeId);
+        const doc = await sessions.add_challenge(currSession._id, challengeId);
+        if (doc === null) {
+          status = 500;
+          result.msg = 'internal server error';
+        }
+        else {
+          status = 200;
+          result.challengeId = doc.challengeId;
+        }
       }
       catch (err) {
         onelogs.msg('error', err);

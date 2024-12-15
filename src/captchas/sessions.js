@@ -111,14 +111,14 @@ async function add_challenge(sessionId, challengeId) {
 
   try {
     doc.challengeId = challengeId;
-    await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
+    result = await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
   }
   catch (err) {
     onelogs.msg('error', err);
     return null;
   }
 
-  onelogs.msg('debug', doc);
+  onelogs.msg('debug', result);
   return result;
 }
 
@@ -227,7 +227,11 @@ async function read(id) {
 
   try {
     doc.visited = true;
-    await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
+    const result = await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
+    if (result === null) {
+      onelogs.msg('error', `putObject on ${doc} error`);
+      return null;
+    }
   }
   catch (err) {
     onelogs.msg('error', err);
