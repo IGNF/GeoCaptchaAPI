@@ -82,10 +82,10 @@ const message = `Hello, ${name}!`;
 
 ### Tests
 
-- Ecrivez des tests pour toute nouvele fonctionnalité ou correction de bug.
+- Ecrivez des tests pour toute nouvelle fonctionnalité ou correction de bug.
 - Utilisez des noms de tests clairs et descriptifs.
 
-## Ressourcs
+## Ressources
 
 - [Javascripts Standard Style](https://standardjs.com/)
 - [ESLint](https://eslint.org/)
