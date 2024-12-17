@@ -199,8 +199,8 @@ function setConfigEnv() {
   parse_env_var('REVERSE_PROXY', 'boolean', 'optional');
   //// REVERSE_PROXY_ADDR=123.123.123.123
   parse_env_var('REVERSE_PROXY_ADDR', 'endpoint', 'optional');
-  //// HTTPS_PROXY=false
-  parse_env_var('HTTPS_PROXY', 'boolean', 'optional');
+  //// HTTPS_PROXY_USED=false
+  parse_env_var('HTTPS_PROXY_USED', 'boolean', 'optional');
   //// HTTPS_PROXY_URL=*******
   parse_env_var('HTTPS_PROXY_URL', 'url', 'optional');
   //// HONEYPOT=******

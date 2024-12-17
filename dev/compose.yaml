@@ -89,7 +89,7 @@ services:
       JWT_SECRET_KEY: kajeblahzebajkzeblakzeblkazebflazebfmksjdfbmargmjqsbdvmaeurhgmqjksdbnvlmuaerkhqbsdvlgaermbsmkdvbmzerlvbmsdukvb
       NODE_ENV: development
       REVERSE_PROXY: false
-      HTTPS_PROXY: true
+      HTTPS_PROXY_USED: true
       HTTPS_PROXY_URL: http://proxy.ign.fr:3128
     depends_on:
       - minio
@@ -130,7 +130,7 @@ services:
       JWT_SECRET_KEY: kajeblahzebajkzeblakzeblkazebflazebfmksjdfbmargmjqsbdvmaeurhgmqjksdbnvlmuaerkhqbsdvlgaermbsmkdvbmzerlvbmsdukvb
       NODE_ENV: development
       REVERSE_PROXY: false
-      HTTPS_PROXY: true
+      HTTPS_PROXY_USED: true
       HTTPS_PROXY_URL: http://proxy.ign.fr:3128
       NO_PROXY: "minio,api,mongo,$NO_PROXY"
       no_proxy: "minio,api,mongo,$no_proxy"

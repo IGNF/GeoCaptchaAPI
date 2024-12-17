@@ -65,7 +65,7 @@ async function search(name) {
 
   try {
     let response = null;
-    if (oneglobals('HTTPS_PROXY') === 'true') {
+    if (oneglobals('HTTPS_PROXY_USED') === 'true') {
       response = await fetch(url, {
         agent: new HttpsProxyAgent(oneglobals('HTTPS_PROXY_URL')),
       });
