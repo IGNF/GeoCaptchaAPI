@@ -1,26 +1,37 @@
-/* global API_ENDPOINT, API_BASE_URL */
+/* global API_ENDPOINT */
 
 import dialogPolyfill from 'dialog-polyfill';
-import { kingpin } from '../kingpin/kingpin';
+import { kingpin } from './kingpin/kingpin';
+import { a11y } from './a11y/a11y';
+import honeypot from './mixins/honeypot';
 
 import css from './captcha.css';
 
-const API_URL = `${API_ENDPOINT}${API_BASE_URL}`;
-const API_CHALLENGE = `${API_URL}/challenge`;
+const API_CHALLENGE = `${API_ENDPOINT}/challenge`;
 const CHALLENGE_TYPE = 'kingpin';
+let askForA11y = false;
 
 let captchaToken = null;
+// the dialog
+let dialog = null;
 
 const ERRORS = {
+  network: 'Erreur de réseau',
+  network400: 'Requête incorrecte',
+  network500: 'Erreur serveur',
   libNotLoaded: 'Ce fichier ne doit pas être chargé directement',
 };
 
 const TXTS = {
+  dialogLabel: 'GéoCaptcha',
+  brandText: 'GéoCaptcha ⋅ IGN',
   validationButton: 'Vérifiez',
   validationSubmit: 'En cours de vérification…',
   validationSuccess: 'Vérification réussie',
   validationFail: 'Vérification échouée',
-  reloadButton: 'Nouveau captcha',
+  reloadButton: 'Demandez un nouveau captcha',
+  a11yLink: 'J’ai besoin d’un captcha accessible',
+  a11yGoBackLink: 'Retour au captcha visuel',
 };
 
 // get geocaptcha
@@ -35,6 +46,7 @@ geoCaptcha.launch = (opts = {}) => {
   // TODO: how to deal with already launched geocaptcha => handle by dev?
   let dialogGeoCaptcha = createGeoCaptcha(opts);
   dialogGeoCaptcha.showModal();
+  dialogGeoCaptcha.focus();
   dialogGeoCaptcha.classList.add('open');
 };
 
@@ -83,8 +95,10 @@ function createGeoCaptcha(opts) {
   dialogShadow.appendChild(style);
 
   // the dialog
-  let dialog = document.createElement('dialog');
+  dialog = document.createElement('dialog');
   dialog.classList.add('geocaptcha');
+  dialog.setAttribute('tabindex', -1);
+  dialog.setAttribute('aria-label', TXTS.dialogLabel);
   dialogShadow.append(dialog);
 
   // polyfill
@@ -114,40 +128,53 @@ function createGeoCaptcha(opts) {
   card.classList.add('card');
   dialogWrapper.appendChild(card);
 
+  // add card inner
+  let cardInner = document.createElement('div');
+  cardInner.classList.add('card-inner');
+  card.appendChild(cardInner);
+
+  // add form
+  let form = document.createElement('form');
+  cardInner.appendChild(form);
+
+  // add fieldset + legend
+  let fieldset = document.createElement('fieldset');
+  fieldset.classList.add('fieldset');
+  form.appendChild(fieldset);
+
   // add a title
-  let title = document.createElement('p');
+  let title = document.createElement('legend');
   title.classList.add('title');
-  // create specific title
-  if (CHALLENGE_TYPE === 'kingpin') {
-    title.innerText = kingpin.title;
-  }
-  card.appendChild(title);
+  fieldset.appendChild(title);
 
   // add captcha box
   let captcha = document.createElement('div');
   captcha.classList.add('captcha');
-  card.appendChild(captcha);
+  fieldset.appendChild(captcha);
   // prevent unwanted gesture (on mobile)
-  captcha.addEventListener('touchstart', evt => {
+  captcha.addEventListener('touchstart', (evt) => {
     evt.preventDefault();
   });
-
-  // create specific captcha
-  createCaptchaByType(captcha);
 
   // add buttons container
   let buttonContainer = document.createElement('div');
   buttonContainer.classList.add('button-container');
 
+  // left container
+  let buttonLeftContainer = document.createElement('div');
+  buttonContainer.appendChild(buttonLeftContainer);
+
   // add reload button
   let buttonReload = document.createElement('button');
-  buttonReload.classList.add('button', 'button-reload');
+  buttonReload.type = 'button';
+  buttonReload.classList.add('button', 'button-icon', 'button-reload');
   buttonReload.innerText = TXTS.reloadButton;
   buttonReload.title = TXTS.reloadButton;
   buttonReload.addEventListener('click', () => {
-    createCaptchaByType(captcha);
+    // when user click
+    createCaptchaByType(dialog);
   });
-  buttonContainer.appendChild(buttonReload);
+  buttonLeftContainer.appendChild(buttonReload);
 
   // add verify button
   let buttonVerify = document.createElement('button');
@@ -156,7 +183,7 @@ function createGeoCaptcha(opts) {
   buttonVerify.setAttribute('role', 'button');
   buttonContainer.appendChild(buttonVerify);
 
-  card.appendChild(buttonContainer);
+  fieldset.appendChild(buttonContainer);
 
   // add header (brand + close button)
   let dialogHeader = document.createElement('div');
@@ -166,13 +193,15 @@ function createGeoCaptcha(opts) {
   // add brand
   let brand = document.createElement('p');
   brand.classList.add('brand');
-  brand.innerText = 'GéoCaptcha ⋅ IGN';
+  brand.innerText = TXTS.brandText;
   dialogHeader.appendChild(brand);
 
   // add close button
   let buttonClose = document.createElement('button');
+  buttonClose.type = 'button';
   buttonClose.classList.add('button-close');
   buttonClose.setAttribute('role', 'button');
+  buttonClose.setAttribute('aria-label', 'Fermer');
   buttonClose.addEventListener('click', () => {
     dialog.classList.remove('open');
     dialog.ontransitionend = () => {
@@ -191,16 +220,54 @@ function createGeoCaptcha(opts) {
 
   dialogHeader.appendChild(buttonClose);
 
+  // add a11y switcher
+  let a11ySwitcher = document.createElement('p');
+  a11ySwitcher.classList.add('a11y-switcher');
+
+  let linkA11y = document.createElement('a');
+  linkA11y.href = '#';
+  linkA11y.setAttribute('role', 'button');
+  linkA11y.innerText = TXTS.a11yLink;
+
+  function switchA11yTexts() {
+    if (!askForA11y) {
+      linkA11y.innerText = TXTS.a11yLink;
+    }
+    else {
+      linkA11y.innerText = TXTS.a11yGoBackLink;
+    }
+  }
+
+  // switch texts
+  switchA11yTexts();
+
+  linkA11y.addEventListener('click', () => {
+    // remove focus
+    linkA11y.blur();
+    // then, create new captcha type
+    askForA11y = !askForA11y;
+    createCaptchaByType(dialog);
+
+    // switch texts
+    switchA11yTexts();
+  });
+
+  // append elements
+  a11ySwitcher.appendChild(linkA11y);
+  card.appendChild(a11ySwitcher);
+
   // add verification
   let verification = document.createElement('div');
   verification.classList.add('verification');
+  verification.setAttribute('aria-live', 'assertive');
+
   let verificationText = document.createElement('p');
   verificationText.classList.add('verification-text');
   verification.appendChild(verificationText);
   card.appendChild(verification);
 
   // click button (verify)
-  buttonVerify.addEventListener('click', (evt) => {
+  form.addEventListener('submit', (evt) => {
     evt.preventDefault();
 
     // show verification screen
@@ -211,11 +278,14 @@ function createGeoCaptcha(opts) {
     let start = Date.now();
     let minDelay = 500;
 
-    //  verify captcha
-    let verifyValue = null;
-    if (CHALLENGE_TYPE === 'kingpin') {
-      verifyValue = kingpin.createVerifyValue(kingpin.angle);
-    }
+    // create verify value
+    let captchaType = getCaptchaType();
+    let verifyValue = captchaType.createVerifyValue();
+
+    // add honeypot verify value
+    verifyValue = honeypot.createVerifyValue(verifyValue);
+
+    // now, verify captcha
     verifyCaptcha(verifyValue).then((result) => {
       let now = Date.now();
       let remainingTime = minDelay - (now - start);
@@ -230,6 +300,9 @@ function createGeoCaptcha(opts) {
       }
     });
   });
+
+  // create specific captcha
+  createCaptchaByType(dialog);
 
   function handleResult(result) {
     if (result) {
@@ -262,7 +335,7 @@ function createGeoCaptcha(opts) {
         verification.classList.remove('verification-invalid');
 
         // create specific captcha
-        createCaptchaByType(captcha);
+        createCaptchaByType(dialog);
       }, 1000);
     }
   }
@@ -270,48 +343,82 @@ function createGeoCaptcha(opts) {
   return dialog;
 }
 
-function createCaptchaByType(captcha) {
+function createCaptchaByType(dialog) {
+  let title = dialog.querySelector('.title');
+  let captcha = dialog.querySelector('.captcha');
+
   // remove
   captcha.innerText = '';
 
-  // fetch new image
-  fetch(`${API_CHALLENGE}?type=${CHALLENGE_TYPE}`)
-    .then((response) => {
-      return response.json();
-    })
-    .then((data) => {
-      captchaToken = data.challengeId;
-      return true;
-    })
-    .then(() => {
-      // add images
+  // loader
+  let loader = document.createElement('div');
+  loader.classList.add('loader');
+  captcha.appendChild(loader);
+
+  // get challenge/captcha type
+  let challengeType = getChallengeType();
+  let captchaType = getCaptchaType();
+
+  // set title
+  title.innerText = captchaType.title;
+
+  // fetch data
+  fetchAPI(`${API_CHALLENGE}?type=${challengeType}`).then((data) => {
+    // get token
+    captchaToken = data.challengeId;
+    // fetch resource based on captcha type (text for quiz, images for kingpin)
+    if (challengeType === 'quiz') {
+      fetchAPI(`${API_CHALLENGE}/${captchaToken}`).then(onResponse);
+    }
+    else if (challengeType === 'kingpin') {
       let image = new Image();
+      image.crossOrigin = 'anonymous';
       image.src = `${API_CHALLENGE}/${captchaToken}`;
-      image.onload = () => {
-        let captchaBox = null;
-        if (CHALLENGE_TYPE === 'kingpin') {
-          captchaBox = kingpin.create(image);
-        }
-        // be sure to remove
-        captcha.innerText = '';
-        // append
-        captcha.appendChild(captchaBox.captcha);
-        // onAppend hook
-        if (captchaBox.onAppend) {
-          captchaBox.onAppend();
-        }
-      };
-    });
+      image.onload = () => onResponse(image);
+    }
+  });
+
+  function onResponse(response) {
+    // create specific captcha
+    let captchaBox = captchaType.create(response, dialog);
+    // be sure to remove
+    captcha.innerText = '';
+    // append
+    captcha.appendChild(captchaBox.captcha);
+    // onAppend hook
+    if (captchaBox.onAppend) {
+      captchaBox.onAppend();
+    }
+    honeypot.create(captchaBox.captcha);
+  }
+}
+
+function getChallengeType() {
+  let challengeType = CHALLENGE_TYPE;
+  if (askForA11y) {
+    challengeType = 'quiz';
+  }
+  return challengeType;
+}
+
+function getCaptchaType() {
+  let challengeType = getChallengeType();
+  let captchaType = null;
+  if (challengeType === 'quiz') {
+    captchaType = a11y;
+  }
+  else if (challengeType === 'kingpin') {
+    captchaType = kingpin;
+  }
+  return captchaType;
 }
 
 function verifyCaptcha(verifyValue) {
-  return fetch(`${API_CHALLENGE}/${captchaToken}/attempt?value=${verifyValue}`)
-    .then((response) => {
-      return response.json();
-    })
-    .then((data) => {
-      return data.result;
-    });
+  return fetchAPI(
+    `${API_CHALLENGE}/${captchaToken}/attempt?value=${verifyValue}`,
+  ).then((data) => {
+    return data.result;
+  });
 }
 
 function validateCaptcha(opts) {
@@ -337,4 +444,68 @@ function validateCaptcha(opts) {
   if (opts?.submit) {
     opts.submit(captchaToken);
   }
+}
+
+function fetchAPI(url) {
+  return fetch(url)
+    .then((response) => {
+      if (response?.ok) {
+        return Promise.resolve(response);
+      }
+      else {
+        return Promise.reject(response);
+      }
+    })
+    .then((response) => {
+      return response.json();
+    })
+    .catch((err) => {
+      // err:
+      // instanceof Error (Network error with fetch)
+      // instanceof Response (Network OK, but status >= 400)
+
+      // error
+      let error = document.createElement('div');
+      error.classList.add('error');
+
+      // error title
+      let errorTitle = document.createElement('p');
+      errorTitle.classList.add('error-title');
+      errorTitle.setAttribute('aria-live', 'assertive');
+      error.appendChild(errorTitle);
+
+      // error context
+      let errorContext = document.createElement('p');
+      errorContext.classList.add('error-context');
+      error.appendChild(errorContext);
+
+      // build error text/context (based on actual error)
+      let errorTitleText = ERRORS.network;
+      let errorContextText = err;
+
+      if (err instanceof Response) {
+        if (err.status >= 400) {
+          errorTitleText = ERRORS.network400;
+        }
+        if (err.status >= 500) {
+          errorTitleText = ERRORS.network500;
+        }
+      }
+
+      errorTitle.innerText = errorTitleText;
+      errorContext.innerText = errorContextText;
+
+      // get specific message
+      if (err instanceof Response) {
+        err.json().then((json) => {
+          errorContext.innerText = `Error ${err.status}: ${json.msg}`;
+        });
+      }
+
+      let captcha = dialog.querySelector('.captcha');
+      captcha.innerText = '';
+      captcha.appendChild(error);
+
+      return Promise.reject(err);
+    });
 }

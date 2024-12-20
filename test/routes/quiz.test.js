@@ -1,0 +1,204 @@
+import api from '../api.js';
+
+import { Buffer } from 'buffer';
+import sinon from 'sinon';
+
+import oneglobals from '../../src/utils/oneglobals.js';
+import tokens from '../../src/utils/tokens.js';
+import mdb from '../../src/backend/mdb-gw.js';
+import mdbFixtures from '../fixtures/mdb_fixtures.js';
+
+import onelogs from '../../src/utils/onelogs.js';
+//onelogs.setLogLevel('debug');
+
+const _challenge = {};
+
+const _application_user = {
+  appId: 'app-test-captcha',
+  apiKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
+  role: 'private',
+};
+
+describe('QUIZ CHALLENGE TEST SUITE', function () {
+  context('GET one challenge', function () {
+    let sandbox = null;
+    before('stubbing', function () {
+      if (api.is_backends_mocked()) {
+        sandbox = sinon.createSandbox();
+
+        // create new session
+        const stubCreateObject = sandbox.stub(mdb, 'createObject');
+        stubCreateObject.callsFake(async () => {
+          return mdbFixtures.oneQuizSession;
+        });
+
+        // get session
+        const stubGetObject = sandbox.stub(mdb, 'getObject');
+        stubGetObject
+          .withArgs('sessions', '5e1a0651741b255ddda996c4')
+          .callsFake(async () => {
+            onelogs.msg('debug', 'fake getObject / 5e1a0651741b255ddda996c4');
+            return mdbFixtures.oneQuizSession;
+          });
+        const stubPutObject = sandbox.stub(mdb, 'putObject');
+        stubPutObject.callsFake(async () => {
+          onelogs.msg('debug', 'fake / putObject : 5e1a0651741b255ddda996c4');
+          return mdbFixtures.oneQuizSession;
+        });
+      }
+    });
+
+    it('with type quiz, it responds with challenge ID', async function () {
+      const response = await api.endpoint
+        .get(`${api.base_path}/challenge`)
+        .query({ type: 'quiz' })
+        .set('referer', 'http://app.test')
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"challengeId":".*"/);
+
+      _challenge.id = response.body.challengeId;
+      const payload = await tokens.readToken(_challenge.id);
+      if (payload === null) {
+        throw new Error('Challenge ID unavailable');
+      }
+      if (!('time' in payload)) {
+        throw new Error('Payload / time unavailable');
+      }
+      if (!('type' in payload) || payload.type !== 'challenge') {
+        throw new Error('Payload / type not equals challenge');
+      }
+    });
+
+    it('with available challenge ID, it responds with question field', async function () {
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_challenge.id}`)
+        .set('referer', 'http://app.test')
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"question":".*"/);
+    });
+
+    after('restore stubbed', function () {
+      if (api.is_backends_mocked()) {
+        sandbox.restore();
+      }
+    });
+  });
+
+  context('GET one challenge attempt', function () {
+    let sandbox = null;
+    before('stubbing', async function () {
+      if (api.is_backends_mocked()) {
+        sandbox = sinon.createSandbox();
+
+        // get session
+        const stubGetObject = sandbox.stub(mdb, 'getObject');
+        stubGetObject
+          .withArgs('sessions', '5e1a0651741b255ddda996c4')
+          .callsFake(async () => {
+            return mdbFixtures.oneQuizSession;
+          });
+
+        // update session
+        const stubPutObject = sandbox.stub(mdb, 'putObject');
+        stubPutObject.callsFake(async () => {
+          return mdbFixtures.oneQuizSession;
+        });
+      }
+
+      const payload = await tokens.readToken(_challenge.id); // payload from encrypted token
+      const obj = await mdb.getObject(
+        oneglobals('COLLECTION_SESSIONS'),
+        payload.session,
+      ); // session from db
+
+      const h = oneglobals('HONEYPOT');
+      const infos = {
+        response: obj.captcha.challenge.response,
+        [h]: '',
+      };
+      const stringJson = JSON.stringify(infos);
+      const stringBuffer = Buffer.from(stringJson);
+      _challenge.value = stringBuffer.toString('base64');
+    });
+
+    it('with available challenge ID and available number, it responds you are human ;-) at first try', async function () {
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
+        .set('referer', 'http://app.test')
+        .query({ value: _challenge.value })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"result":true/);
+    });
+
+    it('responds error at second try', async function () {
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
+        .set('referer', 'http://app.test')
+        .query({ value: _challenge.value })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"result":false/);
+    });
+
+    after('restore stubbed', function () {
+      if (api.is_backends_mocked()) {
+        sandbox.restore();
+      }
+    });
+  });
+
+  context('GET one challenge validation', function () {
+    let sandbox = null;
+    before('stubbing', async function () {
+      if (api.is_backends_mocked()) {
+        sandbox = sinon.createSandbox();
+
+        // get cuser
+        const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
+        stubFindUser
+          .withArgs(_application_user.appId, _application_user.apiKey)
+          .callsFake(async () => {
+            return 'private';
+          });
+
+        // get session
+        const stubGetObject = sandbox.stub(mdb, 'getObject');
+        stubGetObject
+          .withArgs('sessions', '5e1a0651741b255ddda996c4')
+          .callsFake(async () => {
+            return mdbFixtures.oneQuizSession;
+          });
+
+        const stubPutObject = sandbox.stub(mdb, 'putObject');
+        stubPutObject.callsFake(async () => {
+          onelogs.msg('debug', 'fake / putObject : 5e1a0651741b255ddda996c4');
+          return mdbFixtures.oneQuizSession;
+        });
+      }
+    });
+
+    it('with available challenge ID, it responds a challenge status', async function () {
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_challenge.id}/validation`)
+        .set('x-app-id', _application_user.appId)
+        .set('x-api-key', _application_user.apiKey)
+        .set('referer', 'http://app.test')
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"type":"quiz"/)
+        .expect(/"success":true/)
+        .expect(/"attempts":2/)
+        .expect(/"available":false/)
+        .expect(/"result":true/);
+    });
+
+    after('restore stubbed', function () {
+      if (api.is_backends_mocked()) {
+        sandbox.restore();
+      }
+    });
+  });
+});

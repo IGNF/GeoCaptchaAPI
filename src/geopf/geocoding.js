@@ -47,10 +47,11 @@
     ]
   }
 */
-import process from 'process';
 import fetch from 'node-fetch';
 import util from 'util';
+
 import onelogs from '../utils/onelogs.js';
+import oneglobals from '../utils/oneglobals.js';
 import Coordinates from './coordinates.js';
 import { HttpsProxyAgent } from 'https-proxy-agent';
 
@@ -64,9 +65,9 @@ async function search(name) {
 
   try {
     let response = null;
-    if (process.env.HTTPS_PROXY === 'true') {
+    if (oneglobals('HTTPS_PROXY') === 'true') {
       response = await fetch(url, {
-        agent: new HttpsProxyAgent(process.env.HTTPS_PROXY_URL),
+        agent: new HttpsProxyAgent(oneglobals('HTTPS_PROXY_URL')),
       });
     }
     else {

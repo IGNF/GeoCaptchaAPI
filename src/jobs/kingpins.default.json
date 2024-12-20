@@ -1,0 +1,19 @@
+{
+  "captchas":
+  [
+    {
+      "name": "<(change me : ID of catpcha)>",
+      "toponym": "<(change me : captcha toponym for geocoding)>"
+    },
+    {
+      "id":"<(change me : catpcha ID, unique integer between 1 and 99000)>",
+      "x":"<(change me : tile column of a layer tile matrix set, integer)>",
+      "y":"<(change me : tile row of layer tile matrix set, integer)>",
+      "z":"<(change me : tile matrix of layer time matrix set, integer)>",
+      "zipcode":"<(change me : postal code, 5 digits code)>",
+      "mode":"<(change me : front end layer, 'ortho' or 'scan'])>",
+      "ok":"<(change me : captcha validity, '1': ok or '0': ko)"
+    }
+  ]
+}
+

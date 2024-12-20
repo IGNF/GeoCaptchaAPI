@@ -1,4 +1,4 @@
-/* global API_ENDPOINT, API_BASE_URL */
+/* global API_STATIC_ENDPOINT */
 
 window.geoCaptcha = {
   captchas: [],
@@ -10,10 +10,8 @@ window.geoCaptcha = {
   },
 };
 
-const API_URL = `${API_ENDPOINT}${API_BASE_URL}`;
-
 // load JS
 let script = document.createElement('script');
-script.src = `${API_URL}/captcha.js`;
+script.src = `${API_STATIC_ENDPOINT}/captcha.js`;
 script.async = true;
 document.head.appendChild(script);

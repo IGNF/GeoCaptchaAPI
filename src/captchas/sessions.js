@@ -1,18 +1,23 @@
 import util from 'util';
 
 import onelogs from '../utils/onelogs.js';
+import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
-import puzzleCaptcha from './puzzle.js';
+import quizCaptcha from './quiz.js';
 import kingpinCaptcha from './kingpin.js';
 
-async function create(type, ip) {
+// create new session
+// ip : origin
+// type : type of captcha
+// referer : referer of client application
+async function create(type, ip, referer) {
   onelogs.msg('verbose', 'Session / create');
   onelogs.msg('debug', `session creation : ${type} from ${ip}`);
 
   let challenge = null;
   try {
-    if (type === 'puzzle') {
-      challenge = await puzzleCaptcha.mkChallenge();
+    if (type === 'quiz') {
+      challenge = await quizCaptcha.mkChallenge();
     }
     else if (type === 'kingpin') {
       challenge = await kingpinCaptcha.mkChallenge();
@@ -51,11 +56,14 @@ async function create(type, ip) {
     begin: Date.now(),
     // end of the challenge (on success or failure)
     end: null,
+    referer,
+    visited: false,
+    challengeId: '',
   };
 
   let doc = null;
   try {
-    doc = await mdb.createObject('sessions', data);
+    doc = await mdb.createObject(oneglobals('COLLECTION_SESSIONS'), data);
     if (doc === null) {
       return null;
     }
@@ -69,55 +77,119 @@ async function create(type, ip) {
   return doc;
 }
 
-async function update(id, ip, infos) {
-  onelogs.msg('verbose', 'session / update');
-  let result = false;
+// true : honeypot field is not available or is available but not empty (anormal behavior)
+// false : honeypot field is available and empty (normal behavior)
+function honeypot_activated(infos) {
+  onelogs.msg('verbose', 'function sessions / honeypot_activated');
+
+  const field = oneglobals('HONEYPOT');
+  if (field in infos && infos[field] === '') {
+    return false;
+  }
+  else {
+    onelogs.msg('error', `honeypot action: ${util.inspect(infos)}`);
+    return true;
+  }
+}
+
+async function add_challenge(sessionId, challengeId) {
+  onelogs.msg('verbose', 'session / add_challenge');
+  let result = null;
 
   let doc = null;
   try {
-    doc = await mdb.getObject('sessions', id);
+    doc = await mdb.getObject(oneglobals('COLLECTION_SESSIONS'), sessionId);
     if (doc === null) {
-      onelogs.msg('error', `no session id ${id} available`);
-      return false;
+      onelogs.msg('error', `no session id ${sessionId} available`);
+      return null;
     }
   }
   catch (err) {
     onelogs.msg('error', err);
-    return false;
+    return null;
+  }
+
+  try {
+    doc.challengeId = challengeId;
+    await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    return null;
+  }
+
+  onelogs.msg('debug', doc);
+  return result;
+}
+
+// update session with attempt
+// id => challenge session id
+// ip => origin ip
+// referer => referer of client application
+// infos => parameters of request
+// returns :
+//   0 => attempt failure
+//   1 => attempt success
+//   N => number of attempts (N) > 1
+//   null => error in attempt control
+async function update(id, ip, referer, infos) {
+  onelogs.msg('verbose', 'session / update');
+  let result = null;
+
+  let doc = null;
+  try {
+    doc = await mdb.getObject(oneglobals('COLLECTION_SESSIONS'), id);
+    if (doc === null) {
+      onelogs.msg('error', `no session id ${id} available`);
+      return null;
+    }
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    return null;
   }
 
   doc.attempts += 1;
 
   // first attempt ?
-  if (doc.attempts === 1) {
+  if (doc.attempts > 1) {
+    result = doc.attempts;
+    doc.available = false;
+    onelogs.msg('debug', 'too much attempts');
+  }
+  else if (doc.attempts === 1) {
     doc.ip = ip;
-    if (doc.captcha.type === 'kingpin') {
+    doc.referer = referer;
+    if (honeypot_activated(infos) === true) {
+      result = false;
+    }
+    else if (doc.captcha.type === 'kingpin') {
       result = kingpinCaptcha.testChallenge(doc.captcha.challenge, infos);
     }
-    else if (doc.captcha.type === 'puzzle') {
-      result = puzzleCaptcha.testChallenge(doc.captcha.challenge, infos);
+    else if (doc.captcha.type === 'quiz') {
+      result = quizCaptcha.testChallenge(doc.captcha.challenge, infos);
     }
     else {
       onelogs.msg('error', `captcha ${doc.captcha.type} unknown`);
-      return false;
+      return null;
     }
 
-    if (result) {
+    if (result == true) {
+      result = 1;
       doc.success = true;
       doc.end = Date.now();
     }
-  }
-  else {
-    doc.available = false;
-    result.msg = 'too much attempts';
+    else {
+      result = 0;
+    }
   }
 
   try {
-    await doc.save();
+    await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
   }
   catch (err) {
     onelogs.msg('error', err);
-    return false;
+    return null;
   }
 
   onelogs.msg('debug', doc);
@@ -125,12 +197,13 @@ async function update(id, ip, infos) {
 }
 
 // return public fields to client
+// marked as Visited !
 async function read(id) {
   onelogs.msg('verbose', 'session / read');
 
   let doc = null;
   try {
-    doc = await mdb.getObject('sessions', id);
+    doc = await mdb.getObject(oneglobals('COLLECTION_SESSIONS'), id);
     if (doc === null) {
       onelogs.msg('error', `no session id ${id} available`);
       return null;
@@ -149,7 +222,17 @@ async function read(id) {
     available: doc.available,
     begin: doc.begin,
     end: doc.end,
+    referer: doc.referer,
   };
+
+  try {
+    doc.visited = true;
+    await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    return null;
+  }
 
   onelogs.msg('debug', data);
   return data;
@@ -158,28 +241,15 @@ async function read(id) {
 async function getResource(session) {
   onelogs.msg('verbose', 'sessions / getResource');
 
-  let doc = null;
   try {
-    doc = await mdb.getObject('sessions', session);
-    if (doc === null) {
-      onelogs.msg('error', `no session id ${session} available`);
-      return null;
+    if (session.captcha.type === 'kingpin') {
+      return await kingpinCaptcha.getResource(session.captcha.challenge);
     }
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    return null;
-  }
-
-  try {
-    if (doc.captcha.type === 'kingpin') {
-      return await kingpinCaptcha.getResource(doc.captcha.challenge);
-    }
-    else if (doc.captcha.type === 'puzzle') {
-      return await puzzleCaptcha.getResource(doc.captcha.challenge);
+    else if (session.captcha.type === 'quiz') {
+      return await quizCaptcha.getResource(session.captcha.challenge);
     }
     else {
-      onelogs.msg('error', `no captcha in ${util.inspect(doc)}`);
+      onelogs.msg('error', `no captcha in ${util.inspect(session)}`);
     }
   }
   catch (error) {
@@ -189,4 +259,4 @@ async function getResource(session) {
   return null;
 }
 
-export default { create, update, read, getResource };
+export default { create, update, read, getResource, add_challenge };

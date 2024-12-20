@@ -1,15 +1,13 @@
 import express from 'express';
-import process from 'process';
-import dotenv from 'dotenv';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import tokens from '../utils/tokens.js';
 import sessions from '../captchas/sessions.js';
+import oneglobals from '../utils/oneglobals.js';
 import { Buffer } from 'buffer';
-
-dotenv.config();
+import mdb from '../backend/mdb-gw.js';
 
 const challenge = express.Router();
 
@@ -25,8 +23,15 @@ const getchallengeSchema = {
     notEmpty: {
       errorMessage: 'no challenge type',
     },
-    isIn: { options: [['kingpin', 'puzzle']] },
+    isIn: { options: [['kingpin', 'quiz']] },
     errorMessage: 'error parsing type parameter',
+  },
+  referer: {
+    notEmpty: {
+      errorMessage: 'no referer',
+    },
+    isURL: true,
+    errorMessage: 'error parsing referer parameter',
   },
 };
 
@@ -40,13 +45,21 @@ const challengeAttemptSchema = {
     matches: {
       options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
     },
-    isLength: { options: { min: 266, max: 266 } },
+    //isLength: { options: { min: 266, max: 266 } },
+    isLength: { options: { max: 266 } },
     errorMessage: 'error parsing token parameter',
   },
   value: {
     escape: true,
     optional: true,
     isBase64: true,
+  },
+  referer: {
+    notEmpty: {
+      errorMessage: 'no referer',
+    },
+    isURL: true,
+    errorMessage: 'error parsing referer parameter',
   },
 };
 
@@ -60,12 +73,20 @@ const challengeValidationSchema = {
     matches: {
       options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
     },
-    isLength: { options: { min: 266, max: 266 } },
+    //isLength: { options: { min: 266, max: 266 } },
+    isLength: { options: { max: 266 } },
     errorMessage: 'error parsing token parameter',
+  },
+  referer: {
+    notEmpty: {
+      errorMessage: 'no referer',
+    },
+    isURL: true,
+    errorMessage: 'error parsing referer parameter',
   },
 };
 
-const challengeImageSchema = {
+const challengeResourceSchema = {
   challengeId: {
     escape: true,
     notEmpty: {
@@ -75,8 +96,16 @@ const challengeImageSchema = {
     matches: {
       options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
     },
-    isLength: { options: { min: 266, max: 266 } },
+    //isLength: { options: { min: 266, max: 266 } },
+    isLength: { options: { max: 266 } },
     errorMessage: 'error parsing token parameter',
+  },
+  referer: {
+    notEmpty: {
+      errorMessage: 'no referer',
+    },
+    isURL: true,
+    errorMessage: 'error parsing referer parameter',
   },
 };
 
@@ -92,27 +121,20 @@ challenge.get(
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 403;
+      status = 400;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
     }
 
     const { type } = matchedData(req, { locations: ['query'] });
-    onelogs.msg('debug', `requesting challenge type ${type}`);
-
-    if (type !== 'kingpin') {
-      onelogs.msg('error', 'only captcha Kingpin available yet');
-      status = 500;
-      result.msg = 'captcha unavailable';
-      res.status(status).send(result);
-      return true;
-    }
+    const { referer } = matchedData(req, { locations: ['headers'] });
+    onelogs.msg('debug', `requesting challenge type ${type} from ${referer}`);
 
     let currSession = null;
 
     try {
-      currSession = await sessions.create(type, req.ip);
+      currSession = await sessions.create(type, req.ip, referer);
     }
     catch (err) {
       onelogs.msg('error', err);
@@ -135,7 +157,7 @@ challenge.get(
       try {
         const challengeId = await tokens.generateToken(
           payload,
-          process.env.TOKEN_LIFETIME,
+          oneglobals('TOKEN_LIFETIME'),
         );
         if (!challengeId) {
           status = 500;
@@ -145,6 +167,7 @@ challenge.get(
 
         status = 200;
         result.challengeId = challengeId;
+        await sessions.add_challenge(currSession._id, challengeId);
       }
       catch (err) {
         onelogs.msg('error', err);
@@ -170,7 +193,7 @@ challenge.get(
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 405;
+      status = 400;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
@@ -178,6 +201,7 @@ challenge.get(
 
     const { challengeId } = matchedData(req, { locations: ['params'] });
     const { value } = matchedData(req, { locations: ['query'] });
+    const { referer } = matchedData(req, { locations: ['headers'] });
 
     const base64Buffer = Buffer.from(value, 'base64');
     const stringBase64Decoded = base64Buffer.toString();
@@ -187,7 +211,7 @@ challenge.get(
     try {
       const payload = await tokens.readToken(challengeId);
       if (!payload) {
-        status = 401;
+        status = 400;
         result.msg = 'Challenge ID parsing error';
         onelogs.msg('error', result);
         return res.status(status).send(result);
@@ -195,17 +219,33 @@ challenge.get(
 
       onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
 
-      const test = await sessions.update(payload.session, req.ip, infos);
-      onelogs.msg('debug', `puzzle challenge test : ${test}`);
+      const test = await sessions.update(
+        payload.session,
+        req.ip,
+        referer,
+        infos,
+      );
+      onelogs.msg('debug', `challenge test : ${test}`);
 
-      status = 200;
-      if (!test) {
+      if (test === 1) {
+        status = 200;
+        result.result = true;
+        result.msg = 'is human';
+      }
+      else if (test === 0) {
+        status = 200;
         result.result = false;
         result.msg = 'not human';
       }
+      else if (test > 1) {
+        status = 200;
+        result.result = false;
+        result.msg = 'too much attempts';
+      }
       else {
-        result.result = true;
-        result.msg = 'is human';
+        // test === null or undefined
+        status = 500;
+        result.msg = 'internal server error';
       }
     }
     catch (err) {
@@ -230,18 +270,19 @@ challenge.get(
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 405;
+      status = 400;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
     }
 
     const { challengeId } = matchedData(req, { locations: ['params'] });
+    const { referer } = matchedData(req, { locations: ['headers'] });
 
     try {
       const payload = await tokens.readToken(challengeId);
       if (!payload) {
-        status = 401;
+        status = 400;
         result.msg = 'Challenge ID parsing error';
         onelogs.msg('error', result);
         return res.status(status).send(result);
@@ -250,9 +291,20 @@ challenge.get(
       onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
 
       const session = await sessions.read(payload.session);
-      result.result = session.success;
-      result.msg = session;
-      status = 200;
+      if (session.referer !== referer) {
+        onelogs.msg(
+          'error',
+          `different referers : ${session.referer} <> ${referer}`,
+        );
+        result.result = false;
+        result.msg = 'Application unknown';
+        status = 400;
+      }
+      else {
+        result.result = session.success;
+        result.msg = session;
+        status = 200;
+      }
     }
     catch (err) {
       onelogs.msg('error', err);
@@ -266,7 +318,7 @@ challenge.get(
 
 challenge.get(
   '/:challengeId',
-  checkSchema(challengeImageSchema),
+  checkSchema(challengeResourceSchema),
   asyncMiddleware(async (req, res) => {
     onelogs.msg('verbose', 'challenge.get image');
     const result = {};
@@ -276,7 +328,7 @@ challenge.get(
 
     if (!validate.isEmpty()) {
       onelogs.msg('error', validate.array());
-      status = 401;
+      status = 400;
       result.msg = validate.array()[0].msg;
       res.status(status).send(result);
       return true;
@@ -285,26 +337,61 @@ challenge.get(
     const { challengeId } = matchedData(req, {
       locations: ['params'],
     });
+    const { referer } = matchedData(req, { locations: ['headers'] });
 
     const payload = await tokens.readToken(challengeId);
     if (!payload) {
-      status = 401;
+      status = 400;
       result.msg = 'Challenge ID parsing error';
       onelogs.msg('error', result.msg);
       return res.status(status).send(result);
     }
 
+    let session = null;
     try {
-      const buffer = await sessions.getResource(payload.session);
+      session = await mdb.getObject(
+        oneglobals('COLLECTION_SESSIONS'),
+        payload.session,
+      );
+      if (session === null) {
+        onelogs.msg('error', `no session id ${payload.session} available`);
+        return null;
+      }
+    }
+    catch (err) {
+      onelogs.msg('error', err);
+      return null;
+    }
 
-      if (buffer) {
+    if (session.referer !== referer) {
+      result.msg = 'no data available';
+      status = 500;
+      onelogs.msg('error', 'no matching for referer');
+      return res.status(status).send(result);
+    }
+
+    try {
+      const resource = await sessions.getResource(session);
+      if (resource === null) {
+        result.msg = 'no data available';
+        status = 500;
+        onelogs.msg('error', result.msg);
+      }
+      else if (Buffer.isBuffer(resource)) {
+        // png image
         res.type('image/png');
         status = 200;
-        return res.status(status).send(buffer);
+        return res.status(status).send(resource);
+      }
+      else if (typeof resource === 'object') {
+        // png image
+        res.type('application/json');
+        status = 200;
+        return res.status(status).send(resource);
       }
       else {
         result.msg = 'no data available';
-        status = 403;
+        status = 500;
         onelogs.msg('error', result);
       }
     }

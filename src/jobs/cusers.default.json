@@ -1,0 +1,18 @@
+{
+  "users": [
+    {
+      "appId": "admin",
+      "apiKey": "<(change me for admin password)>",
+      "role": "admin",
+      "email": "support-geocaptcha@ign.fr",
+      "referer": "https://geocaptcha.ign.fr/api/v1/api-doc"
+    },
+    {
+      "appId": "Application1",
+      "apiKey": "<(change me for admin password)>",
+      "role": "private",
+      "email": "application1@ign.fr",
+      "referer": "https://application1.ign.fr"
+    }
+  ]
+}

@@ -1,17 +1,12 @@
-import process from 'process';
-import dotenv from 'dotenv';
 import util from 'util';
 import * as jose from 'jose';
 import onelogs from './onelogs.js';
+import oneglobals from './oneglobals.js';
 
 const encryptAlgorithm = 'A256CBC-HS512';
-const encryptSecret = Uint8Array.from(process.env.JWT_SECRET_KEY).subarray(
-  0,
-  64,
+const encryptSecret = Uint8Array.from(
+  oneglobals('JWT_SECRET_KEY').substring(0, 64),
 );
-
-// Set up Global configuration access
-dotenv.config();
 
 function isPayload(payload) {
   onelogs.msg('verbose', 'tokens / isPayload');
@@ -92,4 +87,10 @@ async function readToken(token) {
   return null;
 }
 
-export default { readToken, generateToken };
+async function generateKey() {
+  const secret = await jose.generateSecret('HS512');
+  const jwk = await jose.exportJWK(secret);
+  return jwk.k;
+}
+
+export default { readToken, generateToken, generateKey };

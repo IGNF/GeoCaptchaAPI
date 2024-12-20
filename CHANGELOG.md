@@ -1,16 +1,68 @@
-
 # Change Log
+
 Tout les changement notables seront documenté dans ce fichier.
- 
-Le format est basée sur  [Keep a Changelog](http://keepachangelog.com/)
+
+Le format est basée sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
- 
-## [Unreleased] - yyyy-mm-dd
- 
- 
+
+## [1.8] - 2024-11-
+
 ### Added
-   
+
+
+
+- Ajout de l'état inactif sur les captchas pour préparer leur suppression
+  - modèle kingpin a un champ inactive qui peut être mis à true pour empêcher son utilisation
+  - route est proposée pour rendre un kingpin inactif (/admin/kingpin/id/deactivate)
+  - le tirage au sort des kingpins ne propose que des kingpins actifs
+  - la route reset des kingpins tient compte de l'état du kingpin
+
+
 ### Changed
- 
+
+
 ### Fixed
- 
+
+
+## [1.7] - 2024-10-
+
+### Added
+
+
+### Changed
+
+
+### Fixed
+
+- UI: Les styles du site hôte modifient le captcha (#123)
+
+
+## [1.6] - 2024-10-04
+
+### Added
+
+- UI: Ajoute un champ honeypot (#100)
+
+### Changed
+
+- UI: Bascule entre mode visuel/accessible via un lien (#102)
+- UI: Harmonisation des couleurs (boutons, liens, icones)
+
+### Fixed
+
+
+## [1.5] - 2024-09-
+
+### Added
+
+- API: logs des statistiques sur la réussite des captchas "kingpin" avec le loglevel 'info'
+- UI: Gestion des retour erreur pour l’utilisateur (#67)
+
+### Changed
+
+- UI: Permet de faire la rotation sur la pastille, et pas seulement la poignée (#68)
+- UI: Validation du captcha accessible par la touche Entrée (#90)
+
+### Fixed
+
+- UI: Fixe la position du sprite (#89)

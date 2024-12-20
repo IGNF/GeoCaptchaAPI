@@ -1,7 +1,7 @@
 import express from 'express';
-import process from 'process';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
+import oneglobals from '../utils/oneglobals.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import mdb from '../backend/mdb-gw.js';
 import s3Gw from '../backend/s3-gw.js';
@@ -21,41 +21,38 @@ health.get(
     let status = 200;
     const result = { health: 'OK' };
 
-    // count of locations
+    // test connection
     try {
-      const nb = await mdb.count('locations');
+      const nb = await mdb.count(oneglobals('COLLECTION_SESSIONS'));
       onelogs.msg(`locations / count : ${util.inspect(nb)}`);
-      if (nb === null) {
-        result.db = 'connection : KO';
-        status = 500;
+      if (Number.isInteger(nb) && nb >= 0) {
+        result.db = 'OK';
       }
       else {
-        result.db = 'connection : OK';
+        result.db = 'KO';
       }
     }
     catch (err) {
       onelogs.msg('error', err);
-      result.db = 'connection : KO';
-      status = 500;
+      result.db = 'KO';
     }
 
     // list of buckets
     try {
-      const b = await s3Gw.isBucket(process.env.S3_TILES_BUCKET);
-      if (b === null) {
-        result.objects = 'connection : KO';
-        status = 500;
+      const b = await s3Gw.isBucket(oneglobals('S3_TILES_BUCKET'));
+      if (b === null || b == false) {
+        result.objects = 'KO';
       }
       else {
-        result.objects = 'connection : OK';
+        result.objects = 'OK';
       }
     }
     catch (err) {
       onelogs.msg('error', err);
-      result.db = 'connection : KO';
-      status = 500;
+      result.objects = 'KO';
     }
 
+    onelogs.msg('debug', `health: ${util.inspect(result)}`);
     res.status(status).send(result);
     return true;
   }),
