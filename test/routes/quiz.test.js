@@ -30,19 +30,19 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
         return mdbFixtures.oneQuizSession;
       });
 
-        // get session
-        const stubGetObject = sandbox.stub(mdb, 'getObject');
-        stubGetObject
-          .withArgs('sessions', '5e1a0651741b255ddda996c4')
-          .callsFake(async () => {
-            onelogs.msg('debug', 'fake getObject / 5e1a0651741b255ddda996c4');
-            return mdbFixtures.oneQuizSession;
-          });
-        const stubPutObject = sandbox.stub(mdb, 'putObject');
-        stubPutObject.callsFake(async () => {
-          onelogs.msg('debug', 'fake / putObject : 5e1a0651741b255ddda996c4');
+      // get session
+      const stubGetObject = sandbox.stub(mdb, 'getObject');
+      stubGetObject
+        .withArgs('sessions', '5e1a0651741b255ddda996c4')
+        .callsFake(async () => {
+          onelogs.msg('debug', 'fake getObject / 5e1a0651741b255ddda996c4');
           return mdbFixtures.oneQuizSession;
         });
+      const stubPutObject = sandbox.stub(mdb, 'putObject');
+      stubPutObject.callsFake(async () => {
+        onelogs.msg('debug', 'fake / putObject : 5e1a0651741b255ddda996c4');
+        return mdbFixtures.oneQuizSession;
+      });
     });
 
     it('with type quiz, it responds with challenge ID', async function () {
@@ -154,19 +154,19 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
           return 'private';
         });
 
-        // get session
-        const stubGetObject = sandbox.stub(mdb, 'getObject');
-        stubGetObject
-          .withArgs('sessions', '5e1a0651741b255ddda996c4')
-          .callsFake(async () => {
-            return mdbFixtures.oneQuizSession;
-          });
-
-        const stubPutObject = sandbox.stub(mdb, 'putObject');
-        stubPutObject.callsFake(async () => {
-          onelogs.msg('debug', 'fake / putObject : 5e1a0651741b255ddda996c4');
+      // get session
+      const stubGetObject = sandbox.stub(mdb, 'getObject');
+      stubGetObject
+        .withArgs('sessions', '5e1a0651741b255ddda996c4')
+        .callsFake(async () => {
           return mdbFixtures.oneQuizSession;
         });
+
+      const stubPutObject = sandbox.stub(mdb, 'putObject');
+      stubPutObject.callsFake(async () => {
+        onelogs.msg('debug', 'fake / putObject : 5e1a0651741b255ddda996c4');
+        return mdbFixtures.oneQuizSession;
+      });
     });
 
     it('with available challenge ID, it responds a challenge status', async function () {

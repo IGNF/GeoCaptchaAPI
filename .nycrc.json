@@ -2,8 +2,9 @@
   "reporter": ["cobertura","html"],
   "report-dir": "./qa/coverage",
   "all": true,
-  "src": ["./src"],
+  "src": ["src/backend/*.js", "src/captchas/*.js", "src/jobs/*.js", "src/models/*.js", "src/routes/*.js", "src/services/*.js", "src/utils/*.js"],
   "include": [],
+  "exclude": ["./src/ui"],
   "extension": [".js", ".mjs"],
   "clean": true,
   "watermarks":
