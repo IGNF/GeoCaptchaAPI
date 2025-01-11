@@ -94,7 +94,7 @@ jobs:
         JWT_SECRET_KEY: jshdgbfsjhdbgfxjhdvgxfzhjgvxzhjgvzhjgzjhcgxdxzjhgxzjhdexgzjhxdfgzvjhfzgj543543543543543543543hfgzx
         NODE_ENV: production
         REVERSE_PROXY: false
-        HTTPS_PROXY: false
+        HTTPS_PROXY_USED: false
         # Tests :
         TEST_API: expressjs
         TEST_ENDPOINT: http://127.0.0.1:3000

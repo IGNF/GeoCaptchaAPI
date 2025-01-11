@@ -1,53 +1,92 @@
-# Geocaptcha
+# GéoCaptcha
 
-Captcha geographic data based
+## Description
 
+**GéoCaptcha** est un système innovant de CAPTCHA qui propose des défis de Turing basés sur les données IGN. Nos défis sont conçus pour être ludiques et accessibles au plus grand nombre, tout en offrant une sécurité efficace contre les bots.
 
-## Configuration :
+👉 **[Essayez la démo ici](https://geocaptcha.ign.fr/api/v1/)** 👈
 
-.env (example: env.default) :
+Le système est dépourvu de technologies de traçage ou de cookies intrusifs, assurant ainsi un respect total de la vie privée de ses utilisateurs.
 
-variable | description | default
------ | ----- | -----
-S3_ENDPOINT | S3 Endpoint | 127.0.0.1
-S3_PORT | S3 TCP Port | 9000
-S3_USESSL | TLS | false for debug<br>true for prod
-S3_TILES_KEY_ID | user name S3 | luser_minio
-S3_TILES_KEY_SECRET | user password S3 | <changeme(RW bucket access)>
-S3_REGION | S3 region ('us-east-1' for MinIO instance, provided region for cloud services) | us-east-1
-S3_TILES_BUCKET | tiles bucket | tiles
-MDB_DATABASE_SERVER | MongoDB server hostname | 127.0.0.1
-MDB_DATABASE_PORT | MongoDB serveur TCP Port | 27017
-MDB_DATABASE_NAME | MongoDB Challenges Database | challenges
-MDB_DATABASE_USER | MongoDB user name | ladmin_mdb
-MDB_DATABASE_PASSWORD | MongoDB user password | <changeme(RW collections access)> | 
-MDB_CLUSTER_CONNECTION | MongoDB connection rule (Mongo+srv:// or mongodb://) | false for debug<br>true for <prod> 
-LOG_LEVEL | niveau des Logs : error, verbose, debug | debug for dev<br>error for prod
-API_ENDPOINT | API Endpoint | http://127.0.0.1:3000
-API_PORT | API TCP port | 3000
-API_BASE_URL | default path for Endpoint API | /api/v1
-API_USE_SSL | false for debug<br>true for prod | false
-TOKEN_LIFETIME | lifetime captcha | 1h for debug<br>5mn for prod
-JWT_SECRET_KEY | secret key for encrypt challenge tokens with A256CBC-HS512 algorithm | <changeme(512 bits at least / alphanumeric caracters only)>
-NODE_ENV | node environnement | production 
-REVERSE_PROXY | not used for technical matters | false | 
-REVERSE_PROXY_ADDR | not used for technical matters | 123.123.123.123
-HTTPS_PROXY_USED | false | true for HTTPS_PROXY_URL use in HTTPS calls (geocoding for example)
-HTTPS_PROXY_URL | HTTPS Proxy URL for HTTPS requests (geocoding for example) | N/A | 
+## Table des matières
+1. [Fonctionnalités principales](#fonctionnalités-principales)
+2. [Défis disponibles](#défis-disponibles)
+3. [Installation](#installation)
+4. [Utilisation](#utilisation)
+5. [Technologies Utilisées](#technologies-utilisées)
+6. [Contribuer](#contribuer)
+7. [Licence](#licence)
+8. [Contact](#contact)
 
+## Fonctionnalités principales
+
+- **Respect de la vie privée** : Aucun traçage ou cookie invasif n'est utilisé.
+- **Défis alternatifs** : Si un défi n'est pas accessible à tous, nous proposons un défi alternatif pour garantir une équité maximale.
+- **Sécurité renforcée** : Chaque défi est conçu individuellement pour protéger contre les attaques de bots, y compris ceux utilisant des IA ou des fermes à clics.
+
+## Défis disponibles
+
+Voici les défis actuellement proposés par **GéoCaptcha** :
+
+1. **Défi Kingpin** : Un défi qui demande à l'utilisateur de reconstituer une carte. Différents fonds de carte sont utilisés (cartes topographiques, vues aériennes, etc.), avec un focus sur les localités françaises. Le défi teste la capacité à s'orienter avec des cartes variées, rendant la tâche difficile pour les bots.
+
+2. **Défi Accessible** : Ce défi est pensé pour être plus inclusif, avec des questions simples et accessibles à un large public. Si un utilisateur ne peut pas accomplir un défi, il peut choisir cette option alternative, qui garantit une bonne accessibilité tout en assurant une protection contre les bots.
+
+D'autres défis sont en cours de développement pour étendre la variété et l'efficacité de notre système.
+
+Nous travaillons notamment sur de nouveaux défis capables de détecter et contrer les bots équipés d'IA avancée ou de fermes à clics. Pour plus d'informations sur notre feuille de route, consultez notre fichier [RoadMap.md](./ROADMAP.md).
 
 ## Installation
 
-$ npm ci --omit-dev
+Pour installer le projet après avoir cloné ce dépot, deux méthodes s'offrent à vous : 
+
+- via [**Docker**](./doc/installation-docker.md)
+- via une installation [**classique**](./doc/developpeur/installation.md).
+
+Nous vous recommandons l'utilisation de Docker sauf si vous souhaitez effectuer des modifications sur l'API GéoCaptcha
+
+Pour plus d'informations, vous pouvez consulter la page : [Configuration.md](./doc/developpeur/Configuration.md).
+
+## Utilisation
+
+Consultez la page [démo](https://geocaptcha.ign.fr/api/v1/) pour avoir des exemples d'utilisation. Vous y trouverez notamment des tutoriels d'intégration du CAPTCHA côté client et back-end.  
+Vous pouvez également consulter la documentation [Guide_utilisateur.md](./doc/user-guide.md) pour plus de détails sur l'intégration de GéoCaptcha dans vos projets.
 
 
-## 512 bits secret generation for JWT_SECRET_KEY: 
+Une documentation [swagger](https://geocaptcha.ign.fr/api/v1/api-doc) de l'API est disponible. Vous pouvez également consulter la doc [API](./doc/API.md)*
 
-$ node dev/utils/prep_secrets.js
+Un bundle pour faciliter l'intégration du GéoCaptcha dans vos projets **Symfony** est disponible. Consultez la page suivante pour plus d'informations : [Bundle Symfony](https://github.com/IGNF/GeocaptchaBundle).
+
+## Technologies Utilisées
+
+Le projet est codé en JavaScript natif afin de faciliter son intégration dans un maximum d'architectures.  
+Des bundles sont en cours de développement pour une intégration simplifiée avec certains frameworks. Vous pouvez consulter la [RoadMap.md](./ROADMAP.md).
 
 
-## for developpers :
+## Contribuer
 
-development environnement installation on local computer (Linx / Debian)
+GéoCaptcha est un projet collaboratif. Si vous souhaitez suggérer des améliorations ou des modifications, nous vous invitons à consulter notre guide de contribution dans [Contributing.md](./Contributing.md).
 
-[dev environment](dev/DEV.md)
+Vous pouvez également ouvrir une issue sur le projet et y exposer l'amélioration souhaitée ou reporter un bug. Merci de vérifier au préalable la roadmap et les issues existantes afin d'éviter un doublon.
+
+## Licence
+
+Ce projet est sous licence MIT. Cela signifie que vous êtes libre de l'utiliser, de le modifier et de le distribuer, à condition que vous incluez une copie de la licence MIT avec toute copie ou distribution du logiciel.
+
+Voici un résumé des termes de la licence :
+
+- **Utilisation libre** : Vous pouvez utiliser ce projet à toutes fins, y compris commerciales.
+- **Modification autorisée** : Vous pouvez modifier le projet comme bon vous semble.
+- **Distribution** : Vous pouvez redistribuer ce projet, modifié ou non, tant que vous incluez une copie de la licence MIT.
+- **Limite de responsabilité** : Le projet est fourni "tel quel", sans garantie d'aucune sorte. Les auteurs ne peuvent être tenus responsables de tout dommage ou problème lié à l'utilisation du projet.
+
+Pour plus de détails, consultez le fichier [LICENSE](./LICENSE).
+
+## Contact
+
+Si vous avez des questions, des suggestions ou des problèmes avec le projet, n'hésitez pas à nous contacter. Nous serons ravis de vous aider ou de discuter de vos idées.
+
+- **GitHub Issues** : Pour signaler un bug ou demander une nouvelle fonctionnalité, vous pouvez ouvrir une issue sur notre dépôt GitHub : [Issues](https://github.com/votre-projet/issues)
+- **Site Web** : Vous pouvez également visiter notre [site démo](https://geocaptcha.ign.fr/api/v1/) pour en savoir plus ou tester le projet en direct.
+
+Nous vous invitons également à consulter la documentation [Contributing.md](./CONTRIBUTING.md) pour voir comment vous pouvez contribuer au projet.

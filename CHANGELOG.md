@@ -36,7 +36,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 - UI: Le bouton de vérification est inactif quand il n'y a pas de captcha
 
 
-## [1.7] - 2024-10-
+## [1.7] - 2024-11-
 
 ### Added
 
