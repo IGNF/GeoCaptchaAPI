@@ -1,17 +1,38 @@
 {
-  "reporter": ["cobertura","html"],
+  "reporter": [
+    "cobertura",
+    "html"
+  ],
   "report-dir": "./qa/coverage",
   "all": true,
-  "src": ["src/backend/*.js", "src/captchas/*.js", "src/jobs/*.js", "src/models/*.js", "src/routes/*.js", "src/services/*.js", "src/utils/*.js"],
+  "src": [
+    "src/"
+  ],
   "include": [],
-  "exclude": ["./src/ui"],
-  "extension": [".js", ".mjs"],
+  "exclude": [
+    "test/"
+  ],
+  "extension": [
+    ".js",
+    ".mjs"
+  ],
   "clean": true,
-  "watermarks":
-  {
-    "lines": [80, 95],
-    "functions": [80, 95],
-    "branches": [80, 95],
-    "statements": [80, 95]
+  "watermarks": {
+    "lines": [
+      80,
+      95
+    ],
+    "functions": [
+      80,
+      95
+    ],
+    "branches": [
+      80,
+      95
+    ],
+    "statements": [
+      80,
+      95
+    ]
   }
 }
