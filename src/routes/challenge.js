@@ -309,9 +309,6 @@ challenge.get(
         result.msg = session;
         status = 200;
       }
-
-
-
     }
     catch (err) {
       onelogs.msg('error', err);
