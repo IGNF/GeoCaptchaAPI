@@ -77,13 +77,6 @@ const challengeValidationSchema = {
     isLength: { options: { max: 266 } },
     errorMessage: 'error parsing token parameter',
   },
-  referer: {
-    notEmpty: {
-      errorMessage: 'no referer',
-    },
-    isURL: true,
-    errorMessage: 'error parsing referer parameter',
-  },
 };
 
 const challengeResourceSchema = {
