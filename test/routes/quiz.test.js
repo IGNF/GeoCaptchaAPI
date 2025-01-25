@@ -174,7 +174,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
         .get(`${api.base_path}/challenge/${_challenge.id}/validation`)
         .set('x-app-id', _application_user.appId)
         .set('x-api-key', _application_user.apiKey)
-        .set('referer', 'http://app.test')
+        //.set('referer', 'http://app.test')
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"type":"quiz"/)
