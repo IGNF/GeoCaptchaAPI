@@ -77,13 +77,6 @@ const challengeValidationSchema = {
     isLength: { options: { max: 266 } },
     errorMessage: 'error parsing token parameter',
   },
-  referer: {
-    notEmpty: {
-      errorMessage: 'no referer',
-    },
-    isURL: true,
-    errorMessage: 'error parsing referer parameter',
-  },
 };
 
 const challengeResourceSchema = {
@@ -283,7 +276,9 @@ challenge.get(
     }
 
     const { challengeId } = matchedData(req, { locations: ['params'] });
-    const { referer } = matchedData(req, { locations: ['headers'] });
+    const appId = matchedData(req, { locations: ['headers'] })['x-app-id'];
+
+    onelogs.inspect('debug', `appID: ${util.inspect(appId)}`);
 
     try {
       const payload = await tokens.readToken(challengeId);
@@ -296,11 +291,17 @@ challenge.get(
 
       onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
 
+      const appReferer = await mdb.findUser(appId).then((user) => {
+        onelogs.inspect('debug', `user for referer: ${util.inspect(user)}`);
+        return user.referer;
+      });
+
       const session = await sessions.read(payload.session);
-      if (session.referer !== referer) {
+
+      if (session.referer !== appReferer) {
         onelogs.msg(
           'error',
-          `different referers : ${session.referer} <> ${referer}`,
+          `different referers : ${session.referer} <> ${appReferer}`,
         );
         result.result = false;
         result.msg = 'Application unknown';
@@ -311,6 +312,9 @@ challenge.get(
         result.msg = session;
         status = 200;
       }
+
+
+
     }
     catch (err) {
       onelogs.msg('error', err);
