@@ -47,7 +47,7 @@
     ]
   }
 */
-import fetch from 'node-fetch';
+/*import fetch from 'node-fetch';
 import util from 'util';
 
 import onelogs from '../utils/onelogs.js';
@@ -102,4 +102,4 @@ async function search(name) {
   }
 }
 
-export default { search };
+export default { search };*/

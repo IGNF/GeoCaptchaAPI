@@ -973,6 +973,14 @@ const oneInKingpin = {
   ok: 1,
 };
 
+const oneUser = {
+  appId: 'ApplicationClient1',
+  apiKey: 'qqsdfqsdflqdsfeoihj',
+  email: 'support@application-client1.eu',
+  referer: 'https://application-client1.eu/',
+  role: 'private',
+};
+
 export default {
   listOfDocuments,
   listOfSessions,
@@ -982,4 +990,5 @@ export default {
   oneInKingpin,
   docTestPutObject,
   newDocTestPutObject,
+  oneUser,
 };

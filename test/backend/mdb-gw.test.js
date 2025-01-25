@@ -8,7 +8,7 @@ import onelogs from '../../src/utils/onelogs.js';
 import oneglobals from '../../src/utils/oneglobals.js';
 
 describe('MDB-GW TEST SUITE', function () {
-  context('testing findAll...', function () {
+  context('testing find n objects...', function () {
     let sandbox = null;
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
@@ -45,6 +45,46 @@ describe('MDB-GW TEST SUITE', function () {
     it('controls firstobject is not negative', async function () {
       const b = await mdb.findAll('kingpins', -10, 3);
       expect(b).to.be.null;
+    });
+    after('restore stubbed', function () {
+      // completely restore all fakes created through the sandbox
+      sandbox.restore();
+    });
+  });
+
+  context('testing findAll...', function () {
+    let sandbox = null;
+    before('stubbing', async function () {
+      sandbox = sinon.createSandbox();
+      sandbox.stub(mongoose, 'connect').callsFake(async () => {
+        onelogs.msg('debug', 'calls fake monggose / connect');
+        return true;
+      });
+      const stubFindAll = sandbox.stub(mongoose.Model, 'find');
+      stubFindAll.withArgs({}).callsFake(async () => {
+        onelogs.msg('debug', 'calls fake mongoose / model');
+        return mdbFixtures.listOfDocuments;
+      });
+    });
+    it('Fetch alls docs in collection...', async function () {
+      const docs = await mdb.findAllNoRestriction(
+        oneglobals('COLLECTION_KINGPINS'),
+      );
+      expect(docs)
+        .to.be.an.instanceof(Array)
+        .to.have.lengthOf(mdbFixtures.listOfDocuments.length);
+      expect(docs[1])
+        .to.have.keys(
+          'tileCoord',
+          'name',
+          'tileMatrix',
+          'backendId',
+          'frontendId',
+          'inactive',
+          'createdAt',
+          'updatedAt',
+        )
+        .to.eql(mdbFixtures.listOfDocuments[1]);
     });
     after('restore stubbed', function () {
       // completely restore all fakes created through the sandbox
@@ -191,7 +231,7 @@ describe('MDB-GW TEST SUITE', function () {
     });
   });
 
-  context('testing deleteObject...', function () {
+  context('testing deleteObject by name...', function () {
     let sandbox = null;
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
@@ -234,6 +274,40 @@ describe('MDB-GW TEST SUITE', function () {
     });
   });
 
+  context('testing deleteObject by Id...', function () {
+    let sandbox = null;
+    before('stubbing', async function () {
+      sandbox = sinon.createSandbox();
+      sandbox.stub(mongoose, 'connect').callsFake(async () => {
+        return true;
+      });
+      const stubFindOneAndDelete = sandbox.stub(
+        mongoose.Model,
+        'findOneAndDelete',
+      );
+      stubFindOneAndDelete
+        .withArgs({ _id: mdbFixtures.docTestPutObject._id })
+        .callsFake(async () => {
+          return true;
+        });
+    });
+    it('DEL existing document...', async function () {
+      const res = await mdb.deleteObjectById(
+        'kingpins',
+        mdbFixtures.docTestPutObject._id,
+      );
+      expect(res).to.be.true;
+    });
+    it('GET null if collection not existing', async function () {
+      const doc = await mdb.deleteObjectById('kingpinsddd', '570-02000dddttt');
+      expect(doc).to.be.null;
+    });
+    after('restore stubbed', function () {
+      // completely restore all fakes created through the sandbox
+      sandbox.restore();
+    });
+  });
+
   context('testing deleteAllObjects...', function () {
     let sandbox = null;
     before('stubbing', async function () {
@@ -255,6 +329,46 @@ describe('MDB-GW TEST SUITE', function () {
         'kingpinsddd',
         '570-02000dddttt',
       );
+      expect(doc).to.be.null;
+    });
+    after('restore stubbed', function () {
+      // completely restore all fakes created through the sandbox
+      sandbox.restore();
+    });
+  });
+
+  context('testing delete Objects in intervall...', function () {
+    let sandbox = null;
+    let begin = '2024-11-22T22:42:10.528Z';
+    let end = '2024-11-22T22:42:20.064Z';
+    before('stubbing', async function () {
+      sandbox = sinon.createSandbox();
+      sandbox.stub(mongoose, 'connect').callsFake(async () => {
+        return true;
+      });
+      const stubDeleteObjectsInInterval = sandbox.stub(
+        mongoose.Model,
+        'deleteMany',
+      );
+
+      stubDeleteObjectsInInterval
+        .withArgs({
+          updatedAt: { $gt: begin, $lt: end },
+        })
+        .callsFake(async () => {
+          onelogs.msg(
+            'debug',
+            'Calls fake deleteMany with begin, end parameters',
+          );
+          return { deletedCount: 1 };
+        });
+    });
+    it('DEL all existing document in intervall...', async function () {
+      const n = await mdb.deleteObjectsInInterval('kingpins', begin, end);
+      expect(n).to.eql(1);
+    });
+    it('GET null if collection not existing', async function () {
+      const doc = await mdb.deleteObjectsInInterval('kingpinsddd', begin, end);
       expect(doc).to.be.null;
     });
     after('restore stubbed', function () {
@@ -355,6 +469,107 @@ describe('MDB-GW TEST SUITE', function () {
     it('Get null if no user', async function () {
       const role = await mdb.findUserCredentials('fake_appId', 'fake_apiKey');
       expect(role).to.be.null;
+    });
+    after('restore stubbed', function () {
+      // completely restore all fakes created through the sandbox
+      sandbox.restore();
+    });
+  });
+
+  context('testing find User...', function () {
+    let sandbox = null;
+    before('stubbing', async function () {
+      sandbox = sinon.createSandbox();
+      sandbox.stub(mongoose, 'connect').callsFake(async () => {
+        return true;
+      });
+      const stubFindOne = sandbox.stub(mongoose.Model, 'findOne');
+      stubFindOne
+        .withArgs({ appId: mdbFixtures.oneUser.appId })
+        .callsFake(async () => {
+          return mdbFixtures.oneUser;
+        });
+      stubFindOne.withArgs({ appiId: 'fakeappid' }).callsFake(async () => {
+        return null;
+      });
+    });
+    it('GET existing user...', async function () {
+      const doc = await mdb.findUser(mdbFixtures.oneUser.appId);
+      expect(doc).to.be.an('object').to.eql(mdbFixtures.oneUser);
+    });
+    it('Get null if no document', async function () {
+      const doc = await mdb.findUser('fakeappid');
+      expect(doc).to.be.null;
+    });
+    after('restore stubbed', function () {
+      // completely restore all fakes created through the sandbox
+      sandbox.restore();
+    });
+  });
+
+  context('deleting User...', function () {
+    let sandbox = null;
+    before('stubbing', async function () {
+      sandbox = sinon.createSandbox();
+      sandbox.stub(mongoose, 'connect').callsFake(async () => {
+        return true;
+      });
+      const stubFindOne = sandbox.stub(mongoose.Model, 'findOneAndDelete');
+      stubFindOne
+        .withArgs({ appId: mdbFixtures.oneUser.appId })
+        .callsFake(async () => {
+          return mdbFixtures.oneUser;
+        });
+      stubFindOne.withArgs({ appId: 'fakeappid' }).callsFake(async () => {
+        return null;
+      });
+    });
+    it('DEL existing user...', async function () {
+      const res = await mdb.deleteUser(mdbFixtures.oneUser.appId);
+      expect(res).to.be.true;
+    });
+    it('DEL returns null if no document', async function () {
+      const res = await mdb.deleteUser('fakeappid');
+      expect(res).to.be.false;
+    });
+    after('restore stubbed', function () {
+      // completely restore all fakes created through the sandbox
+      sandbox.restore();
+    });
+  });
+
+  context('testing tileLinkedToKingpin...', function () {
+    let sandbox = null;
+    let tileName = '10725-37000-backend.png';
+    before('stubbing', async function () {
+      sandbox = sinon.createSandbox();
+      sandbox.stub(mongoose, 'connect').callsFake(async () => {
+        return true;
+      });
+      const stubFind = sandbox.stub(mongoose.Model, 'find');
+      stubFind
+        .withArgs({
+          $or: [{ backendId: tileName }, { frontendId: tileName }],
+        })
+        .callsFake(async () => {
+          return mdbFixtures.listOfDocuments.slice(0, 3);
+        });
+      stubFind
+        .withArgs({
+          $or: [{ backendId: 'faketilename' }, { frontendId: 'faketilename' }],
+        })
+        .callsFake(async () => {
+          return [];
+        });
+    });
+    it('GET used tile...', async function () {
+      const doc = await mdb.tileLinkedToKingpin(tileName);
+      expect(doc).to.be.an('array').of.length(3);
+      expect(doc[0]).to.be.an('object').to.eql(mdbFixtures.listOfDocuments[0]);
+    });
+    it('Get unused tile', async function () {
+      const doc = await mdb.tileLinkedToKingpin('faketilename');
+      expect(doc).to.be.an('array').of.length(0);
     });
     after('restore stubbed', function () {
       // completely restore all fakes created through the sandbox
