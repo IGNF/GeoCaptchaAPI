@@ -6,6 +6,7 @@ import asyncMiddleware from '../utils/async-wrapper.js';
 import tokens from '../utils/tokens.js';
 import sessions from '../captchas/sessions.js';
 import oneglobals from '../utils/oneglobals.js';
+import diverse from '../utils/diverse.js'
 import { Buffer } from 'buffer';
 import mdb from '../backend/mdb-gw.js';
 
@@ -13,7 +14,6 @@ const challenge = express.Router();
 
 challenge.use((req, res, next) => {
   onelogs.msg('debug', onelogs.fmtRequest(req));
-
   next();
 });
 
@@ -77,13 +77,6 @@ const challengeValidationSchema = {
     isLength: { options: { max: 266 } },
     errorMessage: 'error parsing token parameter',
   },
-  referer: {
-    notEmpty: {
-      errorMessage: 'no referer',
-    },
-    isURL: true,
-    errorMessage: 'error parsing referer parameter',
-  },
 };
 
 const challengeResourceSchema = {
@@ -128,7 +121,9 @@ challenge.get(
     }
 
     const { type } = matchedData(req, { locations: ['query'] });
-    const { referer } = matchedData(req, { locations: ['headers'] });
+    let { referer } = matchedData(req, { locations: ['headers'] });
+    referer = diverse.cleanReferer(referer);
+
     onelogs.msg('debug', `requesting challenge type ${type} from ${referer}`);
 
     let currSession = null;
@@ -201,7 +196,8 @@ challenge.get(
 
     const { challengeId } = matchedData(req, { locations: ['params'] });
     const { value } = matchedData(req, { locations: ['query'] });
-    const { referer } = matchedData(req, { locations: ['headers'] });
+    let { referer } = matchedData(req, { locations: ['headers'] });
+    referer = diverse.cleanReferer(referer);
 
     const base64Buffer = Buffer.from(value, 'base64');
     const stringBase64Decoded = base64Buffer.toString();
@@ -277,7 +273,9 @@ challenge.get(
     }
 
     const { challengeId } = matchedData(req, { locations: ['params'] });
-    const { referer } = matchedData(req, { locations: ['headers'] });
+    const appId = matchedData(req, { locations: ['headers'] })['x-app-id'];
+
+    onelogs.inspect('debug', `appID: ${util.inspect(appId)}`);
 
     try {
       const payload = await tokens.readToken(challengeId);
@@ -290,11 +288,17 @@ challenge.get(
 
       onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
 
+      const appReferer = await mdb.findUser(appId).then((user) => {
+        onelogs.inspect('debug', `user for referer: ${util.inspect(user)}`);
+        return diverse.cleanReferer(user.referer);
+      });
+
       const session = await sessions.read(payload.session);
-      if (session.referer !== referer) {
+
+      if (session.referer !== appReferer) {
         onelogs.msg(
           'error',
-          `different referers : ${session.referer} <> ${referer}`,
+          `different referers : ${session.referer} <> ${appReferer}`,
         );
         result.result = false;
         result.msg = 'Application unknown';
@@ -305,6 +309,9 @@ challenge.get(
         result.msg = session;
         status = 200;
       }
+
+
+
     }
     catch (err) {
       onelogs.msg('error', err);
@@ -337,7 +344,8 @@ challenge.get(
     const { challengeId } = matchedData(req, {
       locations: ['params'],
     });
-    const { referer } = matchedData(req, { locations: ['headers'] });
+    let { referer } = matchedData(req, { locations: ['headers'] });
+    referer = diverse.cleanReferer(referer);
 
     const payload = await tokens.readToken(challengeId);
     if (!payload) {
