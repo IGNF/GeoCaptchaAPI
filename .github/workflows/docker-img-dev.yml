@@ -7,9 +7,7 @@ name: Build API captcha / dev
 
 on:
   push:
-    branches: [  "dev" ]
-    # Publish semver tags as releases.
-    tags: [ 'v*.*.*' ]
+    branches: [  "dev" , "hotfix/*"]
   pull_request:
     branches: [  "dev" ]
 
