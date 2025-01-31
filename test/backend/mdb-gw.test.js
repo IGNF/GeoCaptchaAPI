@@ -35,6 +35,9 @@ describe('MDB-GW TEST SUITE', function () {
           'inactive',
           'createdAt',
           'updatedAt',
+          'inactive',
+          'createdAt',
+          'updatedAt',
         )
         .to.eql(mdbFixtures.listOfDocuments[2]);
     });

@@ -6,6 +6,7 @@ import asyncMiddleware from '../utils/async-wrapper.js';
 import tokens from '../utils/tokens.js';
 import sessions from '../captchas/sessions.js';
 import oneglobals from '../utils/oneglobals.js';
+import diverse from '../utils/diverse.js'
 import { Buffer } from 'buffer';
 import mdb from '../backend/mdb-gw.js';
 
@@ -13,7 +14,6 @@ const challenge = express.Router();
 
 challenge.use((req, res, next) => {
   onelogs.msg('debug', onelogs.fmtRequest(req));
-
   next();
 });
 
@@ -121,7 +121,9 @@ challenge.get(
     }
 
     const { type } = matchedData(req, { locations: ['query'] });
-    const { referer } = matchedData(req, { locations: ['headers'] });
+    let { referer } = matchedData(req, { locations: ['headers'] });
+    referer = diverse.cleanReferer(referer);
+
     onelogs.msg('debug', `requesting challenge type ${type} from ${referer}`);
 
     let currSession = null;
@@ -200,7 +202,8 @@ challenge.get(
 
     const { challengeId } = matchedData(req, { locations: ['params'] });
     const { value } = matchedData(req, { locations: ['query'] });
-    const { referer } = matchedData(req, { locations: ['headers'] });
+    let { referer } = matchedData(req, { locations: ['headers'] });
+    referer = diverse.cleanReferer(referer);
 
     const base64Buffer = Buffer.from(value, 'base64');
     const stringBase64Decoded = base64Buffer.toString();
@@ -293,7 +296,7 @@ challenge.get(
 
       const appReferer = await mdb.findUser(appId).then((user) => {
         onelogs.inspect('debug', `user for referer: ${util.inspect(user)}`);
-        return user.referer;
+        return diverse.cleanReferer(user.referer);
       });
 
       const session = await sessions.read(payload.session);
@@ -344,7 +347,8 @@ challenge.get(
     const { challengeId } = matchedData(req, {
       locations: ['params'],
     });
-    const { referer } = matchedData(req, { locations: ['headers'] });
+    let { referer } = matchedData(req, { locations: ['headers'] });
+    referer = diverse.cleanReferer(referer);
 
     const payload = await tokens.readToken(challengeId);
     if (!payload) {

@@ -35,4 +35,14 @@ function tilePath(locations, tileIndex, tileRotation) {
   return url;
 }
 
-export default { rot, shuffle, tilePath };
+function cleanReferer(referer) {
+  if (typeof referer == String) {
+    const regex = /^(?:https?:\/\/)?([^\/:]+(?:\:\d+)?)/;
+    const match = referer.match(regex);
+
+    return match ? match[1] : referer; // Retourne l'hôte avec éventuellement le port
+  }
+  return '';
+}
+
+export default { rot, shuffle, tilePath, cleanReferer };

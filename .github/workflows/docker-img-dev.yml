@@ -7,18 +7,15 @@ name: Build API captcha / dev
 
 on:
   push:
-    branches: [  "dev" ]
-    # Publish semver tags as releases.
-    tags: [ 'v*.*.*' ]
+    branches: ["dev", "hotfix/*"]
   pull_request:
-    branches: [  "dev" ]
+    branches: ["dev"]
 
 env:
   # Use docker.io for Docker Hub if empty
   REGISTRY: ghcr.io
   # github.repository as <account>/<repo>
   IMAGE_NAME: ${{ github.repository }}_beta
-
 
 jobs:
   build:
@@ -54,16 +51,38 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
 
+      - name: Convert IMAGE_NAME to lowercase
+        id: lowercase-name
+        run: echo "image_name=$(echo ${{ env.IMAGE_NAME }} | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
       # Build and push Docker image with Buildx (don't push on PR)
       # https://github.com/docker/build-push-action
+      # beta image is always 'dev' to be deploy automaticaly
       - name: Build and push Docker image frontend
         id: build-and-push-frontend
         uses: docker/build-push-action@v5
         with:
           context: ./
           push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
+          tags: ${{ env.REGISTRY }}/${{ env.image_name }}:dev # Ici, tu utilises "dev" comme tag
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
- 
+      # Trigger dev end deploy on new beta image (except on PR)
+      - name: Call Gitlab API
+        if: github.event_name != 'pull_request'
+        env:
+          GITLAB_API_URL: ${{ secrets.GITLAB_URL}}
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          echo "Triggering Gitlab pipeline..."
+          response=$(curl -X POST \
+                --fail\
+                -F token=${GITLAB_TOKEN} \
+                -F ref=main \
+                "${GITLAB_API_URL}")
+          if [ "$response" -ne 201 ]; then
+            echo "GitLab pipeline trigger failed with status code $response."
+            exit 1
+          fi
+          echo "GitLab pipeline triggered successfully!"
