@@ -8,7 +8,6 @@ import s3GW from '../backend/s3-gw.js';
 import onelogs from '../utils/onelogs.js';
 import tr from '../jobs/tiles.js';
 import kingpin from '../captchas/kingpin.js';
-import kingpin from '../captchas/kingpin.js';
 
 const tileRoute = express.Router();
 

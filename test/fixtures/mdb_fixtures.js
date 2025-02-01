@@ -11,9 +11,6 @@ const listOfDocuments = [
     inactive: false,
     createdAt: '2024-12-01T10:59:47.951Z',
     updatedAt: '2024-12-01T10:59:47.951Z',
-    inactive: false,
-    createdAt: '2024-12-01T10:59:47.951Z',
-    updatedAt: '2024-12-01T10:59:47.951Z',
   },
   {
     tileCoord: {
@@ -963,7 +960,7 @@ const oneQuizSession = {
   begin: '1723627240488',
   // end of the challenge (on success or failure)
   end: null,
-  referer: 'http://app.test',
+  referer: 'app.test',
 };
 
 const oneInKingpin = {

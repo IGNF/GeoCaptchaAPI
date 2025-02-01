@@ -129,9 +129,6 @@ async function start() {
         backendId: { $type: String },
         frontendId: { $type: String },
         inactive: { $type: Boolean, default: false },
-        backendId: { $type: String },
-        frontendId: { $type: String },
-        inactive: { $type: Boolean, default: false },
       },
       { typeKey: '$type', timestamps: true },
     );

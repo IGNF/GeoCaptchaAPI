@@ -16,13 +16,18 @@ describe('MDB-GW TEST SUITE', function () {
         onelogs.msg('debug', 'calls fake monggose / connect');
         return true;
       });
-      const stubFindAll = sandbox.stub(mongoose.Model, 'find');
-      stubFindAll.callsFake(async () => {
-        onelogs.msg('debug', 'calls fake mongoose / model');
-        return mdbFixtures.listOfDocuments.slice(2, 5);
-      });
+      const stubFind = sandbox.stub(mongoose.Model, 'find');
+      stubFind
+        .withArgs({}, null, {
+          limit: 3,
+          skip: 0,
+        })
+        .callsFake(async () => {
+          onelogs.msg('debug', 'calls fake mongoose / find');
+          return mdbFixtures.listOfDocuments.slice(2, 5);
+        });
     });
-    it('Fetch docs...', async function () {
+    it('Fetch n docs...', async function () {
       const docs = await mdb.findAll(oneglobals('COLLECTION_KINGPINS'), 1, 3);
       expect(docs).to.be.an.instanceof(Array).to.have.lengthOf(3);
       expect(docs[0])
@@ -32,9 +37,6 @@ describe('MDB-GW TEST SUITE', function () {
           'tileMatrix',
           'backendId',
           'frontendId',
-          'inactive',
-          'createdAt',
-          'updatedAt',
           'inactive',
           'createdAt',
           'updatedAt',
