@@ -147,7 +147,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
         .get(`${api.base_path}/admin/session/5e1a0651741b255ddda996c4`)
         .set('x-app-id', _admin_user.appId)
         .set('x-api-key', _admin_user.apiKey)
-        .set('referer', 'http://app.test')
+        .set('referer', 'http://app.net')
         .expect(200);
 
       expect(response.body.session).to.eql(mdbFixtures.oneKingpinSession);
@@ -160,7 +160,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
         .get(`${api.base_path}/admin/session`)
         .set('x-app-id', _admin_user.appId)
         .set('x-api-key', _admin_user.apiKey)
-        .set('referer', 'http://app.test')
+        .set('referer', 'http://app.net')
         .query({ challengeId: FALSE_TOKEN_1 })
         .expect(400)
         .expect('Content-Type', /application\/json/)
@@ -213,7 +213,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
         .del(`${api.base_path}/admin/session/5e1a0651741b255ddda996c4`)
         .set('x-app-id', _admin_user.appId)
         .set('x-api-key', _admin_user.apiKey)
-        .set('referer', 'http://app.test')
+        .set('referer', 'http://app.net')
         .expect(204);
     });
 
@@ -222,7 +222,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
         .del(`${api.base_path}/admin/session/5e1a0651741b255eeeeeeeee`)
         .set('x-app-id', _admin_user.appId)
         .set('x-api-key', _admin_user.apiKey)
-        .set('referer', 'http://app.test')
+        .set('referer', 'http://app.net')
         .expect(404)
         .expect('Content-Type', /application\/json/)
         .expect(/{"msg":".*"}/);

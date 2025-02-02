@@ -6,6 +6,7 @@ import sinon from 'sinon';
 import oneglobals from '../../src/utils/oneglobals.js';
 import tokens from '../../src/utils/tokens.js';
 import mdb from '../../src/backend/mdb-gw.js';
+import quizCaptcha from '../../src/captchas/quiz.js';
 import mdbFixtures from '../fixtures/mdb_fixtures.js';
 
 import onelogs from '../../src/utils/onelogs.js';
@@ -16,6 +17,7 @@ const _application_user = {
   appId: 'app-test-captcha',
   apiKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
   role: 'private',
+  referer: 'https://app.net/',
 };
 
 describe('QUIZ CHALLENGE TEST SUITE', function () {
@@ -24,11 +26,21 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
     before('stubbing', function () {
       sandbox = sinon.createSandbox();
 
+      // create new quiz challenge
+      const stubCreateChallenge = sandbox.stub(quizCaptcha, 'mkChallenge');
+      stubCreateChallenge.callsFake(async () => {
+        onelogs.msg('debug', 'fake mkChallenge');
+        return mdbFixtures.oneQuizChallenge;
+      });
+
       // create new session
       const stubCreateObject = sandbox.stub(mdb, 'createObject');
-      stubCreateObject.callsFake(async () => {
-        return mdbFixtures.oneQuizSession;
-      });
+      stubCreateObject
+        //.withArgs(oneglobals('COLLECTION_SESSIONS'), mdbFixtures.oneQuizSession)
+        .callsFake(async () => {
+          onelogs.msg('debug', 'fake createObject / 5e1a0651741b255ddda996c4');
+          return mdbFixtures.oneQuizSession;
+        });
 
       // get session
       const stubGetObject = sandbox.stub(mdb, 'getObject');
@@ -49,7 +61,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
       const response = await api.endpoint
         .get(`${api.base_path}/challenge`)
         .query({ type: 'quiz' })
-        .set('referer', 'http://app.test')
+        .set('referer', 'https://app.net')
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"challengeId":".*"/);
@@ -70,7 +82,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
     it('with available challenge ID, it responds with question field', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}`)
-        .set('referer', 'http://app.test')
+        .set('referer', 'http://app.net')
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"question":".*"/);
@@ -119,7 +131,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
     it('with available challenge ID and available number, it responds you are human ;-) at first try', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
-        .set('referer', 'http://app.test')
+        .set('referer', 'http://app.net')
         .query({ value: _challenge.value })
         .expect(200)
         .expect('Content-Type', /application\/json/)
@@ -129,7 +141,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
     it('responds error at second try', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
-        .set('referer', 'http://app.test')
+        .set('referer', 'http://app.net')
         .query({ value: _challenge.value })
         .expect(200)
         .expect('Content-Type', /application\/json/)
@@ -146,13 +158,20 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
 
-      // get cuser
-      const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUser
+      // auth cuser
+      const stubFindUserCredentials = sandbox.stub(mdb, 'findUserCredentials');
+      stubFindUserCredentials
         .withArgs(_application_user.appId, _application_user.apiKey)
         .callsFake(async () => {
           return 'private';
         });
+
+      // get cuser profil
+      const stubFindUser = sandbox.stub(mdb, 'findUser');
+      stubFindUser.withArgs(_application_user.appId).callsFake(async () => {
+        onelogs.msg('debug', 'calls fake mdb / findUser');
+        return _application_user;
+      });
 
       // get session
       const stubGetObject = sandbox.stub(mdb, 'getObject');
@@ -174,7 +193,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
         .get(`${api.base_path}/challenge/${_challenge.id}/validation`)
         .set('x-app-id', _application_user.appId)
         .set('x-api-key', _application_user.apiKey)
-        //.set('referer', 'http://app.test')
+        .set('referer', 'https://app.net')
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"type":"quiz"/)

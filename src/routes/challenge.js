@@ -377,7 +377,10 @@ challenge.get(
     if (session.referer !== referer) {
       result.msg = 'no data available';
       status = 500;
-      onelogs.msg('error', 'no matching for referer');
+      onelogs.msg(
+        'error',
+        `no matching for referer: ${session.referer} != ${referer}`,
+      );
       return res.status(status).send(result);
     }
 

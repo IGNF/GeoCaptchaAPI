@@ -908,7 +908,7 @@ const oneKingpinSession = {
   begin: '1723627240488',
   // end of the challenge (on success or failure)
   end: null,
-  referer: 'http://app.test',
+  referer: 'app.net',
   challengeId:
     'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..bPpIgZOdVEBCfAOzYByI4g.3ptAlCr9aRwUbTRgXljqXkQk4nFQZa_zDV68MVe1XnPgBTszk0JMrl8z18iORdIKur683M6Vn2fPe_jgOWk2ng.8mDVgphTL-945HU4--RqKfR_-UMni65U3FnZ5q7Khgo',
 };
@@ -938,14 +938,19 @@ const oneKingpinSessionSuccessfull = {
   end: null,
 };
 
+const oneQuizChallenge = {
+  question: 'Quel nombre est entre 41 et 43 ?',
+  response: 42,
+};
+
 const oneQuizSession = {
   _id: '5e1a0651741b255ddda996c4',
   // challenge of captcha type
   captcha: {
     type: 'quiz',
     challenge: {
-      question: 'quel nombre est avant 458 ?',
-      response: 457,
+      question: 'Quel nombre est entre 41 et 43 ?',
+      response: 42,
     },
   },
   // source ip (socket or x-forward if behind a reverse proxy)
@@ -960,7 +965,7 @@ const oneQuizSession = {
   begin: '1723627240488',
   // end of the challenge (on success or failure)
   end: null,
-  referer: 'app.test',
+  referer: 'app.net',
 };
 
 const oneInKingpin = {
@@ -986,6 +991,7 @@ export default {
   listOfSessions,
   oneKingpinSession,
   oneKingpinSessionSuccessfull,
+  oneQuizChallenge,
   oneQuizSession,
   oneInKingpin,
   docTestPutObject,

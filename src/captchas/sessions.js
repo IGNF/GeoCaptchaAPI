@@ -63,7 +63,9 @@ async function create(type, ip, referer) {
 
   let doc = null;
   try {
+    onelogs.msg('debug', `preparing new session : ${util.inspect(data)}`);
     doc = await mdb.createObject(oneglobals('COLLECTION_SESSIONS'), data);
+    onelogs.msg('debug', `session created: ${util.inspect(doc)}`);
     if (doc === null) {
       return null;
     }
@@ -73,7 +75,7 @@ async function create(type, ip, referer) {
     return null;
   }
 
-  onelogs.msg('debug', doc);
+  onelogs.msg('debug', `doc : ${util.inspect(doc)}`);
   return doc;
 }
 

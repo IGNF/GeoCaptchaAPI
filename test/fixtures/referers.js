@@ -1,8 +1,8 @@
 // urls extracted from https://github.com/validatorjs/validator.js/blob/master/test/validators.test.js
-let valids = {
+const valids = {
   'http://www.foobar.com/': 'www.foobar.com',
   'HTTP://WWW.FOOBAR.COM/': 'WWW.FOOBAR.COM',
-  'https://www.foobar.com/': 'https://www.foobar.com',
+  'https://www.foobar.com/': 'www.foobar.com',
   'HTTPS://WWW.FOOBAR.COM/': 'WWW.FOOBAR.COM',
   'http://www.foobar.com:23/': 'www.foobar.com:23',
   'http://www.foobar.com:65535/': 'www.foobar.com:65535',
@@ -38,7 +38,7 @@ let valids = {
   'http://1337.com': '1337.com',
 };
 
-let invalids = [
+const invalids = [
   'foobar.com',
   'www.foobar.com',
   'foobar.com/',

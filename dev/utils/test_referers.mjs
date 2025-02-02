@@ -5,6 +5,6 @@ import onelogs from '../../src/utils/onelogs.js';
 for (const [key, value] of Object.entries(referers.valids)) {
   onelogs.msg(
     'debug',
-    `testing referer ${key}, attended: ${value}, obtained: ${diverse.cleanReferer(key)}`,
+    `testing referer ${key}, expected: ${value}, obtained: ${diverse.cleanReferer(key)}`,
   );
 }
