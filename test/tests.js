@@ -10,3 +10,4 @@ import './admin/session.test.js';
 import './utils/utils.test.js';
 import './utils/sharp.test.js';
 import './captchas/kingpin.test.js';
+import './utils/referers.test.js';

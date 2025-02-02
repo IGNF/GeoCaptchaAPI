@@ -37,7 +37,8 @@ function tilePath(locations, tileIndex, tileRotation) {
 
 function cleanReferer(referer) {
   if (typeof referer == 'string') {
-    const regex = /^(?:https?:\/\/)?([^\/:]+(?:\:\d+)?)/;
+    //const regex = /^(?:https?:\/\/)?([^\/:]+(?:\:\d+)?)/;
+    const regex = /^(?:https?:\/\/)?([^/:]+(?::\d+)?)/;
     const match = referer.match(regex);
     //onelogs.msg('debug', `referer: ${referer}, match: ${match}`);
     return match ? match[1] : referer; // Retourne l'hôte avec éventuellement le port

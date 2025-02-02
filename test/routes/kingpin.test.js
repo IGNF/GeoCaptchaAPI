@@ -24,6 +24,7 @@ const _application_user = {
   appId: 'app-test-kingpin',
   apiKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
   role: 'private',
+  referer: 'app.net',
 };
 
 describe('CHALLENGE / KINGPIN TEST SUITE', function () {
@@ -261,14 +262,22 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     let sandbox = null;
     before('init stubs', function () {
       sandbox = sinon.createSandbox();
-      // get cuser
-      const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUser
+
+      // auth cuser
+      const stubFindUserCredentials = sandbox.stub(mdb, 'findUserCredentials');
+      stubFindUserCredentials
         .withArgs(_application_user.appId, _application_user.apiKey)
         .callsFake(async () => {
           onelogs.msg('debug', 'calls fake mdb / findUserCredentials');
           return 'private';
         });
+
+      // get cuser profile
+      const stubFindUser = sandbox.stub(mdb, 'findUser');
+      stubFindUser.withArgs(_application_user.appId).callsFake(async () => {
+        onelogs.msg('debug', 'calls fake mdb / findUser');
+        return _application_user;
+      });
 
       // get session
       const stubGetObject = sandbox.stub(mdb, 'getObject');
