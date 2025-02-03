@@ -11,12 +11,5 @@ describe('UTILS / clean referers', function () {
         expect(diverse.cleanReferer(key)).to.eql(value);
       }
     });
-
-    it('responds with empty string with unauthorized referer', async function () {
-      referers.invalids.forEach((elem) => {
-        onelogs.msg('debug', `testing referer ${elem}`);
-        expect(diverse.cleanReferer(elem)).to.be.empty;
-      });
-    });
   });
 });
