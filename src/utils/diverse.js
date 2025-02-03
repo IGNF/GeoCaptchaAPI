@@ -36,14 +36,24 @@ function tilePath(locations, tileIndex, tileRotation) {
 }
 
 function cleanReferer(referer) {
-  if (typeof referer == String ){
-    const regex = /^(?:https?:\/\/)?([^\/:]+(?:\:\d+)?)/;
-    const match = referer.match(regex);
-    
-    return match ? match[1] : referer; // Retourne l'hôte avec éventuellement le port
+  // Si l'URL ne commence pas par "http://" ou "https://", on y ajoute "http://"
+  if (!/^https?:\/\//i.test(referer)) {
+    referer = 'http://' + referer;
   }
-  return "";
-}
+  // Expression régulière pour extraire le FQDN et le port (si présent)
+  const regex =
+    /^(?:https?:\/\/)+(?:[^@]+@)?([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)(?::(\d+))?(?:[/%#?]+[^ ]*)?$/i;
 
+  const match = referer.match(regex);
+
+  if (match) {
+    const fqdn = match[1]; // Le FQDN
+    const port = match[2]; // Le port (si présent)
+    return fqdn + (port ? ':' + port : '');
+  }
+  else {
+    return '';
+  }
+}
 
 export default { rot, shuffle, tilePath, cleanReferer };

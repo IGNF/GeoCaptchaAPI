@@ -6,7 +6,7 @@ import asyncMiddleware from '../utils/async-wrapper.js';
 import tokens from '../utils/tokens.js';
 import sessions from '../captchas/sessions.js';
 import oneglobals from '../utils/oneglobals.js';
-import diverse from '../utils/diverse.js'
+import diverse from '../utils/diverse.js';
 import { Buffer } from 'buffer';
 import mdb from '../backend/mdb-gw.js';
 
