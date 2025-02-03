@@ -1,5 +1,3 @@
-import api from '../api.js';
-
 import sinon from 'sinon';
 import { expect } from 'chai';
 import { Buffer } from 'buffer';
@@ -17,19 +15,17 @@ describe('S3-GW TEST SUITE', function () {
   context('testing isBucket...', function () {
     let sandbox = null;
     before('stubbing', async function () {
-      if (api.is_backends_mocked()) {
-        sandbox = sinon.createSandbox();
-        const stubBucketExists = sandbox.stub(
-          Minio.Client.prototype,
-          'bucketExists',
-        );
-        stubBucketExists.withArgs('tiles').callsFake(async () => {
-          return true;
-        });
-        stubBucketExists.withArgs('tilesddd').callsFake(async () => {
-          return false;
-        });
-      }
+      sandbox = sinon.createSandbox();
+      const stubBucketExists = sandbox.stub(
+        Minio.Client.prototype,
+        'bucketExists',
+      );
+      stubBucketExists.withArgs('tiles').callsFake(async () => {
+        return true;
+      });
+      stubBucketExists.withArgs('tilesddd').callsFake(async () => {
+        return false;
+      });
     });
     it('Bucket tiles exists', async function () {
       const b = await s3gw.isBucket('tiles');
@@ -40,25 +36,48 @@ describe('S3-GW TEST SUITE', function () {
       expect(b).to.be.false;
     });
     after('restore stubbed', function () {
-      if (api.is_backends_mocked()) {
-        // completely restore all fakes created through the sandbox
-        sandbox.restore();
-      }
+      // completely restore all fakes created through the sandbox
+      sandbox.restore();
+    });
+  });
+  context('testing objectExists...', function () {
+    let sandbox = null;
+    before('stubbing', async function () {
+      sandbox = sinon.createSandbox();
+      const stubObjectExists = sandbox.stub(
+        Minio.Client.prototype,
+        'statObject',
+      );
+      stubObjectExists
+        .withArgs('tiles', s3Fixtures.statObject.id)
+        .callsFake(async () => {
+          return true;
+        });
+      stubObjectExists.withArgs('tiles', 'fake.png').callsFake(async () => {
+        return false;
+      });
+    });
+    it('with available object, responds true...', async function () {
+      const b = await s3gw.objectExists(s3Fixtures.statObject.id);
+      expect(b).to.be.true;
+    });
+    it('with non existing object, responds false...', async function () {
+      const b = await s3gw.objectExists('fake.png');
+      expect(b).to.be.false;
+    });
+    after('restore stubbed', function () {
+      // completely restore all fakes created through the sandbox
+      sandbox.restore();
     });
   });
   context('testing findAll...', function () {
     let sandbox = null;
     before('stubbing', async function () {
-      if (api.is_backends_mocked()) {
-        sandbox = sinon.createSandbox();
-        const stubFindAll = sandbox.stub(
-          Minio.Client.prototype,
-          'listObjectsV2',
-        );
-        stubFindAll.callsFake(async () => {
-          return s3Fixtures.listOfTiles;
-        });
-      }
+      sandbox = sinon.createSandbox();
+      const stubFindAll = sandbox.stub(Minio.Client.prototype, 'listObjectsV2');
+      stubFindAll.callsFake(async () => {
+        return s3Fixtures.listOfTiles;
+      });
     });
     it('Fetch objs...', async function () {
       const objs = await s3gw.findAll(4, 3);
@@ -77,26 +96,22 @@ describe('S3-GW TEST SUITE', function () {
       expect(b).to.be.null;
     });
     after('restore stubbed', function () {
-      if (api.is_backends_mocked()) {
-        // completely restore all fakes created through the sandbox
-        sandbox.restore();
-      }
+      // completely restore all fakes created through the sandbox
+      sandbox.restore();
     });
   });
 
   context('testing getObject...', function () {
     let sandbox = null;
     before('stubbing', async function () {
-      if (api.is_backends_mocked()) {
-        sandbox = sinon.createSandbox();
-        const stubGetObject = sandbox.stub(Minio.Client.prototype, 'getObject');
-        stubGetObject.withArgs('tiles', 'test.png').callsFake(async () => {
-          return createReadStream('./test/fixtures/test.png');
-        });
-        stubGetObject.withArgs('tiles', 'testddd.png').callsFake(async () => {
-          throw new Error('no object');
-        });
-      }
+      sandbox = sinon.createSandbox();
+      const stubGetObject = sandbox.stub(Minio.Client.prototype, 'getObject');
+      stubGetObject.withArgs('tiles', 'test.png').callsFake(async () => {
+        return createReadStream('./test/fixtures/test.png');
+      });
+      stubGetObject.withArgs('tiles', 'testddd.png').callsFake(async () => {
+        throw new Error('no object');
+      });
     });
     it('Fetch png...', async function () {
       const buffer = await s3gw.getObject('test.png');
@@ -121,10 +136,8 @@ describe('S3-GW TEST SUITE', function () {
       expect(res).to.be.null;
     });
     after('restore stubbed', function () {
-      if (api.is_backends_mocked()) {
-        // completely restore all fakes created through the sandbox
-        sandbox.restore();
-      }
+      // completely restore all fakes created through the sandbox
+      sandbox.restore();
     });
   });
 
@@ -135,13 +148,11 @@ describe('S3-GW TEST SUITE', function () {
       versionId: '1723535645.648776',
     };
     before('stubbing', async function () {
-      if (api.is_backends_mocked()) {
-        sandbox = sinon.createSandbox();
-        const stubPutObject = sandbox.stub(Minio.Client.prototype, 'putObject');
-        stubPutObject.callsFake(async () => {
-          return resp;
-        });
-      }
+      sandbox = sinon.createSandbox();
+      const stubPutObject = sandbox.stub(Minio.Client.prototype, 'putObject');
+      stubPutObject.callsFake(async () => {
+        return resp;
+      });
     });
     it('PUT png...', async function () {
       try {
@@ -154,29 +165,25 @@ describe('S3-GW TEST SUITE', function () {
       }
     });
     after('restore stubbed', function () {
-      if (api.is_backends_mocked()) {
-        // completely restore all fakes created through the sandbox
-        sandbox.restore();
-      }
+      // completely restore all fakes created through the sandbox
+      sandbox.restore();
     });
   });
 
   context('testing deleteObject...', function () {
     let sandbox = null;
     before('stubbing', async function () {
-      if (api.is_backends_mocked()) {
-        sandbox = sinon.createSandbox();
-        const stubDelObject = sandbox.stub(
-          Minio.Client.prototype,
-          'removeObject',
-        );
-        stubDelObject.withArgs('tiles', 'test.png').callsFake(async () => {
-          return true;
-        });
-        stubDelObject.withArgs('tiles', 'testddd.png').callsFake(async () => {
-          throw new Error('no object with id : testddd.png');
-        });
-      }
+      sandbox = sinon.createSandbox();
+      const stubDelObject = sandbox.stub(
+        Minio.Client.prototype,
+        'removeObject',
+      );
+      stubDelObject.withArgs('tiles', 'test.png').callsFake(async () => {
+        return true;
+      });
+      stubDelObject.withArgs('tiles', 'testddd.png').callsFake(async () => {
+        throw new Error('no object with id : testddd.png');
+      });
     });
     it('Get true if png deleted or not found...', async function () {
       const res = await s3gw.deleteObject('test.png');
@@ -187,10 +194,8 @@ describe('S3-GW TEST SUITE', function () {
       expect(res).to.be.false;
     });
     after('restore stubbed', function () {
-      if (api.is_backends_mocked()) {
-        // completely restore all fakes created through the sandbox
-        sandbox.restore();
-      }
+      // completely restore all fakes created through the sandbox
+      sandbox.restore();
     });
   });
 });

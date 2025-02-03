@@ -781,6 +781,84 @@ const listOfDocuments = [
   },
 ];
 
+const listOfSessions = [
+  {
+    captcha: {
+      type: 'kingpin',
+      challenge: {
+        name: '19432-65000',
+        backendId: '19432-65000-backend.png',
+        frontendId: '19432-65000-frontend.png',
+        angle: 253,
+      },
+    },
+    _id: '674108b75760a5b371db5c1b',
+    ip: '::ffff:127.0.0.1',
+    success: true,
+    attempts: 1,
+    available: true,
+    begin: '2024-11-22T22:41:59.280Z',
+    end: '2024-11-22T22:42:07.521Z',
+    referer: 'http://127.0.0.1:3000/api/v1/',
+    visited: false,
+    challengeId:
+      'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..oeRl7IEc5ngWLeKuRwmGZw.7YyWQicz3N-Z7Co624RXMg1D0DjHeNCY8NVbeJjG24pxhRCCRflt6S7kmonW4sITfd-HuZTQ4fbyYsuZPRKaewCQmIHj1ujKtUpMR9uaxLhLBXz1NadlKRaFCvvxHi8u6NKy1vg4YVheNyf1vYzXjQ.0m6k9Yw-UMn3cYLmLp_pzceyC-Q7LbymccScWZvYv8U',
+    createdAt: '2024-11-22T22:41:59.282Z',
+    updatedAt: '2024-11-22T22:42:07.528Z',
+    __v: 0,
+  },
+  {
+    captcha: {
+      type: 'kingpin',
+      challenge: {
+        name: '28327-31555',
+        backendId: '28327-31555-backend.png',
+        frontendId: '28327-31555-frontend.png',
+        angle: 271,
+      },
+    },
+    _id: '674108c15760a5b371db5c25',
+    ip: '::ffff:127.0.0.1',
+    success: false,
+    attempts: 1,
+    available: true,
+    begin: '2024-11-22T22:42:09.644Z',
+    end: null,
+    referer: 'http://127.0.0.1:3000/api/v1/',
+    visited: false,
+    challengeId:
+      'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..sjkR2M9LVUxpnc8UdBtAhw.peOncObvd13zRFSjAZtxVoCb3glJBkhv0-iQaZfBfWid4F0LjIFXhfvw4dBD6b9XdLneCi08bu6yiSU801cFJOPelB5xaIfIdrmuMVyC3E-F21g2Os3U0s2m9zqVbHLJ9A5J8IWUFamXfbgx6FY1SQ.GXZ21e0LoxyNUEsENjvd6iPm7xA2H4UNnAgDYdk8fHk',
+    createdAt: '2024-11-22T22:42:09.647Z',
+    updatedAt: '2024-11-22T22:42:11.651Z',
+    __v: 0,
+  },
+  {
+    captcha: {
+      type: 'kingpin',
+      challenge: {
+        name: '27840-18033',
+        backendId: '27840-18033-backend.png',
+        frontendId: '27840-18033-frontend.png',
+        angle: 276,
+      },
+    },
+    _id: '674108c55760a5b371db5c2f',
+    ip: '::ffff:127.0.0.1',
+    success: false,
+    attempts: 1,
+    available: true,
+    begin: '2024-11-22T22:42:13.151Z',
+    end: null,
+    referer: 'http://127.0.0.1:3000/api/v1/',
+    visited: false,
+    challengeId:
+      'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..Sb7QgIT5HwLktz3bfDqaiQ.Tmfz3UvzAxjS4YFDdupEYtWh6NPCpcrF1wBXRtWBwyWMVNxQ84KRVJ2zONlaQJ83Y-qhl-US2_HDueBAV42WCZfid99nKoc394UL5mL5ELVpIuOgHZvK4gBVl2zKIIxfhf238AXpUsoUHrswpuxEEQ.iy8Fbufbl37w2QxUzgACVFI9zplLcGur-tGd6nv4iIU',
+    createdAt: '2024-11-22T22:42:13.154Z',
+    updatedAt: '2024-11-22T22:42:23.064Z',
+    __v: 0,
+  },
+];
+
 const docTestPutObject = {
   tileCoord: {
     x: 16600,
@@ -830,7 +908,9 @@ const oneKingpinSession = {
   begin: '1723627240488',
   // end of the challenge (on success or failure)
   end: null,
-  referer: 'http://app.test',
+  referer: 'app.net',
+  challengeId:
+    'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..bPpIgZOdVEBCfAOzYByI4g.3ptAlCr9aRwUbTRgXljqXkQk4nFQZa_zDV68MVe1XnPgBTszk0JMrl8z18iORdIKur683M6Vn2fPe_jgOWk2ng.8mDVgphTL-945HU4--RqKfR_-UMni65U3FnZ5q7Khgo',
 };
 
 const oneKingpinSessionSuccessfull = {
@@ -858,14 +938,19 @@ const oneKingpinSessionSuccessfull = {
   end: null,
 };
 
+const oneQuizChallenge = {
+  question: 'Quel nombre est entre 41 et 43 ?',
+  response: 42,
+};
+
 const oneQuizSession = {
   _id: '5e1a0651741b255ddda996c4',
   // challenge of captcha type
   captcha: {
     type: 'quiz',
     challenge: {
-      question: 'quel nombre est avant 458 ?',
-      response: 457,
+      question: 'Quel nombre est entre 41 et 43 ?',
+      response: 42,
     },
   },
   // source ip (socket or x-forward if behind a reverse proxy)
@@ -880,7 +965,7 @@ const oneQuizSession = {
   begin: '1723627240488',
   // end of the challenge (on success or failure)
   end: null,
-  referer: 'http://app.test',
+  referer: 'app.net',
 };
 
 const oneInKingpin = {
@@ -893,12 +978,23 @@ const oneInKingpin = {
   ok: 1,
 };
 
+const oneUser = {
+  appId: 'ApplicationClient1',
+  apiKey: 'qqsdfqsdflqdsfeoihj',
+  email: 'support@application-client1.eu',
+  referer: 'https://application-client1.eu/',
+  role: 'private',
+};
+
 export default {
   listOfDocuments,
+  listOfSessions,
   oneKingpinSession,
   oneKingpinSessionSuccessfull,
+  oneQuizChallenge,
   oneQuizSession,
   oneInKingpin,
   docTestPutObject,
   newDocTestPutObject,
+  oneUser,
 };

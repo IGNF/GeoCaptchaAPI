@@ -6,7 +6,7 @@ import asyncMiddleware from '../utils/async-wrapper.js';
 import tokens from '../utils/tokens.js';
 import sessions from '../captchas/sessions.js';
 import oneglobals from '../utils/oneglobals.js';
-import diverse from '../utils/diverse.js'
+import diverse from '../utils/diverse.js';
 import { Buffer } from 'buffer';
 import mdb from '../backend/mdb-gw.js';
 
@@ -160,9 +160,15 @@ challenge.get(
           onelogs.msg('error', 'tokens.generateToken error');
         }
 
-        status = 200;
-        result.challengeId = challengeId;
-        await sessions.add_challenge(currSession._id, challengeId);
+        const doc = await sessions.add_challenge(currSession._id, challengeId);
+        if (doc === null) {
+          status = 500;
+          result.msg = 'internal server error';
+        }
+        else {
+          status = 200;
+          result.challengeId = doc.challengeId;
+        }
       }
       catch (err) {
         onelogs.msg('error', err);
@@ -371,7 +377,10 @@ challenge.get(
     if (session.referer !== referer) {
       result.msg = 'no data available';
       status = 500;
-      onelogs.msg('error', 'no matching for referer');
+      onelogs.msg(
+        'error',
+        `no matching for referer: ${session.referer} != ${referer}`,
+      );
       return res.status(status).send(result);
     }
 

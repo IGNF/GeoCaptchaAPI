@@ -1041,20 +1041,20 @@ paths:
         500:
           $ref: "#/components/responses/500"
 
-  /admin/session/{challengeId}:
+  /admin/session/{sessionId}:
     get:
       tags:
         - ADMIN API
-      summary: get the challengeID session
-      description: get the challengeID session
+      summary: get the session document
+      description: get the session document
       security:
         - apiKey: []
           appId: []
       parameters:
-        - name: challengeId
+        - name: sessionId
           in: path
           required: true
-          description: The challenge ID
+          description: The session ID
           schema:
             type: string
       responses:
@@ -1097,10 +1097,10 @@ paths:
         - apiKey: []
           appId: []
       parameters:
-        - name: challengeId
+        - name: sessionId
           in: path
           required: true
-          description: The challenge ID
+          description: MongoDB session ID
           schema:
             type: string
       responses:
@@ -1115,7 +1115,7 @@ paths:
                 properties:
                   msg:
                     type: string
-                    example: "session < challenge ID > not found"
+                    example: "session < session ID > not found"
         400:
           $ref: "#/components/responses/400"
         403:

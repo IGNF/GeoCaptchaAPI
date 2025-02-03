@@ -4,6 +4,9 @@ import onelogs from '../../src/utils/onelogs.js';
 
 function compare_pixel_to_pixel(data1, data2, diff) {
   onelogs.msg('debug', 'function compare_pixel_to_pixel');
+  if (diff === undefined) {
+    diff = 0;
+  }
   expect(data1).to.have.own.property('info').and.not.be.undefined;
   expect(data1.info).to.have.own.property('width');
   expect(data1.info).to.have.own.property('height');

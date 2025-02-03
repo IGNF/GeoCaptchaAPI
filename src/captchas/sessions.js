@@ -63,7 +63,9 @@ async function create(type, ip, referer) {
 
   let doc = null;
   try {
+    onelogs.msg('debug', `preparing new session : ${util.inspect(data)}`);
     doc = await mdb.createObject(oneglobals('COLLECTION_SESSIONS'), data);
+    onelogs.msg('debug', `session created: ${util.inspect(doc)}`);
     if (doc === null) {
       return null;
     }
@@ -73,7 +75,7 @@ async function create(type, ip, referer) {
     return null;
   }
 
-  onelogs.msg('debug', doc);
+  onelogs.msg('debug', `doc : ${util.inspect(doc)}`);
   return doc;
 }
 
@@ -111,14 +113,14 @@ async function add_challenge(sessionId, challengeId) {
 
   try {
     doc.challengeId = challengeId;
-    await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
+    result = await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
   }
   catch (err) {
     onelogs.msg('error', err);
     return null;
   }
 
-  onelogs.msg('debug', doc);
+  onelogs.msg('debug', result);
   return result;
 }
 
@@ -227,7 +229,11 @@ async function read(id) {
 
   try {
     doc.visited = true;
-    await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
+    const result = await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
+    if (result === null) {
+      onelogs.msg('error', `putObject on ${doc} error`);
+      return null;
+    }
   }
   catch (err) {
     onelogs.msg('error', err);

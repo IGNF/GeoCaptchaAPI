@@ -120,6 +120,22 @@ async function getObject(id) {
   return Buffer.concat(data);
 }
 
+async function objectExists(id) {
+  onelogs.msg('verbose', 's3-gw / objectExists');
+
+  try {
+    const stats = await s3Client.statObject(oneglobals('S3_TILES_BUCKET'), id);
+    onelogs.msg('debug', `Object ${id} / stats: ${util.inspect(stats)}`);
+    return stats;
+  }
+  catch (err) {
+    if (err.code !== 'NotFound') {
+      onelogs.msg('error', err);
+      return null;
+    }
+  }
+}
+
 async function putObject(id, buffer) {
   onelogs.msg('verbose', 's3-gw / putObject');
   let objInfo = null;
@@ -182,4 +198,5 @@ export default {
   putObject,
   deleteObject,
   isBucket,
+  objectExists,
 };

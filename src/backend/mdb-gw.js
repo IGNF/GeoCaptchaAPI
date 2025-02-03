@@ -2,7 +2,6 @@ import mongoose, { Schema } from 'mongoose';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
-import validator from 'validator';
 
 // MongoDB instance available
 let BInit = false;
@@ -454,7 +453,7 @@ async function deleteAllObjects(collection) {
 
 async function deleteObjectsInInterval(collection, begin, end) {
   onelogs.msg('verbose', 'mdb-gw / deleteObjectsInInterval');
-  let result = -1;
+  let result = null;
 
   const Model = await getModel(collection);
   if (Model === null) {
@@ -476,10 +475,11 @@ async function deleteObjectsInInterval(collection, begin, end) {
 }
 
 async function getRandomObjects(collection, nbObjects) {
-  onelogs.msg('verbose', 'mdb-gw / getRandomObject');
+  onelogs.msg('verbose', 'mdb-gw / getRandomObjects');
   let objs = null;
+  const count = parseInt(nbObjects);
 
-  if (!Number.isInteger(nbObjects) || nbObjects < 1) {
+  if (!Number.isInteger(count) || count < 1 || count > 1000) {
     return null;
   }
 
@@ -491,7 +491,7 @@ async function getRandomObjects(collection, nbObjects) {
   try {
     objs = await model.aggregate([
       { $match: { inactive: false } },
-      { $sample: { size: nbObjects } },
+      { $sample: { size: count } },
     ]);
   }
   catch (e) {
@@ -588,7 +588,7 @@ async function deleteUser(appId) {
   try {
     const elem = await Model.findOneAndDelete({ appId });
 
-    if (elem !== null) {
+    if (elem !== undefined && elem !== null) {
       onelogs.msg('debug', `delete cuser ${appId}`);
       result = true;
     }
@@ -605,7 +605,7 @@ async function deleteUser(appId) {
   return result;
 }
 
-async function findSession(challengeId) {
+/*async function findSession(challengeId) {
   onelogs.msg('verbose', 'mdb-gw / findSession');
   let obj = null;
 
@@ -668,7 +668,7 @@ async function deleteSession(challengeId) {
   }
 
   return result;
-}
+}*/
 
 // given a tile name
 // returns kingpins referencing this tile
@@ -766,8 +766,6 @@ export default {
   findUserCredentials,
   findUser,
   deleteUser,
-  findSession,
-  deleteSession,
   tileLinkedToKingpin,
   deactivate,
 

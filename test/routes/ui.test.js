@@ -4,7 +4,7 @@ import { expect } from 'chai';
 
 import oneglobals from '../../src/utils/oneglobals.js';
 
-const API_URL = `${oneglobals('TEST_ENDPOINT')}${oneglobals('TEST_BASE_URL')}`;
+const API_URL = `${oneglobals('API_ENDPOINT')}${oneglobals('API_BASE_URL')}`;
 
 //import onelogs from '../../src/utils/onelogs.js';
 
