@@ -119,3 +119,7 @@ dist
 
 .temp/
 /jobs/
+
+# Draw.IO cache files
+.$*.bkp
+
