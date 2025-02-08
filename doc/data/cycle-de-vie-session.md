@@ -17,7 +17,7 @@ Pré-requis :
 Phase 1 : l'utilisateur contacte l'application cliente
 
 - l'utilisateur consomme une fonction de l'application cliente
-- l'application cliente veut évaluer la probabilité que l'utilisateur n'est pas un robot
+- l'application cliente veut évaluer la probabilité que l'utilisateur ne soit pas pas un robot
 - l'application cliente charge la librairie cliente JS sur le navigateur de l'utilisateur
 
 
@@ -48,11 +48,11 @@ champ | définition et contraintes
 **ip** | ip de l'utilisateur, si différentes ips sont utilisées pour une même session, available passe à false et success passe à false
 **success** | indique si l'utilisateur a réussi le challenge
 **attempts** | nombre d'appels à /challenge/{challengeId}/attempts, si > 1, available passe à false et success passe à false
-**available** | il est encore possible de résoudre le challenge
+**available** | est-il est encore possible de résoudre le challenge ?
 **begin** | date / heure de création du challenge (génération du JWT challengeId)
 **end** | date / heure de réponse du challenge
-**referer** | referer renvoyé par la librairie cliente JS (referer de l'application cliente), le referer reçu est comparé avec le referer enregistré dans CUser pour l'application cliente 
-**visited** | l'application cliente a vérifié si l'utilisateur avait réussi le challenge ou non (/challenge/{challengeId}/validation) 
+**referer** | referer renvoyé par la librairie cliente JS (referer de l'application cliente), le referer reçu est comparé avec le referer enregistré dans CUsers pour l'application cliente 
+**visited** | l'application cliente (côté backend) a vérifié que l'utilisateur a réussi le challenge ou non (/challenge/{challengeId}/validation) 
 **challengeId** | JWT généré lors de la génération du challenge
 **createdAt** | date / heure de création du document dans la collections des sessions
 **updatedAt** | date / heure de la dernière mise à jour du document dans la collection des sessions
