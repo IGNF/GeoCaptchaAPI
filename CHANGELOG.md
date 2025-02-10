@@ -27,6 +27,10 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
   - le tirage au sort des kingpins ne propose que des kingpins actifs
   - la route reset des kingpins tient compte de l'état du kingpin
 
+- Documentation sur l'usage des sessions (/doc/data) : 
+  - workflow des 4 appels API /challenge...
+  - présentation des différents états pris par un document dans la collection session
+
 
 ### Changed
 
