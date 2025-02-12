@@ -25,10 +25,10 @@ const ERRORS = {
 };
 
 const TXTS = {
-  dialogLabel: 'GéoCaptcha',
+  dialogLabel: 'GéoCaptcha accessible',
   brandText: 'GéoCaptcha ⋅ IGN',
   closeButton: 'Fermer',
-  validationButton: 'Vérifiez',
+  validationButton: 'Valider',
   validationSubmit: 'En cours de vérification…',
   validationSuccess: 'Vérification réussie',
   validationFail: 'Vérification échouée',
