@@ -355,7 +355,7 @@ function createGeoCaptcha(opts) {
 
       let buttonRetry = document.createElement('button');
       buttonRetry.type = 'button';
-      buttonRetry.classList.add('button');
+      buttonRetry.classList.add('button', 'button-invalid');
       buttonRetry.innerText = TXTS.retryButton;
       buttonRetry.title = TXTS.retryButton;
       buttonRetry.addEventListener('click', () => {
