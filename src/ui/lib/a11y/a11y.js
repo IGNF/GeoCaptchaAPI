@@ -26,6 +26,8 @@ function create(response) {
   a11y.input = document.createElement('input');
   a11y.input.id = 'question';
   a11y.input.type = 'text';
+  a11y.input.setAttribute('required', true);
+  a11y.input.setAttribute('pattern', '[0-9]+');
   a11y.input.setAttribute('inputmode', 'numeric');
   container.appendChild(a11y.input);
 
