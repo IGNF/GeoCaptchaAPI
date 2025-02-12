@@ -29,6 +29,7 @@ function create(response) {
   a11y.input.setAttribute('required', true);
   a11y.input.setAttribute('pattern', '[0-9]+');
   a11y.input.setAttribute('inputmode', 'numeric');
+  a11y.input.setAttribute('autocomplete', 'off');
   container.appendChild(a11y.input);
 
   return {
