@@ -43,6 +43,7 @@
     user-select: none;
   }
 
+  :focus,
   :focus-visible {
     /* removing and faking outline */
     outline: none;
@@ -195,7 +196,10 @@
 }
 
 .a11y-switcher {
+  display: flex;
+  justify-content: center;
   z-index: 0;
+  order: 1;
   color: hsla(199deg 33% 21% / 80%);
   text-align: center;
   font-size: 0.7em;
@@ -209,28 +213,22 @@
   margin: 0;
   margin-top: -6px;
 
-  /* if focus-within support */
-  &:not(:focus-within) {
-    /* hide */
-    opacity: 0;
-    height: 0;
-    margin: 0;
-    padding: 0;
-  }
-
-  &:focus-within {
-    /* show  */
-    opacity: 1;
-    height: auto;
-    padding: 1.2em 0 1em;
-    margin: 0;
-    margin-top: -6px;
-  }
-
-  a {
+  button {
+    flex: 1 1 auto;
+    margin: 0 20px;
+    padding: 5px;
+    border: none;
+    background: none;
     color: hsl(199deg 60% 29%);
     cursor: pointer;
     border-radius: 2px;
+
+    &:hover {
+      /* same as focus  */
+      box-shadow:
+        0 0 0 2px white,
+        0 0 0 4px hsl(163deg 100% 35%);
+    }
   }
 }
 
@@ -326,6 +324,11 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+
+  :only-child {
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 
 .button {
