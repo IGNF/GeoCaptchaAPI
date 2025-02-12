@@ -230,10 +230,6 @@ function createGeoCaptcha(opts) {
   let captcha = document.createElement('div');
   captcha.classList.add('captcha');
   form.appendChild(captcha);
-  // prevent unwanted gesture (on mobile)
-  captcha.addEventListener('touchstart', (evt) => {
-    evt.preventDefault();
-  });
 
   // add buttons container
   let buttonContainer = document.createElement('div');

@@ -4,8 +4,6 @@
 @import url("./mixins/honeypot.css");
 
 .geocaptcha {
-  /* prevent unwanted gesture */
-  touch-action: none;
   position: fixed;
   inset: 0;
   overflow: visible;

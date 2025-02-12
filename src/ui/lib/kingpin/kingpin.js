@@ -10,6 +10,11 @@ function create(image, dialog) {
   let captcha = document.createElement('div');
   captcha.classList.add('captcha-kingpin');
 
+  // prevent unwanted gesture (on mobile)
+  captcha.addEventListener('touchstart', (evt) => {
+    evt.preventDefault();
+  });
+
   // add "hidden" input range
   let inputGrab = document.createElement('input');
   inputGrab.classList.add('input-hidden');
