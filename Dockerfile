@@ -1,4 +1,4 @@
-FROM node:iron AS builder
+FROM node:lts-alpine AS builder
 
 WORKDIR /app
 RUN mkdir /static
@@ -7,20 +7,15 @@ RUN npm install
 COPY src/ui src/ui
 RUN npm run ui-build
 
-FROM node:iron AS image
+FROM node:lts-alpine AS image
 
 ENV API_PORT=${API_PORT:-3000}
 
-# Ces 3 variables d'environnement sont nécessaires au run, mais pas au build
-# ENV API_ENDPOINT=${API_ENDPOINT}
-# ENV API_BASE_URL=${API_BASE_URL}
-# ENV API_STATIC_ENDPOINT=${API_STATIC_ENDPOINT}
-
-RUN apt update && apt install -y gettext-base
+RUN apk add envsubst 
 RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
 WORKDIR /home/node/app
 COPY package.json ./
-RUN npm install
+RUN npm install --omit=dev
 COPY src src/
 
 COPY --from=builder  /app/static static-tpl/

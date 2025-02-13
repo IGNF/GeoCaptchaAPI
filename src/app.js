@@ -1,7 +1,7 @@
 import createError from 'http-errors';
 import express from 'express';
 import { exit } from 'process';
-import cookieParser from 'cookie-parser';
+//import cookieParser from 'cookie-parser';
 import logger from 'morgan';
 import { readFileSync } from 'node:fs';
 import cors from 'cors';
@@ -44,7 +44,7 @@ const app = express();
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-app.use(cookieParser());
+//app.use(cookieParser());
 app.use(cors(corsOptions));
 if (oneglobals('REVERSE_PROXY') === 'true') {
   app.set('trust proxy', oneglobals('REVERSE_PROXY_ADDR'));
