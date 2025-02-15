@@ -317,6 +317,59 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     });
   });
 
+  context('TEST IP source on /challenge/{id}/attempt', function () {
+    let sandbox = null;
+    before('stubbing', async function () {
+      sandbox = sinon.createSandbox();
+
+      // get session
+      const stubGetObject = sandbox.stub(mdb, 'getObject');
+      stubGetObject
+        .withArgs(oneglobals('COLLECTION_SESSIONS'), '5e1a0651741b255ddda996c4')
+        .callsFake(async () => {
+          return mdbFixtures.oneKingpinSessionWithBadIP;
+        });
+
+      // update session
+      const stubPutObject = sandbox.stub(mdb, 'putObject');
+      stubPutObject.callsFake(async () => {
+        return mdbFixtures.oneKingpinSession;
+      });
+
+      const payload = await tokens.readToken(
+        mdbFixtures.oneKingpinSession.challengeId,
+      ); // payload from encrypted token
+      const obj = await mdb.getObject(
+        oneglobals('COLLECTION_SESSIONS'),
+        payload.session,
+      ); // session from db
+      const h = oneglobals('HONEYPOT');
+      const infos = {
+        angle: obj.captcha.challenge.angle,
+        [h]: '',
+      };
+      const stringJson = JSON.stringify(infos);
+      const stringBuffer = Buffer.from(stringJson);
+      _challenge.value = stringBuffer.toString('base64');
+    });
+
+    it('with available challenge ID and available angle, different IP, it responds code HTTP 400', async function () {
+      await api.endpoint
+        .get(
+          `${api.base_path}/challenge/${mdbFixtures.oneKingpinSession.challengeId}/attempt`,
+        )
+        .set('referer', 'https://app.net')
+        .query({ value: _challenge.value })
+        .expect(400)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"msg":".*"/);
+    });
+
+    after('restore stubbed', function () {
+      sandbox.restore();
+    });
+  });
+
   context('GET one challenge validation', function () {
     let sandbox = null;
     before('init stubs', function () {

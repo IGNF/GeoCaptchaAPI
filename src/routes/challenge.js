@@ -247,6 +247,13 @@ challenge.get(
         return res.status(status).send(result);
       }
 
+      if (session.ip !== req.ip) {
+        result.msg = 'no data available';
+        status = 400;
+        onelogs.msg('error', `no matching for IP: ${session.ip} != ${req.ip}`);
+        return res.status(status).send(result);
+      }
+
       const test = await sessions.update(
         payload.session,
         req.ip,
@@ -407,6 +414,13 @@ challenge.get(
         'error',
         `no matching for referer: ${session.referer} != ${referer}`,
       );
+      return res.status(status).send(result);
+    }
+
+    if (session.ip !== req.ip) {
+      result.msg = 'no data available';
+      status = 400;
+      onelogs.msg('error', `no matching for IP: ${session.ip} != ${req.ip}`);
       return res.status(status).send(result);
     }
 

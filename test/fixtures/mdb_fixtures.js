@@ -897,7 +897,35 @@ const oneKingpinSession = {
     },
   },
   // source ip (socket or x-forward if behind a reverse proxy)
-  ip: '10.123.123.123',
+  ip: '::ffff:127.0.0.1',
+  // client has send a good response on first attempt
+  success: false,
+  // number of attempts
+  attempts: 0,
+  // waiting for client response
+  available: true,
+  // creation date of the challenge
+  begin: '1723627240488',
+  // end of the challenge (on success or failure)
+  end: null,
+  referer: 'app.net',
+  challengeId:
+    'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..bPpIgZOdVEBCfAOzYByI4g.3ptAlCr9aRwUbTRgXljqXkQk4nFQZa_zDV68MVe1XnPgBTszk0JMrl8z18iORdIKur683M6Vn2fPe_jgOWk2ng.8mDVgphTL-945HU4--RqKfR_-UMni65U3FnZ5q7Khgo',
+};
+
+const oneKingpinSessionWithBadIP = {
+  _id: '5e1a0651741b255ddda996c4',
+  // challenge of captcha type
+  captcha: {
+    type: 'kingpin',
+    challenge: {
+      backendId: listOfDocuments[0].backendId,
+      frontendId: listOfDocuments[0].frontendId,
+      angle: 35,
+    },
+  },
+  // source ip (socket or x-forward if behind a reverse proxy)
+  ip: '192.168.120.112',
   // client has send a good response on first attempt
   success: false,
   // number of attempts
@@ -925,7 +953,7 @@ const oneKingpinSessionSuccessfull = {
     },
   },
   // source ip (socket or x-forward if behind a reverse proxy)
-  ip: '10.123.123.123',
+  ip: '::ffff:127.0.0.1',
   // client has send a good response on first attempt
   success: false,
   // number of attempts
@@ -937,7 +965,6 @@ const oneKingpinSessionSuccessfull = {
   // end of the challenge (on success or failure)
   end: null,
 };
-
 const oneQuizChallenge = {
   question: 'Quel nombre est entre 41 et 43 ?',
   response: 42,
@@ -954,7 +981,7 @@ const oneQuizSession = {
     },
   },
   // source ip (socket or x-forward if behind a reverse proxy)
-  ip: '10.123.123.123',
+  ip: '::ffff:127.0.0.1',
   // client has send a good response on first attempt
   success: false,
   // number of attempts
@@ -990,6 +1017,7 @@ export default {
   listOfDocuments,
   listOfSessions,
   oneKingpinSession,
+  oneKingpinSessionWithBadIP,
   oneKingpinSessionSuccessfull,
   oneQuizChallenge,
   oneQuizSession,
