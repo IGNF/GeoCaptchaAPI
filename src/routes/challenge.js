@@ -221,6 +221,32 @@ challenge.get(
 
       onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
 
+      let session = null;
+      try {
+        session = await mdb.getObject(
+          oneglobals('COLLECTION_SESSIONS'),
+          payload.session,
+        );
+        if (session === null) {
+          onelogs.msg('error', `no session id ${payload.session} available`);
+          return null;
+        }
+      }
+      catch (err) {
+        onelogs.msg('error', err);
+        return null;
+      }
+
+      if (session.referer !== referer) {
+        result.msg = 'no data available';
+        status = 400;
+        onelogs.msg(
+          'error',
+          `no matching for referer: ${session.referer} != ${referer}`,
+        );
+        return res.status(status).send(result);
+      }
+
       const test = await sessions.update(
         payload.session,
         req.ip,
@@ -376,7 +402,7 @@ challenge.get(
 
     if (session.referer !== referer) {
       result.msg = 'no data available';
-      status = 500;
+      status = 400;
       onelogs.msg(
         'error',
         `no matching for referer: ${session.referer} != ${referer}`,
