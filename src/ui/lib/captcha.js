@@ -378,7 +378,6 @@ function createGeoCaptcha(opts) {
       buttonContainer.appendChild(buttonRetry);
       verificationText.appendChild(buttonContainer);
 
-
       lastFocusableElement = buttonRetry;
       lastFocusableElement.onkeydown = (evt) => {
         if (evt.keyCode === 9 && !evt.shiftKey && firstFocusableElement) {
