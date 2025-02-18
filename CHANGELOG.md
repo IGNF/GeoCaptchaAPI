@@ -31,6 +31,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
   - workflow des 4 appels API /challenge...
   - présentation des différents états pris par un document dans la collection session
 
+- Correction d'un bogue : certaines routes ne tenaient pas compte du referer ou de l'IP source utilisée pendant un challenge
 
 ### Changed
 

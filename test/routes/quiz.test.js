@@ -82,10 +82,27 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
     it('with available challenge ID, it responds with question field', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}`)
-        .set('referer', 'http://app.net')
+        .set('referer', 'https://app.net')
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"question":".*"/);
+    });
+
+    it('with available challenge ID, no referer, it responds with code HTTP 400', async function () {
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_challenge.id}`)
+        .expect(400)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"msg":".*"/);
+    });
+
+    it('with available challenge ID, different referer, it responds with code HTTP 400', async function () {
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_challenge.id}`)
+        .set('referer', 'https://fake-app.net')
+        .expect(400)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"msg":".*"/);
     });
 
     after('restore stubbed', function () {
@@ -131,7 +148,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
     it('with available challenge ID and available number, it responds you are human ;-) at first try', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
-        .set('referer', 'http://app.net')
+        .set('referer', 'https://app.net')
         .query({ value: _challenge.value })
         .expect(200)
         .expect('Content-Type', /application\/json/)
@@ -141,11 +158,30 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
     it('responds error at second try', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
-        .set('referer', 'http://app.net')
+        .set('referer', 'https://app.net')
         .query({ value: _challenge.value })
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"result":false/);
+    });
+
+    it('with available challenge ID and available number, no referer, it responds code HTTP 400', async function () {
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
+        .query({ value: _challenge.value })
+        .expect(400)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"msg":".*"/);
+    });
+
+    it('with available challenge ID and available number, differte referer, it responds code HTTP 400', async function () {
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
+        .query({ value: _challenge.value })
+        .set('referer', 'https://fake-app.net')
+        .expect(400)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"msg":".*"/);
     });
 
     after('restore stubbed', function () {
