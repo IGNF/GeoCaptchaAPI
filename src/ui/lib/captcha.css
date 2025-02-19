@@ -54,6 +54,15 @@
 .geocaptcha-wrapper {
   /* break the cascade from outside */
   all: initial;
+
+  /* but allow specific overrides (wcag 1.4.12) */
+  &,
+  & * {
+    letter-spacing: inherit;
+    word-spacing: inherit;
+    line-height: inherit;
+  }
+
   font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   display: flex;
