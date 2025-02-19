@@ -4,6 +4,7 @@ import dialogPolyfill from 'dialog-polyfill';
 import { kingpin } from './kingpin/kingpin';
 import { a11y } from './a11y/a11y';
 import honeypot from './mixins/honeypot';
+import inert from './mixins/inert';
 
 import css from './captcha.css';
 
@@ -364,8 +365,7 @@ function createGeoCaptcha(opts) {
         // create specific captcha
         createCaptchaByType(dialog, true);
 
-        cardInner.removeAttribute('inert');
-        a11ySwitcher.removeAttribute('inert');
+        inert.unset(cardInner, a11ySwitcher);
 
         lastFocusableElement = buttonVerify;
         lastFocusableElement.onkeydown = (evt) => {
@@ -385,8 +385,7 @@ function createGeoCaptcha(opts) {
           firstFocusableElement.focus();
         }
       };
-      cardInner.setAttribute('inert', true);
-      a11ySwitcher.setAttribute('inert', true);
+      inert.set(cardInner, a11ySwitcher);
 
       lastFocusableElement.focus();
     }
