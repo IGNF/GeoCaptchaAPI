@@ -5,6 +5,7 @@ import { kingpin } from './kingpin/kingpin';
 import { a11y } from './a11y/a11y';
 import honeypot from './mixins/honeypot';
 import inert from './mixins/inert';
+import trapFocus from './mixins/trap-focus';
 
 import css from './captcha.css';
 
@@ -15,8 +16,6 @@ let askForA11y = false;
 let captchaToken = null;
 // the dialog
 let dialog = null;
-let firstFocusableElement = null;
-let lastFocusableElement = null;
 
 const ERRORS = {
   network: 'Erreur de réseau',
@@ -163,14 +162,7 @@ function createGeoCaptcha(opts) {
   dialogHeader.appendChild(buttonClose);
 
   // close button is firstFocusableElement
-  firstFocusableElement = buttonClose;
-  // if tab+shift key, set focus to lastFocusableElement
-  firstFocusableElement.onkeydown = (evt) => {
-    if (evt.keyCode === 9 && evt.shiftKey) {
-      evt.preventDefault();
-      lastFocusableElement.focus();
-    }
-  };
+  trapFocus.setFirstFocusableElement(buttonClose);
 
   // add card
   let card = document.createElement('div');
@@ -262,14 +254,7 @@ function createGeoCaptcha(opts) {
   buttonContainer.appendChild(buttonVerify);
 
   // button verify is last focusable element
-  // we need to trap focus inside dialog
-  lastFocusableElement = buttonVerify;
-  lastFocusableElement.onkeydown = (evt) => {
-    if (evt.keyCode === 9 && !evt.shiftKey && firstFocusableElement) {
-      evt.preventDefault();
-      firstFocusableElement.focus();
-    }
-  };
+  trapFocus.setLastFocusableElement(buttonVerify);
 
   form.appendChild(buttonContainer);
 
@@ -365,29 +350,18 @@ function createGeoCaptcha(opts) {
         // create specific captcha
         createCaptchaByType(dialog, true);
 
+        // deal with focus
+        trapFocus.setLastFocusableElement(buttonVerify);
         inert.unset(cardInner, a11ySwitcher);
-
-        lastFocusableElement = buttonVerify;
-        lastFocusableElement.onkeydown = (evt) => {
-          if (evt.keyCode === 9 && !evt.shiftKey && firstFocusableElement) {
-            evt.preventDefault();
-            firstFocusableElement.focus();
-          }
-        };
       });
       buttonContainer.appendChild(buttonRetry);
       verificationText.appendChild(buttonContainer);
 
-      lastFocusableElement = buttonRetry;
-      lastFocusableElement.onkeydown = (evt) => {
-        if (evt.keyCode === 9 && !evt.shiftKey && firstFocusableElement) {
-          evt.preventDefault();
-          firstFocusableElement.focus();
-        }
-      };
+      // deal with focus
+      trapFocus.setLastFocusableElement(buttonRetry);
       inert.set(cardInner, a11ySwitcher);
 
-      lastFocusableElement.focus();
+      trapFocus.getLastFocusableElement().focus();
     }
   }
 
