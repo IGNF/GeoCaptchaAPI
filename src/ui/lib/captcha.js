@@ -140,7 +140,7 @@ function createGeoCaptcha(opts) {
   // add close button
   let buttonClose = document.createElement('button');
   buttonClose.type = 'button';
-  buttonClose.classList.add('button-close');
+  buttonClose.classList.add('button', 'button-close');
   buttonClose.setAttribute('autofocus', true);
   buttonClose.setAttribute('aria-label', 'Fermer');
   buttonClose.addEventListener('click', () => {
@@ -175,6 +175,7 @@ function createGeoCaptcha(opts) {
 
   let linkA11y = document.createElement('button');
   linkA11y.type = 'button';
+  linkA11y.classList.add('button', 'button-a11y');
   linkA11y.innerText = TXTS.a11yLink;
 
   function switchA11yTexts() {

@@ -1,0 +1,45 @@
+.geocaptcha {
+  /* color values */
+  --color-primary-values: 199deg 33% 21%;
+  --color-primary-active-values: 199deg 33% 31%;
+  --color-secondary-values: 163deg 95% 44%;
+  --color-secondary-dark-values: 163deg 95% 34%;
+  --color-secondary-text-values: 163deg 95% 10%;
+  --color-black-values: 0 0 0;
+  --color-invalid-values: 348deg 63% 54%;
+  --color-invalid-dark-values: 348deg 63% 34%;
+  --color-invalid-text-values: 348deg 63% 10%;
+
+  /* color primary (texts, buttons) */
+  --color-primary: hsl(var(--color-primary-values));
+  --color-primary-0: hsl(var(--color-primary-values) / 0%);
+  --color-primary-25: hsl(var(--color-primary-values) / 25%);
+  --color-primary-80: hsl(var(--color-primary-values) / 80%);
+  --color-primary-active: hsl(var(--color-primary-active-values));
+
+  /* focus */
+  --color-focus: hsl(var(--color-secondary-dark-values));
+  --focus-outline: 0 0 0 2px white, 0 0 0 4px var(--color-focus),
+    0 0 0 6px white !important;
+  --focus-outline-inverted: 0 0 0 2px white !important;
+
+  /* blacks */
+  --color-black-0: rgb(var(--color-black-values) / 0%);
+  --color-black-10: rgb(var(--color-black-values) / 10%);
+  --color-black-20: rgb(var(--color-black-values) / 20%);
+  --color-black-35: rgb(var(--color-black-values) / 35%);
+  --color-black-50: rgb(var(--color-black-values) / 50%);
+  --color-black-75: rgb(var(--color-black-values) / 75%);
+  --color-lightgray: #e5e5e5;
+
+  /* color valid */
+  --color-valid: hsl(var(--color-secondary-values));
+  --color-valid-95: hsl(var(--color-secondary-values) / 95%);
+  --color-valid-text: hsl(var(--color-secondary-text-values));
+
+  /* color invalid */
+  --color-invalid: hsl(var(--color-invalid-values));
+  --color-invalid-95: hsl(var(--color-invalid-values) / 95%);
+  --color-invalid-text: hsl(var(--color-invalid-text-values));
+  --color-invalid-dark: hsl(var(--color-invalid-dark-values));
+}
