@@ -1,10 +1,11 @@
 import api from '../api.js';
 
 import { expect } from 'chai';
-
+import util from 'util';
 import oneglobals from '../../src/utils/oneglobals.js';
+import onelogs from '../../src/utils/onelogs.js';
 
-const API_URL = `${oneglobals('TEST_ENDPOINT')}${oneglobals('TEST_BASE_URL')}`;
+const API_URL = `${oneglobals('API_ENDPOINT')}${oneglobals('API_BASE_URL')}`;
 
 //import onelogs from '../../src/utils/onelogs.js';
 
@@ -24,8 +25,11 @@ describe('UI TEST SUITE', function () {
       await api.endpoint
         .get(`${api.base_path}`)
         .expect(301)
-        .expect('Content-Type', /text\/html/)
-        .expect(/href="\/api\/v1\//);
+        .expect((response) => {
+          onelogs.msg('debug', `headers: ${util.inspect(response.headers)}`);
+          expect(response.headers).to.have.property('location');
+          expect(response.headers.location).to.eql('/api/v1/');
+        });
     });
   });
 

@@ -2,7 +2,6 @@ import mongoose, { Schema } from 'mongoose';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
-import validator from 'validator';
 
 // MongoDB instance available
 let BInit = false;
@@ -127,8 +126,9 @@ async function start() {
         mode: {
           type: { $type: String, enum: ['scan', 'ortho'] },
         },
-        backendId: String,
-        frontendId: String,
+        backendId: { $type: String },
+        frontendId: { $type: String },
+        inactive: { $type: Boolean, default: false },
       },
       { typeKey: '$type', timestamps: true },
     );
@@ -453,7 +453,7 @@ async function deleteAllObjects(collection) {
 
 async function deleteObjectsInInterval(collection, begin, end) {
   onelogs.msg('verbose', 'mdb-gw / deleteObjectsInInterval');
-  let result = -1;
+  let result = null;
 
   const Model = await getModel(collection);
   if (Model === null) {
@@ -475,10 +475,11 @@ async function deleteObjectsInInterval(collection, begin, end) {
 }
 
 async function getRandomObjects(collection, nbObjects) {
-  onelogs.msg('verbose', 'mdb-gw / getRandomObject');
+  onelogs.msg('verbose', 'mdb-gw / getRandomObjects');
   let objs = null;
+  const count = parseInt(nbObjects);
 
-  if (!Number.isInteger(nbObjects) || nbObjects < 1) {
+  if (!Number.isInteger(count) || count < 1 || count > 1000) {
     return null;
   }
 
@@ -488,7 +489,10 @@ async function getRandomObjects(collection, nbObjects) {
   }
 
   try {
-    objs = await model.aggregate([{ $sample: { size: nbObjects } }]);
+    objs = await model.aggregate([
+      { $match: { inactive: false } },
+      { $sample: { size: count } },
+    ]);
   }
   catch (e) {
     onelogs.msg('debug', e);
@@ -584,7 +588,7 @@ async function deleteUser(appId) {
   try {
     const elem = await Model.findOneAndDelete({ appId });
 
-    if (elem !== null) {
+    if (elem !== undefined && elem !== null) {
       onelogs.msg('debug', `delete cuser ${appId}`);
       result = true;
     }
@@ -601,7 +605,7 @@ async function deleteUser(appId) {
   return result;
 }
 
-async function findSession(challengeId) {
+/*async function findSession(challengeId) {
   onelogs.msg('verbose', 'mdb-gw / findSession');
   let obj = null;
 
@@ -664,7 +668,7 @@ async function deleteSession(challengeId) {
   }
 
   return result;
-}
+}*/
 
 // given a tile name
 // returns kingpins referencing this tile
@@ -689,6 +693,34 @@ async function tileLinkedToKingpin(name) {
   }
 
   return result;
+}
+
+// put inactive at true
+async function deactivate(collection, id) {
+  onelogs.msg('verbose', 'mdb-gw / deactivate');
+
+  const Model = await getModel(collection);
+  if (Model === null) {
+    return null;
+  }
+
+  try {
+    const currentObj = await getObject(collection, id);
+    if (currentObj === null) {
+      onelogs.msg('no doc found');
+      return null;
+    }
+    else {
+      onelogs.msg('debug', 'doc found');
+      currentObj['inactive'] = true;
+      await currentObj.save();
+      return true;
+    }
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+    return false;
+  }
 }
 
 /*async function distinctValues(collection, field) {
@@ -734,9 +766,8 @@ export default {
   findUserCredentials,
   findUser,
   deleteUser,
-  findSession,
-  deleteSession,
   tileLinkedToKingpin,
+  deactivate,
 
   //distinctValues,
 };

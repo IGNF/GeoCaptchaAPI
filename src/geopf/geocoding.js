@@ -47,7 +47,7 @@
     ]
   }
 */
-import fetch from 'node-fetch';
+/*import fetch from 'node-fetch';
 import util from 'util';
 
 import onelogs from '../utils/onelogs.js';
@@ -65,7 +65,7 @@ async function search(name) {
 
   try {
     let response = null;
-    if (oneglobals('HTTPS_PROXY') === 'true') {
+    if (oneglobals('HTTPS_PROXY_USED') === 'true') {
       response = await fetch(url, {
         agent: new HttpsProxyAgent(oneglobals('HTTPS_PROXY_URL')),
       });
@@ -102,4 +102,4 @@ async function search(name) {
   }
 }
 
-export default { search };
+export default { search };*/

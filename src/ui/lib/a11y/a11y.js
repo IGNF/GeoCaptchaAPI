@@ -26,15 +26,15 @@ function create(response) {
   a11y.input = document.createElement('input');
   a11y.input.id = 'question';
   a11y.input.type = 'text';
+  a11y.input.setAttribute('required', true);
+  a11y.input.setAttribute('pattern', '[0-9]+');
   a11y.input.setAttribute('inputmode', 'numeric');
+  a11y.input.setAttribute('autocomplete', 'off');
   container.appendChild(a11y.input);
 
   return {
     captcha,
-    onAppend() {
-      // set focus on input
-      a11y.input.focus();
-    },
+    focusableElement: a11y.input,
   };
 }
 

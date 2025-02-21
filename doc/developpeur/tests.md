@@ -94,7 +94,6 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
     before('stubbing', function () {
 
       /* vérifier que le bouchon doit être généré */
-      if (api.is_backends_mocked()) {
         /* définition de la sandbox des bouchons */
         sandbox = sinon.createSandbox();
 
@@ -142,9 +141,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
 
     /* nettoyage du contexte de test*/
     after('restore stubbed', function () {
-      if (api.is_backends_mocked()) {
         sandbox.restore();
-      }
     });
   });
 });

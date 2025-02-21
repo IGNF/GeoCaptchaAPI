@@ -10,6 +10,11 @@ function create(image, dialog) {
   let captcha = document.createElement('div');
   captcha.classList.add('captcha-kingpin');
 
+  // prevent unwanted gesture (on mobile)
+  captcha.addEventListener('touchstart', (evt) => {
+    evt.preventDefault();
+  });
+
   // add "hidden" input range
   let inputGrab = document.createElement('input');
   inputGrab.classList.add('input-hidden');
@@ -19,7 +24,7 @@ function create(image, dialog) {
   inputGrab.max = 360;
   inputGrab.value = 0;
   // a11y
-  inputGrab.setAttribute('aria-label', kingpin.title);
+  inputGrab.setAttribute('aria-labelledBy', 'title-label');
   captcha.appendChild(inputGrab);
 
   // events
@@ -123,10 +128,7 @@ function create(image, dialog) {
 
   return {
     captcha,
-    onAppend() {
-      // set focus on input
-      inputGrab.focus();
-    },
+    focusableElement: inputGrab,
   };
 }
 
