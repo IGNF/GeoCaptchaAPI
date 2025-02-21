@@ -20,7 +20,6 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
   - la route reset des kingpins tient compte de l'état du kingpin
 
 
-
 - Ajout de l'état inactif sur les captchas pour préparer leur suppression
   - modèle kingpin a un champ inactive qui peut être mis à true pour empêcher son utilisation
   - route est proposée pour rendre un kingpin inactif (/admin/kingpin/id/deactivate)
@@ -34,7 +33,12 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 - Correction d'un bogue : certaines routes ne tenaient pas compte du referer ou de l'IP source utilisée pendant un challenge
 
 
+
 - Ajout de log de stats pour les captcha de type Quizz
+
+- le referer est normalisé pour tenir compte des différents contextes
+ - les tests tiennent compte de cette modification
+
 
 ### Changed
 
