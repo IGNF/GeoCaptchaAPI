@@ -58,10 +58,17 @@ function testChallenge(challenge, infos) {
     Number.isInteger(infos.response)
   ) {
     if (challenge.response === infos.response) {
+      onelogs.msg(
+        'info',
+        `stat: quiz,${challenge.question},reussite,${infos.response}`,
+      );
       return true;
     }
   }
-
+  onelogs.msg(
+    'info',
+    `stat: quiz,${challenge.question},echec,${infos.response}`,
+  );
   return false;
 }
 
