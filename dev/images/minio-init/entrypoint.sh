@@ -9,7 +9,6 @@ echo "service MinIO : ${MINIO_TILES_ENDPOINT}:${MINIO_TILES_PORT}/"
 echo "admin MinIO : ${MINIO_ROOT_USER}" 
 echo "Bucket ${MINIO_TILES_BUCKET}, user ${MINIO_TILES_USER} " 
 
-
 # Wait (infinit loop!) for minio to be ready
 while true ; do
 	sleep 2s
@@ -25,7 +24,6 @@ done
 
 ## creation du bucket tiles
 mc mb geos3/${MINIO_TILES_BUCKET}
-#mc cp --recursive pngr/ geos3/${MINIO_TILES_BUCKET}
 
 #creation user letiler
 mc admin user add geos3 ${MINIO_TILES_USER} ${MINIO_TILES_PASSWORD} 

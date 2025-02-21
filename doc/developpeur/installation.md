@@ -124,7 +124,7 @@ info: loglevel => debug
 
 dans le navigateur : http://localhost:3000/api/v1/api-doc
 
-![Afficher le swagger de l'API](doc/Geocaptcha_api-doc.png)
+![Afficher le swagger de l'API](Geocaptcha_api-doc.png)
 
 => ***L'APPLICATION EST PRÊTE***
 

@@ -1,6 +1,15 @@
-# Tests fonctionnels de l'API
+# Tests fonctionnels de l'application
 
-## Exécution des tests 
+## Tests côté Backend
+
+Le framework de tests utilisé est Mocha.
+
+Chai est utilisé en complément pour les gestion des assertions (expect...)
+
+Sinon est utilisé pour gérer les bouchons
+
+
+### Exécution des tests 
 
 **Exécution partielle** (typiquement pour déboguer un point particulier):
 ```
@@ -12,7 +21,7 @@ $ LOG_LEVEL='debug' npx mocha test/utils/utils.test.js
 $ npm run test
 ```
 
-## Couverture du code
+### Couverture du code
 
 Comme le problème CommonJS versus Module n'est pas traité par NYC (https://github.com/istanbuljs/nyc/issues/1353), on se reporte sur le fork C8
 
@@ -26,15 +35,9 @@ construit (ou met à jour) le répertoire qa/coverage
 le fichier root est qa/coverage/index.html
 
 
-## Utilisation des librairies :
+### Maintenance des tests
 
-- Mocha => Exécution des tests
-- Chai => librairie pour les assertions (expect...)
-- Sinon => bouchonnage
-
-# Maintenance des tests
-
-## Organisation des fichiers :
+#### Organisation des fichiers :
 
 - répertoire de base des tests : /test
   - il contient :
@@ -46,9 +49,9 @@ le fichier root est qa/coverage/index.html
   - tous les fichiers de test
   - ils doivent être développés pour être exécutés indépendamment les uns des autres
 
-## Organisation d'un fichier de test
+#### Organisation d'un fichier de test
 
-### Initialisation des tests
+##### Initialisation des tests
 
 - la librairie api.js doit être exécutée au moins une fois pour les tests
 - elle est responsable de :
@@ -64,7 +67,7 @@ TEST_BASE_URL | /api/v1 | base path des routes de l'API
 TEST_PROXY | true | true: Proxy, false: pas de proxy
 TEST_PROXY_URL | '' | si TEST_PROXY est à true, doit contenir l'URL du Proxy mandataire à utiliser par Mocha mais pas par le code applicatif
 
-### Organisation des tests fonctionnels dans un fichier de test (*.test.js)
+#### Organisation des tests fonctionnels dans un fichier de test (*.test.js)
 
 Squelette d'un fichier de test :
 ```
@@ -146,3 +149,79 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
   });
 });
 ```
+
+## Tests de la librairie cliente 
+
+Le framework de test utilisé est Cypress.
+
+### Prérequis
+
+Configurer le `baseUrl` dans [cypress.config.js](../../cypress.config.js) specifique à votre installation :
+
+```js
+baseUrl: "https://localhost:3000",
+```
+
+Exécuter si première utilisation de cypress :
+
+```sh
+npx cypress install [--force]
+```
+
+> Configuration supplémentaire pour Linux sous wsl2 : 
+> 
+> Installation de XLaunch, outil permettant d'exécuter un programme graphique depuis wsl2 : https://nickymeuleman.netlify.app/blog/gui-on-wsl2-cypress
+
+### Exécution des tests
+
+> Vous trouverez les commandes complètes de cypress ci-après et des commandes raccourcies dans le package.json
+
+Ouvrir l'interface de pilotage de cypress :
+
+```sh
+npx cypress open
+```
+
+Exécuter les tests (mode `headless`, sans visuel) :
+
+```sh
+# le mode headless (--headless) est activé par défaut
+npx cypress run --browser firefox
+```
+
+Exécuter les tests (mode `headed`, avec visuel) :
+
+```sh
+npx cypress run --browser firefox --headed
+```
+
+> Le navigateur sur lequel on souhaite exécuter les tests doit être installé sur votre machine.
+>
+> Liste de navigateurs supportés : https://docs.cypress.io/guides/guides/launching-browsers#Browsers
+
+
+### Divers
+
+#### Exemples
+
+- https://docs.cypress.io/examples/recipes
+- https://learn.cypress.io/real-world-examples
+
+
+#### Structure des tests :
+
+```js
+// cypress/e2e/example.cy.js
+
+describe("Description d'une suite de tests", () => {
+    context("Un ensemble de tests qui sont regroupés par un contexte particulier (par ex. utilisateur connecté ou non) (optionnel)", () => {
+        it("(it ou specify) un scenario représenté par une suite de tâches et vérification d'un comportement attendu (quelque chose qui se passe quand l'utilisateur effectue une action)", () => {
+            ...
+        })
+    })
+})
+```
+
+Voir les exemples dans [/cypress/e2e](../../cypress/e2e/)
+
+> En savoir plus : https://docs.cypress.io/guides/core-concepts/writing-and-organizing-tests#Test-Structure
