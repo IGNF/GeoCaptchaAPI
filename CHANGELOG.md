@@ -33,6 +33,9 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 - Correction d'un bogue : certaines routes ne tenaient pas compte du referer ou de l'IP source utilisée pendant un challenge
 
+
+- Ajout de log de stats pour les captcha de type Quizz
+
 ### Changed
 
 
