@@ -326,22 +326,6 @@ paths:
         500:
           $ref: "#/components/responses/500"
 
-  /challengeTypes:
-    get:
-      tags:
-        - CHALLENGE API
-      summary: get all challenge Types
-      description: get all challenge Types
-      responses:
-        200:
-          description: List of captcha types available
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ChallengeTypes"
-        500:
-          $ref: "#/components/responses/500"
-
   /admin/kingpin:
     get:
       tags:
@@ -1182,14 +1166,6 @@ components:
       enum:
         - kingpin
         - quiz
-    ChallengeTypes:
-      type: array
-      items:
-        $ref: "#/components/schemas/ChallengeType"
-      example:
-        ChallengeTypes:
-          - kingpin
-          - quiz
     ChallengeProposal:
       type: string
       format: byte
