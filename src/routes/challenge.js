@@ -5,7 +5,7 @@ import onelogs from '../utils/onelogs.js';
 import tokens from '../utils/tokens.js';
 import sessions from '../captchas/sessions.js';
 import oneglobals from '../utils/oneglobals.js';
-import diverse from '../utils/diverse.js';
+import cleanReferer from '../utils/cleanreferer.js';
 import { Buffer } from 'buffer';
 import mdb from '../backend/mdb-gw.js';
 
@@ -118,7 +118,7 @@ challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
 
   const { type } = matchedData(req, { locations: ['query'] });
   let { referer } = matchedData(req, { locations: ['headers'] });
-  referer = diverse.cleanReferer(referer);
+  referer = cleanReferer(referer);
 
   onelogs.msg('debug', `requesting challenge type ${type} from ${referer}`);
 
@@ -198,7 +198,7 @@ challenge.get(
     const { challengeId } = matchedData(req, { locations: ['params'] });
     const { value } = matchedData(req, { locations: ['query'] });
     let { referer } = matchedData(req, { locations: ['headers'] });
-    referer = diverse.cleanReferer(referer);
+    referer = cleanReferer(referer);
 
     const base64Buffer = Buffer.from(value, 'base64');
     const stringBase64Decoded = base64Buffer.toString();
@@ -324,7 +324,7 @@ challenge.get(
 
       const appReferer = await mdb.findUser(appId).then((user) => {
         onelogs.inspect('debug', `user for referer: ${util.inspect(user)}`);
-        return diverse.cleanReferer(user.referer);
+        return cleanReferer(user.referer);
       });
 
       const session = await sessions.read(payload.session);
@@ -376,7 +376,7 @@ challenge.get(
       locations: ['params'],
     });
     let { referer } = matchedData(req, { locations: ['headers'] });
-    referer = diverse.cleanReferer(referer);
+    referer = cleanReferer(referer);
 
     const payload = await tokens.readToken(challengeId);
     if (!payload) {
