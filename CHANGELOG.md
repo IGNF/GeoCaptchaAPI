@@ -5,6 +5,13 @@ Tout les changement notables seront documenté dans ce fichier.
 Le format est basée sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
+## [1.9] - 2025-03-
+
+### Added
+
+- API: suppression de la route /challengeTypes
+
+
 ## [1.8] - 2024-11-
 
 ### Added
