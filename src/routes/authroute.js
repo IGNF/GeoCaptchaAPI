@@ -6,6 +6,20 @@ import oneglobals from '../utils/oneglobals.js';
 import asyncMiddleware from '../utils/async-wrapper.js';
 import mdb from '../backend/mdb-gw.js';
 
+/**
+ * @swagger
+ * components:
+ *  securitySchemes:
+ *   appId:
+ *     type: apiKey
+ *     in: header
+ *     name: x-app-id
+ *   apiKey:
+ *     type: apiKey
+ *     in: header
+ *     name: x-api-key
+ */
+
 const API_BASE_URL_SIZE = oneglobals('API_BASE_URL').length;
 
 const authRoute = express.Router();

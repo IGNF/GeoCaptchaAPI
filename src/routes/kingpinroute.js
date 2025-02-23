@@ -11,6 +11,122 @@ import s3Gw from '../backend/s3-gw.js';
 
 import rk from '../jobs/kingpins.js';
 
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     KingpinCaptcha:
+ *       type: object
+ *       description: KIngpin capcha structure
+ *       required:
+ *         - name
+ *         - tileCoord
+ *         - tileMatrix
+ *         - mode
+ *         - backendId
+ *         - frontendId
+ *       properties:
+ *         name:
+ *           type: string
+ *           description: captcha Id
+ *         tileCoord:
+ *           type: object
+ *           required:
+ *             - x
+ *             - y
+ *           properties:
+ *             x:
+ *               type: number
+ *               format: integer
+ *               description: tile col in tile matrix set
+ *             y:
+ *               type: number
+ *               format: integer
+ *               description: tile row in tile matrix set
+ *         tileMatrix:
+ *           type: number
+ *           description: Tile matrix (1..21)
+ *           format: int64
+ *           minimum: 0
+ *           maximum: 21
+ *         mode:
+ *           type: string
+ *           enum:
+ *             - ortho
+ *             - scan
+ *             - plan-sur-plan
+ *           description: layers stack of the sprite
+ *         backendId:
+ *           type: string
+ *           description: image of backend layer
+ *         frontendId:
+ *           type: string
+ *           description: image of frontend layer
+ *       example:
+ *         tileCoord:
+ *           x: 66857
+ *           y: 44689
+ *         name: 570-02000
+ *         tileMatrix: 17
+ *         backendId: 570-02000-backend.png
+ *         frontendId: 570-02000-frontend.png
+ *         mode: scan
+ *     TinderKingpin:
+ *       type: object
+ *       description: Object exported from TinderGeoCaptcha
+ *       required:
+ *         - id
+ *         - zipcode
+ *         - x
+ *         - y
+ *         - z
+ *         - mode
+ *         - ok
+ *       properties:
+ *         id:
+ *           type: string
+ *           description: captcha Id
+ *           pattern: '^\d+$'
+ *         x:
+ *           type: number
+ *           description: Tile column
+ *           format: int64
+ *           minimum: 0
+ *         y:
+ *           type: number
+ *           description: Tile row
+ *           format: int64
+ *           minimum: 0
+ *         z:
+ *           type: number
+ *           description: Tile matrix (1..21)
+ *           format: int64
+ *           minimum: 0
+ *           maximum: 21
+ *         zipcode:
+ *           type: string
+ *           description: Zip code
+ *           pattern: '^\d{5}$'
+ *         mode:
+ *           type: string
+ *           enum: [ortho, scan, plan-sur-plan]
+ *           description: layers stack of the sprite
+ *         ok:
+ *           type: string
+ *           enum:
+ *             - "0"
+ *             - "1"
+ *           description: "availability of the captcha (1: ok, 0: ko)"
+ *       example:
+ *         id: 570
+ *         x: 66857
+ *         y: 44689
+ *         z: 17
+ *         zipcode: 02000
+ *         mode: ortho
+ *         ok: 1
+ */
+
 const kingpinRoute = express.Router();
 
 kingpinRoute.use((req, res, next) => {
@@ -184,6 +300,56 @@ const kingpinResetSchema = {
   },
 };
 
+/**
+ * @swagger
+ * /admin/kingpin:
+ *   get:
+ *     tags:
+ *       - ADMIN API
+ *     summary: get all kingpin captchas pre-calculated
+ *     description: "get all pre-calculated challenges from captcha type : Kingpin"
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     parameters:
+ *       - in: query
+ *         name: firstObject
+ *         description: index of first object (1 indexed array)
+ *         required: true
+ *         schema:
+ *           type: integer
+ *           minimum: 0
+ *       - in: query
+ *         name: nbObjects
+ *         description: number of objects to retrieve
+ *         required: true
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 20
+ *     responses:
+ *       200:
+ *         description: kingpins listing
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 captcha:
+ *                   type: array
+ *                   items:
+ *                     $ref: "#/components/schemas/KingpinCaptcha"
+ *                 nbObjects:
+ *                   type: integer
+ *                   description: number of objects in listing
+ *                   example: 1
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 kingpinRoute.get(
   '/',
   checkSchema(kingpinGetSchema),
@@ -236,6 +402,34 @@ kingpinRoute.get(
   }),
 );
 
+/**
+ * @swagger
+ * /admin/kingpin:
+ *   post:
+ *     tags:
+ *       - ADMIN API
+ *     summary: Add a new kingpin captcha
+ *     description: Add a new pre-calculated captcha of type Kingpin from TinderGeocaptcha
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     requestBody:
+ *       description: exported tinder Geocaptcha
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: "#/components/schemas/TinderKingpin"
+ *     responses:
+ *       201:
+ *         description: Successful added
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 kingpinRoute.post(
   '/',
   checkSchema(kingpinPostSchema),
@@ -348,6 +542,67 @@ kingpinRoute.post(
   }),
 );
 
+/**
+ * @swagger
+ * /admin/kingpin/reset:
+ *   post:
+ *     tags:
+ *       - RESET API
+ *     summary: Reset captcha resources
+ *     description: Reset captcha resources
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     requestBody:
+ *       description: reset parameters
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - all
+ *             properties:
+ *               begin:
+ *                 type: string
+ *                 format: date-time
+ *                 example: 2017-07-21T14:32:00Z
+ *               end:
+ *                 type: string
+ *                 format: date-time
+ *                 example: 2017-07-24T17:32:28Z
+ *               reset-inactive-only:
+ *                 type: boolean
+ *                 example: true
+ *               full-no-remorse-no-regret:
+ *                 type: boolean
+ *                 example: false
+ *     responses:
+ *       200:
+ *         description: kingpins reseted
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 deletedKingpins:
+ *                   type: integer
+ *                   description: number of kingpins deleted
+ *                   example: 12
+ *                 deletedTiles:
+ *                   type: integer
+ *                   description: number of tiles deleted
+ *                   example: 24
+ *                 msg:
+ *                   type: string
+ *                   example: "Kingpins reseted"
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 kingpinRoute.post(
   '/reset',
   checkSchema(kingpinResetSchema),
@@ -434,6 +689,34 @@ kingpinRoute.post(
   }),
 );
 
+/**
+ * @swagger
+ * /admin/kingpin/{kingpinId}:
+ *   get:
+ *     tags:
+ *       - ADMIN API
+ *     summary: get a pre-calculated kingpin captcha
+ *     description: get a pre-calculated kingpin captcha
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     parameters:
+ *       - name: kingpinId
+ *         in: path
+ *         required: true
+ *         description: The captcha name
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         $ref: "#/components/schemas/KingpinCaptcha"
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 kingpinRoute.get(
   '/:kingpinId',
   checkSchema(kingpinSchemaName),
@@ -484,6 +767,34 @@ kingpinRoute.get(
   }),
 );
 
+/**
+ * @swagger
+ * /admin/kingpin/{kingpinId}:
+ *   delete:
+ *     tags:
+ *       - ADMIN API
+ *     summary: Delete a pre-calculated captcha
+ *     description: Delete a pre-calculated captcha
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     parameters:
+ *       - name: kingpinId
+ *         in: path
+ *         required: true
+ *         description: The Id of the captcha to delete
+ *         schema:
+ *           type: string
+ *     responses:
+ *       204:
+ *         description: captcha deleted
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 kingpinRoute.delete(
   '/:kingpinId',
   checkSchema(kingpinSchemaName),
@@ -532,6 +843,34 @@ kingpinRoute.delete(
   }),
 );
 
+/**
+ * @swagger
+ * /admin/kingpin/{kingpinId}/deactivate:
+ *   post:
+ *     tags:
+ *       - ADMIN API
+ *     summary: deactivate a kingpin captcha
+ *     description: deactivate a kingpin captcha
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     parameters:
+ *       - name: kingpinId
+ *         in: path
+ *         required: true
+ *         description: The captcha name
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: captcha deactivated
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 kingpinRoute.post(
   '/:kingpinId/deactivate',
   checkSchema(kingpinSchemaName),
