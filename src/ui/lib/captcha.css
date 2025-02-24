@@ -348,13 +348,17 @@
 
 .button-verify {
   min-width: 100px;
+
+  &[aria-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 }
 
 .button-close {
   display: inline-flex;
   align-items: center;
   font-size: revert;
-  background: none;
   padding: 2px 4px;
 
   &:hover {
@@ -362,7 +366,6 @@
   }
 
   &:focus {
-    background: none;
     box-shadow: var(--focus-outline-inverted);
   }
 }

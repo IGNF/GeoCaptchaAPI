@@ -246,12 +246,18 @@ function createGeoCaptcha(opts) {
   buttonLeftContainer.appendChild(buttonReload);
 
   // add verify button
+  // this is a submit button
   let buttonVerify = document.createElement('button');
   buttonVerify.classList.add('button', 'button-verify');
   buttonVerify.innerText = TXTS.validationButton;
   buttonVerify.setAttribute('role', 'button');
   // disabled by default
-  buttonVerify.disabled = true;
+  buttonVerify.setAttribute('aria-disabled', true);
+  buttonVerify.onclick = (evt) => {
+    if (buttonVerify.hasAttribute('aria-disabled')) {
+      evt.preventDefault();
+    }
+  };
   buttonContainer.appendChild(buttonVerify);
 
   // button verify is last focusable element
@@ -375,7 +381,7 @@ function createCaptchaByType(dialog, forceFocus = false) {
 
   // disable button each time a new captcha is created
   let buttonVerify = dialog.querySelector('.button-verify');
-  buttonVerify.disabled = true;
+  buttonVerify.setAttribute('aria-disabled', true);
 
   // remove
   captcha.innerText = '';
@@ -423,7 +429,7 @@ function createCaptchaByType(dialog, forceFocus = false) {
     }
     honeypot.create(captchaBox.captcha);
     // if ok, enable button
-    buttonVerify.disabled = false;
+    buttonVerify.removeAttribute('aria-disabled');
   }
 }
 

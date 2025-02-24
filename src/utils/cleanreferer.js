@@ -1,0 +1,25 @@
+import onelogs from './onelogs.js';
+
+function cleanReferer(referer) {
+  onelogs.msg('verbose', 'referer / cleanReferer');
+  // Si l'URL ne commence pas par "http://" ou "https://", on y ajoute "http://"
+  if (!/^https?:\/\//i.test(referer)) {
+    referer = 'http://' + referer;
+  }
+  // Expression régulière pour extraire le FQDN et le port (si présent)
+  const regex =
+    /^(?:https?:\/\/)+(?:[^@]+@)?([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)(?::(\d+))?(?:[/%#?]+[^ ]*)?$/i;
+
+  const match = referer.match(regex);
+
+  if (match) {
+    const fqdn = match[1]; // Le FQDN
+    const port = match[2]; // Le port (si présent)
+    return fqdn + (port ? ':' + port : '');
+  }
+  else {
+    return '';
+  }
+}
+
+export default cleanReferer;
