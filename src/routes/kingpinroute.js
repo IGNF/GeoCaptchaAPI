@@ -4,7 +4,6 @@ import { validationResult, checkSchema, matchedData } from 'express-validator';
 
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
-import asyncMiddleware from '../utils/async-wrapper.js';
 import mdb from '../backend/mdb-gw.js';
 import kingpin from '../captchas/kingpin.js';
 import s3Gw from '../backend/s3-gw.js';
@@ -350,57 +349,52 @@ const kingpinResetSchema = {
  *       500:
  *         $ref: "#/components/responses/500"
  */
-kingpinRoute.get(
-  '/',
-  checkSchema(kingpinGetSchema),
-  asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'kingpin.get');
-    let status;
-    const result = {};
+kingpinRoute.get('/', checkSchema(kingpinGetSchema), async (req, res) => {
+  onelogs.msg('verbose', 'kingpin.get');
+  let status;
+  const result = {};
 
-    const validate = validationResult(req);
+  const validate = validationResult(req);
 
-    if (!validate.isEmpty()) {
-      onelogs.msg('error', validate.array());
-      status = 400;
-      result.msg = validate.array()[0].msg;
-      res.status(status).send(result);
-      return true;
-    }
-
-    const { firstObject, nbObjects } = matchedData(req, {
-      locations: ['query'],
-    });
-    onelogs.msg(
-      'debug',
-      `requesting kingpins from # ${firstObject} to ${nbObjects}`,
-    );
-
-    try {
-      result.kingpin = await mdb.findAll(
-        oneglobals('COLLECTION_KINGPINS'),
-        firstObject,
-        nbObjects,
-      );
-      status = 200;
-      if (result.kingpin === null) {
-        result.msg = 'no object';
-      }
-      else {
-        result.nbObjects = result.kingpin.length;
-      }
-    }
-    catch (err) {
-      status = 500;
-      onelogs.msg('verbose', err);
-      result.msg = 'internal server error';
-    }
-
-    onelogs.msg('debug', `result kingpin.get: ${util.inspect(result)}`);
+  if (!validate.isEmpty()) {
+    onelogs.msg('error', validate.array());
+    status = 400;
+    result.msg = validate.array()[0].msg;
     res.status(status).send(result);
     return true;
-  }),
-);
+  }
+  const { firstObject, nbObjects } = matchedData(req, {
+    locations: ['query'],
+  });
+  onelogs.msg(
+    'debug',
+    `requesting kingpins from # ${firstObject} to ${nbObjects}`,
+  );
+
+  try {
+    result.kingpin = await mdb.findAll(
+      oneglobals('COLLECTION_KINGPINS'),
+      firstObject,
+      nbObjects,
+    );
+    status = 200;
+    if (result.kingpin === null) {
+      result.msg = 'no object';
+    }
+    else {
+      result.nbObjects = result.kingpin.length;
+    }
+  }
+  catch (err) {
+    status = 500;
+    onelogs.msg('verbose', err);
+    result.msg = 'internal server error';
+  }
+
+  onelogs.msg('debug', `result kingpin.get: ${util.inspect(result)}`);
+  res.status(status).send(result);
+  return true;
+});
 
 /**
  * @swagger
@@ -430,117 +424,113 @@ kingpinRoute.get(
  *       500:
  *         $ref: "#/components/responses/500"
  */
-kingpinRoute.post(
-  '/',
-  checkSchema(kingpinPostSchema),
-  asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'kingpin/kingping POST');
-    let status = 500;
-    const result = {};
-    const infos = {};
+kingpinRoute.post('/', checkSchema(kingpinPostSchema), async (req, res) => {
+  onelogs.msg('verbose', 'kingpin/kingping POST');
+  let status = 500;
+  const result = {};
+  const infos = {};
 
-    onelogs.msg('debug', onelogs.fmtRequest(req));
+  onelogs.msg('debug', onelogs.fmtRequest(req));
 
-    const validate = validationResult(req);
+  const validate = validationResult(req);
 
-    if (!validate.isEmpty()) {
-      onelogs.msg('error', validate.array());
-      status = 400;
-      result.msg = validate.array()[0].msg;
-      res.status(status).send(result);
-      return true;
-    }
+  if (!validate.isEmpty()) {
+    onelogs.msg('error', validate.array());
+    status = 400;
+    result.msg = validate.array()[0].msg;
+    res.status(status).send(result);
+    return true;
+  }
 
-    const { id, zipcode, x, y, z, mode, ok } = matchedData(req, {
-      locations: ['body'],
-    });
+  const { id, zipcode, x, y, z, mode, ok } = matchedData(req, {
+    locations: ['body'],
+  });
 
-    if (ok === '0') {
-      status = 200;
-      result.msg = 'kingpin is marked as ko';
-      res.status(status).send(result);
-      return true;
-    }
-    else if (ok === '1') {
-      onelogs.msg('debug', 'validated kingpin');
-    }
-    else {
-      status = 400;
-      result.msg = 'error parsing ok property';
-      res.status(status).send(result);
-      return true;
-    }
+  if (ok === '0') {
+    status = 200;
+    result.msg = 'kingpin is marked as ko';
+    res.status(status).send(result);
+    return true;
+  }
+  else if (ok === '1') {
+    onelogs.msg('debug', 'validated kingpin');
+  }
+  else {
+    status = 400;
+    result.msg = 'error parsing ok property';
+    res.status(status).send(result);
+    return true;
+  }
 
-    infos.name = `${id}-${zipcode}`;
-    infos.tileCoord = {
-      x,
-      y,
-    };
-    infos.tileMatrix = z;
-    infos.mode = mode;
+  infos.name = `${id}-${zipcode}`;
+  infos.tileCoord = {
+    x,
+    y,
+  };
+  infos.tileMatrix = z;
+  infos.mode = mode;
 
-    const tileCoord = [x, y];
+  const tileCoord = [x, y];
 
-    let backendImage = null;
-    let frontendImage = null;
-    try {
-      [backendImage, frontendImage] = await kingpin.mkBaseImage(
-        tileCoord,
-        infos.tileMatrix,
-        infos.mode,
-      );
-    }
-    catch (err) {
-      onelogs.msg('error', err);
-      status = 500;
-      result.msg = 'WMTS request failed';
-      res.status(status).json(result);
-      return true;
-    }
+  let backendImage = null;
+  let frontendImage = null;
+  try {
+    [backendImage, frontendImage] = await kingpin.mkBaseImage(
+      tileCoord,
+      infos.tileMatrix,
+      infos.mode,
+    );
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    status = 500;
+    result.msg = 'WMTS request failed';
+    res.status(status).json(result);
+    return true;
+  }
 
-    onelogs.msg('debug', 'mkBaseImage succedeed');
+  onelogs.msg('debug', 'mkBaseImage succedeed');
 
-    infos.backendId = `${infos.name}-backend.png`;
-    infos.frontendId = `${infos.name}-frontend.png`;
+  infos.backendId = `${infos.name}-backend.png`;
+  infos.frontendId = `${infos.name}-frontend.png`;
 
-    // store kingpin images
-    try {
-      await s3Gw.putObject(infos.backendId, backendImage);
-      await s3Gw.putObject(infos.frontendId, frontendImage);
-    }
-    catch (err) {
-      onelogs.msg('error', err);
-      status = 500;
-      result.msg = 'Objects service unavailable';
-      res.status(status).json(result);
-      return true;
-    }
+  // store kingpin images
+  try {
+    await s3Gw.putObject(infos.backendId, backendImage);
+    await s3Gw.putObject(infos.frontendId, frontendImage);
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    status = 500;
+    result.msg = 'Objects service unavailable';
+    res.status(status).json(result);
+    return true;
+  }
 
-    // store kingpin kingpin
-    try {
-      const doc = await mdb.putObject(oneglobals('COLLECTION_KINGPINS'), infos);
-      if (doc === null) {
-        status = 500;
-        result.msg = 'db service unavailable';
-        res.status(status).json(result);
-        return true;
-      }
-    }
-    catch (err) {
-      onelogs.msg('error', err);
+  // store kingpin kingpin
+  try {
+    const doc = await mdb.putObject(oneglobals('COLLECTION_KINGPINS'), infos);
+    if (doc === null) {
       status = 500;
       result.msg = 'db service unavailable';
       res.status(status).json(result);
       return true;
     }
-
-    onelogs.msg('debug', `kingpin.post document: ${util.inspect(infos)}`);
-    status = 201;
-    result.msg = 'kingpin added or updated';
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    status = 500;
+    result.msg = 'db service unavailable';
     res.status(status).json(result);
     return true;
-  }),
-);
+  }
+
+  onelogs.msg('debug', `kingpin.post document: ${util.inspect(infos)}`);
+  status = 201;
+  result.msg = 'kingpin added or updated';
+  res.status(status).json(result);
+  return true;
+});
 
 /**
  * @swagger
@@ -606,7 +596,7 @@ kingpinRoute.post(
 kingpinRoute.post(
   '/reset',
   checkSchema(kingpinResetSchema),
-  asyncMiddleware(async (req, res) => {
+  async (req, res) => {
     onelogs.msg('verbose', 'kingpin/reset POST');
     let status = 500;
     const result = {};
@@ -686,7 +676,7 @@ kingpinRoute.post(
 
     res.status(status).json(result);
     return true;
-  }),
+  },
 );
 
 /**
@@ -720,7 +710,7 @@ kingpinRoute.post(
 kingpinRoute.get(
   '/:kingpinId',
   checkSchema(kingpinSchemaName),
-  asyncMiddleware(async (req, res) => {
+  async (req, res) => {
     onelogs.msg('verbose', 'kingpin.get name');
     let status;
     const result = {};
@@ -764,7 +754,7 @@ kingpinRoute.get(
     onelogs.msg('debug', `result kingpin.get id : ${util.inspect(result)}`);
     res.status(status).send(result);
     return true;
-  }),
+  },
 );
 
 /**
@@ -798,7 +788,7 @@ kingpinRoute.get(
 kingpinRoute.delete(
   '/:kingpinId',
   checkSchema(kingpinSchemaName),
-  asyncMiddleware(async (req, res) => {
+  async (req, res) => {
     onelogs.msg('verbose', 'kingpin.delete name');
     let status;
     const result = {};
@@ -840,7 +830,7 @@ kingpinRoute.delete(
     }
 
     return res.status(status).send(result);
-  }),
+  },
 );
 
 /**
@@ -926,50 +916,46 @@ kingpinRoute.post(
   },
 );
 
-kingpinRoute.delete(
-  '/',
-  checkSchema(kingpinSchemaName),
-  asyncMiddleware(async (req, res) => {
-    onelogs.msg('verbose', 'kingpin.delete all');
-    onelogs.msg('verbose', 'deactivated');
-    let status = 200;
-    let result = {};
+kingpinRoute.delete('/', checkSchema(kingpinSchemaName), async (req, res) => {
+  onelogs.msg('verbose', 'kingpin.delete all');
+  onelogs.msg('verbose', 'deactivated');
+  let status = 200;
+  let result = {};
 
-    onelogs.msg('debug', onelogs.fmtRequest(req));
+  onelogs.msg('debug', onelogs.fmtRequest(req));
 
-    const validate = validationResult(req);
-    if (!validate.isEmpty()) {
-      onelogs.msg('error', validate.array());
-      status = 400;
-      result.msg = validate.array()[0].msg;
-      res.status(status).send(result);
-      return true;
-    }
-
-    const { kingpinId } = matchedData(req, { locations: ['params'] });
-
-    try {
-      const delStatus = await mdb.deleteObjectByName(
-        oneglobals('COLLECTION_KINGPINS'),
-        kingpinId,
-      );
-      if (delStatus >= 0) {
-        status = 200;
-        result = { deleted: delStatus };
-      }
-      else {
-        status = 404;
-        result = 'deleting kingpin objects failed';
-      }
-    }
-    catch (e) {
-      status = 500;
-      result = e;
-    }
-
+  const validate = validationResult(req);
+  if (!validate.isEmpty()) {
+    onelogs.msg('error', validate.array());
+    status = 400;
+    result.msg = validate.array()[0].msg;
     res.status(status).send(result);
     return true;
-  }),
-);
+  }
+
+  const { kingpinId } = matchedData(req, { locations: ['params'] });
+
+  try {
+    const delStatus = await mdb.deleteObjectByName(
+      oneglobals('COLLECTION_KINGPINS'),
+      kingpinId,
+    );
+    if (delStatus >= 0) {
+      status = 200;
+      result = { deleted: delStatus };
+    }
+    else {
+      status = 404;
+      result = 'deleting kingpin objects failed';
+    }
+  }
+  catch (e) {
+    status = 500;
+    result = e;
+  }
+
+  res.status(status).send(result);
+  return true;
+});
 
 export default kingpinRoute;
