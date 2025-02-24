@@ -354,7 +354,6 @@
   display: inline-flex;
   align-items: center;
   font-size: revert;
-  background: none;
   padding: 2px 4px;
 
   &:hover {
@@ -362,7 +361,6 @@
   }
 
   &:focus {
-    background: none;
     box-shadow: var(--focus-outline-inverted);
   }
 }
