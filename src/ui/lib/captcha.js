@@ -49,6 +49,10 @@ if (!geoCaptcha) {
 geoCaptcha.launch = (opts = {}) => {
   // TODO: how to deal with already launched geocaptcha => handle by dev?
   let dialogGeoCaptcha = createGeoCaptcha(opts);
+
+  // polyfill
+  dialogPolyfill.registerDialog(dialogGeoCaptcha);
+
   dialogGeoCaptcha.showModal();
   dialogGeoCaptcha.classList.add('open');
 };
@@ -90,7 +94,9 @@ function createGeoCaptcha(opts) {
   // add shadow dom
   let dialogShadowElement = document.createElement('div');
   document.body.appendChild(dialogShadowElement);
-  let dialogShadow = dialogShadowElement.attachShadow({ mode: 'closed' });
+  let shadowRootMode =
+    window.HTMLDialogElement === undefined ? 'open' : 'closed';
+  let dialogShadow = dialogShadowElement.attachShadow({ mode: shadowRootMode });
 
   // add styles
   let style = document.createElement('style');
@@ -102,10 +108,7 @@ function createGeoCaptcha(opts) {
   dialog.classList.add('geocaptcha');
   //dialog.setAttribute('tabindex', -1);
   dialog.setAttribute('aria-label', TXTS.dialogLabel);
-  dialogShadow.append(dialog);
-
-  // polyfill
-  dialogPolyfill.registerDialog(dialog);
+  dialogShadow.appendChild(dialog);
 
   // add events
   // when cancel (esc key)

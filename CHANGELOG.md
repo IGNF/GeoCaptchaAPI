@@ -10,6 +10,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 - Intégration des spécifications OpenAPI dans le code source
   - formatage JSDoc
   - construction de l'interface api-doc par swagger-jsdoc et swagger-ui-express
+- UI: Fix focus avec le polyfill dialog (#38)
 
 ## [1.8] - 2024-11-
 
