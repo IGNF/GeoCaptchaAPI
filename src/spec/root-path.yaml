@@ -1,0 +1,73 @@
+paths:
+  /:
+    get:
+      tags:
+        - GEO CAPTCHA
+      summary: User guide
+      description: User guide to integrate GEO CAPTCHA in your forms
+      responses:
+        200:
+          description: successful operation
+          content:
+            text/html:
+              examples:
+                geocaptcha user guide:
+                  value: "<html><body><title>GéoCaptcha - Démo</title>..."
+        404:
+          description: not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/responses/ResponseError"
+              examples:
+                not found:
+                  value:
+                    msg: user guide not found
+        500:
+          $ref: "#/components/responses/500"
+
+  /lib.js:
+    get:
+      tags:
+        - GEO CAPTCHA
+      summary: Get kingpin captcha
+      description: Get kingpin geocaptcha resources (JS client libs, CSS, HTML...)
+      responses:
+        200:
+          description: successful operation
+          content:
+            text/javascript:
+              examples:
+                lib.js:
+                  value: |
+                    /* global API_ENDPOINT, API_BASE_URL */
+
+                    window.geoCaptcha = {
+                      captchas: [],
+                      launch(opts) {
+                        // TODO: lib is not loaded yet
+                        // warn if lib not ready yet ?
+                        // for now: store captchas ?
+                        this.captchas.push({ opts });
+                      },
+                    };
+
+                    const API_URL = `${API_ENDPOINT}${API_BASE_URL}`;
+
+                    // load JS
+                    let script = document.createElement('script');
+                    script.src = `${API_URL}/captcha.js`;
+                    script.async = true;
+                    document.head.appendChild(script);'
+        404:
+          description: not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/responses/ResponseError"
+              examples:
+                not found:
+                  value:
+                    msg: javascript client lib not found
+        500:
+          $ref: "#/components/responses/500"

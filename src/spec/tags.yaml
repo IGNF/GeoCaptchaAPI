@@ -1,0 +1,11 @@
+tags:
+  - name: GEO CAPTCHA
+    description: JS Client library
+  - name: CHALLENGE API
+    description: Client API for GEO CAPTCHA
+  - name: ADMIN API
+    description: GEO CAPTCHA Management API
+  - name: RESET API
+    description: Resource reseting API
+  - name: STATUS API
+    description: GEO CAPTCHA status API

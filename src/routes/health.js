@@ -13,6 +13,60 @@ health.use((req, res, next) => {
   next();
 });
 
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     Health:
+ *       type: object
+ *       description: Endpoint API status
+ *       required:
+ *         - health
+ *         - db
+ *         - objects
+ *       properties:
+ *         health:
+ *           type: string
+ *           enum:
+ *             - "OK"
+ *             - "KO"
+ *           description: service status
+ *         db:
+ *           type: string
+ *           enum:
+ *             - "OK"
+ *             - "KO"
+ *           description: database status
+ *         objects:
+ *           type: string
+ *           enum:
+ *             - "OK"
+ *             - "KO"
+ *           description: Objects storage status
+ *       example:
+ *         health: OK
+ *         db: OK
+ *         objects: OK
+ */
+
+/**
+ * @swagger
+ *  /health:
+ *   get:
+ *     tags:
+ *       - STATUS API
+ *     summary: application status
+ *     description: "application status: Endpoint, database and objects storage"
+ *     responses:
+ *       200:
+ *         description: Endpoint availability
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/Health"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 health.get('/', async (req, res) => {
   onelogs.msg('verbose', 'health.get');
   let status = 200;
