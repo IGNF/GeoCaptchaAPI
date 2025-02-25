@@ -1,8 +1,8 @@
 # Change Log
 
-Tout les changement notables seront documenté dans ce fichier.
+Tous les changement notables seront documentés dans ce fichier.
 
-Le format est basée sur [Keep a Changelog](http://keepachangelog.com/)
+Le format est basé sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ## [1.8] - 2024-11-

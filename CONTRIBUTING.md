@@ -22,7 +22,6 @@ Merci de votre intérêt pour contribuer au projet GéoCaptcha ! Avant de commen
 ## Code de conduite
 
 Notre projet suit un [Code de Conduite](./doc/developpeur/Code_de_conduite/) afin d'assurer un environnement respectueux et inclusif pour tous. Veuillez-vous y conformer dans toutes vos interactions avec la communauté. Vous y trouverez notamment des documentations sur :
-
 - les bonnes pratiques de [commmits](./doc/developpeur/doc_commit.md)
 - la création d'[issues](./doc/doc_issues.md)
 - les règles de [tests](./doc/developpeur/tests.md)
@@ -33,27 +32,15 @@ Notre projet suit un [Code de Conduite](./doc/developpeur/Code_de_conduite/) afi
 
 ### Signaler un bug
 
-Si vous trouvez un bug, veuillez :
-1. Vérifier que le bug n'a pas déjà été signalé en consultant les [issues ouvertes](https://github.com/[nom-du-projet]/issues).
-2. Si ce n'est pas le cas, créez une nouvelle issue en décrivant clairement :
-   - Les étapes pour reproduire le problème.
-   - Le comportement attendu vs. le comportement observé.
-   - La version utilisée (si applicable).
-
-Des templates sont à votre disposition lorsque vous ouvrez une issue. Merci d'utiliser le template bug dans ce cas.
+Si vous trouvez un bug, veuillez suivre la procédure décrite ici : [gestion des issues](doc/doc_issues.md)
 
 ### Suggérer une fonctionnalité
 
-Vous avez une idée pour améliorer le projet ? Exposez-la sous forme d'issue, en expliquant :
-- Pourquoi cette fonctionnalité serait utile.
-- Une proposition de mise en œuvre.
-- Les bénéfices attendus pour les utilisateurs.
-
-Vous pouvez utiliser le template pour proposer une nouvelle fonctionalité.
+Pour toute proposition visant à améliorer le projet, veuillez suivre la procédure décrite ici : [gestion des issues](doc/doc_issues.md)
 
 ### Améliorer la documentation
 
-La documentation est cruciale ! Si vous repérez une erreur, ou si vous pouvez clarifier une partie du projet, vous êtes invité à soumettre une pull request (PR) pour corriger ou améliorer la documentation.
+La documentation est cruciale ! Si vous repérez une erreur ou si vous pouvez clarifier une partie du projet, vous êtes invités à soumettre une pull request (PR) pour corriger ou améliorer la documentation.
 
 ---
 
@@ -66,7 +53,7 @@ La documentation est cruciale ! Si vous repérez une erreur, ou si vous pouvez c
 
 ```bash
 git clone https://github.com/[votre-utilisateur]/[nom-du-projet].git
-cd GeocaptchaAPI
+cd [nom-du-projet]
 ```
 
 ## Travailler sur une branche dédiée
@@ -74,7 +61,7 @@ cd GeocaptchaAPI
 Créez une nouvelle branche dédiée à votre contribution. Utilisez un nom de branche explicite : 
 
 ```bash
-git checkout -b feature/nom-de-la-fonctionnalité
+git checkout -b feature/nom-de-la-fonctionnalite
 ```
 
 ## Envoyer une Pull Request (PR)
@@ -102,14 +89,13 @@ git push origin feature/nom-de-la-fonctionnalité
 Merci de suivre le [format des Pull Requests](.github/pull_request_template.md) existantes pour uniformiser les contributions.
 
 
-
 # Style de code
 
 Pour garantir une qualité de code cohérente:
-
-- Suivez les conventions définies dans le [STYLE.md]()
+- Suivre les conventions définies dans le [fichier de style](doc/developpeur/styles.md)
 - Utiliser l'indentation, les noms de variables et les bonnes pratiques spécifiques au langage du projet
 - Exécuter un linter avent de soumettre votre PR pour corriger automatiquement les erreurs de style
+
 
 # Tests et vérifications
 
@@ -117,7 +103,7 @@ Avant de soumettre une PR:
 
 - Vérifiez que tous les tests passent localement avec la commande :
 ```bash
-TODO
+npm run test
 ```
 - Ajouter des tests pour toute nouvelle fonctionnalité ou correction de bug.
 - Si vous ne savez pas comment écrire un test, nh'ésitez pas à demander de l'aide dans votre PR ou issue.
@@ -126,4 +112,4 @@ TODO
 
 Si vous avez des questions, des doutes, ou besoin d'aide, n'hésitez pas à nous contacter via :
  - **Issues GitHub**: Pour les discussions liées au projet et aux bugs.
- - **Email** ? autre ?
+ - **Email**: geocaptcha@ign.fr

@@ -60,8 +60,8 @@ The JSON has one unique field: response of type integer.
 Formating the response :
 ```
 $ node dev/utils/prep_base64.cjs response 59
-eyJyZXNwb25zZSI6NTl9
-{ response: 59 }
+eyJyZXNwb25zZSI6NTksImgiOiIifQ==
+{ response: 59, h:'' }
 ```
 
 ### Step 4 / test the response
@@ -69,7 +69,7 @@ eyJyZXNwb25zZSI6NTl9
 **Request example :**
 ```
 curl -X 'GET' \
-  'http://localhost:3000/api/v1/challenge/eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..n4ORyjLRpvq4VvMgOvkbgQ.Vif7UEmXjhj1VwW69igq1wgHATadmtyAA_HgK7i7DL4rVT5OzK_0_xOnjUzfxg3r7W5liisfZqCqEm6rfCtydoQDRl5m2WJy2Ce3rogvps92aatCzmD5bcuncufLTxy6jLP8nVIF9xxNp9k6QhkLhQ.CK53_DVXnFJ24KIKYcVDMPVNZG_q6Kzl0KlGFt9sUKs/attempt?value=eyJyZXNwb25zZSI6NTl9' \
+  'http://localhost:3000/api/v1/challenge/eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..n4ORyjLRpvq4VvMgOvkbgQ.Vif7UEmXjhj1VwW69igq1wgHATadmtyAA_HgK7i7DL4rVT5OzK_0_xOnjUzfxg3r7W5liisfZqCqEm6rfCtydoQDRl5m2WJy2Ce3rogvps92aatCzmD5bcuncufLTxy6jLP8nVIF9xxNp9k6QhkLhQ.CK53_DVXnFJ24KIKYcVDMPVNZG_q6Kzl0KlGFt9sUKs/attempt?value=eyJyZXNwb25zZSI6NTksImgiOiIifQ==' \
   -H 'accept: application/json'
 ```
 
@@ -128,16 +128,13 @@ curl -X 'GET' \
 - Response body
 ```
 {
-  "result": true,
-  "msg": {
-    "type": "quiz",
-    "ip": "::ffff:127.0.0.1",
-    "success": true,
-    "attempts": 1,
-    "available": true,
-    "begin": "2024-07-22T21:29:26.527Z",
-    "end": "2024-07-22T21:30:28.133Z"
-  }
+  "success": true,
+  "captcha": "kinpin",
+  "ip": "123.123.123.123",
+  "attempts": 1,
+  "available": false,
+  "begin": "2020-05-12T23:50:21.817Z",
+  "end": "2020-05-12T23:53:12.543Z"
 }
 ```
 
