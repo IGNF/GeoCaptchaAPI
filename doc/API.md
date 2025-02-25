@@ -1,10 +1,10 @@
 # Utilisation de l'API GeoCaptcha
 
-Les exemples sont donnés sur l'env. de dév. disponibles si on a utilisé la procédure suivante: [procédure installation env. dév.](../dev/DEV.md)
+Les exemples sont donnés sur l'env. de dév. disponibles après avoir exécuter la procédure suivantes : [procédure installation env. dév.](../dev/DEV.md)
 
 ## description OpenAPI
 
-accessible à l'URL suivante : http://127.0.0.1:3000/api-doc
+accessible à l'URL suivante : http://127.0.0.1:3000/api/v1/api-doc
 
 
 ## Etat du service
@@ -24,8 +24,8 @@ body :
 ```
 {
   "health": "OK",
-  "db": "connection : OK",
-  "objects": "connection : OK"
+  "db": "OK",
+  "objects": "OK"
 }
 ```
 
@@ -84,7 +84,7 @@ l'appel doit contenir:
 
 code HTTP : 200
 
-body : image du challente
+body : image du challenge
 
 headers :
 ```
@@ -101,18 +101,14 @@ headers :
 
 **requête:**
 ```
-$ curl -X 'PUT' \
-  'http://localhost:3000/api/v1/challenges?token=eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..i6F1novce3H9w2nV4ixcoQ.l8czdqydqp0HzRL2lkjR-ioHM92KTeVpcyfRtDcQnc1I7KKEeRGX8nrC2ZlKdnm7iHdSKqljUFSAjJpMkqPnpnDDED86Ow9HQnsLbPYsmBFDVFWB95HD0bef-rXZQdLrdd7tOqP-qlpDZ5rbuyg_xQ.1LZIRjr680qCc6rRUjHML97jyLvmK1R-SQUBAgVWWaU' \
-  -H 'accept: */*' \
-  -H 'Content-Type: application/json' \
-  -d '{
-  "angle": "161"
-}'
+curl -X 'GET' \
+  'http://localhost:3000/api/v1/challenge/eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..-WVjDIm--gJOa9G4kZfYyg.e4Yo6t3HX0J6IrCbnhOG92CA1Oo2WsrHEHiNOMBAQFgqjn2U6h3BSJ5Ajaortu238wKGxKSNm8FwRj_zteA4sLasQhsIVIzzok-9CLuK6W77I8LZedWho9M8m5G34S8ja_Iy0lZExdSA164ovTky8g.7QUzXhDCm0akL6Ns9QPqPD7lSLqkBaKU3ETn-pzyYIs/attempt?value=eyJhbmdsZSI6MTIwLCJoIjoiIn0%3D' \
+  -H 'accept: application/json'
 ```
 
 l'appel doit contenir:
 - le Token
-- le champ angle dans le body
+- le champ value qui est la réponse encodée en base 64 : {"angle":120,"h":""}
 
 **réponse:**
 
@@ -137,13 +133,17 @@ Il s'agit pour l'application cliente de vérifier que le captcha a réellement �
 
 **requête:**
 ```
-$ curl -X 'GET' \
-  'http://localhost:3000/api/v1/sessions?token=eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..i6F1novce3H9w2nV4ixcoQ.l8czdqydqp0HzRL2lkjR-ioHM92KTeVpcyfRtDcQnc1I7KKEeRGX8nrC2ZlKdnm7iHdSKqljUFSAjJpMkqPnpnDDED86Ow9HQnsLbPYsmBFDVFWB95HD0bef-rXZQdLrdd7tOqP-qlpDZ5rbuyg_xQ.1LZIRjr680qCc6rRUjHML97jyLvmK1R-SQUBAgVWWaU' \
-  -H 'accept: application/json'
+curl -X 'GET' \
+  'http://localhost:3000/api/v1/challenge/eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..-WVjDIm--gJOa9G4kZfYyg.e4Yo6t3HX0J6IrCbnhOG92CA1Oo2WsrHEHiNOMBAQFgqjn2U6h3BSJ5Ajaortu238wKGxKSNm8FwRj_zteA4sLasQhsIVIzzok-9CLuK6W77I8LZedWho9M8m5G34S8ja_Iy0lZExdSA164ovTky8g.7QUzXhDCm0akL6Ns9QPqPD7lSLqkBaKU3ETn-pzyYIs/validation' \
+  -H 'accept: application/json' \
+  -H 'x-api-key: aere' \
+  -H 'x-app-id: aaef'
 ```
 
 l'appel doit contenir:
 - le Token
+- le nom de l'application cliente (x-app-id)
+- l'api-key secrète de l'application cliente
 
 
 **réponse:**
@@ -153,15 +153,13 @@ code HTTP : 200
 body :
 ```
 {
-  "session": {
-    "type": "kingpin",
-    "ip": "::ffff:127.0.0.1",
-    "success": false,
-    "attempts": 1,
-    "available": true,
-    "begin": "2024-05-06T08:23:19.008Z",
-    "end": "2024-05-06T08:23:57.027Z"
-  }
+  "success": true,
+  "captcha": "kinpin",
+  "ip": "123.123.123.123",
+  "attempts": 1,
+  "available": false,
+  "begin": "2020-05-12T23:50:21.817Z",
+  "end": "2020-05-12T23:53:12.543Z"
 }
 ```
 

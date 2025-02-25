@@ -10,7 +10,7 @@ Ce guide de style de code a pour but de garantir une qualité de code cohérente
 
 ## Indentation
 
-- Utilisez des espaces pour l'indentation, pas des tabulations.
+- Utilisez des espaces pour l'indentation, pas de tabulations.
 - Indentez votre code avec 2 espaces pour JavaScript et JSON.
 - Indentez votre code avec 4 espaces pour YAML et Markdown.
 
@@ -78,7 +78,7 @@ const message = `Hello, ${name}!`;
 ### Documentation
 
 - Documentez vos fonctions et classes avec des commentaires JSDoc.
-- Utilisez des commentaires pour expliquer les parties complexe du code
+- Utilisez des commentaires pour expliquer les parties complexes du code
 
 ### Tests
 

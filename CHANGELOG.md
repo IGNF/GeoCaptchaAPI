@@ -1,17 +1,20 @@
 # Change Log
 
-Tout les changement notables seront documenté dans ce fichier.
+Tous les changement notables seront documentés dans ce fichier.
 
-Le format est basée sur [Keep a Changelog](http://keepachangelog.com/)
+Le format est basé sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
-## [1.9] - 2025-03-
+## [1.9]
 
 ### Added
 
 - API: suppression de la route /challengeTypes
 
-
+- Intégration des spécifications OpenAPI dans le code source
+  - formatage JSDoc
+  - construction de l'interface api-doc par swagger-jsdoc et swagger-ui-express
+  
 ## [1.8] - 2024-11-
 
 ### Added
