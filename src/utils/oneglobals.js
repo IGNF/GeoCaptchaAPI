@@ -270,7 +270,6 @@ function setConfigGlobals() {
     '^/challenge',
     '^/api-doc',
     '^/health',
-    '^/challengeTypes',
     '^/',
   ];
   // client routes for applications
