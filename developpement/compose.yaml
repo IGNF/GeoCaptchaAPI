@@ -1,0 +1,145 @@
+# Environnement global
+x-env-global: &env-global
+    NO_PROXY: "minio,mongo,api,${NO_PROXY:-}"
+    no_proxy: "minio,mongo,api,${no_proxy:-}"
+x-env-minio: &env-minio
+    MINIO_ROOT_USER: root
+    MINIO_ROOT_PASSWORD: pAssw0rd      
+    MINIO_TILES_ENDPOINT: minio
+    MINIO_TILES_PORT: 9000
+    MINIO_TILES_BUCKET: geocaptcha
+    MINIO_TILES_USER: geocaptcha
+    MINIO_TILES_PASSWORD: pAssw0rd
+x-env-mongo: &env-mongo
+    MONGODB_INITDB_ROOT_USERNAME: root
+    MONGODB_INITDB_ROOT_PASSWORD: pAssw0rd
+    MONGO_INITDB_DATABASE: admin
+    MDB_DATABASE_NAME: geocaptcha
+    MDB_DATABASE_USER: geocaptcha
+    MDB_DATABASE_PASSWORD: pAssw0rd
+x-env-api: &env-api
+    NODE_ENV: production
+    S3_ENDPOINT: minio
+    S3_PORT: 9000
+    S3_USESSL: false
+    S3_TILES_KEY_ID: geocaptcha
+    S3_TILES_KEY_SECRET: pAssw0rd
+    S3_TILES_BUCKET: geocaptcha
+    S3_REGION: 'us-east-1'
+    MDB_DATABASE_SERVER: mongo
+    MDB_DATABASE_PORT: 27017
+    MDB_CLUSTER_CONNECTION: false
+    LOG_LEVEL: info
+    API_ENDPOINT: http://127.0.0.1:3000
+    API_STATIC_ENDPOINT: http://127.0.0.1:3000/api/v1
+    API_PORT: 3000
+    API_BASE_URL: /api/v1
+    API_USE_SSL: false
+    TOKEN_LIFETIME: 5m
+    HONEYPOT: h
+    JWT_SECRET_KEY: CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES
+    REVERSE_PROXY: false
+    HTTPS_PROXY_USED: true
+    HTTPS_PROXY_URL: http://proxy.ign.fr:3128
+    POPULATE: true
+    POPULATES_USE_PROXY: false
+    POPULATES_PROXY_URL: http://proxy.ign.fr:3128
+    POPULATES_CUSERS_PATH: /home/node/app/cusers.json
+    POPULATES_KINGPINS_PATH: /home/node/app/kingpins.json
+
+services:
+  minio:
+    image: bitnami/minio:2024.8.29
+    container_name: geocaptcha_minio
+    restart: always 
+    environment:
+      << : [*env-global, *env-minio]
+    volumes:
+      - geocaptcha-minio:/bitnami/minio/data
+    networks:
+      - geocaptcha-dev
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://minio:9001"]
+
+  minio-init:
+    image: bitnami/minio:2024.8.29
+    container_name: geocaptcha_minio-init
+    restart: "no"
+    environment:
+      << : [*env-global, *env-minio]
+    networks:
+      - geocaptcha-dev
+    depends_on:
+      minio:
+        condition: service_healthy
+    volumes:
+      - ./images/minio-init/:/minio-init/:rw
+    entrypoint: /bin/sh /minio-init/entrypoint.sh
+
+  mongo:
+    image: mongodb/mongodb-community-server:7.0.3-ubi9
+    container_name: geocaptcha_mongo
+    restart: always
+    environment:
+      << : [*env-global, *env-mongo]
+    volumes:
+      - geocaptcha-mongo:/data/db
+      - ./images/mongo-init/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
+    networks:
+      - geocaptcha-dev
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://mongo:27017"]
+
+  api:
+    image: ghcr.io/ignf/geocaptchaapi_beta:dev
+    container_name: geocaptcha_api
+    restart: always
+    read_only: true
+    ports:
+      - 3000:3000
+    environment:
+      << : [*env-global, *env-mongo, *env-api]
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+      mongo:
+        condition: service_healthy
+    tmpfs:
+      - /home/node/app/static:mode=700,size=1M,uid=1000,gid=1000
+    networks:
+      - geocaptcha-dev
+    healthcheck:
+      test: ["CMD","wget","-Y","off","http://api:3000/api/v1/health","-q","-O","-"]
+      interval: 1m
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+      start_interval: 2s
+
+  data-injection:
+    image: ghcr.io/ignf/geocaptchaapi_beta:dev
+    container_name: geocaptcha_data-injection
+    restart: "no"
+    environment:
+      << : [*env-global, *env-mongo, *env-api]
+      API_ENDPOINT: http://api:3000
+    depends_on:
+      api:
+        condition: service_healthy
+    tmpfs:
+      - /home/node/app/static:mode=700,size=1M,uid=1000,gid=10000  # useless here but mandatory to start
+    volumes:
+      - ./images/api-init/populate-entrypoint.sh:/home/node/app/entrypoint.sh
+      - ./data/cusers.exemple.json:/home/node/app/cusers.json
+      - ./data/kingpins.exemple.json:/home/node/app/kingpins.json
+    entrypoint: /bin/sh /home/node/app/entrypoint.sh
+    command: ["npm","run","populates"]
+    networks:
+      - geocaptcha-dev
+
+networks:
+  geocaptcha-dev:
+    
+volumes:
+  geocaptcha-mongo:
+  geocaptcha-minio:
