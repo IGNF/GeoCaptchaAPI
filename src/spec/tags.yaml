@@ -3,9 +3,11 @@ tags:
     description: JS Client library
   - name: CHALLENGE API
     description: Client API for GEO CAPTCHA
+  - name: STATUS API
+    description: health status for API, DB and Object storage services
+  - name: UPDATE API
+    description: Captcha database update API
   - name: ADMIN API
     description: GEO CAPTCHA Management API
   - name: RESET API
     description: Resource reseting API
-  - name: STATUS API
-    description: GEO CAPTCHA status API

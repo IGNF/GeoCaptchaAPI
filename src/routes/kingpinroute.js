@@ -268,6 +268,35 @@ const kingpinPostSchema = {
   },
 };
 
+const kingpinPatchSchema = {
+  daysLeft: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no days left parameter',
+    },
+    isInt: {
+      options: {
+        min: 5,
+      },
+      errorMessage: 'Days left must be positive',
+    },
+    errorMessage: 'error parsing daysLeft parameter',
+  },
+  numOfCaptchas: {
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no number of captchas to substitute parameter',
+    },
+    isInt: {
+      options: {
+        min: 1,
+      },
+      errorMessage: 'number of catpchas to substitue must be positive',
+    },
+    errorMessage: 'error parsing numOfCaptchas parameter',
+  },
+};
+
 const kingpinResetSchema = {
   'reset-inactive-only': {
     escape: true,
@@ -461,6 +490,142 @@ kingpinRoute.post('/', checkSchema(kingpinPostSchema), async (req, res) => {
     res.status(status).send(result);
     return true;
   }
+
+  infos.name = `${id}-${zipcode}`;
+  infos.tileCoord = {
+    x,
+    y,
+  };
+  infos.tileMatrix = z;
+  infos.mode = mode;
+
+  const tileCoord = [x, y];
+
+  let backendImage = null;
+  let frontendImage = null;
+  try {
+    [backendImage, frontendImage] = await kingpin.mkBaseImage(
+      tileCoord,
+      infos.tileMatrix,
+      infos.mode,
+    );
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    status = 500;
+    result.msg = 'WMTS request failed';
+    res.status(status).json(result);
+    return true;
+  }
+
+  onelogs.msg('debug', 'mkBaseImage succedeed');
+
+  infos.backendId = `${infos.name}-backend.png`;
+  infos.frontendId = `${infos.name}-frontend.png`;
+
+  // store kingpin images
+  try {
+    await s3Gw.putObject(infos.backendId, backendImage);
+    await s3Gw.putObject(infos.frontendId, frontendImage);
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    status = 500;
+    result.msg = 'Objects service unavailable';
+    res.status(status).json(result);
+    return true;
+  }
+
+  // store kingpin kingpin
+  try {
+    const doc = await mdb.putObject(oneglobals('COLLECTION_KINGPINS'), infos);
+    if (doc === null) {
+      status = 500;
+      result.msg = 'db service unavailable';
+      res.status(status).json(result);
+      return true;
+    }
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    status = 500;
+    result.msg = 'db service unavailable';
+    res.status(status).json(result);
+    return true;
+  }
+
+  onelogs.msg('debug', `kingpin.post document: ${util.inspect(infos)}`);
+  status = 201;
+  result.msg = 'kingpin added or updated';
+  res.status(status).json(result);
+  return true;
+});
+
+/**
+ * @swagger
+ * /admin/kingpin:
+ *   patch:
+ *     tags:
+ *       - UPDATE API
+ *     summary: update captcha list
+ *     description: Add new, randomly choosen, pre-calculated captchas of type Kingpin
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     requestBody:
+ *       description: exported tinder Geocaptcha
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               daysLeft: integer
+ *               numOfCaptchas: integer
+ *     responses:
+ *       201:
+ *         description: kingpins list successfully patched
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 created:
+ *                   type: array
+ *                   items:
+ *                     type: string
+ *                 deleted:
+ *                   type: array
+ *                   items:
+ *                     type: string
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
+kingpinRoute.patch('/', checkSchema(kingpinPatchSchema), async (req, res) => {
+  onelogs.msg('verbose', 'kingpin/kingpin PATCH');
+  let status = 500;
+  const result = {};
+  const infos = {};
+
+  onelogs.msg('debug', onelogs.fmtRequest(req));
+
+  const validate = validationResult(req);
+
+  if (!validate.isEmpty()) {
+    onelogs.msg('error', validate.array());
+    status = 400;
+    result.msg = validate.array()[0].msg;
+    res.status(status).send(result);
+    return true;
+  }
+
+  const { daysLeft, numOfCaptchas } = matchedData(req, {
+    locations: ['body'],
+  });
 
   infos.name = `${id}-${zipcode}`;
   infos.tileCoord = {
