@@ -116,6 +116,8 @@ proxyRoute.use((req, res, next) => {
  *         $ref: "#/components/responses/400"
  *       403:
  *         $ref: "#/components/responses/403"
+ *       404:
+ *         $ref: "#/components/responses/404"
  *       500:
  *         $ref: "#/components/responses/500"
  */
@@ -166,7 +168,11 @@ proxyRoute.get(
 
     try {
       buffer = await wmts.tile(layerName, tileMatrix, col, row);
-      if (!Buffer.isBuffer(buffer)) {
+      if (buffer == null) {
+        status = 404;
+        result.msg = 'no data';
+      }
+      else if (!Buffer.isBuffer(buffer)) {
         result.msg = 'unknown error';
         status = 500;
       }

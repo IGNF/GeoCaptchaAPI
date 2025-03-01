@@ -135,7 +135,7 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
     }
     else if (response.status === 404) {
       onelogs.msg('debug', 'no tile available, WMTS responds HTTP code 404');
-      return await sharp({
+      /*return await sharp({
         create: {
           width: oneglobals('TILE_PIXEL_SIZE'),
           height: oneglobals('TILE_PIXEL_SIZE'),
@@ -145,6 +145,8 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
       })
         .png({ palette: true })
         .toBuffer();
+      */
+      return null;
     }
     else {
       onelogs.msg('error', `WMTS responds : ${util.inspect(response)}`);
