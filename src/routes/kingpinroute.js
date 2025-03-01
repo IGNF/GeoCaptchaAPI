@@ -920,7 +920,7 @@ kingpinRoute.delete('/', checkSchema(kingpinSchemaName), async (req, res) => {
   onelogs.msg('verbose', 'kingpin.delete all');
   onelogs.msg('verbose', 'deactivated');
   let status = 200;
-  let result = {};
+  const result = {};
 
   onelogs.msg('debug', onelogs.fmtRequest(req));
 
@@ -942,16 +942,17 @@ kingpinRoute.delete('/', checkSchema(kingpinSchemaName), async (req, res) => {
     );
     if (delStatus >= 0) {
       status = 200;
-      result = { deleted: delStatus };
+      result.deleted = delStatus;
     }
     else {
       status = 404;
-      result = 'deleting kingpin objects failed';
+      result.msg = 'deleting kingpin objects failed';
     }
   }
   catch (e) {
     status = 500;
-    result = e;
+    onelogs.msg('error', e);
+    result.msg = 'deleting kingpin objects failed';
   }
 
   res.status(status).send(result);

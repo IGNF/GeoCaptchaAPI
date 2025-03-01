@@ -288,7 +288,7 @@ tileRoute.post(
   async (req, res) => {
     onelogs.msg('verbose', 'tiles.post');
     let status = 500;
-    let result = {};
+    const result = {};
 
     const validate = validationResult(req);
 
@@ -307,7 +307,7 @@ tileRoute.post(
     if (id === 'undefined') {
       onelogs.msg('debug', 'id undefined');
       status = 400;
-      result = 'no tile ID';
+      result.msg = 'no tile ID';
       onelogs.msg('error', result);
     }
     else {
@@ -321,23 +321,23 @@ tileRoute.post(
           if (objInfo !== null) {
             onelogs.msg('debug', util.inspect(objInfo));
             status = 200;
-            result = objInfo;
+            result.objInfo = objInfo;
           }
           else {
             status = 500;
-            result = 'upload failed';
-            onelogs.msg('debug', result);
+            result.msg = 'upload failed';
+            onelogs.msg('error', result);
           }
         }
         catch (err) {
-          onelogs.msg('debug', err);
+          onelogs.msg('error', err);
           status = 500;
-          result = err;
+          result.msg = 'upload failed';
         }
       }
       else {
         status = 400;
-        result = 'no image filename';
+        result.msg = 'no image filename';
         onelogs.msg('error', result);
       }
     }
@@ -661,7 +661,7 @@ tileRoute.post('/reset', checkSchema(tilesResetSchema), async (req, res) => {
 tileRoute.delete('/:id', checkSchema(tileIdSchema), async (req, res) => {
   onelogs.msg('verbose', 'tiles.delete tile');
   let status = 500;
-  let result = {};
+  const result = {};
 
   const validate = validationResult(req);
 
@@ -692,7 +692,8 @@ tileRoute.delete('/:id', checkSchema(tileIdSchema), async (req, res) => {
   }
   catch (e) {
     status = 500;
-    result.msg = e;
+    onelogs.msg('eeror', e);
+    result.msg = 'Error : deleting object';
   }
 
   return res.status(status).send(result);
