@@ -17,6 +17,8 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 - UI: Fix focus avec le polyfill dialog (#38)
 
+- API : modification de toutes les réponses pour fournir un JSON pour les codes HTTP 400 et 500 avec un champ msg
+
 ## [1.8] - 2024-11-
 
 ### Added
