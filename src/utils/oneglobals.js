@@ -7,10 +7,10 @@ dotenv.config();
 
 const _config = {};
 
-function parse_env_var(param, type, state) {
+function parse_env_var(param, type, state, default_value) {
   onelogs.msg(
     'debug',
-    `function parse_env_var ( ${param}, ${type}, ${state} )`,
+    `function parse_env_var ( ${param}, ${type}, ${state}, ${default_value} )`,
   );
   if (param in process.env) {
     let b = false;
@@ -113,7 +113,10 @@ function parse_env_var(param, type, state) {
       case 'encrypt':
         if (
           validator.isAlphanumeric(process.env[param], 'en-US') &&
-          validator.isLength(process.env[param], { min: 64, max: 256 })
+          validator.isLength(process.env[param], {
+            min: 64,
+            max: 256,
+          })
         ) {
           b = true;
         }
@@ -137,96 +140,125 @@ function parse_env_var(param, type, state) {
     }
   }
   else if (state === 'optional') {
-    onelogs.msg('verbose', `environment variable ${param} not set`);
+    _config[param] = default_value;
+    onelogs.msg(
+      'verbose',
+      `environment variable ${param} set to default value`,
+    );
   }
   else {
-    onelogs.msg('error', `environment variable ${param} not set`);
+    onelogs.msg('error', `environment variable ${param} is mandatory `);
     process.exit(1);
   }
 }
 
 function setConfigEnv() {
   // S3 :
-  //// S3_ENDPOINT: mandatory, example:  127.0.0.1, s3.sbg.io.cloud.ovh.net
+  // // S3_ENDPOINT: mandatory, example:  127.0.0.1, s3.sbg.io.cloud.ovh.net
   parse_env_var('S3_ENDPOINT', 'endpoint', 'mandatory');
-  //// S3_PORT=9000
-  parse_env_var('S3_PORT', 'port', 'mandatory');
-  //// S3_USESSL
-  parse_env_var('S3_USESSL', 'boolean', 'mandatory');
-  //// S3_TILES_KEY_ID=luser_minio
+  // // S3_PORT=9000
+  parse_env_var('S3_PORT', 'port', 'optional', 443);
+  // // S3_USESSL
+  parse_env_var('S3_USESSL', 'boolean', 'optional', true);
+  // // S3_TILES_KEY_ID=luser_minio
   parse_env_var('S3_TILES_KEY_ID', 'alphanumeric', 'mandatory');
-  ////S3_TILES_KEY_SECRET=sdhsdkfjhdofjhsdlfkjhsdflkjhsdflkjhdsflkqjh
+  // //S3_TILES_KEY_SECRET=sdhsdkfjhdofjhsdlfkjhsdflkjhsdflkjhdsflkqjh
   parse_env_var('S3_TILES_KEY_SECRET', 'alphanumeric', 'mandatory');
-  ////S3_TILES_BUCKET=tiles
-  parse_env_var('S3_TILES_BUCKET', 'alphanumeric', 'mandatory');
-  ////S3_TILES_BUCKET=tiles
-  parse_env_var('S3_REGION', 'alphanumeric', 'mandatory');
+  // //S3_TILES_BUCKET=tiles
+  parse_env_var('S3_TILES_BUCKET', 'alphanumeric', 'optional', 'geocaptcha');
+  // //S3_TILES_BUCKET=tiles
+  parse_env_var('S3_REGION', 'alphanumeric', 'optional', 'us-east-1');
 
   // MONGODB :
-  //// MDB_DATABASE_SERVER=127.0.0.1
-  parse_env_var('MDB_DATABASE_SERVER', 'endpoint', 'mandatory');
-  //// MDB_DATABASE_PORT=27017
-  parse_env_var('MDB_DATABASE_PORT', 'port', 'mandatory');
-  //// MDB_DATABASE_NAME=challenges
-  parse_env_var('MDB_DATABASE_NAME', 'alphanumeric', 'mandatory');
-  //// MDB_DATABASE_USER=luser_mdb
-  parse_env_var('MDB_DATABASE_USER', 'alphanumeric', 'mandatory');
-  //// MDB_DATABASE_PASSWORD=qjldkfhqsdkfjhdfkljhdfkjhqdfkjqh
+  // // MDB_DATABASE_SERVER=127.0.0.1
+  parse_env_var('MDB_DATABASE_SERVER', 'endpoint', 'optional', '127.0.0.1');
+  // // MDB_DATABASE_PORT=27017
+  parse_env_var('MDB_DATABASE_PORT', 'port', 'optional', 27017);
+  // // MDB_DATABASE_NAME=challenges
+  parse_env_var('MDB_DATABASE_NAME', 'alphanumeric', 'optional', 'challenges');
+  // // MDB_DATABASE_USER=luser_mdb
+  parse_env_var('MDB_DATABASE_USER', 'alphanumeric', 'optional', 'geocaptcha');
+  // // MDB_DATABASE_PASSWORD=qjldkfhqsdkfjhdfkljhdfkjhqdfkjqh
   parse_env_var('MDB_DATABASE_PASSWORD', 'alphanumeric', 'mandatory');
-  //// MDB_CLUSTER_CONNECTION=false
-  parse_env_var('MDB_CLUSTER_CONNECTION', 'boolean', 'mandatory');
+  // // MDB_CLUSTER_CONNECTION=false
+  parse_env_var('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', 'false');
 
   // Application :
-  //// LOG_LEVEL=debug
-  parse_env_var('LOG_LEVEL', 'log_level', 'mandatory');
-  //// API_ENDPOINT=http://127.0.0.1:3000
-  parse_env_var('API_ENDPOINT', 'url', 'mandatory');
-  //// API_STATIC_ENDPOINT=http://127.0.0.1:3000/api/v1
-  parse_env_var('API_STATIC_ENDPOINT', 'url', 'optional');
-  //// API_PORT=3000
-  parse_env_var('API_PORT', 'port', 'mandatory');
-  //// API_BASE_URL=/api/v1
-  parse_env_var('API_BASE_URL', 'path', 'mandatory');
-  //// API_USE_SSL=false
-  parse_env_var('API_USE_SSL', 'boolean', 'mandatory');
-  //// TOKEN_LIFETIME=1h
-  parse_env_var('TOKEN_LIFETIME', 'duration', 'mandatory');
-  //// JWT_SECRET_KEY=qsdijnfqosdifjnqdsoifjqdsofiqsjdfpoqisjdfpsqdiofjqsdnfoijqsdfnpoqisdjfpqnodiqpsdiojnqsdpfijnqsdpofjqsdfiopnj
+  // // LOG_LEVEL=debug
+  parse_env_var('LOG_LEVEL', 'log_level', 'optional', 'info');
+  // // API_ENDPOINT=http://127.0.0.1:3000
+  parse_env_var('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000');
+  // // API_STATIC_ENDPOINT=http://127.0.0.1:3000/api/v1
+  parse_env_var(
+    'API_STATIC_ENDPOINT',
+    'url',
+    'optional',
+    'http://127.0.0.1:3000',
+  );
+  // // API_PORT=3000
+  parse_env_var('API_PORT', 'port', 'optional', 3000);
+  // // API_BASE_URL=/api/v1
+  parse_env_var('API_BASE_URL', 'path', 'optional', '/api/v1');
+  // // API_USE_SSL=false
+  parse_env_var('API_USE_SSL', 'boolean', 'optional', 'false');
+  // // TOKEN_LIFETIME=1h
+  parse_env_var('TOKEN_LIFETIME', 'duration', 'optional', '1h');
+  // // JWT_SECRET_KEY=qsdijnfqosdifjnqdsoifjqdsofiqsjdfpoqisjdfpsqdiofjqsdnfoijqsdfnpoqisdjfpqnodiqpsdiojnqsdpfijnqsdpofjqsdfiopnj
   parse_env_var('JWT_SECRET_KEY', 'encrypt', 'mandatory');
-  //// NODE_ENV=production
-  parse_env_var('NODE_ENV', 'node_env', 'mandatory');
-  //// REVERSE_PROXY=false
-  parse_env_var('REVERSE_PROXY', 'boolean', 'optional');
-  //// REVERSE_PROXY_ADDR=123.123.123.123
-  parse_env_var('REVERSE_PROXY_ADDR', 'endpoint', 'optional');
-  //// HTTPS_PROXY_USED=false
-  parse_env_var('HTTPS_PROXY_USED', 'boolean', 'optional');
-  //// HTTPS_PROXY_URL=*******
-  parse_env_var('HTTPS_PROXY_URL', 'url', 'optional');
-  //// HONEYPOT=******
-  parse_env_var('HONEYPOT', 'alphanumeric', 'mandatory');
+  // // NODE_ENV=production
+  parse_env_var('NODE_ENV', 'node_env', 'optional', 'production');
+  // // REVERSE_PROXY=false
+  parse_env_var('REVERSE_PROXY', 'boolean', 'optional', 'false');
+  // // REVERSE_PROXY_ADDR=123.123.123.123
+  parse_env_var('REVERSE_PROXY_ADDR', 'endpoint', 'optional', '127.0.0.1');
+  // // HTTPS_PROXY_USED=false
+  parse_env_var('HTTPS_PROXY_USED', 'boolean', 'optional', 'false');
+  // // HTTPS_PROXY_URL=*******
+  parse_env_var('HTTPS_PROXY_URL', 'url', 'optional', '');
+  // // HONEYPOT=******
+  parse_env_var('HONEYPOT', 'alphanumeric', 'optional', 'h');
 
   // Populates :
-  //// POPULATES_KINGPINS_PATH='./.jobs/kingpins.j# MINIO (for local tests)
-  parse_env_var('POPULATES_KINGPINS_PATH', 'file_path_json', 'optional');
-  //// POPULATES_CUSERS_PATH='./.jobs/cusers.json'
-  parse_env_var('POPULATES_CUSERS_PATH', 'file_path_json', 'optional');
-  //// POPULATES_USE_PROXY=false
-  parse_env_var('POPULATES_USE_PROXY', 'boolean', 'optional');
-  //// POPULATES_PROXY_URL=http://proxy.ign.fr:3128/
-  parse_env_var('POPULATES_PROXY_URL', 'url', 'optional');
+  // // POPULATES_KINGPINS_PATH='./.jobs/kingpins.j# MINIO (for local tests)
+  parse_env_var(
+    'POPULATES_KINGPINS_PATH',
+    'file_path_json',
+    'optional',
+    '/home/node/app/kingpins.json',
+  );
+  // // POPULATES_CUSERS_PATH='./.jobs/cusers.json'
+  parse_env_var(
+    'POPULATES_CUSERS_PATH',
+    'file_path_json',
+    'optional',
+    '/home/node/app/cusers.json',
+  );
+  // // POPULATES_USE_PROXY=false
+  parse_env_var('POPULATES_USE_PROXY', 'boolean', 'optional', 'false');
+  // // POPULATES_PROXY_URL=http://proxy.ign.fr:3128/
+  parse_env_var('POPULATES_PROXY_URL', 'url', 'optional', '');
 
   // local backend installation (tests) :
-  //// MINIO_ROOT_USER=root_minio
-  parse_env_var('MINIO_ROOT_USER', 'alphanumeric', 'optional');
-  //// MINIO_ROOT_PASSWORD=uiyaoiruyzeroiuayeroiauyeroiayraoizeyruaioezyruoaeziy
-  parse_env_var('MINIO_ROOT_PASSWORD', 'alphanumeric', 'optional');
-  //// MINIO_API_ROOT_ACCESS=on
-  parse_env_var('MINIO_API_ROOT_ACCESS', 'on_off', 'optional');
-  //// MONGO_INITDB_ROOT_USERNAME=ladmin_mdb
-  parse_env_var('MONGO_INITDB_ROOT_USERNAME', 'alphanumeric', 'optional');
-  //// MONGO_INITDB_ROOT_PASSWORD=aeziyroaiuyraoizeruyaeoziruyaozeiyruaoizeruyaeoziyrson'
-  parse_env_var('MONGO_INITDB_ROOT_PASSWORD', 'alphanumeric', 'optional');
+  // // MINIO_ROOT_USER=root_minio
+  parse_env_var('MINIO_ROOT_USER', 'alphanumeric', 'optional', 'root_minio');
+  // // MINIO_ROOT_PASSWORD=uiyaoiruyzeroiuayeroiauyeroiayraoizeyruaioezyruoaeziy
+  parse_env_var('MINIO_ROOT_PASSWORD', 'alphanumeric', 'optional', 'p@ssWord');
+  // // MINIO_API_ROOT_ACCESS=on
+  parse_env_var('MINIO_API_ROOT_ACCESS', 'on_off', 'optional', 'off');
+  // // MONGO_INITDB_ROOT_USERNAME=ladmin_mdb
+  parse_env_var(
+    'MONGO_INITDB_ROOT_USERNAME',
+    'alphanumeric',
+    'optional',
+    'ladmin_mdb',
+  );
+  // // MONGO_INITDB_ROOT_PASSWORD=aeziyroaiuyraoizeruyaeoziruyaozeiyruaoizeruyaeoziyrson'
+  parse_env_var(
+    'MONGO_INITDB_ROOT_PASSWORD',
+    'alphanumeric',
+    'optional',
+    'p@ssWord',
+  );
 }
 
 function setConfigGlobals() {
@@ -250,9 +282,11 @@ function setConfigGlobals() {
   // height of the images in the sprite
   _config['KINGPIN_CHALL_HEIGHT'] = 200;
   // width of stored WMTS images on S3
-  _config['KINGPIN_WIDTH'] = 361; // (256 * sqrt(2))
+  _config['KINGPIN_WIDTH'] = 361;
+  // (256 * sqrt(2))
   // height of stored WMTS images on S3
-  _config['KINGPIN_HEIGHT'] = 361; // (256 * sqrt(2))
+  _config['KINGPIN_HEIGHT'] = 361;
+  // (256 * sqrt(2))
 
   // roles
   // end users role
