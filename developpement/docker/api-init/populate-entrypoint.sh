@@ -10,7 +10,7 @@ echo "Api is ready";
 #TODO : test présence ancien défi
 #   wget --header "Referer:127.0.0.1" -Y off "http://api:3000/api/v1/challenge?type=kingpin"
 
-if [[ "$POPULATE" == "true" ]]; then
+if [[ "$INITIAL_DATA" == "true" ]]; then
   # Et lance la commande fournie
   exec "$@"
 else

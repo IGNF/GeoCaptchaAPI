@@ -41,7 +41,7 @@ x-env-api: &env-api
     REVERSE_PROXY: false
     HTTPS_PROXY_USED: true
     HTTPS_PROXY_URL: http://proxy.ign.fr:3128
-    POPULATE: true
+    INITIAL_DATA: ${INITIAL_DATA:-false}
     POPULATES_USE_PROXY: false
     POPULATES_PROXY_URL: http://proxy.ign.fr:3128
     POPULATES_CUSERS_PATH: /home/node/app/cusers.json
@@ -73,7 +73,7 @@ services:
       minio:
         condition: service_healthy
     volumes:
-      - ./images/minio-init/:/minio-init/:rw
+      - ./docker/minio-init/:/minio-init/:rw
     entrypoint: /bin/sh /minio-init/entrypoint.sh
 
   mongo:
@@ -84,7 +84,7 @@ services:
       << : [*env-global, *env-mongo]
     volumes:
       - geocaptcha-mongo:/data/db
-      - ./images/mongo-init/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
+      - ./docker/mongo-init/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
     networks:
       - geocaptcha-dev
     healthcheck:
@@ -129,9 +129,9 @@ services:
     tmpfs:
       - /home/node/app/static:mode=700,size=1M,uid=1000,gid=10000  # useless here but mandatory to start
     volumes:
-      - ./images/api-init/populate-entrypoint.sh:/home/node/app/entrypoint.sh
-      - ./data/cusers.exemple.json:/home/node/app/cusers.json
-      - ./data/kingpins.exemple.json:/home/node/app/kingpins.json
+      - ./docker/api-init/populate-entrypoint.sh:/home/node/app/entrypoint.sh
+      - ./docker/data/cusers.exemple.json:/home/node/app/cusers.json
+      - ./docker/data/kingpins.exemple.json:/home/node/app/kingpins.json
     entrypoint: /bin/sh /home/node/app/entrypoint.sh
     command: ["npm","run","populates"]
     networks:
