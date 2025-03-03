@@ -393,7 +393,7 @@ sessionRoute.delete(
   async (req, res) => {
     onelogs.msg('verbose', 'sessionRoute.delete sessionId');
     let status = 500;
-    let result = {};
+    const result = {};
 
     const validate = validationResult(req);
 
@@ -448,7 +448,7 @@ sessionRoute.delete(
   async (req, res) => {
     onelogs.msg('verbose', 'sessionRoute.delete sessionId');
     let status = 500;
-    let result = {};
+    const result = {};
 
     const validate = validationResult(req);
 

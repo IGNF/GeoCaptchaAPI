@@ -271,7 +271,7 @@ cuserRoute.get('/', checkSchema(cuserGetSchema), async (req, res) => {
 cuserRoute.post('/', checkSchema(cuserInitIdSchema), async (req, res) => {
   onelogs.msg('verbose', 'cuserRoute.post');
   let status = 500;
-  let result = {};
+  const result = {};
 
   const validate = validationResult(req);
 
@@ -454,7 +454,7 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
 cuserRoute.delete('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
   onelogs.msg('verbose', 'cuserRoute.delete cuser');
   let status = 500;
-  let result = {};
+  const result = {};
 
   const validate = validationResult(req);
 
