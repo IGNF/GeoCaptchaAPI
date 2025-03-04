@@ -75,7 +75,10 @@ app.use(
   swaggerUi.serve,
   swaggerUi.setup(openapiSpecification, { explorer: true }),
 );
-
+app.all('/', (req, res) => {
+  res.set('location', `${oneglobals('API_BASE_URL')}`);
+  res.status(301).send();
+});
 app.use(`${oneglobals('API_BASE_URL')}`, express.static('static'));
 
 // catch 404 and forward to error handler
