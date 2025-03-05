@@ -42,7 +42,12 @@
     user-select: none;
   }
 
-  :focus,
+  :focus {
+    /* removing and faking outline */
+    outline: none;
+    box-shadow: var(--focus-outline);
+  }
+
   :focus-visible {
     /* removing and faking outline */
     outline: none;

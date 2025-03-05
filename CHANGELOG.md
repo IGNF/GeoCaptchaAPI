@@ -7,6 +7,10 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ## [1.9]
 
+### Added
+
+- API: suppression de la route /challengeTypes
+
 - Intégration des spécifications OpenAPI dans le code source
   - formatage JSDoc
   - construction de l'interface api-doc par swagger-jsdoc et swagger-ui-express
@@ -17,6 +21,9 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 - Réorganisation de l'arbre d'appel Swagger
   - routes publiques sont placées en premières (/challenge et /health)
 
+- UI: Fix focus avec le polyfill dialog (#38)
+
+- API : modification de toutes les réponses pour fournir un JSON pour les codes HTTP 400 et 500 avec un champ msg
 
 ## [1.8] - 2024-11-
 

@@ -18,7 +18,6 @@ import challenge from './routes/challenge.js';
 import health from './routes/health.js';
 import authRoute from './routes/authroute.js';
 import cuserRoute from './routes/cuserroute.js';
-import challengeType from './routes/challengetype.js';
 import sessionRoute from './routes/sessionroute.js';
 import proxyRoute from './routes/proxyroute.js';
 
@@ -83,7 +82,6 @@ app.use(authRoute);
 // routes middleware
 ////////////////////
 // CHALLENGE API
-app.use(`${oneglobals('API_BASE_URL')}/challengeTypes`, challengeType);
 app.use(`${oneglobals('API_BASE_URL')}/challenge`, challenge);
 
 // STATUS API

@@ -153,7 +153,7 @@ const challengeResourceSchema = {
  */
 challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
   onelogs.msg('verbose', 'challenge.get');
-  let result = {};
+  const result = {};
   let status = 500;
 
   const validate = validationResult(req);
@@ -180,12 +180,12 @@ challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
   catch (err) {
     onelogs.msg('error', err);
     status = 500;
-    result = 'no challenge available';
+    result.msg = 'no challenge available';
   }
 
   if (!currSession) {
     status = 500;
-    result = 'no challenge available';
+    result.msg = 'no challenge available';
     onelogs.msg('error', 'challenge creation error');
   }
   else {
@@ -202,7 +202,7 @@ challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
       );
       if (!challengeId) {
         status = 500;
-        result = 'no tokenization available';
+        result.msg = 'no tokenization available';
         onelogs.msg('error', 'tokens.generateToken error');
       }
 
@@ -219,7 +219,7 @@ challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
     catch (err) {
       onelogs.msg('error', err);
       status = 500;
-      result = 'no challenge available';
+      result.msg = 'no challenge available';
     }
   }
 

@@ -19,8 +19,8 @@
 
   /* focus */
   --color-focus: hsl(var(--color-secondary-dark-values));
-  --focus-outline: 0 0 0 2px white, 0 0 0 4px var(--color-focus),
-    0 0 0 6px white !important;
+  --focus-outline:
+    0 0 0 2px white, 0 0 0 4px var(--color-focus), 0 0 0 6px white !important;
   --focus-outline-inverted: 0 0 0 2px white !important;
 
   /* blacks */
