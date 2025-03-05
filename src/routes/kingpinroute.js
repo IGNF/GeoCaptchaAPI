@@ -6,7 +6,6 @@ import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
 import kingpin from '../captchas/kingpin.js';
-import s3Gw from '../backend/s3-gw.js';
 
 import rk from '../jobs/kingpins.js';
 
@@ -117,13 +116,26 @@ import rk from '../jobs/kingpins.js';
  *             - "1"
  *           description: "availability of the captcha (1: ok, 0: ko)"
  *       example:
- *         id: 570
+ *         id: "570"
  *         x: 66857
  *         y: 44689
  *         z: 17
- *         zipcode: 02000
- *         mode: ortho
- *         ok: 1
+ *         zipcode: "02000"
+ *         mode: "ortho"
+ *         ok: "1"
+ *     UpdateKingpin:
+ *       type: object
+ *       description: Update kingpin parameters
+ *       required:
+ *         - numOfCaptchas
+ *       properties:
+ *         numOfCaptchas:
+ *           type: number
+ *           description: number of captchas to substitute
+ *           format: int64
+ *           minimum: 0
+ *       example:
+ *         numOfCaptchas: 5
  */
 
 const kingpinRoute = express.Router();
@@ -269,23 +281,11 @@ const kingpinPostSchema = {
 };
 
 const kingpinPatchSchema = {
-  daysLeft: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no days left parameter',
-    },
-    isInt: {
-      options: {
-        min: 5,
-      },
-      errorMessage: 'Days left must be positive',
-    },
-    errorMessage: 'error parsing daysLeft parameter',
-  },
   numOfCaptchas: {
     escape: true,
     notEmpty: {
-      errorMessage: 'no number of captchas to substitute parameter',
+      errorMessage:
+        'no number of captchas to substitute (numOfCaptchas) as parameter',
     },
     isInt: {
       options: {
@@ -499,66 +499,23 @@ kingpinRoute.post('/', checkSchema(kingpinPostSchema), async (req, res) => {
   infos.tileMatrix = z;
   infos.mode = mode;
 
-  const tileCoord = [x, y];
+  const captcha = await kingpin.addCaptcha(infos);
+  onelogs.msg('debug', `captcha returned : ${captcha}`);
 
-  let backendImage = null;
-  let frontendImage = null;
-  try {
-    [backendImage, frontendImage] = await kingpin.mkBaseImage(
-      tileCoord,
-      infos.tileMatrix,
-      infos.mode,
-    );
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    status = 500;
-    result.msg = 'WMTS request failed';
+  if (captcha) {
+    onelogs.msg('debug', `kingpin.post document: ${util.inspect(infos)}`);
+    status = 201;
+    result.msg = 'kingpin added or updated';
     res.status(status).json(result);
     return true;
   }
-
-  onelogs.msg('debug', 'mkBaseImage succedeed');
-
-  infos.backendId = `${infos.name}-backend.png`;
-  infos.frontendId = `${infos.name}-frontend.png`;
-
-  // store kingpin images
-  try {
-    await s3Gw.putObject(infos.backendId, backendImage);
-    await s3Gw.putObject(infos.frontendId, frontendImage);
-  }
-  catch (err) {
-    onelogs.msg('error', err);
+  else {
+    onelogs.msg('debug', `kingpin.post error: ${util.inspect(infos)}`);
     status = 500;
-    result.msg = 'Objects service unavailable';
+    result.msg = 'kingpin not added or updated';
     res.status(status).json(result);
     return true;
   }
-
-  // store kingpin kingpin
-  try {
-    const doc = await mdb.putObject(oneglobals('COLLECTION_KINGPINS'), infos);
-    if (doc === null) {
-      status = 500;
-      result.msg = 'db service unavailable';
-      res.status(status).json(result);
-      return true;
-    }
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    status = 500;
-    result.msg = 'db service unavailable';
-    res.status(status).json(result);
-    return true;
-  }
-
-  onelogs.msg('debug', `kingpin.post document: ${util.inspect(infos)}`);
-  status = 201;
-  result.msg = 'kingpin added or updated';
-  res.status(status).json(result);
-  return true;
 });
 
 /**
@@ -578,10 +535,7 @@ kingpinRoute.post('/', checkSchema(kingpinPostSchema), async (req, res) => {
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             properties:
- *               daysLeft: integer
- *               numOfCaptchas: integer
+ *             $ref: "#/components/schemas/UpdateKingpin"
  *     responses:
  *       201:
  *         description: kingpins list successfully patched
@@ -609,7 +563,7 @@ kingpinRoute.patch('/', checkSchema(kingpinPatchSchema), async (req, res) => {
   onelogs.msg('verbose', 'kingpin/kingpin PATCH');
   let status = 500;
   const result = {};
-  const infos = {};
+  const kingpinsAdded = [];
 
   onelogs.msg('debug', onelogs.fmtRequest(req));
 
@@ -623,76 +577,38 @@ kingpinRoute.patch('/', checkSchema(kingpinPatchSchema), async (req, res) => {
     return true;
   }
 
-  const { daysLeft, numOfCaptchas } = matchedData(req, {
+  const { numOfCaptchas } = matchedData(req, {
     locations: ['body'],
   });
 
-  infos.name = `${id}-${zipcode}`;
-  infos.tileCoord = {
-    x,
-    y,
-  };
-  infos.tileMatrix = z;
-  infos.mode = mode;
+  let nbCaptchasAdded = 0;
+  let count = 0;
+  while (nbCaptchasAdded < numOfCaptchas && count < 200 * numOfCaptchas) {
+    count += 1;
+    const infos = {};
+    const x = parseInt(Math.random() * (17253 - 15348) + 15438);
+    const y = parseInt(Math.random() * (12241 - 10966) + 10966);
+    const z = 15;
 
-  const tileCoord = [x, y];
+    infos.name = `${z}-${x}-${y}`;
+    infos.tileCoord = {
+      x,
+      y,
+    };
+    infos.tileMatrix = z;
+    infos.mode = 'scan';
 
-  let backendImage = null;
-  let frontendImage = null;
-  try {
-    [backendImage, frontendImage] = await kingpin.mkBaseImage(
-      tileCoord,
-      infos.tileMatrix,
-      infos.mode,
-    );
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    status = 500;
-    result.msg = 'WMTS request failed';
-    res.status(status).json(result);
-    return true;
-  }
-
-  onelogs.msg('debug', 'mkBaseImage succedeed');
-
-  infos.backendId = `${infos.name}-backend.png`;
-  infos.frontendId = `${infos.name}-frontend.png`;
-
-  // store kingpin images
-  try {
-    await s3Gw.putObject(infos.backendId, backendImage);
-    await s3Gw.putObject(infos.frontendId, frontendImage);
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    status = 500;
-    result.msg = 'Objects service unavailable';
-    res.status(status).json(result);
-    return true;
-  }
-
-  // store kingpin kingpin
-  try {
-    const doc = await mdb.putObject(oneglobals('COLLECTION_KINGPINS'), infos);
-    if (doc === null) {
-      status = 500;
-      result.msg = 'db service unavailable';
-      res.status(status).json(result);
-      return true;
+    if (await kingpin.addCaptcha(infos)) {
+      kingpinsAdded.push(infos.name);
+      nbCaptchasAdded += 1;
     }
   }
-  catch (err) {
-    onelogs.msg('error', err);
-    status = 500;
-    result.msg = 'db service unavailable';
-    res.status(status).json(result);
-    return true;
-  }
 
-  onelogs.msg('debug', `kingpin.post document: ${util.inspect(infos)}`);
   status = 201;
   result.msg = 'kingpin added or updated';
+  result.created = kingpinsAdded;
+  result.deleted = null;
+  onelogs.msg('debug', `kingpin.patch documents: ${util.inspect(result)}`);
   res.status(status).json(result);
   return true;
 });
