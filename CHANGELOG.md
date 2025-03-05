@@ -5,6 +5,10 @@ Tout les changement notables seront documenté dans ce fichier.
 Le format est basée sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
+## [1.9] - 2025-03
+
+- DEV : Refont du Docker compose, en mode out-of-the-box, adaptation de la gestion des variables d'environnements en conséquence.
+
 ## [1.8] - 2024-11-
 
 ### Added
@@ -12,29 +16,17 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 - UI: Les préférences d’animations de l’utilisateur sont respectées (#35)
 - UI (a11y): Respect du pattern ARIA pour dialog (le focus reste bloqué dans le dialog)
 
-
 - Ajout de l'état inactif sur les captchas pour préparer leur suppression
   - modèle kingpin a un champ inactive qui peut être mis à true pour empêcher son utilisation
   - route est proposée pour rendre un kingpin inactif (/admin/kingpin/id/deactivate)
   - le tirage au sort des kingpins ne propose que des kingpins actifs
   - la route reset des kingpins tient compte de l'état du kingpin
 
-
-
-- Ajout de l'état inactif sur les captchas pour préparer leur suppression
-  - modèle kingpin a un champ inactive qui peut être mis à true pour empêcher son utilisation
-  - route est proposée pour rendre un kingpin inactif (/admin/kingpin/id/deactivate)
-  - le tirage au sort des kingpins ne propose que des kingpins actifs
-  - la route reset des kingpins tient compte de l'état du kingpin
-
-- Documentation sur l'usage des sessions (/doc/data) : 
+- Documentation sur l'usage des sessions (/doc/data) :
   - workflow des 4 appels API /challenge...
   - présentation des différents états pris par un document dans la collection session
 
-- Correction d'un bogue : certaines routes ne tenaient pas compte du referer ou de l'IP source utilisée pendant un challenge
-
 ### Changed
-
 
 ### Fixed
 
@@ -42,6 +34,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 - UI: Le bouton de vérification est inactif quand il n'y a pas de captcha
 
+- Correction d'un bug : certaines routes ne tenaient pas compte du referer ou de l'IP source utilisée pendant un challenge
 
 ## [1.7] - 2024-11-
 

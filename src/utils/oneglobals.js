@@ -193,7 +193,7 @@ function setConfigEnv() {
     'API_STATIC_ENDPOINT',
     'url',
     'optional',
-    'http://127.0.0.1:3000/v1/static',
+    'http://127.0.0.1:3000/api/v1/',
   );
   // // API_PORT=3000
   parse_env_var('API_PORT', 'port', 'optional', 3000);
