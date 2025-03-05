@@ -44,8 +44,8 @@ app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cors(corsOptions));
-if (oneglobals('REVERSE_PROXY') === 'true') {
-  app.set('trust proxy', oneglobals('REVERSE_PROXY_ADDR'));
+if (oneglobals('REVERSE_PROXY') != '') {
+  app.set('trust proxy', oneglobals('REVERSE_PROXY'));
 }
 
 // compression (GZIP) middleware

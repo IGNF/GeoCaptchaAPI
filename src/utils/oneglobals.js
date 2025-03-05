@@ -162,7 +162,7 @@ function setConfigEnv() {
   parse_env_var('S3_USESSL', 'boolean', 'optional', true);
   // // S3_TILES_KEY_ID=luser_minio
   parse_env_var('S3_TILES_KEY_ID', 'alphanumeric', 'mandatory');
-  // //S3_TILES_KEY_SECRET=sdhsdkfjhdofjhsdlfkjhsdflkjhsdflkjhdsflkqjh
+  // //S3_TILES_KEY_SECRET=p@ssWord
   parse_env_var('S3_TILES_KEY_SECRET', 'alphanumeric', 'mandatory');
   // //S3_TILES_BUCKET=tiles
   parse_env_var('S3_TILES_BUCKET', 'alphanumeric', 'optional', 'geocaptcha');
@@ -178,7 +178,7 @@ function setConfigEnv() {
   parse_env_var('MDB_DATABASE_NAME', 'alphanumeric', 'optional', 'challenges');
   // // MDB_DATABASE_USER=luser_mdb
   parse_env_var('MDB_DATABASE_USER', 'alphanumeric', 'optional', 'geocaptcha');
-  // // MDB_DATABASE_PASSWORD=qjldkfhqsdkfjhdfkljhdfkjhqdfkjqh
+  // // MDB_DATABASE_PASSWORD=p@ssWord
   parse_env_var('MDB_DATABASE_PASSWORD', 'alphanumeric', 'mandatory');
   // // MDB_CLUSTER_CONNECTION=false
   parse_env_var('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', 'false');
@@ -193,7 +193,7 @@ function setConfigEnv() {
     'API_STATIC_ENDPOINT',
     'url',
     'optional',
-    'http://127.0.0.1:3000',
+    'http://127.0.0.1:3000/v1/static',
   );
   // // API_PORT=3000
   parse_env_var('API_PORT', 'port', 'optional', 3000);
@@ -203,22 +203,20 @@ function setConfigEnv() {
   parse_env_var('API_USE_SSL', 'boolean', 'optional', 'false');
   // // TOKEN_LIFETIME=1h
   parse_env_var('TOKEN_LIFETIME', 'duration', 'optional', '1h');
-  // // JWT_SECRET_KEY=qsdijnfqosdifjnqdsoifjqdsofiqsjdfpoqisjdfpsqdiofjqsdnfoijqsdfnpoqisdjfpqnodiqpsdiojnqsdpfijnqsdpofjqsdfiopnj
+  // // JWT_SECRET_KEY=CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES
   parse_env_var('JWT_SECRET_KEY', 'encrypt', 'mandatory');
   // // NODE_ENV=production
   parse_env_var('NODE_ENV', 'node_env', 'optional', 'production');
-  // // REVERSE_PROXY=false
-  parse_env_var('REVERSE_PROXY', 'boolean', 'optional', 'false');
-  // // REVERSE_PROXY_ADDR=123.123.123.123
-  parse_env_var('REVERSE_PROXY_ADDR', 'endpoint', 'optional', '127.0.0.1');
-  // // HTTPS_PROXY_USED=false
-  parse_env_var('HTTPS_PROXY_USED', 'boolean', 'optional', 'false');
+  // // REVERSE_PROXY=127.0.0.1
+  parse_env_var('REVERSE_PROXY', 'endpoint', 'optional', '');
   // // HTTPS_PROXY_URL=*******
-  parse_env_var('HTTPS_PROXY_URL', 'url', 'optional', '');
+  parse_env_var('HTTPS_PROXY', 'url', 'optional', '');
   // // HONEYPOT=******
   parse_env_var('HONEYPOT', 'alphanumeric', 'optional', 'h');
 
   // Populates :
+  // INITIAL_DATA=false
+  parse_env_var('INITIAL_DATA', 'boolean', 'optional', 'false');
   // // POPULATES_KINGPINS_PATH='./.jobs/kingpins.j# MINIO (for local tests)
   parse_env_var(
     'POPULATES_KINGPINS_PATH',
@@ -233,15 +231,13 @@ function setConfigEnv() {
     'optional',
     '/home/node/app/cusers.json',
   );
-  // // POPULATES_USE_PROXY=false
-  parse_env_var('POPULATES_USE_PROXY', 'boolean', 'optional', 'false');
   // // POPULATES_PROXY_URL=http://proxy.ign.fr:3128/
-  parse_env_var('POPULATES_PROXY_URL', 'url', 'optional', '');
+  parse_env_var('POPULATES_PROXY', 'url', 'optional', '');
 
   // local backend installation (tests) :
   // // MINIO_ROOT_USER=root_minio
   parse_env_var('MINIO_ROOT_USER', 'alphanumeric', 'optional', 'root_minio');
-  // // MINIO_ROOT_PASSWORD=uiyaoiruyzeroiuayeroiauyeroiayraoizeyruaioezyruoaeziy
+  // // MINIO_ROOT_PASSWORD=p@ssWord
   parse_env_var('MINIO_ROOT_PASSWORD', 'alphanumeric', 'optional', 'p@ssWord');
   // // MINIO_API_ROOT_ACCESS=on
   parse_env_var('MINIO_API_ROOT_ACCESS', 'on_off', 'optional', 'off');
@@ -252,7 +248,7 @@ function setConfigEnv() {
     'optional',
     'ladmin_mdb',
   );
-  // // MONGO_INITDB_ROOT_PASSWORD=aeziyroaiuyraoizeruyaeoziruyaozeiyruaoizeruyaeoziyrson'
+  // // MONGO_INITDB_ROOT_PASSWORD=p@ssWord'
   parse_env_var(
     'MONGO_INITDB_ROOT_PASSWORD',
     'alphanumeric',

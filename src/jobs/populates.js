@@ -72,9 +72,9 @@ async function init() {
     const headers = new Headers(headersInfo);
 
     let agent = null;
-    if (oneglobals('POPULATES_USE_PROXY') === 'true') {
+    if (oneglobals('POPULATES_PROXY') != '') {
       onelogs.msg('debug', 'transport proxy HTTPS');
-      agent = new HttpsProxyAgent(oneglobals('POPULATES_PROXY_URL'));
+      agent = new HttpsProxyAgent(oneglobals('POPULATES_PROXY'));
     }
     else if (oneglobals('API_USE_SSL') === 'true') {
       onelogs.msg('debug', 'transport HTTPS');

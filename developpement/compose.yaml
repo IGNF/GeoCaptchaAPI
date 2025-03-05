@@ -33,11 +33,8 @@ x-env-api: &env-api
     API_BASE_URL: ${API_BASE_URL:-/api/v1}
     API_STATIC_ENDPOINT: ${API_STATIC_ENDPOINT:-http://127.0.0.1:3000/api/v1}
     JWT_SECRET_KEY: ${JWT_SECRET_KEY:-CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES}
-    HTTPS_PROXY_USED: ${HTTPS_PROXY_USED:-true}
-    HTTPS_PROXY_URL: ${HTTPS_PROXY_URL:-http://proxy.ign.fr:3128}
+    HTTPS_PROXY: ${HTTPS_PROXY:-http://proxy.ign.fr:3128}
     INITIAL_DATA: ${INITIAL_DATA:-false}
-    POPULATES_USE_PROXY: ${POPULATES_USE_PROXY:-false}
-    POPULATES_PROXY_URL: ${POPULATES_PROXY_URL:-http://monproxy.com:3128}
 
 services:
   minio:
@@ -84,7 +81,8 @@ services:
       test: ["CMD", "curl", "-f", "http://mongo:27017"]
 
   api:
-    image: ghcr.io/ignf/geocaptchaapi_beta:dev
+    #image: ghcr.io/ignf/geocaptchaapi_beta:dev
+    image: geocaptcha:local
     container_name: geocaptcha_api
     restart: always
     read_only: true
@@ -110,7 +108,8 @@ services:
       start_interval: 2s
 
   data-injection:
-    image: ghcr.io/ignf/geocaptchaapi_beta:dev
+    #image: ghcr.io/ignf/geocaptchaapi_beta:dev
+    image: geocaptcha:local
     container_name: geocaptcha_data-injection
     restart: "no"
     environment:
