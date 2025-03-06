@@ -7,6 +7,42 @@ import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
 import cuser from '../utils/cuser.js';
 
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     Cuser:
+ *       type: object
+ *       required:
+ *         - appId
+ *         - email
+ *         - referer
+ *         - role
+ *       properties:
+ *         appId:
+ *           type: string
+ *           minimum: 5
+ *         apiKey:
+ *           type: string
+ *           minimum: 50
+ *         email:
+ *           type: string
+ *           format: email
+ *         referer:
+ *           type: string
+ *           format: uri
+ *         role:
+ *           type: string
+ *           enum:
+ *             - private
+ *             - admin
+ *       example:
+ *         appId: ApplicationClient1
+ *         email: support@application-client1.eu
+ *         referer: https://application-client1.eu/
+ *         role: private
+ */
+
 const cuserRoute = express.Router();
 
 const cuserGetSchema = {
@@ -96,6 +132,56 @@ const cuserIdSchema = {
   },
 };
 
+/**
+ * @swagger
+ * /admin/cuser:
+ *   get:
+ *     tags:
+ *       - ADMIN API
+ *     summary: get all captcha users
+ *     description: "get all captcha users"
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     parameters:
+ *       - in: query
+ *         name: firstObject
+ *         description: index of first object (1 indexed array)
+ *         required: true
+ *         schema:
+ *           type: integer
+ *           minimum: 0
+ *       - in: query
+ *         name: nbObjects
+ *         description: number of objects to retrieve
+ *         required: true
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 20
+ *     responses:
+ *       200:
+ *         description: cusers listing
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 captcha:
+ *                   type: array
+ *                   items:
+ *                     $ref: "#/components/schemas/Cuser"
+ *                 nbObjects:
+ *                   type: integer
+ *                   description: number of objects in listing
+ *                   example: 1
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 cuserRoute.get('/', checkSchema(cuserGetSchema), async (req, res) => {
   onelogs.msg('verbose', 'cuserRoute.get');
   let status = 500;
@@ -144,10 +230,48 @@ cuserRoute.get('/', checkSchema(cuserGetSchema), async (req, res) => {
   return true;
 });
 
+/**
+ * @swagger
+ * /admin/cuser:
+ *   post:
+ *     tags:
+ *       - ADMIN API
+ *     summary: Add / modify a captcha user
+ *     description: Add / modify a captcha user
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     requestBody:
+ *       description: captcha user information
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: "#/components/schemas/Cuser"
+ *     responses:
+ *       201:
+ *         description: captcha user
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/Cuser"
+ *             example:
+ *               appId: ApplicationClient1
+ *               apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
+ *               email: support@application-client1.eu
+ *               referer: https://application-client1.eu/
+ *               role: private
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 cuserRoute.post('/', checkSchema(cuserInitIdSchema), async (req, res) => {
   onelogs.msg('verbose', 'cuserRoute.post');
   let status = 500;
-  let result = {};
+  const result = {};
 
   const validate = validationResult(req);
 
@@ -191,6 +315,60 @@ cuserRoute.post('/', checkSchema(cuserInitIdSchema), async (req, res) => {
   }
 });
 
+/**
+ * @swagger
+ * /admin/cuser/{appId}:
+ *   get:
+ *     tags:
+ *       - ADMIN API
+ *     summary: get a captcha user
+ *     description: get a captcha user
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     parameters:
+ *       - name: appId
+ *         in: path
+ *         required: true
+ *         description: The captcha name
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: captcha user
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 cuser:
+ *                   $ref: "#/components/schemas/Cuser"
+ *                   example:
+ *                     appId: ApplicationClient1
+ *                     apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
+ *                     email: support@application-client1.eu
+ *                     referer: https://application-client1.eu/
+ *                     role: private
+ *                 msg:
+ *                   type: string
+ *                   example: "cuser ApplicationClient1 found"
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       404:
+ *         description: np captcha user found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 msg:
+ *                   type: string
+ *                   example: "user ApplicationClient1 not found"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
   onelogs.msg('verbose', 'cuserRoute.get appId');
   let status = 500;
@@ -235,10 +413,48 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
   }
 });
 
+/**
+ * @swagger
+ * /admin/cuser:
+ *   delete:
+ *     tags:
+ *       - ADMIN API
+ *     summary: Delete a captcha user
+ *     description: Delete a captcha user
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     parameters:
+ *       - name: appId
+ *         in: path
+ *         required: true
+ *         description: The Id of the captcha user to delete
+ *         schema:
+ *           type: string
+ *     responses:
+ *       204:
+ *         description: captcha user deleted
+ *       404:
+ *         description: no captcha user found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 msg:
+ *                   type: string
+ *                   example: "user ApplicationClient1 not found"
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 cuserRoute.delete('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
   onelogs.msg('verbose', 'cuserRoute.delete cuser');
   let status = 500;
-  let result = {};
+  const result = {};
 
   const validate = validationResult(req);
 

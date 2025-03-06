@@ -1,6 +1,6 @@
 # GeoCaptcha
 
-Ce document présente la configuration minimal pour deployer le captcha.
+Ce document présente la configuration minimale pour deployer le captcha.
 
 ## Configuration
 
@@ -60,6 +60,6 @@ $ node dev/utils/prep_secrets.js
 
 ## for developpers :
 
-development environnement installation on local computer (Linx / Debian)
+installation sur son poste de travail (Linx / Debian)
 
 [dev environment](/doc/developpeur/installation.md)

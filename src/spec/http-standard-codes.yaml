@@ -1,0 +1,42 @@
+components:
+  responses:
+    ResponseError:
+      description: api error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              msg:
+                type: string
+    400:
+      description: missing of malformed parameter
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              msg:
+                type: string
+                example: missing or malformed parameter
+    403:
+      description: access forbidden
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              msg:
+                type: string
+                example: access forbidden
+
+    500:
+      description: internal server error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              msg:
+                type: string
+                example: internal server error

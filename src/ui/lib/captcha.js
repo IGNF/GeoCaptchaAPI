@@ -4,6 +4,8 @@ import dialogPolyfill from 'dialog-polyfill';
 import { kingpin } from './kingpin/kingpin';
 import { a11y } from './a11y/a11y';
 import honeypot from './mixins/honeypot';
+import inert from './mixins/inert';
+import trapFocus from './mixins/trap-focus';
 
 import css from './captcha.css';
 
@@ -14,8 +16,6 @@ let askForA11y = false;
 let captchaToken = null;
 // the dialog
 let dialog = null;
-let firstFocusableElement = null;
-let lastFocusableElement = null;
 
 const ERRORS = {
   network: 'Erreur de réseau',
@@ -49,6 +49,10 @@ if (!geoCaptcha) {
 geoCaptcha.launch = (opts = {}) => {
   // TODO: how to deal with already launched geocaptcha => handle by dev?
   let dialogGeoCaptcha = createGeoCaptcha(opts);
+
+  // polyfill
+  dialogPolyfill.registerDialog(dialogGeoCaptcha);
+
   dialogGeoCaptcha.showModal();
   dialogGeoCaptcha.classList.add('open');
 };
@@ -90,7 +94,9 @@ function createGeoCaptcha(opts) {
   // add shadow dom
   let dialogShadowElement = document.createElement('div');
   document.body.appendChild(dialogShadowElement);
-  let dialogShadow = dialogShadowElement.attachShadow({ mode: 'closed' });
+  let shadowRootMode =
+    window.HTMLDialogElement === undefined ? 'open' : 'closed';
+  let dialogShadow = dialogShadowElement.attachShadow({ mode: shadowRootMode });
 
   // add styles
   let style = document.createElement('style');
@@ -102,10 +108,7 @@ function createGeoCaptcha(opts) {
   dialog.classList.add('geocaptcha');
   //dialog.setAttribute('tabindex', -1);
   dialog.setAttribute('aria-label', TXTS.dialogLabel);
-  dialogShadow.append(dialog);
-
-  // polyfill
-  dialogPolyfill.registerDialog(dialog);
+  dialogShadow.appendChild(dialog);
 
   // add events
   // when cancel (esc key)
@@ -140,7 +143,7 @@ function createGeoCaptcha(opts) {
   // add close button
   let buttonClose = document.createElement('button');
   buttonClose.type = 'button';
-  buttonClose.classList.add('button-close');
+  buttonClose.classList.add('button', 'button-close');
   buttonClose.setAttribute('autofocus', true);
   buttonClose.setAttribute('aria-label', 'Fermer');
   buttonClose.addEventListener('click', () => {
@@ -162,14 +165,7 @@ function createGeoCaptcha(opts) {
   dialogHeader.appendChild(buttonClose);
 
   // close button is firstFocusableElement
-  firstFocusableElement = buttonClose;
-  // if tab+shift key, set focus to lastFocusableElement
-  firstFocusableElement.onkeydown = (evt) => {
-    if (evt.keyCode === 9 && evt.shiftKey) {
-      evt.preventDefault();
-      lastFocusableElement.focus();
-    }
-  };
+  trapFocus.setFirstFocusableElement(buttonClose);
 
   // add card
   let card = document.createElement('div');
@@ -182,6 +178,7 @@ function createGeoCaptcha(opts) {
 
   let linkA11y = document.createElement('button');
   linkA11y.type = 'button';
+  linkA11y.classList.add('button', 'button-a11y');
   linkA11y.innerText = TXTS.a11yLink;
 
   function switchA11yTexts() {
@@ -252,23 +249,22 @@ function createGeoCaptcha(opts) {
   buttonLeftContainer.appendChild(buttonReload);
 
   // add verify button
+  // this is a submit button
   let buttonVerify = document.createElement('button');
   buttonVerify.classList.add('button', 'button-verify');
   buttonVerify.innerText = TXTS.validationButton;
   buttonVerify.setAttribute('role', 'button');
   // disabled by default
-  buttonVerify.disabled = true;
+  buttonVerify.setAttribute('aria-disabled', true);
+  buttonVerify.onclick = (evt) => {
+    if (buttonVerify.hasAttribute('aria-disabled')) {
+      evt.preventDefault();
+    }
+  };
   buttonContainer.appendChild(buttonVerify);
 
   // button verify is last focusable element
-  // we need to trap focus inside dialog
-  lastFocusableElement = buttonVerify;
-  lastFocusableElement.onkeydown = (evt) => {
-    if (evt.keyCode === 9 && !evt.shiftKey && firstFocusableElement) {
-      evt.preventDefault();
-      firstFocusableElement.focus();
-    }
-  };
+  trapFocus.setLastFocusableElement(buttonVerify);
 
   form.appendChild(buttonContainer);
 
@@ -364,31 +360,18 @@ function createGeoCaptcha(opts) {
         // create specific captcha
         createCaptchaByType(dialog, true);
 
-        cardInner.removeAttribute('inert');
-        a11ySwitcher.removeAttribute('inert');
-
-        lastFocusableElement = buttonVerify;
-        lastFocusableElement.onkeydown = (evt) => {
-          if (evt.keyCode === 9 && !evt.shiftKey && firstFocusableElement) {
-            evt.preventDefault();
-            firstFocusableElement.focus();
-          }
-        };
+        // deal with focus
+        trapFocus.setLastFocusableElement(buttonVerify);
+        inert.unset(cardInner, a11ySwitcher);
       });
       buttonContainer.appendChild(buttonRetry);
       verificationText.appendChild(buttonContainer);
 
-      lastFocusableElement = buttonRetry;
-      lastFocusableElement.onkeydown = (evt) => {
-        if (evt.keyCode === 9 && !evt.shiftKey && firstFocusableElement) {
-          evt.preventDefault();
-          firstFocusableElement.focus();
-        }
-      };
-      cardInner.setAttribute('inert', true);
-      a11ySwitcher.setAttribute('inert', true);
+      // deal with focus
+      trapFocus.setLastFocusableElement(buttonRetry);
+      inert.set(cardInner, a11ySwitcher);
 
-      lastFocusableElement.focus();
+      trapFocus.getLastFocusableElement().focus();
     }
   }
 
@@ -401,7 +384,7 @@ function createCaptchaByType(dialog, forceFocus = false) {
 
   // disable button each time a new captcha is created
   let buttonVerify = dialog.querySelector('.button-verify');
-  buttonVerify.disabled = true;
+  buttonVerify.setAttribute('aria-disabled', true);
 
   // remove
   captcha.innerText = '';
@@ -449,7 +432,7 @@ function createCaptchaByType(dialog, forceFocus = false) {
     }
     honeypot.create(captchaBox.captcha);
     // if ok, enable button
-    buttonVerify.disabled = false;
+    buttonVerify.removeAttribute('aria-disabled');
   }
 }
 

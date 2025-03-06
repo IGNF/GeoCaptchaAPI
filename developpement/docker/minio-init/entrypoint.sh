@@ -9,7 +9,6 @@ echo "service MinIO : ${MINIO_TILES_ENDPOINT}:${MINIO_TILES_PORT}/"
 echo "admin MinIO : ${MINIO_ROOT_USER}" 
 echo "Bucket ${MINIO_TILES_BUCKET}, user ${MINIO_TILES_USER} " 
 
-
 # Wait (infinit loop!) for minio to be ready
 while true ; do
 	sleep 2s

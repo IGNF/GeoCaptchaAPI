@@ -228,6 +228,18 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     });
   });
 
+  context('GET no challenge', function () {
+    it('with no no available BDD, it returns a code HTTP 500', async function () {
+      await api.endpoint
+        .get(`${api.base_path}/challenge`)
+        .set('referer', 'https://app.net')
+        .query({ type: 'kingpin' })
+        .expect(500)
+        .expect('Content-Type', /application\/json/)
+        .expect(/{"msg":".*"}/);
+    });
+  });
+
   context('GET one challenge attempt', function () {
     let sandbox = null;
     before('stubbing', async function () {

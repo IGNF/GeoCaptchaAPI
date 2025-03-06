@@ -138,9 +138,9 @@ const getchallengeSchema = {
 challenge.get(
   '/',
   checkSchema(getchallengeSchema),
-  asyncMiddleware(async (req, res) => {
+  async (req, res) => {
     onelogs.msg('verbose', 'challenge.get');
-    let result = {};
+    const result = {};
     let status = 500;
 
     const validate = validationResult(req);

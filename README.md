@@ -6,7 +6,7 @@
 
 👉 **[Essayez la démo ici](https://geocaptcha.ign.fr/api/v1/)** 👈
 
-Le système est dépourvu de technologies de traçage ou de cookies intrusifs, assurant ainsi un respect total de la vie privée de ses utilisateurs.
+Le système est dépourvu de technologie de traçage ou de cookie intrusif, assurant ainsi un respect total de la vie privée de ses utilisateurs.
 
 ## Table des matières
 1. [Fonctionnalités principales](#fonctionnalités-principales)
@@ -49,9 +49,9 @@ Pour plus d'informations, vous pouvez consulter la page : [Configuration.md](./d
 
 ## Utilisation
 
-Consultez la page [démo](https://geocaptcha.ign.fr/api/v1/) pour avoir des exemples d'utilisation. Vous y trouverez notamment des tutoriels d'intégration du CAPTCHA côté client et back-end.  
-Vous pouvez également consulter la documentation [Guide_utilisateur.md](./doc/user-guide.md) pour plus de détails sur l'intégration de GéoCaptcha dans vos projets.
+Consultez la page [démo](https://geocaptcha.ign.fr/api/v1/) pour avoir des exemples d'utilisation. Vous y trouverez notamment des tutoriels d'intégration du CAPTCHA côté client et back-end.
 
+Vous pouvez également consulter la documentation [Guide_utilisateur.md](./doc/user-guide.md) pour plus de détails sur l'intégration de GéoCaptcha dans vos projets.
 
 Une documentation [swagger](https://geocaptcha.ign.fr/api/v1/api-doc) de l'API est disponible. Vous pouvez également consulter la doc [API](./doc/API.md)*
 
@@ -60,24 +60,24 @@ Un bundle pour faciliter l'intégration du GéoCaptcha dans vos projets **Symfon
 ## Technologies Utilisées
 
 Le projet est codé en JavaScript natif afin de faciliter son intégration dans un maximum d'architectures.  
-Des bundles sont en cours de développement pour une intégration simplifiée avec certains frameworks. Vous pouvez consulter la [RoadMap.md](./ROADMAP.md).
+
+Des bundles sont en cours de développement pour une intégration simplifiée avec certains frameworks. Vous pouvez consulter la [RoadMap](./ROADMAP.md).
 
 
 ## Contribuer
 
-GéoCaptcha est un projet collaboratif. Si vous souhaitez suggérer des améliorations ou des modifications, nous vous invitons à consulter notre guide de contribution dans [Contributing.md](./Contributing.md).
+GéoCaptcha est un projet collaboratif. Si vous souhaitez suggérer des améliorations ou des modifications, nous vous invitons à consulter notre guide de contribution dans [Contributing.md](./CONTRIBUTING.md).
 
-Vous pouvez également ouvrir une issue sur le projet et y exposer l'amélioration souhaitée ou reporter un bug. Merci de vérifier au préalable la roadmap et les issues existantes afin d'éviter un doublon.
+Vous pouvez également ouvrir une issue sur le projet et y indiquer l'amélioration souhaitée ou reporter un bug. Merci de vérifier au préalable la roadmap et les issues existantes afin d'éviter un doublon.
 
 ## Licence
 
-Ce projet est sous licence MIT. Cela signifie que vous êtes libre de l'utiliser, de le modifier et de le distribuer, à condition que vous incluez une copie de la licence MIT avec toute copie ou distribution du logiciel.
+Ce projet est sous licence MIT. Cela signifie que vous êtes libre de l'utiliser, de le modifier et de le distribuer, à condition que vous incluiez une copie de la licence MIT avec toute copie ou distribution du logiciel.
 
 Voici un résumé des termes de la licence :
-
 - **Utilisation libre** : Vous pouvez utiliser ce projet à toutes fins, y compris commerciales.
 - **Modification autorisée** : Vous pouvez modifier le projet comme bon vous semble.
-- **Distribution** : Vous pouvez redistribuer ce projet, modifié ou non, tant que vous incluez une copie de la licence MIT.
+- **Distribution** : Vous pouvez redistribuer ce projet, modifié ou non, à condition d'inclure une copie de la licence MIT.
 - **Limite de responsabilité** : Le projet est fourni "tel quel", sans garantie d'aucune sorte. Les auteurs ne peuvent être tenus responsables de tout dommage ou problème lié à l'utilisation du projet.
 
 Pour plus de détails, consultez le fichier [LICENSE](./LICENSE).
@@ -89,4 +89,4 @@ Si vous avez des questions, des suggestions ou des problèmes avec le projet, n'
 - **GitHub Issues** : Pour signaler un bug ou demander une nouvelle fonctionnalité, vous pouvez ouvrir une issue sur notre dépôt GitHub : [Issues](https://github.com/votre-projet/issues)
 - **Site Web** : Vous pouvez également visiter notre [site démo](https://geocaptcha.ign.fr/api/v1/) pour en savoir plus ou tester le projet en direct.
 
-Nous vous invitons également à consulter la documentation [Contributing.md](./CONTRIBUTING.md) pour voir comment vous pouvez contribuer au projet.
+Nous vous invitons également à consulter le document [Contributing.md](./CONTRIBUTING.md) pour voir comment vous pouvez contribuer au projet.
