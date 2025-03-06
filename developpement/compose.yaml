@@ -42,6 +42,9 @@ services:
     restart: always 
     environment:
       << : [*env-global, *env-minio]
+    # ports:
+    #   - 9000:9000
+    #   - 9001:9001
     volumes:
       - geocaptcha-minio:/bitnami/minio/data
     networks:
@@ -71,6 +74,8 @@ services:
     restart: always
     environment:
       << : [*env-global, *env-mongo]
+    # ports:
+    #   - 27017:27017
     volumes:
       - geocaptcha-mongo:/data/db
       - ./docker/mongo-init/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
