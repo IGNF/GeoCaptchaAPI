@@ -19,6 +19,7 @@ import health from './routes/health.js';
 import authRoute from './routes/authroute.js';
 import cuserRoute from './routes/cuserroute.js';
 import sessionRoute from './routes/sessionroute.js';
+import proxyRoute from './routes/proxyroute.js';
 
 onelogs.setLogLevel(oneglobals('LOG_LEVEL'));
 
@@ -53,6 +54,7 @@ const options = {
     './src/routes/tileroute.js',
     './src/routes/authroute.js', // security schemas
     './src/spec/http-standard-codes.yaml', // responses schemas
+    './src/routes/proxyroute.js',
   ],
 };
 
@@ -90,6 +92,7 @@ app.use(`${oneglobals('API_BASE_URL')}/admin/kingpin`, kingpinRoute);
 app.use(`${oneglobals('API_BASE_URL')}/admin/tile`, tileRoute);
 app.use(`${oneglobals('API_BASE_URL')}/admin/session`, sessionRoute);
 app.use(`${oneglobals('API_BASE_URL')}/admin/cuser`, cuserRoute);
+app.use(`${oneglobals('API_BASE_URL')}/admin/proxy`, proxyRoute);
 
 app.use('/api/v1/api-doc', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 

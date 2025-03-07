@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import util from 'util';
 
 import oneglobals from '../utils/oneglobals.js';
 import wmts from '../geopf/wmts.js';
@@ -243,7 +244,7 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
     const tileCol = Number(tileCoord[0]);
     const tileRow = Number(tileCoord[1]);
 
-    onelogs.msg('debug', `col ${tileCol} | row ${tileRow}`);
+    onelogs.msg('debug', `extract tiles at [col ${tileCol}, row ${tileRow}]`);
 
     const tileBackLeftPromise = wmts.tile(
       backendLayer,
@@ -276,19 +277,24 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       tileBackRightPromise,
       tileFrontPromise,
     ]);
-    onelogs.msg('debug', 'WMTS passed');
+    onelogs.msg('debug', 'WMTS step passed');
 
     asyncs.forEach((tileResult) => {
       if (tileResult.status === 'fulfilled') {
+        if (tileResult.value === null) {
+          onelogs.msg('error', 'WMTS tile missing...');
+          return null;
+        }
         tiles.push(tileResult.value);
       }
       else {
         onelogs.msg('error', tileResult.reason);
+        return null;
       }
     });
 
-    if (tiles.length !== 4) {
-      onelogs.msg('error', 'WMTS error : tile missing...');
+    if (tiles.length != 4) {
+      onelogs.msg('error', 'WMTS error...');
       onelogs.msg('error', `type kingpin / Coordinates: ${tileCoord}`);
       return null;
     }
@@ -298,6 +304,8 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
     onelogs.msg('error', `WMTS error: ${err}`);
     return null;
   }
+
+  onelogs.msg('debug', '4 image tiles available');
 
   try {
     const x0 = Math.floor(
@@ -411,4 +419,79 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
   }
 }
 
-export default { mkChallenge, testChallenge, getResource, mkBaseImage };
+async function addCaptcha(infos) {
+  onelogs.msg('verbose', 'kingpin / addCaptcha');
+
+  if (
+    infos.name === undefined ||
+    infos.tileCoord.x === undefined ||
+    infos.tileCoord.y === undefined ||
+    infos.tileMatrix === undefined ||
+    infos.mode === undefined
+  ) {
+    onelogs.msg('error', 'addCaptcha called with unavailable parameters');
+    return false;
+  }
+
+  const name = infos.name;
+  const x = parseInt(infos.tileCoord.x);
+  const y = parseInt(infos.tileCoord.y);
+  const tileMatrix = parseInt(infos.tileMatrix);
+  const mode = infos.mode;
+
+  let backendImage = null;
+  let frontendImage = null;
+  try {
+    const images = await mkBaseImage([x, y], tileMatrix, mode);
+
+    if (Array.isArray(images) && images.length == 2) {
+      [backendImage, frontendImage] = images;
+    }
+    else {
+      onelogs.msg('error', 'empty image buffers from mkBaseImage');
+      return false;
+    }
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    return false;
+  }
+
+  onelogs.msg('debug', 'mkBaseImage succedeed');
+
+  infos.backendId = `${name}-backend.png`;
+  infos.frontendId = `${name}-frontend.png`;
+
+  // store kingpin images
+  try {
+    await s3GW.putObject(infos.backendId, backendImage);
+    await s3GW.putObject(infos.frontendId, frontendImage);
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    return null;
+  }
+
+  // store kingpin kingpin
+  try {
+    const doc = await mdb.putObject(oneglobals('COLLECTION_KINGPINS'), infos);
+    if (doc === null) {
+      return null;
+    }
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    return null;
+  }
+
+  onelogs.msg('debug', `kingpin.addCaptcha document: ${util.inspect(infos)}`);
+  return true;
+}
+
+export default {
+  mkChallenge,
+  testChallenge,
+  getResource,
+  mkBaseImage,
+  addCaptcha,
+};

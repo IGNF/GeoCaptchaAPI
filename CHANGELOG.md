@@ -15,6 +15,12 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
   - formatage JSDoc
   - construction de l'interface api-doc par swagger-jsdoc et swagger-ui-express
 
+- Construction d'un générateur de captchas sur la France "hexagonale"
+  - route PATCH /admin/kingpin permet de généer N captchas
+
+- Réorganisation de l'arbre d'appel Swagger
+  - routes publiques sont placées en premières (/challenge et /health)
+
 - UI: Fix focus avec le polyfill dialog (#38)
 
 - API : modification de toutes les réponses pour fournir un JSON pour les codes HTTP 400 et 500 avec un champ msg

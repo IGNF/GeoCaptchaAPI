@@ -29,7 +29,16 @@ components:
               msg:
                 type: string
                 example: access forbidden
-
+    404:
+      description: no data
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              msg:
+                type: string
+                example: no data
     500:
       description: internal server error
       content:
