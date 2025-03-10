@@ -85,7 +85,7 @@ services:
       test: ["CMD", "curl", "-f", "http://mongo:27017"]
 
   api:
-    image: ghcr.io/ignf/geocaptchaapi_beta:dev
+    image: ghcr.io/ignf/geocaptchaapi:latest
     container_name: geocaptcha_api
     restart: always
     read_only: true
@@ -111,7 +111,7 @@ services:
       start_interval: 2s
 
   data-injection:
-    image: ghcr.io/ignf/geocaptchaapi_beta:dev
+    image: ghcr.io/ignf/geocaptchaapi:latest
     container_name: geocaptcha_data-injection
     restart: "no"
     environment:
