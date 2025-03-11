@@ -120,9 +120,9 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
 
   try {
     let response = null;
-    if (oneglobals('HTTPS_PROXY_USED') === 'true') {
+    if (oneglobals('HTTPS_PROXY') != '') {
       response = await fetch(url, {
-        agent: new HttpsProxyAgent(oneglobals('HTTPS_PROXY_URL')),
+        agent: new HttpsProxyAgent(oneglobals('HTTPS_PROXY')),
       });
     }
     else {

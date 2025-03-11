@@ -69,8 +69,8 @@ app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cors(corsOptions));
-if (oneglobals('REVERSE_PROXY') === 'true') {
-  app.set('trust proxy', oneglobals('REVERSE_PROXY_ADDR'));
+if (oneglobals('REVERSE_PROXY') != '') {
+  app.set('trust proxy', oneglobals('REVERSE_PROXY'));
 }
 
 // compression (GZIP) middleware
@@ -95,6 +95,11 @@ app.use(`${oneglobals('API_BASE_URL')}/admin/cuser`, cuserRoute);
 app.use(`${oneglobals('API_BASE_URL')}/admin/proxy`, proxyRoute);
 
 app.use('/api/v1/api-doc', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
+app.all('/', (req, res) => {
+  res.set('location', `${oneglobals('API_BASE_URL')}`);
+  res.status(301).send();
+});
 
 app.use(`${oneglobals('API_BASE_URL')}`, express.static('static'));
 

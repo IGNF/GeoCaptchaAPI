@@ -5,7 +5,7 @@
       "apiKey": "<(change me for admin password)>",
       "role": "admin",
       "email": "support-geocaptcha@ign.fr",
-      "referer": "https://geocaptcha.ign.fr/api/v1/api-doc"
+      "referer": "https://geocaptcha.ign.fr/api/v1/"
     },
     {
       "appId": "Application1",

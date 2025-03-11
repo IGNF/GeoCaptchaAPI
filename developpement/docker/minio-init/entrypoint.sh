@@ -22,15 +22,18 @@ while true ; do
   echo "Waiting for minio server..."
 done
 
+
 ## creation du bucket tiles
 mc mb geos3/${MINIO_TILES_BUCKET}
+if [ "$?" -eq "0" ]; then
+	#creation user letiler
+	mc admin user add geos3 ${MINIO_TILES_USER} ${MINIO_TILES_PASSWORD} 
+	# creation policy letiler
+	sed -e "s/MINIO_TILES_BUCKET/${MINIO_TILES_BUCKET}/g" letiler_policy.json.envsubst > /tmp/letiler_policy.json
+	mc admin policy create geos3 letiler /tmp/letiler_policy.json
 
-#creation user letiler
-mc admin user add geos3 ${MINIO_TILES_USER} ${MINIO_TILES_PASSWORD} 
+	# donne la policy letiler au user letiler
+	mc admin policy attach geos3 letiler --user ${MINIO_TILES_USER}
+fi
 
-# creation policy letiler
-sed -e "s/MINIO_TILES_BUCKET/${MINIO_TILES_BUCKET}/g" letiler_policy.json.envsubst > /tmp/letiler_policy.json
-mc admin policy create geos3 letiler /tmp/letiler_policy.json
-
-# donne la policy letiler au user letiler
-mc admin policy attach geos3 letiler --user ${MINIO_TILES_USER}
+exit 0
