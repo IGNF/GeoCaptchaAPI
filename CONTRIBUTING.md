@@ -21,10 +21,10 @@ Merci de votre intérêt pour contribuer au projet GéoCaptcha ! Avant de commen
 
 ## Code de conduite
 
-Notre projet suit un [Code de Conduite](./doc/developpeur/Code_de_conduite/) afin d'assurer un environnement respectueux et inclusif pour tous. Veuillez-vous y conformer dans toutes vos interactions avec la communauté. Vous y trouverez notamment des documentations sur :
-- les bonnes pratiques de [commmits](./doc/developpeur/doc_commit.md)
-- la création d'[issues](./doc/doc_issues.md)
-- les règles de [tests](./doc/developpeur/tests.md)
+Notre projet suit un [Code de Conduite](./doc/developpeur/Code_de_conduite) afin d'assurer un environnement respectueux et inclusif pour tous. Veuillez-vous y conformer dans toutes vos interactions avec la communauté. Vous y trouverez notamment des documentations sur :
+- les bonnes pratiques de [commmits](./doc/conventions/commits.md)
+- la création d'[issues](./doc/conventions/issues.md)
+- les règles de [tests](./doc/conventions/tests.md)
 
 ---
 

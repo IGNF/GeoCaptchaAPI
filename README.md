@@ -11,8 +11,8 @@ Le système est dépourvu de technologie de traçage ou de cookie intrusif, assu
 ## Table des matières
 1. [Fonctionnalités principales](#fonctionnalités-principales)
 2. [Défis disponibles](#défis-disponibles)
-3. [Installation](#installation)
-4. [Utilisation](#utilisation)
+3. [Utilisation](#utilisation)
+4. [Installation](#installation)
 5. [Technologies Utilisées](#technologies-utilisées)
 6. [Contribuer](#contribuer)
 7. [Licence](#licence)
@@ -36,17 +36,6 @@ D'autres défis sont en cours de développement pour étendre la variété et l'
 
 Nous travaillons notamment sur de nouveaux défis capables de détecter et contrer les bots équipés d'IA avancée ou de fermes à clics. Pour plus d'informations sur notre feuille de route, consultez notre fichier [RoadMap.md](./ROADMAP.md).
 
-## Installation
-
-Pour installer le projet après avoir cloné ce dépot, deux méthodes s'offrent à vous : 
-
-- via [**Docker**](./doc/installation-docker.md)
-- via une installation [**classique**](./doc/developpeur/installation.md).
-
-Nous vous recommandons l'utilisation de Docker sauf si vous souhaitez effectuer des modifications sur l'API GéoCaptcha
-
-Pour plus d'informations, vous pouvez consulter la page : [Configuration.md](./doc/developpeur/Configuration.md).
-
 ## Utilisation
 
 Consultez la page [démo](https://geocaptcha.ign.fr/api/v1/) pour avoir des exemples d'utilisation. Vous y trouverez notamment des tutoriels d'intégration du CAPTCHA côté client et back-end.
@@ -56,6 +45,28 @@ Vous pouvez également consulter la documentation [Guide_utilisateur.md](./doc/u
 Une documentation [swagger](https://geocaptcha.ign.fr/api/v1/api-doc) de l'API est disponible. Vous pouvez également consulter la doc [API](./doc/API.md)*
 
 Un bundle pour faciliter l'intégration du GéoCaptcha dans vos projets **Symfony** est disponible. Consultez la page suivante pour plus d'informations : [Bundle Symfony](https://github.com/IGNF/GeocaptchaBundle).
+
+Si vous souhaitez développer ou déployer votre propre instance référez-vous à la [documentation d'installation]()
+
+
+## Déploiement 
+
+**Pré-requis**
+
+- Installation d'une solution de conteneurisation compatible avec l'interface Docker
+- Installation de Node.JS, dernière version LTS disponible
+- Navigateur
+- Terminal bash
+
+**Déploiement local**
+
+Pour déployer en local référez-vous à la documentation [**Docker**](./doc/deploy-docker.md).
+
+**Déploiement en cluster**
+
+Pour déployer une instance sur un cluster kubernetes une documentation est en cours.
+
+
 
 ## Technologies Utilisées
 
