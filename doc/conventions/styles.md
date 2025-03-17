@@ -1,6 +1,25 @@
 # Guide de Style de Code
 
-Ce guide de style de code a pour but de garantir une qualité de code cohérente et maintenable dans l'ensemble du projet. Suivez ces conventions pour écrire du code propre et lisible.
+Ce guide a pour but de garantir un code cohérent et maintenable dans l'ensemble du projet. 
+Merci de suiverces conventions pour écrire du code propre et lisible.
+
+## Style automatique 
+
+
+Le style et les conventions sont automatiquement corrigés lorsque vous exécutez : 
+- `npm run lint` pour le JavaScript
+- `npm run stylelint` pour le CSS
+
+Vous pouvez également configurer VSCode pour qu'il fasse les corrections automatiquement. 
+Nous vous conseillons d'utiliser l'extension ESLint avec la configuration suivante :
+```json
+"eslint.experimental.useFlatConfig": true,
+"editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.fixAll.stylelint": "explicit"
+}
+ ```
+
 
 ## Généralités
 

@@ -12,7 +12,7 @@ Le système est dépourvu de technologie de traçage ou de cookie intrusif, assu
 1. [Fonctionnalités principales](#fonctionnalités-principales)
 2. [Défis disponibles](#défis-disponibles)
 3. [Utilisation](#utilisation)
-4. [Installation](#installation)
+4. [Déploiement](#déploiement)
 5. [Technologies Utilisées](#technologies-utilisées)
 6. [Contribuer](#contribuer)
 7. [Licence](#licence)
@@ -42,11 +42,9 @@ Consultez la page [démo](https://geocaptcha.ign.fr/api/v1/) pour avoir des exem
 
 Vous pouvez également consulter la documentation [Guide_utilisateur.md](./doc/user-guide.md) pour plus de détails sur l'intégration de GéoCaptcha dans vos projets.
 
-Une documentation [swagger](https://geocaptcha.ign.fr/api/v1/api-doc) de l'API est disponible. Vous pouvez également consulter la doc [API](./doc/API.md)*
+Une documentation [swagger](https://geocaptcha.ign.fr/api/v1/api-doc) de l'API est disponible. 
 
 Un bundle pour faciliter l'intégration du GéoCaptcha dans vos projets **Symfony** est disponible. Consultez la page suivante pour plus d'informations : [Bundle Symfony](https://github.com/IGNF/GeocaptchaBundle).
-
-Si vous souhaitez développer ou déployer votre propre instance référez-vous à la [documentation d'installation]()
 
 
 ## Déploiement 
@@ -77,7 +75,7 @@ Des bundles sont en cours de développement pour une intégration simplifiée av
 
 ## Contribuer
 
-GéoCaptcha est un projet collaboratif. Si vous souhaitez suggérer des améliorations ou des modifications, nous vous invitons à consulter notre guide de contribution dans [Contributing.md](./CONTRIBUTING.md).
+GéoCaptcha est un projet collaboratif. Si vous souhaitez suggérer des améliorations ou des modifications, nous vous invitons à consulter notre [guide de contribution](./CONTRIBUTING.md).
 
 Vous pouvez également ouvrir une issue sur le projet et y indiquer l'amélioration souhaitée ou reporter un bug. Merci de vérifier au préalable la roadmap et les issues existantes afin d'éviter un doublon.
 
@@ -99,5 +97,3 @@ Si vous avez des questions, des suggestions ou des problèmes avec le projet, n'
 
 - **GitHub Issues** : Pour signaler un bug ou demander une nouvelle fonctionnalité, vous pouvez ouvrir une issue sur notre dépôt GitHub : [Issues](https://github.com/votre-projet/issues)
 - **Site Web** : Vous pouvez également visiter notre [site démo](https://geocaptcha.ign.fr/api/v1/) pour en savoir plus ou tester le projet en direct.
-
-Nous vous invitons également à consulter le document [Contributing.md](./CONTRIBUTING.md) pour voir comment vous pouvez contribuer au projet.

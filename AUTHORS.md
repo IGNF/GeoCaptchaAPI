@@ -28,6 +28,11 @@ Nous remercions chaleureusement tous les contributeurs qui ont rendu ce projet p
 - **Expertise** : Architecture technique
 - **Affiliation** : [IGNF](https://www.ign.fr/)
 
+**Arnest Orka Cruze**
+- **Rôle** : Développeur Backend 
+- **Expertise** : Développeur PHP, Symfony
+- **Affiliation** : [IGNF](https://www.ign.fr/)
+
 **[Ruben Gres](https://rubengr.es/)**
 - **Rôle** : Expert traitement d'image, LLM & MLOps
 - **Expertise** : IA, Développement
