@@ -15,4 +15,8 @@ servers:
     description: Local service
   - url: https://geocaptcha-api.mut-dev.ign.fr/api/v1
     description: Development service
+  - url: https://qlf-geocaptcha.ign.fr/api/v1
+    description: Qualification service
+  - url: https://geocaptcha.ign.fr/api/v1
+    description: Production service
 paths: {}
