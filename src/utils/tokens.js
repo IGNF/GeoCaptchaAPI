@@ -88,7 +88,7 @@ async function readToken(token) {
 }
 
 async function generateKey() {
-  const secret = await jose.generateSecret('HS512');
+  const secret = await jose.generateSecret('HS512', { extractable: true });
   const jwk = await jose.exportJWK(secret);
   return jwk.k;
 }
