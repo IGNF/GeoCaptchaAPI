@@ -132,3 +132,6 @@ docker build --tag geocaptcha:local .
 ```
 
 Vous pouvez ensuite adapter le docker-compose.yaml pour utiliser cette image (api et data-injection).
+
+
+**NB :** Toutes les variables d'environnement sont listées dans le fichier [configuration](./configuration.md).

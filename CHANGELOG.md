@@ -5,7 +5,7 @@ Tous les changement notables seront documentés dans ce fichier.
 Le format est basé sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
-## [1.9]
+## [1.9] - 2025-03-17
 
 ### Added
 
@@ -27,7 +27,9 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 - DEV : Refont du Docker compose, en mode out-of-the-box, adaptation de la gestion des variables d'environnements en conséquence.
 
-## [1.8] - 2024-11-
+- DOC: refonte de la documentation pour une meilleure lisibilité
+
+## [1.8] - 2025-02-24
 
 ### Added
 

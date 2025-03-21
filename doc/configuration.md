@@ -1,8 +1,5 @@
-# GeoCaptcha
+# Variables d'environnements
 
-Ce document présente la configuration minimale pour deployer le captcha.
-
-## Configuration
 
 Les variables d'environnements sont utilisées par les différents conteneurs de la Stack complète, nous ne décrivons ici que ceux utilisés par les conteneur `api` et `data-injection`.
 Celle indiqué par **Définition obligatoire** doivent être disponible, les autres sont facultatives et prendront la valeur par défaut.
@@ -48,18 +45,3 @@ POPULATES_KINGPINS_PATH | Chemin d'accès au fichier définitioan des challenges
 
 
 
-## Installation
-
-$ npm ci --omit-dev
-
-
-## 512 bits secret generation for JWT_SECRET_KEY: 
-
-$ node dev/utils/prep_secrets.js
-
-
-## for developpers :
-
-installation sur son poste de travail (Linx / Debian)
-
-[dev environment](/doc/developpeur/installation.md)
