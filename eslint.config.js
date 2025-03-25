@@ -9,6 +9,9 @@ export default [
   mochaPlugin.configs.flat.recommended,
   {
     files: ['**/*.js'],
+    globals: {
+      nodeJS: 'true',
+    },
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',

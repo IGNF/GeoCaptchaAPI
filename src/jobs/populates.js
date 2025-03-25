@@ -5,8 +5,6 @@ import https from 'https';
 import http from 'http';
 import util from 'util';
 import { exit } from 'process';
-import { setTimeout } from 'node:timers/promises';
-
 import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
 import onelogs from '../utils/onelogs.js';
