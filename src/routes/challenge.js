@@ -59,8 +59,8 @@ const challengeAttemptSchema = {
     matches: {
       options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
     },
-    //isLength: { options: { min: 266, max: 266 } },
-    isLength: { options: { max: 266 } },
+    //isLength: { options: { min: 266, max: 512} },
+    isLength: { options: { max: 512} },
     errorMessage: 'error parsing token parameter',
   },
   value: {
@@ -87,8 +87,8 @@ const challengeValidationSchema = {
     matches: {
       options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
     },
-    //isLength: { options: { min: 266, max: 266 } },
-    isLength: { options: { max: 266 } },
+    //isLength: { options: { min: 266, max: 512} },
+    isLength: { options: { max: 512} },
     errorMessage: 'error parsing token parameter',
   },
 };
@@ -103,8 +103,8 @@ const challengeResourceSchema = {
     matches: {
       options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
     },
-    //isLength: { options: { min: 266, max: 266 } },
-    isLength: { options: { max: 266 } },
+    //isLength: { options: { min: 266, max: 512} },
+    isLength: { options: { max: 512} },
     errorMessage: 'error parsing token parameter',
   },
   referer: {
@@ -176,6 +176,7 @@ challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
 
   try {
     currSession = await sessions.create(type, req.ip, referer);
+
   }
   catch (err) {
     onelogs.msg('error', err);
@@ -192,21 +193,28 @@ challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
     const payload = {
       time: currSession.begin,
       type: 'challenge',
-      session: currSession._id,
+      session: currSession._id.toString(),
     };
+
+    onelogs.msg('debug'," currSesssion payload : ");
+    onelogs.msg('debug',payload);
+
 
     try {
       const challengeId = await tokens.generateToken(
         payload,
         oneglobals('TOKEN_LIFETIME'),
       );
+      onelogs.msg('debug','challengeID payload : '+util.inspect(payload));
+      onelogs.msg('debug','challengeID lifetime : '+oneglobals('TOKEN_LIFETIME'));
+      onelogs.msg('debug','challengeID from /challenge : '+challengeId);
       if (!challengeId) {
         status = 500;
         result.msg = 'no tokenization available';
         onelogs.msg('error', 'tokens.generateToken error');
       }
 
-      const doc = await sessions.add_challenge(currSession._id, challengeId);
+      const doc = await sessions.add_challenge(currSession._id.toString(), challengeId);
       if (doc === null) {
         status = 500;
         result.msg = 'internal server error';
@@ -687,6 +695,10 @@ challenge.get(
   },
 );
 
+
+
+
+/*
 challenge.get(
   '/:challengeId',
   checkSchema(challengeResourceSchema),
@@ -786,5 +798,6 @@ challenge.get(
     return res.status(status).send(result);
   },
 );
+*/
 
 export default challenge;
