@@ -1,3 +1,5 @@
+![Beta](https://img.shields.io/badge/status-BETA-yellow)
+
 # GéoCaptcha
 
 ## Description
@@ -7,6 +9,10 @@
 👉 **[Essayez la démo ici](https://geocaptcha.ign.fr/api/v1/)** 👈
 
 Le système est dépourvu de technologie de traçage ou de cookie intrusif, assurant ainsi un respect total de la vie privée de ses utilisateurs.
+
+## 🚀 Statut du projet : BETA  
+Ce projet est actuellement en phase **BETA**.  
+Il peut contenir des bugs et est susceptible de changer. N’hésitez pas à contribuer et à remonter les problèmes rencontrés !
 
 ## Table des matières
 1. [Fonctionnalités principales](#fonctionnalités-principales)
