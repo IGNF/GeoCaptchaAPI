@@ -49,6 +49,10 @@ if (!geoCaptcha) {
 geoCaptcha.launch = (opts = {}) => {
   // TODO: how to deal with already launched geocaptcha => handle by dev?
   let dialogGeoCaptcha = createGeoCaptcha(opts);
+
+  // polyfill
+  dialogPolyfill.registerDialog(dialogGeoCaptcha);
+
   dialogGeoCaptcha.showModal();
   dialogGeoCaptcha.classList.add('open');
 };
@@ -90,7 +94,9 @@ function createGeoCaptcha(opts) {
   // add shadow dom
   let dialogShadowElement = document.createElement('div');
   document.body.appendChild(dialogShadowElement);
-  let dialogShadow = dialogShadowElement.attachShadow({ mode: 'closed' });
+  let shadowRootMode =
+    window.HTMLDialogElement === undefined ? 'open' : 'closed';
+  let dialogShadow = dialogShadowElement.attachShadow({ mode: shadowRootMode });
 
   // add styles
   let style = document.createElement('style');
@@ -102,10 +108,7 @@ function createGeoCaptcha(opts) {
   dialog.classList.add('geocaptcha');
   //dialog.setAttribute('tabindex', -1);
   dialog.setAttribute('aria-label', TXTS.dialogLabel);
-  dialogShadow.append(dialog);
-
-  // polyfill
-  dialogPolyfill.registerDialog(dialog);
+  dialogShadow.appendChild(dialog);
 
   // add events
   // when cancel (esc key)
@@ -246,12 +249,18 @@ function createGeoCaptcha(opts) {
   buttonLeftContainer.appendChild(buttonReload);
 
   // add verify button
+  // this is a submit button
   let buttonVerify = document.createElement('button');
   buttonVerify.classList.add('button', 'button-verify');
   buttonVerify.innerText = TXTS.validationButton;
   buttonVerify.setAttribute('role', 'button');
   // disabled by default
-  buttonVerify.disabled = true;
+  buttonVerify.setAttribute('aria-disabled', true);
+  buttonVerify.onclick = (evt) => {
+    if (buttonVerify.hasAttribute('aria-disabled')) {
+      evt.preventDefault();
+    }
+  };
   buttonContainer.appendChild(buttonVerify);
 
   // button verify is last focusable element
@@ -375,7 +384,7 @@ function createCaptchaByType(dialog, forceFocus = false) {
 
   // disable button each time a new captcha is created
   let buttonVerify = dialog.querySelector('.button-verify');
-  buttonVerify.disabled = true;
+  buttonVerify.setAttribute('aria-disabled', true);
 
   // remove
   captcha.innerText = '';
@@ -423,7 +432,7 @@ function createCaptchaByType(dialog, forceFocus = false) {
     }
     honeypot.create(captchaBox.captcha);
     // if ok, enable button
-    buttonVerify.disabled = false;
+    buttonVerify.removeAttribute('aria-disabled');
   }
 }
 

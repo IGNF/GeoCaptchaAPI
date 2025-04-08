@@ -9,6 +9,46 @@ import onelogs from '../utils/onelogs.js';
 import tr from '../jobs/tiles.js';
 import kingpin from '../captchas/kingpin.js';
 
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     Tile:
+ *       type: object
+ *       required:
+ *         - name
+ *         - lastModified
+ *         - etag
+ *         - size
+ *       properties:
+ *         name:
+ *           type: string
+ *           description: |
+ *             the S3 object name \
+ *             captcha type Puzzle : \
+ *               formatted like name-{01, 02, 03, 04}-{00, 01, 02, 03} \
+ *               1/ name: location
+ *               2/ position of tile: 01 Top-Left, 02 Top-Right, 03 Bottom-Right, 04 Bottom-Left
+ *               3/ clockwise rotated by 90° => 00 = 0°, 01 = 90°, 02 = 180°, 03 = 270°
+ *             captcha type Kingpin : \
+ *               formatted like name-extract.png
+ *         lastModified:
+ *           type: string
+ *           format: date-time
+ *           description: last modified timestamp
+ *         etag:
+ *           type: string
+ *           description: MD5 checksum Object
+ *         size:
+ *           type: number
+ *           description: object size in octets
+ *       example:
+ *         name: Combs-la-ville-01-00.png
+ *         lastModified: 2024-01-22T10:14:50.868Z
+ *         etag: a553f3c8bf467f5aac76a910e1209572
+ *         size: 66142
+ */
+
 const tileRoute = express.Router();
 
 const tileGetSchema = {
@@ -96,6 +136,56 @@ tileRoute.use((req, res, next) => {
   next();
 });
 
+/**
+ * @swagger
+ * /admin/tile:
+ *   get:
+ *     tags:
+ *       - ADMIN API
+ *     summary: get all tiles stored
+ *     description: get all tiles stored in object storage
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     parameters:
+ *       - in: query
+ *         name: firstObject
+ *         description: index of first object (1 indexed array)
+ *         required: true
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *       - in: query
+ *         name: nbObjects
+ *         description: number of objects to retrieve
+ *         required: true
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 20
+ *     responses:
+ *       200:
+ *         description: tiles listing
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 tiles:
+ *                   type: array
+ *                   items:
+ *                     $ref: "#/components/schemas/Tile"
+ *                 nbObjects:
+ *                   type: integer
+ *                   description: number of objects in listing
+ *                   example: 1
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 tileRoute.get('/', checkSchema(tileGetSchema), async (req, res) => {
   onelogs.msg('verbose', 'tiles.get');
   let status = 500;
@@ -156,6 +246,41 @@ const multerConfig = {
 };
 const upload = multer(multerConfig);
 
+/**
+ * @swagger
+ * /admin/tile:
+ *   post:
+ *     tags:
+ *       - ADMIN API
+ *     summary: Add a new tile
+ *     description: Add / modify a new tile in S3 backend
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     requestBody:
+ *       description: filename (in local file system) and object name for s3 creation / modification
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               id:
+ *                 type: string
+ *                 pattern: '^[\w-]+\.png$'
+ *               fileName:
+ *                 type: string
+ *                 format: binary
+ *     responses:
+ *       201:
+ *         description: Successful added
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 tileRoute.post(
   '/',
   upload.single('fileName'),
@@ -163,7 +288,7 @@ tileRoute.post(
   async (req, res) => {
     onelogs.msg('verbose', 'tiles.post');
     let status = 500;
-    let result = {};
+    const result = {};
 
     const validate = validationResult(req);
 
@@ -182,7 +307,7 @@ tileRoute.post(
     if (id === 'undefined') {
       onelogs.msg('debug', 'id undefined');
       status = 400;
-      result = 'no tile ID';
+      result.msg = 'no tile ID';
       onelogs.msg('error', result);
     }
     else {
@@ -196,23 +321,23 @@ tileRoute.post(
           if (objInfo !== null) {
             onelogs.msg('debug', util.inspect(objInfo));
             status = 200;
-            result = objInfo;
+            result.objInfo = objInfo;
           }
           else {
             status = 500;
-            result = 'upload failed';
-            onelogs.msg('debug', result);
+            result.msg = 'upload failed';
+            onelogs.msg('error', result);
           }
         }
         catch (err) {
-          onelogs.msg('debug', err);
+          onelogs.msg('error', err);
           status = 500;
-          result = err;
+          result.msg = 'upload failed';
         }
       }
       else {
         status = 400;
-        result = 'no image filename';
+        result.msg = 'no image filename';
         onelogs.msg('error', result);
       }
     }
@@ -222,6 +347,40 @@ tileRoute.post(
   },
 );
 
+/**
+ * @swagger
+ * /admin/tile/{id}:
+ *   get:
+ *     tags:
+ *       - ADMIN API
+ *     summary: get a stored tile
+ *     description: get a stored tile from object storage
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: The tile id
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Buffer of PNG image
+ *         content:
+ *           image/png:
+ *             schema:
+ *               type: string
+ *               format: binary
+ *               example: buffer of PNG sprite
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 tileRoute.get('/:id', checkSchema(tileIdSchema), async (req, res) => {
   onelogs.msg('verbose', 'tiles.get tile');
   let status = 500;
@@ -271,6 +430,48 @@ tileRoute.get('/:id', checkSchema(tileIdSchema), async (req, res) => {
   return res.status(status).send(result);
 });
 
+/**
+ * @swagger
+ * /admin/tile/{id}/rotate/{angle}:
+ *   get:
+ *     tags:
+ *       - ADMIN API
+ *     summary: get a stored tile rotated
+ *     description: get a stored tile from object storage, rotated by angle
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: The tile id
+ *         schema:
+ *           type: string
+ *       - name: angle
+ *         in: path
+ *         required: true
+ *         description: angle of rotation
+ *         schema:
+ *           type: integer
+ *           minimum: 0
+ *           maximum: 360
+ *     responses:
+ *       200:
+ *         description: Buffer of PNG image
+ *         content:
+ *           image/png:
+ *             schema:
+ *               type: string
+ *               format: binary
+ *               example: buffer of PNG sprite
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 tileRoute.get(
   '/:id/rotate/:angle',
   checkSchema(tileIdWithTestsValuesSchema),
@@ -323,6 +524,52 @@ tileRoute.get(
   },
 );
 
+/**
+ * @swagger
+ * /admin/tile/reset:
+ *   post:
+ *     tags:
+ *       - RESET API
+ *     summary: Reset unused tiles
+ *     description: Reset unuset tiles (tiles not referenced ba kingpins)
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     requestBody:
+ *       description: reset parameters
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - all
+ *             properties:
+ *               full-no-remorse-no-regret:
+ *                 type: boolean
+ *                 example: false
+ *     responses:
+ *       200:
+ *         description: tiles reseted
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 deletedTiles:
+ *                   type: integer
+ *                   description: number of tiles deleted
+ *                   example: 24
+ *                 msg:
+ *                   type: string
+ *                   example: "Kingpins reseted"
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 tileRoute.post('/reset', checkSchema(tilesResetSchema), async (req, res) => {
   onelogs.msg('verbose', 'tile/reset POST');
   let status = 500;
@@ -383,10 +630,38 @@ tileRoute.post('/reset', checkSchema(tilesResetSchema), async (req, res) => {
   return true;
 });
 
+/**
+ * @swagger
+ * /admin/tile/{id}:
+ *   delete:
+ *     tags:
+ *       - ADMIN API
+ *     summary: Delete a a stored tile
+ *     description: Delete a a stored tile
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: The Id of the tile to delete
+ *         schema:
+ *           type: string
+ *     responses:
+ *       204:
+ *         description: captcha deleted
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
 tileRoute.delete('/:id', checkSchema(tileIdSchema), async (req, res) => {
   onelogs.msg('verbose', 'tiles.delete tile');
   let status = 500;
-  let result = {};
+  const result = {};
 
   const validate = validationResult(req);
 
@@ -417,7 +692,8 @@ tileRoute.delete('/:id', checkSchema(tileIdSchema), async (req, res) => {
   }
   catch (e) {
     status = 500;
-    result.msg = e;
+    onelogs.msg('eeror', e);
+    result.msg = 'Error : deleting object';
   }
 
   return res.status(status).send(result);

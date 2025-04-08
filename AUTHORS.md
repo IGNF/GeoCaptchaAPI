@@ -1,4 +1,4 @@
-# **Auteurs et Contributeurs**
+# Auteurs et Contributeurs
 
 Ce projet est une initiative open-source développée sous la direction de **l'institut national de l'information géographique et forestière**, avec pour objectif de **un Captcha innovant se basant sur des données IGN**.  
 
@@ -6,43 +6,50 @@ Nous remercions chaleureusement tous les contributeurs qui ont rendu ce projet p
 
 ---
 
-## **Contributeurs principaux**
+## Contributeurs
 
-### **[Nom du Contributeur 1]**  
-- **Rôle** : [ex. : Responsable de projet, Développeur, Mainteneur]  
-- **Expertise** : [ex. : Développement GIS, APIs Backend, DevOps]  
-- **Affiliation** : [Nom de l’Institut ou "Contributeur indépendant"]  
+**[Mélodia Mohad](https://fr.linkedin.com/in/m%C3%A9lodia-mohad-5a8178196)**  
+- **Rôle** : Cheffe projet technique, Intégratrice, Tests
+- **Expertise** : Développement Front, DevOps  
+- **Affiliation** : [IGNF](https://www.ign.fr/)
 
-### **[Nom du Contributeur 2]**  
-- **Rôle** : [ex. : Développeur Frontend, Spécialiste en données]  
-- **Expertise** : [ex. : Développement Web, Visualisation de données]  
-- **Affiliation** : [Nom de l’Institut ou "Contributeur indépendant"]  
+**[Vincent De Oliveira](https://iamvdo.me)**
+- **Rôle** : Design, Développeur Frontend
+- **Expertise** : Design, Code, Cartographie  
+- **Affiliation** : [ENSG](https://ensg.eu/fr)
 
-### **[Nom du Contributeur 3]**  
-- **Rôle** : [ex. : Architecte logiciel, Analyste IT]  
-- **Expertise** : [ex. : Conception d’architectures scalables, Optimisation des performances]  
-- **Affiliation** : [Nom de l’Institut ou "Contributeur indépendant"]  
+**[Cédric Esnault](https://fr.linkedin.com/in/c%C3%A9dric-esnault-b8a7b1142)**  
+- **Rôle** : DevOps, Développement Frontend et Backend  
+- **Expertise** : Architecture technique, DevOps  
+- **Affiliation** : [IGNF](https://www.ign.fr/)
 
-### **[Nom du Contributeur 4]**  
-- **Rôle** : [ex. : Intégrateur DevOps, Mainteneur CI/CD]  
-- **Expertise** : [ex. : Automatisation, Tests, Déploiements continus]  
-- **Affiliation** : [Nom de l’Institut ou "Contributeur indépendant"]  
+**David Caudrelier**
+- **Rôle** : Développeur Backend, Tests  
+- **Expertise** : Architecture technique
+- **Affiliation** : [IGNF](https://www.ign.fr/)
 
-### **[Nom du Contributeur 5]**  
-- **Rôle** : [ex. : Gestionnaire de documentation, Responsable qualité]  
-- **Expertise** : [ex. : Rédaction technique, Vérification des standards]  
-- **Affiliation** : [Nom de l’Institut ou "Contributeur indépendant"]  
+**Arnest Orka Cruze**
+- **Rôle** : Développeur Backend 
+- **Expertise** : Développeur PHP, Symfony
+- **Affiliation** : [IGNF](https://www.ign.fr/)
 
----
-
-## **Contributeurs secondaires**
-
-Nous remercions également les personnes suivantes pour leurs contributions :  
-- [Nom du contributeur secondaire 1]  
-- [Nom du contributeur secondaire 2]  
+**[Ruben Gres](https://rubengr.es/)**
+- **Rôle** : Expert traitement d'image, LLM & MLOps
+- **Expertise** : IA, Développement
+- **Affiliation** : [IGNF](https://www.ign.fr/)
 
 ---
 
-## **Contact**
+Nous remercions également les personnes suivantes pour leurs contributions au Projet :  
+- Julien Baconat
+- Sonia Fernandes designeuse UX
+- [Lucie Moulin](https://fr.linkedin.com/in/luciemoulin) experte en accessibilité
+- [Sarah Baju](https://fr.linkedin.com/in/sarahbaju) experte en accessibilité
 
-Pour toute question, suggestion ou rapport de bug, merci de contacter **le projet** à l’adresse suivante : **[Geocaptcha@ign.fr]**.  
+
+---
+
+## Contact
+
+Pour toute question, suggestion ou rapport de bug, merci de contacter **le projet** à l’adresse suivante : **Geocaptcha@ign.fr**.
+
