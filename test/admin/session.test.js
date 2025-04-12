@@ -53,7 +53,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
       // get sessions list
       stubGetObjects = sandbox.stub(mdb, 'findAll');
       stubGetObjects
-        .withArgs(oneglobals('COLLECTION_SESSIONS'), firstObject, nbObjects)
+        .withArgs(oneglobals.get('COLLECTION_SESSIONS'), firstObject, nbObjects)
         .callsFake(async (collection, first, nb) => {
           onelogs.msg(
             'debug',
@@ -85,7 +85,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
 
       expect(
         stubGetObjects.withArgs(
-          oneglobals('COLLECTION_SESSIONS'),
+          oneglobals.get('COLLECTION_SESSIONS'),
           firstObject,
           nbObjects,
         ).callCount,
@@ -108,7 +108,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
 
       expect(
         stubGetObjects.withArgs(
-          oneglobals('COLLECTION_SESSIONS'),
+          oneglobals.get('COLLECTION_SESSIONS'),
           firstObject,
           nbObjects,
         ).callCount,

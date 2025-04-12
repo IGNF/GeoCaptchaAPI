@@ -17,10 +17,10 @@ describe('UTILS / SHARP', function () {
       const md1 = await img1.metadata();
       expect(md1)
         .to.have.own.property('width')
-        .and.to.equal(oneglobals('KINGPIN_WIDTH'));
+        .and.to.equal(oneglobals.get('KINGPIN_WIDTH'));
       expect(md1)
         .to.have.own.property('height')
-        .and.to.equal(oneglobals('KINGPIN_WIDTH'));
+        .and.to.equal(oneglobals.get('KINGPIN_WIDTH'));
       // writing
       await img1.toFile('test-out.png');
       // re - reading

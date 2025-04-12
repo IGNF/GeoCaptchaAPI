@@ -3,12 +3,14 @@ import { validationResult, checkSchema, matchedData } from 'express-validator';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import tokens from '../utils/tokens.js';
-import sessions from '../captchas/sessions.js';
 import oneglobals from '../utils/oneglobals.js';
 import cleanReferer from '../utils/cleanreferer.js';
 import { Buffer } from 'buffer';
 import mdb from '../backend/mdb-gw.js';
+import { Challenge } from '../captchas/Challenge.js';
+import sessions from '../captchas/sessions.js';
 
+//TODO : swagger, ajouter dynamiquement les types dans l'enum de challenge
 /**
  * @swagger
  * components:
@@ -26,19 +28,22 @@ import mdb from '../backend/mdb-gw.js';
 
 const challenge = express.Router();
 
+// middleware de debug
 challenge.use((req, res, next) => {
   onelogs.msg('debug', onelogs.fmtRequest(req));
   next();
 });
 
-const getchallengeSchema = {
+const challengesTypes = Challenge.getChallengesTypes();
+
+const getChallengeSchema = {
   type: {
     escape: true,
     notEmpty: {
       errorMessage: 'no challenge type',
     },
     isIn: {
-      options: [['kingpin', 'quiz']],
+      options: [challengesTypes],
     },
     errorMessage: 'error parsing type parameter',
   },
@@ -165,7 +170,7 @@ const challengeResourceSchema = {
  *      500:
  *        $ref: "#/components/responses/500"
  */
-challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
+challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
   onelogs.msg('verbose', 'challenge.get');
   const result = {};
   let status = 500;
@@ -215,12 +220,12 @@ challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
     try {
       const challengeId = await tokens.generateToken(
         payload,
-        oneglobals('TOKEN_LIFETIME'),
+        oneglobals.get('TOKEN_LIFETIME'),
       );
       onelogs.msg('debug', 'challengeID payload : ' + util.inspect(payload));
       onelogs.msg(
         'debug',
-        'challengeID lifetime : ' + oneglobals('TOKEN_LIFETIME'),
+        'challengeID lifetime : ' + oneglobals.get('TOKEN_LIFETIME'),
       );
       onelogs.msg('debug', 'challengeID from /challenge : ' + challengeId);
       if (!challengeId) {
@@ -252,6 +257,8 @@ challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
   res.status(status).send(result);
   return true;
 });
+
+//TODO : récupérer dynamiquement les types de challenges
 
 /**
  * @swagger
@@ -320,7 +327,7 @@ challenge.get(
     let session = null;
     try {
       session = await mdb.getObject(
-        oneglobals('COLLECTION_SESSIONS'),
+        oneglobals.get('COLLECTION_SESSIONS'),
         payload.session,
       );
       if (session === null) {
@@ -350,6 +357,7 @@ challenge.get(
       return res.status(status).send(result);
     }
 
+    //TODO : récupérer dynamiquement le type de retour de challenges
     try {
       const resource = await sessions.getResource(session);
       if (resource === null) {
@@ -482,7 +490,7 @@ challenge.get(
       let session = null;
       try {
         session = await mdb.getObject(
-          oneglobals('COLLECTION_SESSIONS'),
+          oneglobals.get('COLLECTION_SESSIONS'),
           payload.session,
         );
         if (session === null) {

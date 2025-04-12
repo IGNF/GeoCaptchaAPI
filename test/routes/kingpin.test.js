@@ -36,7 +36,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       // get kingpin challenge
       const stubGetRandomObjects = sandbox.stub(mdb, 'getRandomObjects');
       stubGetRandomObjects
-        .withArgs(oneglobals('COLLECTION_KINGPINS'), 1)
+        .withArgs(oneglobals.get('COLLECTION_KINGPINS'), 1)
         .callsFake(async () => {
           onelogs.msg(
             'debug',
@@ -56,7 +56,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       const stubGetObject = sandbox.stub(mdb, 'getObject');
       stubGetObject
         .withArgs(
-          oneglobals('COLLECTION_SESSIONS'),
+          oneglobals.get('COLLECTION_SESSIONS'),
           mdbFixtures.oneKingpinSession._id,
         )
         .callsFake(async () => {
@@ -68,7 +68,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       const stubPutObject = sandbox.stub(mdb, 'putObject');
       stubPutObject
         .withArgs(
-          oneglobals('COLLECTION_SESSIONS'),
+          oneglobals.get('COLLECTION_SESSIONS'),
           mdbFixtures.oneKingpinSession,
         )
         .callsFake(async () => {
@@ -154,11 +154,11 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       onelogs.msg('debug', `image size : [${md.width},${md.height}]`);
       onelogs.msg(
         'debug',
-        `search size : [${oneglobals('KINGPIN_CHALL_WIDTH')},${oneglobals('KINGPIN_CHALL_HEIGHT')}]`,
+        `search size : [${oneglobals.get('KINGPIN_CHALL_WIDTH')},${oneglobals.get('KINGPIN_CHALL_HEIGHT')}]`,
       );
       if (
-        md.width !== oneglobals('KINGPIN_CHALL_WIDTH') ||
-        md.height !== oneglobals('KINGPIN_CHALL_HEIGHT')
+        md.width !== oneglobals.get('KINGPIN_CHALL_WIDTH') ||
+        md.height !== oneglobals.get('KINGPIN_CHALL_HEIGHT')
       ) {
         throw new Error('Image available but not well sized');
       }
@@ -248,7 +248,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       // get session
       const stubGetObject = sandbox.stub(mdb, 'getObject');
       stubGetObject
-        .withArgs(oneglobals('COLLECTION_SESSIONS'), '5e1a0651741b255ddda996c4')
+        .withArgs(oneglobals.get('COLLECTION_SESSIONS'), '5e1a0651741b255ddda996c4')
         .callsFake(async () => {
           return mdbFixtures.oneKingpinSession;
         });
@@ -263,10 +263,10 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         mdbFixtures.oneKingpinSession.challengeId,
       ); // payload from encrypted token
       const obj = await mdb.getObject(
-        oneglobals('COLLECTION_SESSIONS'),
+        oneglobals.get('COLLECTION_SESSIONS'),
         payload.session,
       ); // session from db
-      const h = oneglobals('HONEYPOT');
+      const h = oneglobals.get('HONEYPOT');
       const infos = {
         angle: obj.captcha.challenge.angle,
         [h]: '',
@@ -337,7 +337,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       // get session
       const stubGetObject = sandbox.stub(mdb, 'getObject');
       stubGetObject
-        .withArgs(oneglobals('COLLECTION_SESSIONS'), '5e1a0651741b255ddda996c4')
+        .withArgs(oneglobals.get('COLLECTION_SESSIONS'), '5e1a0651741b255ddda996c4')
         .callsFake(async () => {
           return mdbFixtures.oneKingpinSessionWithBadIP;
         });
@@ -352,10 +352,10 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         mdbFixtures.oneKingpinSession.challengeId,
       ); // payload from encrypted token
       const obj = await mdb.getObject(
-        oneglobals('COLLECTION_SESSIONS'),
+        oneglobals.get('COLLECTION_SESSIONS'),
         payload.session,
       ); // session from db
-      const h = oneglobals('HONEYPOT');
+      const h = oneglobals.get('HONEYPOT');
       const infos = {
         angle: obj.captcha.challenge.angle,
         [h]: '',

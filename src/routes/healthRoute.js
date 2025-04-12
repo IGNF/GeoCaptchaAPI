@@ -9,7 +9,6 @@ const health = express.Router();
 
 health.use((req, res, next) => {
   onelogs.msg('debug', onelogs.fmtRequest(req));
-
   next();
 });
 
@@ -74,7 +73,7 @@ health.get('/', async (req, res) => {
 
   // test connection
   try {
-    const nb = await mdb.count(oneglobals('COLLECTION_SESSIONS'));
+    const nb = await mdb.count(oneglobals.get('COLLECTION_SESSIONS'));
     onelogs.msg(`locations / count : ${util.inspect(nb)}`);
     if (Number.isInteger(nb) && nb >= 0) {
       result.db = 'OK';
@@ -90,7 +89,7 @@ health.get('/', async (req, res) => {
 
   // list of buckets
   try {
-    const b = await s3Gw.isBucket(oneglobals('S3_TILES_BUCKET'));
+    const b = await s3Gw.isBucket(oneglobals.get('S3_TILES_BUCKET'));
     if (b === null || b == false) {
       result.objects = 'KO';
     }

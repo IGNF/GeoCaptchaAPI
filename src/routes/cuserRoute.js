@@ -207,7 +207,7 @@ cuserRoute.get('/', checkSchema(cuserGetSchema), async (req, res) => {
 
   try {
     result.cusers = await mdb.findAll(
-      oneglobals('COLLECTION_CUSERS'),
+      oneglobals.get('COLLECTION_CUSERS'),
       firstObject,
       nbObjects,
     );

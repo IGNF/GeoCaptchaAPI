@@ -3,8 +3,10 @@ import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
-import quizCaptcha from './quiz.js';
-import kingpinCaptcha from './kingpin.js';
+import { Challenge } from './Challenge.js';
+
+// import quizCaptcha from './types/quiz.js';
+// import kingpinCaptcha from './types/kingpin.js';
 
 // create new session
 // ip : origin
@@ -14,23 +16,7 @@ async function create(type, ip, referer) {
   onelogs.msg('verbose', 'Session / create');
   onelogs.msg('debug', `session creation : ${type} from ${ip}`);
 
-  let challenge = null;
-  try {
-    if (type === 'quiz') {
-      challenge = await quizCaptcha.mkChallenge();
-    }
-    else if (type === 'kingpin') {
-      challenge = await kingpinCaptcha.mkChallenge();
-    }
-    else {
-      onelogs.msg('error', `captcha ${type} unknown`);
-      return null;
-    }
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    return null;
-  }
+  let challenge = await Challenge.newChallenge(type);
 
   if (challenge === null) {
     onelogs.msg('error', 'mkChallenge error, returning null');
@@ -64,7 +50,7 @@ async function create(type, ip, referer) {
   let doc = null;
   try {
     onelogs.msg('debug', `preparing new session : ${util.inspect(data)}`);
-    doc = await mdb.createObject(oneglobals('COLLECTION_SESSIONS'), data);
+    doc = await mdb.createObject(oneglobals.get('COLLECTION_SESSIONS'), data);
     onelogs.msg('debug', `session created: ${util.inspect(doc)}`);
     if (doc === null) {
       return null;
@@ -84,7 +70,7 @@ async function create(type, ip, referer) {
 function honeypot_activated(infos) {
   onelogs.msg('verbose', 'function sessions / honeypot_activated');
 
-  const field = oneglobals('HONEYPOT');
+  const field = oneglobals.get('HONEYPOT');
   if (field in infos && infos[field] === '') {
     return false;
   }
@@ -100,7 +86,7 @@ async function add_challenge(sessionId, challengeId) {
 
   let doc = null;
   try {
-    doc = await mdb.getObject(oneglobals('COLLECTION_SESSIONS'), sessionId);
+    doc = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), sessionId);
     if (doc === null) {
       onelogs.msg('error', `no session id ${sessionId} available`);
       return null;
@@ -113,7 +99,7 @@ async function add_challenge(sessionId, challengeId) {
 
   try {
     doc.challengeId = challengeId;
-    result = await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
+    result = await mdb.putObject(oneglobals.get('COLLECTION_SESSIONS'), doc);
   }
   catch (err) {
     onelogs.msg('error', err);
@@ -140,7 +126,7 @@ async function update(id, ip, referer, infos) {
 
   let doc = null;
   try {
-    doc = await mdb.getObject(oneglobals('COLLECTION_SESSIONS'), id);
+    doc = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), id);
     if (doc === null) {
       onelogs.msg('error', `no session id ${id} available`);
       return null;
@@ -165,16 +151,13 @@ async function update(id, ip, referer, infos) {
     if (honeypot_activated(infos) === true) {
       result = false;
     }
-    else if (doc.captcha.type === 'kingpin') {
-      result = kingpinCaptcha.testChallenge(doc.captcha.challenge, infos);
-    }
-    else if (doc.captcha.type === 'quiz') {
-      result = quizCaptcha.testChallenge(doc.captcha.challenge, infos);
-    }
-    else {
-      onelogs.msg('error', `captcha ${doc.captcha.type} unknown`);
-      return null;
-    }
+
+    //TODO hack temporaire
+    const challenges = await Challenge.getChallenges();
+    const challenge = challenges.find(
+      (c) => c.getChallengeType() === 'kingpin',
+    );
+    result = challenge.testChallenge(doc.captcha.challenge, infos);
 
     if (result == true) {
       result = 1;
@@ -187,7 +170,7 @@ async function update(id, ip, referer, infos) {
   }
 
   try {
-    await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
+    await mdb.putObject(oneglobals.get('COLLECTION_SESSIONS'), doc);
   }
   catch (err) {
     onelogs.msg('error', err);
@@ -205,7 +188,7 @@ async function read(id) {
 
   let doc = null;
   try {
-    doc = await mdb.getObject(oneglobals('COLLECTION_SESSIONS'), id);
+    doc = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), id);
     if (doc === null) {
       onelogs.msg('error', `no session id ${id} available`);
       return null;
@@ -229,7 +212,10 @@ async function read(id) {
 
   try {
     doc.visited = true;
-    const result = await mdb.putObject(oneglobals('COLLECTION_SESSIONS'), doc);
+    const result = await mdb.putObject(
+      oneglobals.get('COLLECTION_SESSIONS'),
+      doc,
+    );
     if (result === null) {
       onelogs.msg('error', `putObject on ${doc} error`);
       return null;
@@ -248,15 +234,12 @@ async function getResource(session) {
   onelogs.msg('verbose', 'sessions / getResource');
 
   try {
-    if (session.captcha.type === 'kingpin') {
-      return await kingpinCaptcha.getResource(session.captcha.challenge);
-    }
-    else if (session.captcha.type === 'quiz') {
-      return await quizCaptcha.getResource(session.captcha.challenge);
-    }
-    else {
-      onelogs.msg('error', `no captcha in ${util.inspect(session)}`);
-    }
+    //TODO hack temporaire
+    const challenges = await Challenge.getChallenges();
+    const challenge = challenges.find(
+      (c) => c.getChallengeType() === 'kingpin',
+    );
+    return await challenge.getResource(session.captcha.challenge);
   }
   catch (error) {
     onelogs.msg('error', error);

@@ -24,13 +24,15 @@ async function init() {
   // TODO : Better try/catch
   // DB users
   onelogs.msg('verbose', 'deleting existing cusers...');
-  await mdb.deleteAllObjects(oneglobals('COLLECTION_CUSERS'));
+  await mdb.deleteAllObjects(oneglobals.get('COLLECTION_CUSERS'));
 
   onelogs.msg('verbose', 'import cusers...');
   let appId = null;
   let apiKey = null;
 
-  const cusersDataString = fs.readFileSync(oneglobals('POPULATES_CUSERS_PATH'));
+  const cusersDataString = fs.readFileSync(
+    oneglobals.get('POPULATES_CUSERS_PATH'),
+  );
   const cusersData = JSON.parse(cusersDataString);
   onelogs.msg('verbose', `number of cusers found : ${cusersData.users.length}`);
   for (const elem of cusersData.users) {
@@ -40,7 +42,10 @@ async function init() {
       appId = elem.appId;
       apiKey = elem.apiKey;
     }
-    const id = await mdb.createObject(oneglobals('COLLECTION_CUSERS'), elem);
+    const id = await mdb.createObject(
+      oneglobals.get('COLLECTION_CUSERS'),
+      elem,
+    );
     onelogs.msg('debug', `id: ${id}`);
   }
   onelogs.msg('verbose', 'cusers imported');
@@ -52,11 +57,11 @@ async function init() {
   else {
     // kingpins
     onelogs.msg('verbose', 'deleting existing kingpins captchas...');
-    await mdb.deleteAllObjects(oneglobals('COLLECTION_KINGPINS'));
+    await mdb.deleteAllObjects(oneglobals.get('COLLECTION_KINGPINS'));
 
     onelogs.msg('verbose', 'import kingpins...');
     const kingpinsDataString = fs.readFileSync(
-      oneglobals('POPULATES_KINGPINS_PATH'),
+      oneglobals.get('POPULATES_KINGPINS_PATH'),
     );
     const kingpinsData = JSON.parse(kingpinsDataString);
     onelogs.msg(
@@ -72,11 +77,11 @@ async function init() {
     const headers = new Headers(headersInfo);
 
     let agent = null;
-    if (oneglobals('POPULATES_PROXY') != '') {
+    if (oneglobals.get('POPULATES_PROXY') != '') {
       onelogs.msg('debug', 'transport proxy HTTPS');
-      agent = new HttpsProxyAgent(oneglobals('POPULATES_PROXY'));
+      agent = new HttpsProxyAgent(oneglobals.get('POPULATES_PROXY'));
     }
-    else if (oneglobals('API_USE_SSL') === 'true') {
+    else if (oneglobals.get('API_USE_SSL') === 'true') {
       onelogs.msg('debug', 'transport HTTPS');
       agent = new https.Agent({ keepAlive: true });
     }
@@ -88,7 +93,7 @@ async function init() {
     //wait for API
     while (true) {
       try {
-        const url = `${oneglobals('API_ENDPOINT')}${oneglobals('API_BASE_URL')}/health`;
+        const url = `${oneglobals.get('API_ENDPOINT')}${oneglobals.get('API_BASE_URL')}/health`;
         const response = await fetch(url, {
           method: 'get',
           headers: headers,
@@ -119,7 +124,7 @@ async function init() {
     try {
       for (const elem of kingpinsData.captchas) {
         onelogs.msg('debug', `importing ${util.inspect(elem)}`);
-        const url = `${oneglobals('API_ENDPOINT')}${oneglobals('API_BASE_URL')}/admin/kingpin`;
+        const url = `${oneglobals.get('API_ENDPOINT')}${oneglobals.get('API_BASE_URL')}/admin/kingpin`;
         const response = await fetch(url, {
           method: 'post',
           body: JSON.stringify(elem),

@@ -52,7 +52,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
       const stubWMTSGet = sandbox.stub(wmts, 'tile');
       stubWMTSGet
         .withArgs(
-          oneglobals('LAYER_PLAN'),
+          oneglobals.get('LAYER_PLAN'),
           location.tileMatrix,
           location.coord[0] - 1,
           location.coord[1],
@@ -67,7 +67,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       stubWMTSGet
         .withArgs(
-          oneglobals('LAYER_PLAN'),
+          oneglobals.get('LAYER_PLAN'),
           location.tileMatrix,
           location.coord[0],
           location.coord[1],
@@ -82,7 +82,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       stubWMTSGet
         .withArgs(
-          oneglobals('LAYER_PLAN'),
+          oneglobals.get('LAYER_PLAN'),
           location.tileMatrix,
           location.coord[0] + 1,
           location.coord[1],
@@ -98,7 +98,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       stubWMTSGet
         .withArgs(
-          oneglobals('LAYER_ORTHO'),
+          oneglobals.get('LAYER_ORTHO'),
           location.tileMatrix,
           location.coord[0],
           location.coord[1],
@@ -228,7 +228,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
       const stubWMTSGet = sandbox.stub(wmts, 'tile');
       stubWMTSGet
         .withArgs(
-          oneglobals('LAYER_PLAN'),
+          oneglobals.get('LAYER_PLAN'),
           location.tileMatrix,
           location.coord[0] - 1,
           location.coord[1],
@@ -245,7 +245,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       stubWMTSGet
         .withArgs(
-          oneglobals('LAYER_PLAN'),
+          oneglobals.get('LAYER_PLAN'),
           location.tileMatrix,
           location.coord[0],
           location.coord[1],
@@ -262,7 +262,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       stubWMTSGet
         .withArgs(
-          oneglobals('LAYER_PLAN'),
+          oneglobals.get('LAYER_PLAN'),
           location.tileMatrix,
           location.coord[0] + 1,
           location.coord[1],
@@ -280,7 +280,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       stubWMTSGet
         .withArgs(
-          oneglobals('LAYER_ORTHO'),
+          oneglobals.get('LAYER_ORTHO'),
           location.tileMatrix,
           location.coord[0],
           location.coord[1],

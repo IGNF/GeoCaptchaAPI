@@ -120,9 +120,9 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
 
   try {
     let response = null;
-    if (oneglobals('HTTPS_PROXY') != '') {
+    if (oneglobals.get('HTTPS_PROXY') != '') {
       response = await fetch(url, {
-        agent: new HttpsProxyAgent(oneglobals('HTTPS_PROXY')),
+        agent: new HttpsProxyAgent(oneglobals.get('HTTPS_PROXY')),
       });
     }
     else {
@@ -137,8 +137,8 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
       onelogs.msg('debug', 'no tile available, WMTS responds HTTP code 404');
       /*return await sharp({
         create: {
-          width: oneglobals('TILE_PIXEL_SIZE'),
-          height: oneglobals('TILE_PIXEL_SIZE'),
+          width: oneglobals.get('TILE_PIXEL_SIZE'),
+          height: oneglobals.get('TILE_PIXEL_SIZE'),
           channels: 4,
           background: { r: 0, g: 0, b: 0, alpha: 0 },
         },

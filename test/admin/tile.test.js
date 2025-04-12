@@ -188,8 +188,8 @@ describe('ADMIN / TILE TEST SUITE', function () {
         throw new Error(error);
       }
       if (
-        md.width != oneglobals('KINGPIN_WIDTH') ||
-        md.height != oneglobals('KINGPIN_HEIGHT')
+        md.width != oneglobals.get('KINGPIN_WIDTH') ||
+        md.height != oneglobals.get('KINGPIN_HEIGHT')
       ) {
         throw new Error('Image available but not well sized');
       }

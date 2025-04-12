@@ -36,7 +36,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
       // create new session
       const stubCreateObject = sandbox.stub(mdb, 'createObject');
       stubCreateObject
-        //.withArgs(oneglobals('COLLECTION_SESSIONS'), mdbFixtures.oneQuizSession)
+        //.withArgs(oneglobals.get('COLLECTION_SESSIONS'), mdbFixtures.oneQuizSession)
         .callsFake(async () => {
           onelogs.msg('debug', 'fake createObject / 5e1a0651741b255ddda996c4');
           return mdbFixtures.oneQuizSession;
@@ -131,11 +131,11 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
 
       const payload = await tokens.readToken(_challenge.id); // payload from encrypted token
       const obj = await mdb.getObject(
-        oneglobals('COLLECTION_SESSIONS'),
+        oneglobals.get('COLLECTION_SESSIONS'),
         payload.session,
       ); // session from db
 
-      const h = oneglobals('HONEYPOT');
+      const h = oneglobals.get('HONEYPOT');
       const infos = {
         response: obj.captcha.challenge.response,
         [h]: '',

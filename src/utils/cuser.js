@@ -26,8 +26,8 @@ async function createOrUpdateUser(info) {
   if (
     info.role === undefined ||
     !validator.isIn(info.role, [
-      oneglobals('PRIVATE_ROLE'),
-      oneglobals('ADMIN_ROLE'),
+      oneglobals.get('PRIVATE_ROLE'),
+      oneglobals.get('ADMIN_ROLE'),
     ])
   ) {
     onelogs.msg('error', 'no role available');
@@ -45,7 +45,7 @@ async function createOrUpdateUser(info) {
         user[key] = info[key];
       }
     }
-    return await mdb.putObject(oneglobals('COLLECTION_CUSERS'), user);
+    return await mdb.putObject(oneglobals.get('COLLECTION_CUSERS'), user);
   }
   catch (err) {
     onelogs.msg('error', err);

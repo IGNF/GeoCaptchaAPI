@@ -230,7 +230,7 @@ sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
 
   try {
     result.sessions = await mdb.findAll(
-      oneglobals('COLLECTION_SESSIONS'),
+      oneglobals.get('COLLECTION_SESSIONS'),
       firstObject,
       nbObjects,
     );
@@ -326,7 +326,7 @@ sessionRoute.get(
 
     try {
       const doc = await mdb.getObject(
-        oneglobals('COLLECTION_SESSIONS'),
+        oneglobals.get('COLLECTION_SESSIONS'),
         sessionId,
       );
       onelogs.msg('debug', `session read: ${util.inspect(doc)}`);
@@ -418,7 +418,7 @@ sessionRoute.delete(
     }
     try {
       const deleted = await mdb.deleteObjectById(
-        oneglobals('COLLECTION_SESSIONS'),
+        oneglobals.get('COLLECTION_SESSIONS'),
         sessionId,
       );
       if (deleted) {

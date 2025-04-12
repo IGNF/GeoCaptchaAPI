@@ -19,8 +19,6 @@ import mdb from '../backend/mdb-gw.js';
  *     name: x-api-key
  */
 
-const API_BASE_URL_SIZE = oneglobals('API_BASE_URL').length;
-
 const authRoute = express.Router();
 
 const cUsersSchema = {
@@ -69,7 +67,7 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
   let role = null;
 
   if (appId === undefined && apiKey === undefined) {
-    role = oneglobals('PUBLIC_ROLE');
+    role = oneglobals.get('PUBLIC_ROLE');
   }
   else {
     // bond on db / cusers
@@ -90,12 +88,12 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
     }
   }
 
-  const route = req.path.substring(API_BASE_URL_SIZE);
+  const route = req.path.substring(oneglobals.get('API_BASE_URL').length);
   onelogs.msg('debug', `route: ${route}`);
 
   // autorization phase
-  if (oneglobals('ADMIN_ROUTES').find((elem) => route.search(elem) >= 0)) {
-    if (role === oneglobals('ADMIN_ROLE')) {
+  if (oneglobals.get('ADMIN_ROUTES').find((elem) => route.search(elem) >= 0)) {
+    if (role === oneglobals.get('ADMIN_ROLE')) {
       onelogs.msg('debug', 'admin route available');
       return next();
     }
@@ -107,10 +105,12 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
     return true;
   }
 
-  if (oneglobals('PRIVATE_ROUTES').find((elem) => route.search(elem) >= 0)) {
+  if (
+    oneglobals.get('PRIVATE_ROUTES').find((elem) => route.search(elem) >= 0)
+  ) {
     if (
-      role === oneglobals('ADMIN_ROLE') ||
-      role === oneglobals('PRIVATE_ROLE')
+      role === oneglobals.get('ADMIN_ROLE') ||
+      role === oneglobals.get('PRIVATE_ROLE')
     ) {
       onelogs.msg('debug', 'private route available');
       return next();
@@ -125,7 +125,7 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
 
   if (
     route === '' ||
-    oneglobals('PUBLIC_ROUTES').find((elem) => route.search(elem) >= 0)
+    oneglobals.get('PUBLIC_ROUTES').find((elem) => route.search(elem) >= 0)
   ) {
     onelogs.msg('debug', 'public route available');
     return next();

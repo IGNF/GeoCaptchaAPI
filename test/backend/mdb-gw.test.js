@@ -28,7 +28,11 @@ describe('MDB-GW TEST SUITE', function () {
         });
     });
     it('Fetch n docs...', async function () {
-      const docs = await mdb.findAll(oneglobals('COLLECTION_KINGPINS'), 1, 3);
+      const docs = await mdb.findAll(
+        oneglobals.get('COLLECTION_KINGPINS'),
+        1,
+        3,
+      );
       expect(docs).to.be.an.instanceof(Array).to.have.lengthOf(3);
       expect(docs[0])
         .to.have.keys(
@@ -73,7 +77,7 @@ describe('MDB-GW TEST SUITE', function () {
     });
     it('Fetch alls docs in collection...', async function () {
       const docs = await mdb.findAllNoRestriction(
-        oneglobals('COLLECTION_KINGPINS'),
+        oneglobals.get('COLLECTION_KINGPINS'),
       );
       expect(docs)
         .to.be.an.instanceof(Array)
@@ -206,7 +210,7 @@ describe('MDB-GW TEST SUITE', function () {
       stubGetOne
         .withArgs(mdbFixtures.docTestPutObject._id)
         .callsFake(async () => {
-          const model = await mdb.getModel('kingpins');
+          const model = await mdb.getModel('kingpin');
           return new model(mdbFixtures.docTestPutObject);
         });
       stubGetOne.withArgs('5e1a0651741b255ddda996e7').callsFake(async () => {
@@ -403,7 +407,7 @@ describe('MDB-GW TEST SUITE', function () {
     });
     it('GET random documents...', async function () {
       const docs = await mdb.getRandomObjects(
-        oneglobals('COLLECTION_KINGPINS'),
+        oneglobals.get('COLLECTION_KINGPINS'),
         5,
       );
       expect(docs).to.be.an.instanceof(Array).to.be.lengthOf(5);

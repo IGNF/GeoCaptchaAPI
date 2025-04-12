@@ -5,7 +5,7 @@ import oneglobals from './oneglobals.js';
 
 const encryptAlgorithm = 'A256CBC-HS512';
 const encryptSecret = Uint8Array.from(
-  oneglobals('JWT_SECRET_KEY').substring(0, 64),
+  oneglobals.get('JWT_SECRET_KEY').substring(0, 64),
 );
 
 function isPayload(payload) {

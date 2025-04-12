@@ -402,7 +402,7 @@ kingpinRoute.get('/', checkSchema(kingpinGetSchema), async (req, res) => {
 
   try {
     result.kingpin = await mdb.findAll(
-      oneglobals('COLLECTION_KINGPINS'),
+      oneglobals.get('COLLECTION_KINGPINS'),
       firstObject,
       nbObjects,
     );
@@ -814,7 +814,7 @@ kingpinRoute.get(
 
     try {
       const doc = await mdb.findObjectByName(
-        oneglobals('COLLECTION_KINGPINS'),
+        oneglobals.get('COLLECTION_KINGPINS'),
         kingpinId,
       );
       onelogs.msg('debug', `findObjectByName result: ${util.inspect(doc)}`);
@@ -892,7 +892,7 @@ kingpinRoute.delete(
 
     try {
       const delStatus = await mdb.deleteObjectByName(
-        oneglobals('COLLECTION_KINGPINS'),
+        oneglobals.get('COLLECTION_KINGPINS'),
         kingpinId,
       );
       if (delStatus) {
@@ -968,7 +968,7 @@ kingpinRoute.post(
 
     try {
       const b = await mdb.deactivate(
-        oneglobals('COLLECTION_KINGPINS'),
+        oneglobals.get('COLLECTION_KINGPINS'),
         kingpinId,
       );
 
@@ -1018,7 +1018,7 @@ kingpinRoute.delete('/', checkSchema(kingpinSchemaName), async (req, res) => {
 
   try {
     const delStatus = await mdb.deleteObjectByName(
-      oneglobals('COLLECTION_KINGPINS'),
+      oneglobals.get('COLLECTION_KINGPINS'),
       kingpinId,
     );
     if (delStatus >= 0) {

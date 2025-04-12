@@ -38,12 +38,12 @@ async function reset_sessions(full, begin, end) {
   try {
     if (full) {
       deletedSessions = await mdb.deleteAllObjects(
-        oneglobals('COLLECTION_SESSIONS'),
+        oneglobals.get('COLLECTION_SESSIONS'),
       );
     }
     else {
       deletedSessions = await mdb.deleteObjectsInInterval(
-        oneglobals('COLLECTION_SESSIONS'),
+        oneglobals.get('COLLECTION_SESSIONS'),
         date1,
         date2,
       );
