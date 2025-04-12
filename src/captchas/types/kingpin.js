@@ -600,7 +600,7 @@ export class Kingpin extends Challenge {
       infos.tileMatrix = z;
       infos.mode = mode;
 
-      const captcha = await kingpin.addCaptcha(infos);
+      const captcha = await addCaptcha(infos);
       onelogs.msg('debug', `captcha returned : ${captcha}`);
 
       if (captcha) {

@@ -122,6 +122,24 @@ function parse_env_var(param, type, state, default_value) {
         }
         break;
 
+      case 'email':
+        if (validator.isEmail(process.env['ADMIN_API_MAIL'])) {
+          b = true;
+        }
+        break;
+
+      case 'base64':
+        if (
+          validator.isBase64(process.env[param]) &&
+          validator.isLength(process.env[param], {
+            min: 16,
+            max: 256,
+          })
+        ) {
+          b = true;
+        }
+        break;
+
       default:
         onelogs.msg(
           'error',
@@ -152,8 +170,8 @@ function parse_env_var(param, type, state, default_value) {
   }
 }
 
-function setConfigFromEnv(name, type, default_value) {
-  parse_env_var(name, type, default_value);
+function setConfigFromEnv(name, type, optional, default_value) {
+  parse_env_var(name, type, optional, default_value);
 }
 
 function setConfigGlobals(name, value) {

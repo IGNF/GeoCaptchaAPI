@@ -3,7 +3,6 @@ import fs from 'fs';
 import util from 'util';
 import path from 'path';
 import onelogs from '../utils/onelogs.js';
-//import oneglobals from './oneglobals.js';
 
 export class Challenge {
   static challenges = [];
@@ -37,10 +36,20 @@ export class Challenge {
   }
 
   static async getChallenges() {
-    if (Challenge.challenges.length == 0 && !Challenge.challenge_lock) {
-      Challenge.challenge_lock = true;
-      onelogs.msg('debug', 'Chargement des tyles de challenges');
-      /* Chargement des types de captchas */
+    // Si les challenges sont déjà chargés, on retourne direct
+    if (Challenge.challenges.length > 0) {
+      return Challenge.challenges;
+    }
+
+    // Si un chargement est déjà en cours, on attend qu'il soit terminé
+    if (Challenge._challengeLoadingPromise) {
+      return Challenge._challengeLoadingPromise;
+    }
+
+    // Sinon, on lance le chargement et on le mémorise
+    Challenge._challengeLoadingPromise = (async () => {
+      onelogs.msg('debug', 'Chargement des types de challenges');
+
       const challenges_files = fs
         .readdirSync('./src/captchas/types')
         .filter((file) => file.endsWith('.js'));
@@ -50,12 +59,11 @@ export class Challenge {
         onelogs.msg('debug', `Chargement du fichier ${chemin}`);
 
         const module = await import('./' + chemin);
-
         onelogs.msg(
           'debug',
           `description du module :  ${util.inspect(module)}`,
         );
-        // on récupère dynamiquement la classe exportée (on suppose une seule par challenge_file)
+
         const ClassExportee = Object.values(module)[0];
         const captchaType = new ClassExportee();
 
@@ -67,13 +75,18 @@ export class Challenge {
           exit(1);
         }
         else {
-          onelogs.msg('info', `${challenge_file} Correctement chargé.`);
+          onelogs.msg('info', `${challenge_file} correctement chargé.`);
           Challenge.challenges.push(captchaType);
         }
       }
-    }
 
-    return Challenge.challenges;
+      onelogs.msg('info', `Liste des challenges chargée.`);
+
+      return Challenge.challenges;
+    })();
+
+    // On retourne la promesse de chargement
+    return Challenge._challengeLoadingPromise;
   }
 
   static getChallengesTypes() {
@@ -86,16 +99,45 @@ export class Challenge {
     return types;
   }
 
-  static async newChallenge(type) {
-    // Assure-toi que les challenges sont bien chargés
+  static async makeChallenge(type) {
     const challenges = await Challenge.getChallenges();
-
-    // Cherche un challenge qui correspond au type demandé
     const challenge = challenges.find((c) => c.getChallengeType() === type);
-
-    // Si trouvé, appelle makeChallenge(), sinon retourne null
     if (challenge) {
       return await challenge.makeChallenge();
+    }
+    else {
+      onelogs.msg('warn', `Challenge type "${type}" non trouvé.`);
+      return null;
+    }
+  }
+
+  static async getRessource(type, challenge_data) {
+    const challenges = await Challenge.getChallenges();
+    const challenge = challenges.find((c) => c.getChallengeType() === type);
+    if (challenge) {
+      return await challenge.getRessource(challenge_data);
+    }
+    else {
+      onelogs.msg('warn', `Challenge type "${type}" non trouvé.`);
+      return null;
+    }
+  }
+  static async getRessourceType(type) {
+    const challenges = await Challenge.getChallenges();
+    const challenge = challenges.find((c) => c.getChallengeType() === type);
+    if (challenge) {
+      return await challenge.getRessourceType();
+    }
+    else {
+      onelogs.msg('warn', `Challenge type "${type}" non trouvé.`);
+      return null;
+    }
+  }
+  static async testChallenge(type, challenge_data, info) {
+    const challenges = await Challenge.getChallenges();
+    const challenge = challenges.find((c) => c.getChallengeType() === type);
+    if (challenge) {
+      return await challenge.testChallenge(challenge_data, info);
     }
     else {
       onelogs.msg('warn', `Challenge type "${type}" non trouvé.`);

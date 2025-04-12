@@ -16,7 +16,7 @@ async function create(type, ip, referer) {
   onelogs.msg('verbose', 'Session / create');
   onelogs.msg('debug', `session creation : ${type} from ${ip}`);
 
-  let challenge = await Challenge.newChallenge(type);
+  let challenge = await Challenge.makeChallenge(type);
 
   if (challenge === null) {
     onelogs.msg('error', 'mkChallenge error, returning null');
@@ -120,9 +120,8 @@ async function add_challenge(sessionId, challengeId) {
 //   1 => attempt success
 //   N => number of attempts (N) > 1
 //   null => error in attempt control
-async function update(id, ip, referer, infos) {
+async function update(id, ip, referer, infos, result) {
   onelogs.msg('verbose', 'session / update');
-  let result = null;
 
   let doc = null;
   try {
@@ -151,13 +150,6 @@ async function update(id, ip, referer, infos) {
     if (honeypot_activated(infos) === true) {
       result = false;
     }
-
-    //TODO hack temporaire
-    const challenges = await Challenge.getChallenges();
-    const challenge = challenges.find(
-      (c) => c.getChallengeType() === 'kingpin',
-    );
-    result = challenge.testChallenge(doc.captcha.challenge, infos);
 
     if (result == true) {
       result = 1;
@@ -230,22 +222,4 @@ async function read(id) {
   return data;
 }
 
-async function getResource(session) {
-  onelogs.msg('verbose', 'sessions / getResource');
-
-  try {
-    //TODO hack temporaire
-    const challenges = await Challenge.getChallenges();
-    const challenge = challenges.find(
-      (c) => c.getChallengeType() === 'kingpin',
-    );
-    return await challenge.getResource(session.captcha.challenge);
-  }
-  catch (error) {
-    onelogs.msg('error', error);
-  }
-
-  return null;
-}
-
-export default { create, update, read, getResource, add_challenge };
+export default { create, update, read, add_challenge };

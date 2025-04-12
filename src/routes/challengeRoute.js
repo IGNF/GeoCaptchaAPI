@@ -1,6 +1,6 @@
 import express from 'express';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
-import util from 'util';
+import util, { inspect } from 'util';
 import onelogs from '../utils/onelogs.js';
 import tokens from '../utils/tokens.js';
 import oneglobals from '../utils/oneglobals.js';
@@ -258,8 +258,6 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
   return true;
 });
 
-//TODO : récupérer dynamiquement les types de challenges
-
 /**
  * @swagger
  * /challenge/{challengeId}:
@@ -357,30 +355,30 @@ challenge.get(
       return res.status(status).send(result);
     }
 
+    onelogs.msg('debug', `${inspect(session)}`);
+
     //TODO : récupérer dynamiquement le type de retour de challenges
     try {
-      const resource = await sessions.getResource(session);
+      const resource = await Challenge.getRessource(
+        session.captcha.type,
+        session.captcha.challenge,
+      );
+      const ressourcetype = await Challenge.getRessourceType(
+        session.captcha.type,
+      );
+
+      onelogs.msg('debug', `Ressource : ${inspect(resource)}`);
+      onelogs.msg('debug', `RessourceType : ${inspect(ressourcetype)}`);
+
       if (resource === null) {
         result.msg = 'no data available';
         status = 500;
         onelogs.msg('error', result.msg);
       }
-      else if (Buffer.isBuffer(resource)) {
-        // png image
-        res.type('image/png');
-        status = 200;
-        return res.status(status).send(resource);
-      }
-      else if (typeof resource === 'object') {
-        // png image
-        res.type('application/json');
-        status = 200;
-        return res.status(status).send(resource);
-      }
       else {
-        result.msg = 'no data available';
-        status = 500;
-        onelogs.msg('error', result);
+        res.type(ressourcetype);
+        status = 200;
+        return res.status(status).send(resource);
       }
     }
     catch (error) {
@@ -520,12 +518,25 @@ challenge.get(
         return res.status(status).send(result);
       }
 
+      //vérification du challenge
+      const reponse = await Challenge.testChallenge(
+        session.captcha.type,
+        session.captcha.challenge,
+        infos,
+      );
+
+      onelogs.msg('debug', `Ressource : ${inspect(reponse)}`);
+
+      //Mise à jour session
+
       const test = await sessions.update(
         payload.session,
         req.ip,
         referer,
         infos,
+        reponse,
       );
+
       onelogs.msg('debug', `challenge test : ${test}`);
 
       if (test === 1) {
