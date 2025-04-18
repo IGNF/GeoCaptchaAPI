@@ -1,4 +1,5 @@
 import onelogs from '../../utils/onelogs.js';
+import oneglobals from '../../utils/oneglobals.js';
 import { Challenge } from '../Challenge.js';
 
 const _ORDERS = [
@@ -106,6 +107,9 @@ export class Quizz extends Challenge {
   }
 
   getRouter() {
-    return 'Router Quizz';
+    return null;
+  }
+  initGlobals() {
+    oneglobals.setConfigGlobals('COLLECTION_QUIZ', 'quiz');
   }
 }

@@ -194,7 +194,8 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
   let currSession = null;
 
   try {
-    currSession = await sessions.create(type, req.ip, referer);
+    let challenge = await Challenge.makeChallenge(type);
+    currSession = await sessions.create(type, req.ip, referer, challenge);
   }
   catch (err) {
     onelogs.msg('error', err);

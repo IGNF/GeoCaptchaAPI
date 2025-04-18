@@ -3,23 +3,17 @@ import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
-import { Challenge } from './Challenge.js';
-
-// import quizCaptcha from './types/quiz.js';
-// import kingpinCaptcha from './types/kingpin.js';
 
 // create new session
 // ip : origin
 // type : type of captcha
 // referer : referer of client application
-async function create(type, ip, referer) {
+async function create(type, ip, referer, challenge) {
   onelogs.msg('verbose', 'Session / create');
   onelogs.msg('debug', `session creation : ${type} from ${ip}`);
 
-  let challenge = await Challenge.makeChallenge(type);
-
   if (challenge === null) {
-    onelogs.msg('error', 'mkChallenge error, returning null');
+    onelogs.msg('error', 'no challenge, returning null');
     return null;
   }
 

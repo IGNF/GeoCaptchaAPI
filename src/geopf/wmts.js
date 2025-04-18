@@ -114,7 +114,10 @@ function getCR(tileMatrix, coord) {
 
 async function tile(layer, tileMatrix, tileCol, tileRow) {
   onelogs.msg('debug', 'function: wmts / tile');
-
+  onelogs.msg(
+    'debug',
+    `map params : ${layer}, ${tileMatrix} , ${tileCol} , ${tileRow}`,
+  );
   const url = `${refBaseUrl[layer]}?${basePath}&${refKeyParam[layer]}LAYER=${layer}&FORMAT=${refImageFormat[layer]}&TILEMATRIX=${tileMatrix}&TILEROW=${tileRow}&TILECOL=${tileCol}`;
   onelogs.msg('debug', `map url : ${url}`);
 

@@ -905,6 +905,24 @@ export class Kingpin extends Challenge {
 
     return kingpinRoute;
   }
+
+  initGlobals() {
+    oneglobals.setConfigGlobals('COLLECTION_KINGPINS', 'kingpin');
+    oneglobals.setConfigGlobals('LAYER_ORTHO', 'ORTHOIMAGERY.ORTHOPHOTOS');
+    oneglobals.setConfigGlobals(
+      'LAYER_PLAN',
+      'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2',
+    );
+    oneglobals.setConfigGlobals(
+      'LAYER_SCAN',
+      'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR',
+    );
+    oneglobals.setConfigGlobals('TILE_PIXEL_SIZE', 256);
+    oneglobals.setConfigGlobals('KINGPIN_CHALL_WIDTH', 300);
+    oneglobals.setConfigGlobals('KINGPIN_CHALL_HEIGHT', 200);
+    oneglobals.setConfigGlobals('KINGPIN_WIDTH', 361);
+    oneglobals.setConfigGlobals('KINGPIN_HEIGHT', 361);
+  }
 }
 
 async function mkBaseImage(tileCoord, tileMatrix, mode) {

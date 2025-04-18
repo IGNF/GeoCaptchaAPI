@@ -7,10 +7,10 @@ import express from 'express';
 import { exit } from 'process';
 import logger from 'morgan';
 import cors from 'cors';
-import { readFileSync } from 'node:fs';
-import swaggerUi from 'swagger-ui-express';
-import swaggerJSDoc from 'swagger-jsdoc';
-import yaml from 'yaml';
+// import { readFileSync } from 'node:fs';
+// import swaggerUi from 'swagger-ui-express';
+// import swaggerJSDoc from 'swagger-jsdoc';
+// import yaml from 'yaml';
 import compression from 'compression';
 import { Schema } from 'mongoose';
 
@@ -28,13 +28,7 @@ import mdb from './backend/mdb-gw.js';
 import { Challenge } from './captchas/Challenge.js';
 import s3Gw from './backend/s3-gw.js';
 
-// import tileRoute from './routes/tileroute.js';
-// import kingpinRoute from './routes/kingpinroute.js';
-// import cuserRoute from './routes/cuserroute.js';
-// import sessionRoute from './routes/sessionroute.js';
-//import proxyRoute from './routes/proxyroute.js';
-
-function globalsInit() {
+async function globalsInit() {
   /* Gestion des variables globales */
   oneglobals.setConfigFromEnv('LOG_LEVEL', 'log_level', 'optional', 'info');
   onelogs.setLogLevel(oneglobals.get('LOG_LEVEL'));
@@ -114,25 +108,6 @@ function globalsInit() {
   oneglobals.setConfigFromEnv('HONEYPOT', 'alphanumeric', 'optional', 'h');
   oneglobals.setConfigFromEnv('INITIAL_DATA', 'boolean', 'optional', 'false');
   oneglobals.setConfigFromEnv(
-    'POPULATES_KINGPINS_PATH',
-    'file_path_json',
-    'optional',
-    '/home/node/app/kingpins.json',
-  );
-  oneglobals.setConfigFromEnv(
-    'POPULATES_CUSERS_PATH',
-    'file_path_json',
-    'optional',
-    '/home/node/app/cusers.json',
-  );
-  oneglobals.setConfigFromEnv('POPULATES_PROXY', 'url', 'optional', '');
-  oneglobals.setConfigFromEnv(
-    'MINIO_ROOT_USER',
-    'alphanumeric',
-    'optional',
-    'root_minio',
-  );
-  oneglobals.setConfigFromEnv(
     'MINIO_ROOT_PASSWORD',
     'alphanumeric',
     'optional',
@@ -157,26 +132,8 @@ function globalsInit() {
     'p@ssWord',
   );
 
-  //TODO : déporter dans les fichiers ad-hoc
-  oneglobals.setConfigGlobals('COLLECTION_KINGPINS', 'kingpin');
-  oneglobals.setConfigGlobals('COLLECTION_QUIZ', 'quiz');
-
   oneglobals.setConfigGlobals('COLLECTION_SESSIONS', 'sessions');
   oneglobals.setConfigGlobals('COLLECTION_CUSERS', 'cusers');
-  oneglobals.setConfigGlobals('LAYER_ORTHO', 'ORTHOIMAGERY.ORTHOPHOTOS');
-  oneglobals.setConfigGlobals(
-    'LAYER_PLAN',
-    'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2',
-  );
-  oneglobals.setConfigGlobals(
-    'LAYER_SCAN',
-    'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR',
-  );
-  oneglobals.setConfigGlobals('TILE_PIXEL_SIZE', 256);
-  oneglobals.setConfigGlobals('KINGPIN_CHALL_WIDTH', 300);
-  oneglobals.setConfigGlobals('KINGPIN_CHALL_HEIGHT', 200);
-  oneglobals.setConfigGlobals('KINGPIN_WIDTH', 361);
-  oneglobals.setConfigGlobals('KINGPIN_HEIGHT', 361);
   oneglobals.setConfigGlobals('PUBLIC_ROLE', 'public');
   oneglobals.setConfigGlobals('PRIVATE_ROLE', 'private');
   oneglobals.setConfigGlobals('ADMIN_ROLE', 'admin');
@@ -190,6 +147,9 @@ function globalsInit() {
   ]);
   oneglobals.setConfigGlobals('PRIVATE_ROUTES', ['^/challenge/.*/validation']);
   oneglobals.setConfigGlobals('ADMIN_ROUTES', ['^/admin']);
+
+  await Challenge.initGlobals();
+
   oneglobals.freezeConfig();
 }
 
@@ -356,22 +316,20 @@ function mongoModelInit() {
 
   // et des types de challenges
 
-  Challenge.getChallenges()
-    .then((challenges) => {
-      onelogs.msg('debug', `challenges chargés : ${challenges.length}`);
-      // Crée un tableau de promesses à partir de loadModel
-      const loadModelPromises = challenges.map((challenge) =>
-        mdb.loadModel(
-          challenge.getChallengeType(),
-          challenge.getMongoModel(),
-          challenge.getMongoOption(),
-        ),
-      );
+  Challenge.getChallenges().then((challenges) => {
+    onelogs.msg('debug', `challenges chargés : ${challenges.length}`);
+    // Crée un tableau de promesses à partir de loadModel
+    const loadModelPromises = challenges.map((challenge) =>
+      mdb.loadModel(
+        challenge.getChallengeType(),
+        challenge.getMongoModel(),
+        challenge.getMongoOption(),
+      ),
+    );
 
-      // Attend que toutes les promesses soient résolues
-      return Promise.all(loadModelPromises);
-    })
-    .then(() => {});
+    // Attend que toutes les promesses soient résolues
+    return Promise.all(loadModelPromises);
+  });
 }
 
 function S3Init() {

@@ -24,6 +24,7 @@ export class Challenge {
       'getRessource',
       'getRessourceType',
       'getRouter',
+      'initGlobals',
     ];
 
     for (const method of methods) {
@@ -142,6 +143,13 @@ export class Challenge {
     else {
       onelogs.msg('warn', `Challenge type "${type}" non trouvé.`);
       return null;
+    }
+  }
+  static async initGlobals() {
+    const challenges = await Challenge.getChallenges();
+
+    for (const challenge of challenges) {
+      challenge.initGlobals();
     }
   }
 }
