@@ -1,0 +1,111 @@
+---
+
+layout: default.njk
+title: GéoCaptcha - Démo
+features:
+  - title: Captcha « fun »
+    icon: joystick
+    texts:
+      - Données géographiques IGN
+      - Mini-jeux
+  - title: Respectueux de la vie privée
+    icon: fingerprint
+    texts:
+      - Conforme RGPD
+      - Sans traçeurs, ni cookies, ni données personnelles
+      - Pas de fingerprinting
+  - title: Libre et open-source
+    icon: file-binary-fill
+    texts:
+      - Code ouvert en MIT
+      - Gratuit, pas de dépendance à l’IGN
+      - Déployez votre propre instance GéoCaptcha, avec vos propres données
+  - title: Accessible
+    icon: universal-access
+    texts:
+      - Bientôt conforme RGAA (on y travaille !)
+      - Captcha visuel et textuel
+      - Recommandations d’utilisation fournies
+      - Pas de captcha audio (environnement pas toujours en adéquation, polyhandicap)
+  - title: Sécurité renforcée
+    icon: shield-fill-check
+    texts:
+      - Captcha isolé du reste de la page
+      - Champ honeypot intégré
+      - Time measuring (min et max)
+  - title: Responsable
+    icon: globe-europe-africa
+    texts:
+      - Large support de navigateurs
+      - Ressources optimisées (30Ko tout compris)
+      - Pas de preuve de travail (pas de puissance de calcul nécessaire)
+
+---
+
+<div class="hero">
+  <div class="inner">
+    {% include "nav.njk" %}
+  </div>
+  <div class="hero-inner inner">
+    <div class="hero-left">
+      <h1 class="text-white">
+        Besoin<a href="docs/aide/#avez-vous-besoin-dun-captcha" class="text-primary link-underline link-underline-primary link-underline-opacity-0 link-underline-opacity-100-hover" title="Avez-vous besoin d’un Captcha ?">*</a> d’un Captcha ?
+        <span>On a mieux.</span>
+        <span>Un <b>GéoCaptcha</b> !</span>
+      </h1>
+    </div>
+    <div class="hero-right">
+      <p class="text-center text-secondary">
+        <span class="fw-bold d-block ">Live démo</span>
+        <small class="fst-italic text-white">Cliquez sur le bouton pour tester le GéoCaptcha</small>
+      </p>
+      <form action="#" method="post">
+        <div class="mb-3">
+          <label for="username" class="form-label">Pseudo</label>
+          <input
+            type="email"
+            class="form-control"
+            id="username"
+            value="Zorg"
+            autocomplete="off"
+            spellcheck="false"
+            disabled
+          />
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Mot de passe</label>
+          <input
+            type="password"
+            class="form-control"
+            id="password"
+            value="*****"
+            disabled
+          />
+        </div>
+        <button type="submit" class="btn btn-primary" id="bouton">
+          Testez le GéoCaptcha
+        </button>
+        <p class="form-text" id="validation">Pas encore de token</p>
+      </form>
+    </div>
+  </div>
+</div>
+{% include "shape-divider.njk" %}
+<div id="features">
+  <dl class="cards inner">
+    {% for feature in features %}
+      <div class="card">
+        <dt>
+          <img src="./assets/{{ feature.icon }}.svg" alt="" width="24" height="24">
+          {{ feature.title }}
+        </dt>
+        {% for text in feature.texts %}
+          <dd>{{ text }}</dd>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </dl>
+</div>
+<div class="text-center">
+  <a href="/docs" class="btn btn-outline-secondary">Accéder à la documentation</a>
+</div>

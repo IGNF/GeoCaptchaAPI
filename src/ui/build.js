@@ -4,8 +4,6 @@ import chokidar from 'chokidar';
 import * as esbuild from 'esbuild';
 import process from 'process';
 import 'dotenv/config';
-import htmlPlugin from '@chialab/esbuild-plugin-html';
-import cssImportPlugin from '@chialab/esbuild-plugin-css-import';
 
 // modified "esbuild-css-as-string" plugin
 const cssAsStringPlugin = {
@@ -69,33 +67,13 @@ let libOpts = {
 
 let demoOpts = {
   ...opts,
-  entryPoints: ['./src/ui/demo/index.html'],
-  entryNames: 'index', // html file
-  chunkNames: 'assets/[name]', // js, css files
-  assetNames: 'assets/[name]', // other files (imgs, etc.)
-  loader: { '.png': 'file' },
-  plugins: [
-    cssImportPlugin(),
-    htmlPlugin({
-      /*
-      extensions: ['.ejs'],
-      preprocess(html) {
-        return ejs.render(html, {
-          libUrl: `${process.env.API_ENDPOINT}${process.env.API_BASE_URL}/lib.js`,
-        });
-      },
-      */
-      minifyOptions: {
-        collapseWhitespace: 'aggressive',
-      },
-    }),
-  ],
+  entryPoints: ['./src/ui/demo/app.js'],
 };
 
 // first, clean static
 fs.rmSync('./static', { recursive: true, force: true });
 
-// build or watch
+// watch
 if (process.argv[2] && process.argv[2] === '--watch') {
   // lib
   libOpts.sourcemap = true;
@@ -107,10 +85,16 @@ if (process.argv[2] && process.argv[2] === '--watch') {
   await ctxDemo.watch();
 
   // specific for css files for lib
-  chokidar.watch('./src/ui/lib/**/*.css').on('change', () => {
-    esbuild.build(libOpts);
-  });
+  chokidar
+    .watch('./src/ui/lib', {
+      ignored: (path, stats) => stats?.isFile() && !path.endsWith('.css'), // ignore files that are not css
+    })
+    .on('change', (path) => {
+      console.log(`esbuild: ${path} has been changed`);
+      esbuild.build(libOpts);
+    });
 }
+// or build
 else {
   await esbuild.build(libOpts);
   await esbuild.build(demoOpts);

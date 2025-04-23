@@ -1,0 +1,56 @@
+---
+
+links:
+  - url: /docs
+    text: Fonctionnement
+  - title: Installation
+    sublinks:
+      - url: /docs/client
+        text: Intégration coté client
+      - url: /docs/serveur
+        text: Vérification coté serveur
+      - url: /docs/a11y
+        text: Accessibilité
+      - url: /docs/bundles
+        text: Bundles
+  - url: /docs/aide
+    text: Aide
+
+---
+
+{% extends "default.njk" %}
+
+{% block content %}
+<div class="hero">
+  <div class="inner">
+    {% include "nav.njk" %}
+  </div>
+</div>
+{% include "shape-divider.njk" %}
+<div class="docs inner">
+  <div class="docs-left">
+    {% for link in links %}
+      {% if link.url %}
+        <p class="mt-0">
+          <a
+            href="{{link.url}}"
+            class="{{ 'active' if ((page.filePathStem == link.url) or (page.filePathStem == link.url + '/index'))}}"
+          >
+          {{link.text}}
+          </a>
+        </p>
+      {% else %}
+        <p>{{link.title}}</p>
+        <ul>
+        {% for sublink in link.sublinks %}
+          <li><a href="{{sublink.url}}" class="{{ 'active' if page.filePathStem == sublink.url}}">{{sublink.text}}</a></li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="docs-right">
+    {{ content | safe }}
+  </div>
+</div>
+{% endblock %}
