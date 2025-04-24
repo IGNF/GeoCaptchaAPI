@@ -315,42 +315,10 @@ export class Kingpin extends Challenge {
 
     onelogs.msg('debug', 'images extracted from S3');
 
-    // metadata image
     try {
-      const chall_width = parseInt(oneglobals.get('KINGPIN_CHALL_WIDTH'));
-      const chall_height = parseInt(oneglobals.get('KINGPIN_CHALL_HEIGHT'));
-
-      const baseImage = sharp(backendBuffer);
-      const md = await baseImage.metadata();
-      const w = md.width;
-      const h = md.height;
-      const left = parseInt((w - chall_width) / 2);
-      const top = parseInt((h - chall_height) / 2);
-      const width = chall_width;
-      const height = chall_height;
-
-      baseImage.extract({ left, top, width, height }).composite([
-        {
-          input: './src/captchas/resources/circle.png',
-          blend: 'dest-in',
-        },
-      ]);
-
-      onelogs.msg('debug', `Background buffer is extracted: [${left},${top},${width},${height}]`);
-
-      // rotated image
-      let rotatedBuffer = null;
-
-      /*const rad = (deg * Math.PI) / 180;
-      const cosine = Math.cos(rad);
-      const sine = Math.sin(rad);
-  
-      // http://stackoverflow.com/questions/3231176/how-to-get-size-of-a-rotated-rectangle
-      // Plus 1 border pixel to ensure to show all rotated result for some cases.
-      const wr = Math.ceil(Math.abs(w * cosine) + Math.abs(h * sine));
-      const hr = Math.ceil(Math.abs(w * sine) + Math.abs(h * cosine));*/
-
-      rotatedBuffer = await sharp(frontendBuffer)
+      // create full image (frontend on top of backend)
+      // first, create rotated image of frontend
+      let rotatedBuffer = await sharp(frontendBuffer)
         .rotate(deg, {
           background: {
             r: 255,
@@ -361,40 +329,48 @@ export class Kingpin extends Challenge {
         })
         .toBuffer();
 
-      const frontImage = sharp(rotatedBuffer);
-      const mr = await frontImage.metadata();
+      // rotating an image will change the size, so get the new size
+      rotatedBuffer = sharp(rotatedBuffer);
+      const mr = await rotatedBuffer.metadata();
       const wr = mr.width;
       const hr = mr.height;
 
-      const frontBuffer = await frontImage
+      onelogs.msg('debug', `Rotating is ok, image size is ${wr}/${hr}`);
+
+      // then extract and resize to the final square size (based on height)
+      let frontSize = oneglobals.get('KINGPIN_HEIGHT');
+
+      const frontBuffer = await rotatedBuffer
         .extract({
-          left: parseInt((wr - chall_width) / 2),
-          top: parseInt((hr - chall_height) / 2),
-          width: chall_width,
-          height: chall_height,
+          left: Math.round(Math.abs(hr - frontSize * 2) / 2),
+          top: Math.round(Math.abs(hr - frontSize * 2) / 2),
+          width: frontSize * 2,
+          height: frontSize * 2,
         })
-        .composite([
-          {
-            input: './src/captchas/types/resources/circle.png',
-            blend: 'dest-out',
-          },
-        ])
+        .resize({
+          width: frontSize,
+          height: frontSize,
+        })
+        .sharpen()
         .toBuffer();
 
       onelogs.msg('debug', 'Foreground buffer is ready');
 
       // composing sprite
-      const buffer = await baseImage
+      // and returns png
+      const buffer = await sharp(backendBuffer)
         .composite([
           {
             input: frontBuffer,
             blend: 'atop',
+            left: (oneglobals.get('KINGPIN_WIDTH') - frontSize) / 2,
+            top: 0,
           },
         ])
         .png({ palette: true, quality: 60 })
         .toBuffer();
 
-      onelogs.msg('debug', 'Background and Foreground are merged ');
+      onelogs.msg('debug', 'Background and Foreground are merged');
 
       return buffer;
     }
@@ -827,10 +803,9 @@ export class Kingpin extends Challenge {
     oneglobals.setConfigGlobals('LAYER_PLAN', 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2');
     oneglobals.setConfigGlobals('LAYER_SCAN', 'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR');
     oneglobals.setConfigGlobals('TILE_PIXEL_SIZE', 256);
-    oneglobals.setConfigGlobals('KINGPIN_CHALL_WIDTH', 300);
-    oneglobals.setConfigGlobals('KINGPIN_CHALL_HEIGHT', 200);
-    oneglobals.setConfigGlobals('KINGPIN_WIDTH', 361);
-    oneglobals.setConfigGlobals('KINGPIN_HEIGHT', 361);
+    // width/height of the generated sprite
+    oneglobals.setConfigGlobals('KINGPIN_WIDTH', 300);
+    oneglobals.setConfigGlobals('KINGPIN_HEIGHT', 200);
   }
 }
 
@@ -914,17 +889,17 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
   onelogs.msg('debug', '4 image tiles available');
 
   try {
-    const x0 = Math.floor((3 * oneglobals.get('TILE_PIXEL_SIZE') - oneglobals.get('KINGPIN_WIDTH')) / 2);
-    const y0 = Math.floor((3 * oneglobals.get('TILE_PIXEL_SIZE') - oneglobals.get('KINGPIN_HEIGHT')) / 2);
-
     onelogs.msg('debug', 'pixelsize ' + oneglobals.get('TILE_PIXEL_SIZE'));
     onelogs.msg('debug', 'kingpinwidth ' + oneglobals.get('KINGPIN_WIDTH') + ' / ' + oneglobals.get('KINGPIN_HEIGHT'));
-    onelogs.msg('debug', `x0 ${x0} | y0 ${y0}`);
 
+    // Create backend image (300x200)
+    // First, create a temporary buffer to avoid Sharp pipeline behavior (composite always at the end)
+    // Buffer size: width = 3*tileSize, height = tileSize
+    // Composite 3 tiles
     let tempBackendBuffer = await sharp({
       create: {
         width: 3 * oneglobals.get('TILE_PIXEL_SIZE'),
-        height: 3 * oneglobals.get('TILE_PIXEL_SIZE'),
+        height: oneglobals.get('TILE_PIXEL_SIZE'),
         channels: 4,
         background: {
           r: 0,
@@ -938,41 +913,47 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
         {
           input: tiles[0],
           left: 0,
-          top: oneglobals.get('TILE_PIXEL_SIZE'),
+          top: 0,
         },
         {
           input: tiles[1],
           left: oneglobals.get('TILE_PIXEL_SIZE'),
-          top: oneglobals.get('TILE_PIXEL_SIZE'),
+          top: 0,
         },
         {
           input: tiles[2],
           left: 2 * oneglobals.get('TILE_PIXEL_SIZE'),
-          top: oneglobals.get('TILE_PIXEL_SIZE'),
+          top: 0,
         },
       ])
       .png()
       .toBuffer();
 
-    onelogs.msg('debug', 'backend composed');
-
-    // Use of temporary buffer to avoid Sharp pipeline behavior (composite at the end)
+    // Now, get buffer and extract to final width/height
     let backendBuffer = await sharp(tempBackendBuffer)
       .extract({
-        left: x0,
-        top: y0,
+        left: (3 * oneglobals.get('TILE_PIXEL_SIZE') - oneglobals.get('KINGPIN_WIDTH')) / 2,
+        top: (oneglobals.get('TILE_PIXEL_SIZE') - oneglobals.get('KINGPIN_HEIGHT')) / 2,
         width: oneglobals.get('KINGPIN_WIDTH'),
         height: oneglobals.get('KINGPIN_HEIGHT'),
       })
-      .png({ palette: true })
+      .sharpen()
+      .png()
       .toBuffer();
 
-    onelogs.msg('debug', 'backend cropped');
+    onelogs.msg('debug', 'backend composed and created');
 
+    // Create frontend image (400x400)
+    // Image will be squared (based on height)
+    let frontSize = oneglobals.get('KINGPIN_HEIGHT');
+
+    // First, create a temporary buffer to avoid Sharp pipeline behavior (composite always at the end)
+    // Buffer size: width = tileSize, height = tileSize
+    // Composite 1 tile
     const tempFrontendBuffer = await sharp({
       create: {
-        width: 3 * oneglobals.get('TILE_PIXEL_SIZE'),
-        height: 3 * oneglobals.get('TILE_PIXEL_SIZE'),
+        width: oneglobals.get('TILE_PIXEL_SIZE'),
+        height: oneglobals.get('TILE_PIXEL_SIZE'),
         channels: 4,
         background: {
           r: 0,
@@ -985,26 +966,40 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       .composite([
         {
           input: tiles[3],
-          left: oneglobals.get('TILE_PIXEL_SIZE'),
-          top: oneglobals.get('TILE_PIXEL_SIZE'),
+          left: 0,
+          top: 0,
         },
       ])
       .png()
       .toBuffer();
 
-    onelogs.msg('debug', 'frontend composed');
-
+    // Now, get buffer,
+    // extract to a square based on height
+    // then resize to double the size
+    // apply a custom sharpen filter
+    // and composite through a circle
     const frontendBuffer = await sharp(tempFrontendBuffer)
       .extract({
-        left: x0,
-        top: y0,
-        width: oneglobals.get('KINGPIN_WIDTH'),
-        height: oneglobals.get('KINGPIN_HEIGHT'),
+        left: (oneglobals.get('TILE_PIXEL_SIZE') - frontSize) / 2,
+        top: (oneglobals.get('TILE_PIXEL_SIZE') - frontSize) / 2,
+        width: frontSize,
+        height: frontSize,
       })
-      .png({ palette: true })
+      .resize({
+        width: frontSize * 2,
+        height: frontSize * 2,
+      })
+      .sharpen({ sigma: 0.5, m1: 0, m2: 10 })
+      .composite([
+        {
+          input: './src/captchas/types/resources/circle-400.png',
+          blend: 'dest-out',
+        },
+      ])
+      .png()
       .toBuffer();
 
-    onelogs.msg('debug', 'frontend cropped');
+    onelogs.msg('debug', 'frontend composed and created');
 
     return [backendBuffer, frontendBuffer];
   }
