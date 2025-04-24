@@ -14,7 +14,6 @@ export class Challenge {
         "La classe 'Challenge' est abstraite et ne peut pas être instanciée directement.",
       );
     }
-
     const methods = [
       'getMongoModel',
       'getMongoOption',
@@ -26,7 +25,6 @@ export class Challenge {
       'getRouter',
       'initGlobals',
     ];
-
     for (const method of methods) {
       if (this[method] === undefined || typeof this[method] !== 'function') {
         throw new Error(
@@ -35,7 +33,6 @@ export class Challenge {
       }
     }
   }
-
   static async getChallenges() {
     // Si les challenges sont déjà chargés, on retourne direct
     if (Challenge.challenges.length > 0) {
@@ -89,7 +86,6 @@ export class Challenge {
     // On retourne la promesse de chargement
     return Challenge._challengeLoadingPromise;
   }
-
   static getChallengesTypes() {
     const types = [];
     Challenge.getChallenges().then((c) => {
@@ -99,7 +95,6 @@ export class Challenge {
     });
     return types;
   }
-
   static async makeChallenge(type) {
     const challenges = await Challenge.getChallenges();
     const challenge = challenges.find((c) => c.getChallengeType() === type);
@@ -111,7 +106,6 @@ export class Challenge {
       return null;
     }
   }
-
   static async getRessource(type, challenge_data) {
     const challenges = await Challenge.getChallenges();
     const challenge = challenges.find((c) => c.getChallengeType() === type);

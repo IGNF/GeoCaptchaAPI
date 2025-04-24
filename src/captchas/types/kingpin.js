@@ -856,53 +856,6 @@ export class Kingpin extends Challenge {
       },
     );
 
-    // kingpinRoute.delete(
-    //   '/',
-    //   checkSchema(kingpinSchemaName),
-    //   async (req, res) => {
-    //     onelogs.msg('verbose', 'kingpin.delete all');
-    //     onelogs.msg('verbose', 'deactivated');
-    //     let status = 200;
-    //     const result = {};
-
-    //     onelogs.msg('debug', onelogs.fmtRequest(req));
-
-    //     const validate = validationResult(req);
-    //     if (!validate.isEmpty()) {
-    //       onelogs.msg('error', validate.array());
-    //       status = 400;
-    //       result.msg = validate.array()[0].msg;
-    //       res.status(status).send(result);
-    //       return true;
-    //     }
-
-    //     const { kingpinId } = matchedData(req, { locations: ['params'] });
-
-    //     try {
-    //       const delStatus = await mdb.deleteObjectByName(
-    //         oneglobals.get('COLLECTION_KINGPINS'),
-    //         kingpinId,
-    //       );
-    //       if (delStatus >= 0) {
-    //         status = 200;
-    //         result.deleted = delStatus;
-    //       }
-    //       else {
-    //         status = 404;
-    //         result.msg = 'deleting kingpin objects failed';
-    //       }
-    //     }
-    //     catch (e) {
-    //       status = 500;
-    //       onelogs.msg('error', e);
-    //       result.msg = 'deleting kingpin objects failed';
-    //     }
-
-    //     res.status(status).send(result);
-    //     return true;
-    //   },
-    // );
-
     return kingpinRoute;
   }
 

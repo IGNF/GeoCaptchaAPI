@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 
 import createError from 'http-errors';
-import debug from 'debug';
+import util from 'util';
 import http from 'http';
 import express from 'express';
 import { exit } from 'process';
 import logger from 'morgan';
 import cors from 'cors';
-// import { readFileSync } from 'node:fs';
-// import swaggerUi from 'swagger-ui-express';
-// import swaggerJSDoc from 'swagger-jsdoc';
-// import yaml from 'yaml';
+import { readFileSync } from 'node:fs';
+import yaml from 'yaml';
+import swaggerUi from 'swagger-ui-express';
+import swaggerJSDoc from 'swagger-jsdoc';
 import compression from 'compression';
 import { Schema } from 'mongoose';
 
@@ -28,7 +28,7 @@ import mdb from './backend/mdb-gw.js';
 import { Challenge } from './captchas/Challenge.js';
 import s3Gw from './backend/s3-gw.js';
 
-async function globalsInit() {
+async function initGlobals() {
   /* Gestion des variables globales */
   oneglobals.setConfigFromEnv('LOG_LEVEL', 'log_level', 'optional', 'info');
   onelogs.setLogLevel(oneglobals.get('LOG_LEVEL'));
@@ -209,8 +209,11 @@ function httpServerInit() {
   // ADMIN API
   app.use(`${oneglobals.get('API_BASE_URL')}/admin`, adminRouter);
   setupAdminChallengesRoutes();
-  //app.use('/api/v1/api-doc', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
-  // redirection de la racinve vers la version de l'API
+
+  const swaggerSpec = generateSwagger();
+  app.use('/api/v1/api-doc', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
+  // redirection de la racine vers la version de l'API
   app.all('/', (req, res) => {
     res.set('location', `${oneglobals.get('API_BASE_URL')}`);
     res.status(301).send();
@@ -240,42 +243,48 @@ function httpServerInit() {
     const addr = server.address();
     const bind =
       typeof addr === 'string' ? `pipe ${addr}` : `port ${addr.port}`;
-    debug(`Listening on ${bind}`);
+    onelogs.msg('info', `Listening on ${bind}`);
   });
 }
 
-/* Gestion du swagger de doc */
-// let swaggerDefinition = null;
-// try {
-//     const data = readFileSync('./src/spec/openapi-definition.yaml', 'utf8');
-//     swaggerDefinition = yaml.parse(data);
-//     onelogs.msg('info', 'Open API initialized');
-// } catch (err) {
-//     onelogs.msg('error', err);
-//     exit(1);
-// }
+async function generateSwagger() {
+  /* Gestion du swagger de doc */
+  let swaggerDefinition = null;
+  try {
+    const data = readFileSync('./src/spec/openapi-definition.yaml', 'utf8');
+    swaggerDefinition = yaml.parse(data);
+    onelogs.msg('info', 'Open API initialized');
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    exit(1);
+  }
 
-//TODO : ajouter dynamiquement les routes de captchas
-// const options = {
-//     failOnErrors: true,
-//     swaggerDefinition,
-//     apis: [
-//         './src/spec/tags.yaml', // TAGS
-//         './src/spec/root-path.yaml', // librairies cliente JS
-//         './src/routes/challenge.js',
-//         './src/routes/health.js',
-//         './src/routes/cuserroute.js',
-//         './src/routes/sessionroute.js',
-//         //'./src/routes/kingpinroute.js',
-//         './src/routes/tileroute.js',
-//         './src/routes/authroute.js', // security schemas
-//         './src/spec/http-standard-codes.yaml', // responses schemas
-//         //'./src/routes/proxyroute.js',
-//     ]
-// };
+  const options = {
+    failOnErrors: false,
+    swaggerDefinition,
+    apis: [
+      './src/spec/tags.yaml', // TAGS
+      './src/spec/root-path.yaml', // librairies cliente JS
+      './src/routes/challengeRoute.js',
+      './src/routes/healthRoute.js',
+      './src/routes/cuserRoute.js',
+      './src/routes/sessionRoute.js',
+      './src/routes/AdminRoute.js',
+      './src/middleware/auth.js', // security schemas
+      './src/spec/http-standard-codes.yaml', // responses schemas
+      './src/captchas/types/*.js',
+    ],
+  };
 
-// const swaggerSpec = swaggerJSDoc(options);
-// onelogs.msg('debug', `${util.inspect(swaggerSpec)}`);
+  const swaggerSpec = swaggerJSDoc(options);
+  onelogs.msg('debug', `:: SWAGGER SPEC ::`);
+  onelogs.msg(
+    'debug',
+    `${util.inspect(swaggerSpec, { showHidden: true, depth: null })}`,
+  );
+  return swaggerSpec;
+}
 
 function mongoModelInit() {
   /* Initialisation des modèles communs MongoDB */
@@ -338,7 +347,7 @@ function S3Init() {
 
 /* Main application */
 
-globalsInit();
+initGlobals();
 JWTInit();
 mongoModelInit();
 httpServerInit();
