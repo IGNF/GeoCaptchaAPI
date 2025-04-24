@@ -244,7 +244,7 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
  *   get:
  *     tags:
  *       - CHALLENGE API
- *     summary: Get resource challenge (PNG or JSON)
+ *     summary: Get resource challenge (WebP or JSON)
  *     parameters:
  *       - name: challengeId
  *         in: path
@@ -256,11 +256,11 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
  *       200:
  *         description: challenge resources
  *         content:
- *           image/png:
+ *           image/webp:
  *             schema:
  *               type: string
  *               format: binary
- *               example: buffer of PNG sprite
+ *               example: buffer of WebP sprite
  *           application/json:
  *             schema:
  *               properties:

@@ -357,7 +357,7 @@ export class Kingpin extends Challenge {
       onelogs.msg('debug', 'Foreground buffer is ready');
 
       // composing sprite
-      // and returns png
+      // and returns webp
       const buffer = await sharp(backendBuffer)
         .composite([
           {
@@ -367,7 +367,7 @@ export class Kingpin extends Challenge {
             top: 0,
           },
         ])
-        .png({ palette: true, quality: 60 })
+        .webp({ quality: 75 })
         .toBuffer();
 
       onelogs.msg('debug', 'Background and Foreground are merged');
@@ -384,7 +384,7 @@ export class Kingpin extends Challenge {
     return 'kingpin';
   }
   getRessourceType() {
-    return 'image/png';
+    return 'image/webp';
   }
 
   getRouter() {
