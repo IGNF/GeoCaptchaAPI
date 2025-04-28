@@ -20,14 +20,6 @@ auth est un middleware, pas une route
 
 ## route proxytile inutile
 
-
-
 Le modèle mongo doit être plus générique
 
 Lors de l'initialisation de la base, on doit charger tous ls schémas dispos, de manière générique
-
-
-
-
-
-

@@ -6,6 +6,7 @@ import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
 import cuser from '../utils/cuser.js';
+import token from '../utils/tokens.js';
 
 /**
  * @swagger
@@ -45,11 +46,10 @@ import cuser from '../utils/cuser.js';
 
 const cuserRoute = express.Router();
 
-const cuserGetSchema = {
+const cuserGetLimitsSchema = {
   firstObject: {
-    notEmpty: {
-      errorMessage: 'no parameter firstObject',
-    },
+    optional: true,
+    default: 1,
     escape: true,
     isInt: {
       options: {
@@ -59,9 +59,8 @@ const cuserGetSchema = {
     },
   },
   nbObjects: {
-    notEmpty: {
-      errorMessage: 'no parameter nbObjects',
-    },
+    optional: true,
+    default: 10,
     escape: true,
     isInt: {
       options: {
@@ -73,7 +72,7 @@ const cuserGetSchema = {
   },
 };
 
-const cuserInitIdSchema = {
+const cuserPostSchema = {
   appId: {
     escape: true,
     isString: true,
@@ -111,6 +110,35 @@ const cuserInitIdSchema = {
     notEmpty: {
       errorMessage: 'no id parameter',
     },
+    isEmail: true,
+    errorMessage: 'error parsing id parameter',
+  },
+};
+
+const cuserPutSchema = {
+  appId: {
+    escape: true,
+    isString: true,
+    isLength: { options: { max: 100 } },
+    notEmpty: {
+      errorMessage: 'no id parameter',
+    },
+    matches: {
+      options: [/^[\w-_]+$/],
+      errorMessage: 'parameter id inconsistant',
+    },
+    errorMessage: 'error parsing id parameter',
+  },
+  referer: {
+    escape: false,
+    isLength: { options: { max: 256 } },
+    isURL: true,
+    errorMessage: 'error parsing id parameter',
+  },
+  email: {
+    escape: false,
+    isString: true,
+    isLength: { options: { max: 100 } },
     isEmail: true,
     errorMessage: 'error parsing id parameter',
   },
@@ -182,7 +210,7 @@ const cuserIdSchema = {
  *       500:
  *         $ref: "#/components/responses/500"
  */
-cuserRoute.get('/', checkSchema(cuserGetSchema), async (req, res) => {
+cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
   onelogs.msg('verbose', 'cuserRoute.get');
   let status = 500;
   const result = {};
@@ -197,9 +225,13 @@ cuserRoute.get('/', checkSchema(cuserGetSchema), async (req, res) => {
     return true;
   }
 
-  const { firstObject, nbObjects } = matchedData(req, {
+  let { firstObject, nbObjects } = matchedData(req, {
     locations: ['query'],
   });
+
+  if (!firstObject || firstObject == '') firstObject = 1;
+  if (!nbObjects || nbObjects == '') nbObjects = 10;
+
   onelogs.msg(
     'debug',
     `requesting cusers from # ${firstObject} to ${nbObjects}`,
@@ -216,6 +248,14 @@ cuserRoute.get('/', checkSchema(cuserGetSchema), async (req, res) => {
       result.msg = 'no object';
     }
     else {
+      //remove apiKey from results
+      result.cusers = result.cusers.map((user) => {
+        const plainUser = { ...user }['_doc']; // Pour pouvoir retirer un attribut mongoose
+        delete plainUser.apiKey;
+        return plainUser;
+      });
+
+      // TODO: ce n'est pas satisfaisant car il faudrait pôur voir indiquer 10 su 40 par exemple!
       result.nbObjects = result.cusers.length;
     }
   }
@@ -268,7 +308,7 @@ cuserRoute.get('/', checkSchema(cuserGetSchema), async (req, res) => {
  *       500:
  *         $ref: "#/components/responses/500"
  */
-cuserRoute.post('/', checkSchema(cuserInitIdSchema), async (req, res) => {
+cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
   onelogs.msg('verbose', 'cuserRoute.post');
   let status = 500;
   const result = {};
@@ -289,18 +329,33 @@ cuserRoute.post('/', checkSchema(cuserInitIdSchema), async (req, res) => {
 
   const user = { appId, email, referer, role };
 
-  // store / update cuser
+  const dbUser = await mdb.findUser(appId);
+  if (dbUser != null) {
+    status = 409;
+    result.msg = `user ${appId} allready Exists`;
+    res.status(status).send(result);
+    return true;
+  }
+
+  // store new cuser
   try {
-    const doc = await cuser.createOrUpdateUser(user);
-    if (doc === null) {
+    const { key, hashedKey } = await token.generateKeyAndHash();
+    const doc = await cuser.createUser(user, hashedKey);
+
+    onelogs.msg('debug', `API KEY versions :  ${key} | ${hashedKey}`);
+
+    if (doc === null || doc === false) {
       status = 500;
-      result.msg = 'error creating / updating user';
+      result.msg = 'error creating user (see log for more info)';
       res.status(status).json(result);
       return true;
     }
     else {
+      onelogs.msg('debug', `created User info :  ${util.inspect(doc)}`);
+      const plainDoc = { ...doc }['_doc'];
+      plainDoc.apiKey = key; // return the real apiKey
       status = 201;
-      result.msg = 'creating / updating user';
+      result.msg = 'creating user';
       result.cuser = doc;
       res.status(status).json(result);
       return true;
@@ -309,7 +364,7 @@ cuserRoute.post('/', checkSchema(cuserInitIdSchema), async (req, res) => {
   catch (err) {
     onelogs.msg('error', err);
     status = 500;
-    result.msg = 'error creating / updating user';
+    result.msg = 'error creating user (see log for more info)';
     res.status(status).json(result);
     return true;
   }
@@ -398,10 +453,140 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
     }
     else {
       status = 200;
+      //remove apiKey
+      delete user.apiKey;
       result.cuser = user;
       result.msg = `user ${appId} found`;
       res.status(status).send(result);
       return true;
+    }
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    status = 500;
+    result.msg = 'error searching user';
+    res.status(status).json(result);
+    return true;
+  }
+});
+
+/**
+ * @swagger
+ * /admin/cuser/{appId}:
+ *   put:
+ *     tags:
+ *       - ADMIN API
+ *     summary: update a captcha user
+ *     description: update a captcha user
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     requestBody:
+ *       description: captcha user information
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: "#/components/schemas/Cuser"
+ *     parameters:
+ *       - name: appId
+ *         in: path
+ *         required: true
+ *         description: The captcha name
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: captcha user
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 cuser:
+ *                   $ref: "#/components/schemas/Cuser"
+ *                   example:
+ *                     appId: ApplicationClient1
+ *                     apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
+ *                     email: support@application-client1.eu
+ *                     referer: https://application-client1.eu/
+ *                     role: private
+ *                 msg:
+ *                   type: string
+ *                   example: "cuser ApplicationClient1 found"
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       404:
+ *         description: np captcha user found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 msg:
+ *                   type: string
+ *                   example: "user ApplicationClient1 not found"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
+cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
+  onelogs.msg('verbose', 'cuserRoute.put appId');
+  let status = 500;
+  const result = {};
+
+  const validate = validationResult(req);
+
+  const { appId } = matchedData(req, {
+    locations: ['params'],
+  });
+
+  if (!validate.isEmpty()) {
+    onelogs.msg('error', validate.array());
+    status = 400;
+    result.msg = validate.array()[0].msg;
+    res.status(status).send(result);
+    return true;
+  }
+
+  const { email, referer } = matchedData(req, {
+    locations: ['body'],
+  });
+
+  const newUserData = { email, referer };
+
+  try {
+    const user = await mdb.findUser(appId);
+    if (user === null) {
+      status = 404;
+      result.msg = `user ${appId} not found`;
+      res.status(status).send(result);
+      return true;
+    }
+    else {
+      for (const key in user) {
+        if (newUserData[key]) {
+          user[key] = newUserData[key];
+        }
+      }
+      const doc = await cuser.updateUser(user);
+
+      if (doc === null) {
+        status = 500;
+        result.msg = 'error updating user';
+        res.status(status).json(result);
+        return true;
+      }
+      else {
+        const plainDoc = { ...doc }['_doc']; // Pour pouvoir retirer un attribut mongoose
+        delete plainDoc.apiKey;
+        status = 204;
+        result.cuser = user;
+        result.msg = `user ${appId} updated`;
+        res.status(status).send(result);
+        return true;
+      }
     }
   }
   catch (err) {

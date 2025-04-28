@@ -10,6 +10,7 @@ import process from 'process';
 import mdb from '../backend/mdb-gw.js';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
+import tokens from '../utils/tokens.js';
 
 function globalsInit() {
   /* Gestion des variables globales */
@@ -78,12 +79,14 @@ async function init() {
   try {
     onelogs.msg('verbose', 'create global API admin');
 
-    let appId = oneglobals.get('ADMIN_API_ID');
-    let apiKey = oneglobals.get('ADMIN_API_KEY');
-    let email = oneglobals.get('ADMIN_API_MAIL');
+    const appId = oneglobals.get('ADMIN_API_ID');
+    const email = oneglobals.get('ADMIN_API_MAIL');
+    const apiKey = oneglobals.get('ADMIN_API_KEY');
+    const hashedKey = await tokens.generateHash(apiKey);
+
     let elem = JSON.parse(`{
       "appId": "${appId}",
-      "apiKey": "${apiKey}",
+      "apiKey": "${hashedKey}",
       "role": "admin",
       "email": "${email}",
       "referer": "127.0.0.1"

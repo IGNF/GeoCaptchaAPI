@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
+import token from '../utils/tokens.js';
 
 // MongoDB instance available
 let BInit = false;
@@ -302,7 +303,7 @@ async function deleteObjectByName(collection, name) {
   return result;
 }
 
-// delete object based on field "name"
+// delete object based on field "id"
 async function deleteObjectById(collection, id) {
   onelogs.msg('verbose', 'mdb-gw / deleteObjectById');
   onelogs.msg('debug', `collection: ${collection}, id: ${id}`);
@@ -427,7 +428,7 @@ async function count(collection) {
   return nb;
 }
 
-async function findUserCredentials(appId, apiKey) {
+async function validateUserCredentials(appId, apiKey) {
   onelogs.msg('verbose', 'mdb-gw / findUserCredentials');
   let obj = null;
 
@@ -435,21 +436,23 @@ async function findUserCredentials(appId, apiKey) {
   if (model === null) {
     return null;
   }
-
+  let validation = false;
   try {
-    obj = await model.findOne({ appId, apiKey });
-    onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
+    obj = await model.findOne({ appId });
+    onelogs.msg('debug', `findOne valid user : ${util.inspect(obj)}`);
+    validation = await token.verifyKey(apiKey, obj.apiKey);
   }
   catch (e) {
     onelogs.msg('debug', e);
     obj = null;
   }
-
-  onelogs.msg('debug', `findUserCredentials: ${util.inspect(obj)}`);
-  if (!obj) {
+  if (validation) {
+    onelogs.msg('debug', `findUserCredentials: ${util.inspect(obj)}`);
+    return obj.role;
+  }
+  else {
     return null;
   }
-  return obj.role;
 }
 
 async function findUser(appId) {
@@ -549,7 +552,7 @@ export default {
   deleteObjectsInInterval,
   getRandomObjects,
   count,
-  findUserCredentials,
+  validateUserCredentials,
   findUser,
   deleteUser,
   deactivate,

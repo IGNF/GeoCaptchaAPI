@@ -24,6 +24,12 @@ function parse_env_var(param, type, state, default_value) {
         }
         break;
 
+      case 'salt':
+        if (validator.isInt(process.env[param], { min: 4, max: 14 })) {
+          b = true;
+        }
+        break;
+
       case 'port':
         if (validator.isPort(process.env[param])) {
           b = true;
@@ -137,6 +143,9 @@ function parse_env_var(param, type, state, default_value) {
           })
         ) {
           b = true;
+        }
+        else {
+          onelogs.msg('error', `pb base64!`);
         }
         break;
 

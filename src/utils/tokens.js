@@ -1,6 +1,9 @@
 import util from 'util';
 import * as jose from 'jose';
+import bcrypt from 'bcrypt';
+
 import onelogs from './onelogs.js';
+import oneglobals from './oneglobals.js';
 
 const encryptAlgorithm = 'A256CBC-HS512';
 let encryptSecret = null;
@@ -88,10 +91,29 @@ async function readToken(token) {
   return null;
 }
 
-async function generateKey() {
-  const secret = await jose.generateSecret('HS512', { extractable: true });
-  const jwk = await jose.exportJWK(secret);
-  return jwk.k;
+async function generateHash(key) {
+  const saltRounds = oneglobals.get('PASSWORD_SALT');
+  return await bcrypt.hash(key, Number(saltRounds));
 }
 
-export default { setSecret, readToken, generateToken, generateKey };
+async function generateKeyAndHash() {
+  const secret = await jose.generateSecret('HS512', { extractable: true });
+  const jwk = await jose.exportJWK(secret);
+  const key = jwk.k;
+  const hashedKey = await generateHash(key);
+  return { key, hashedKey };
+}
+
+async function verifyKey(key, hashedKey) {
+  onelogs.msg('debug', `Verifying : ${key} with ${hashedKey}`);
+  return await bcrypt.compare(key, hashedKey);
+}
+
+export default {
+  setSecret,
+  readToken,
+  generateToken,
+  generateHash,
+  generateKeyAndHash,
+  verifyKey,
+};

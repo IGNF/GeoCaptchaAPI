@@ -248,7 +248,10 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       // get session
       const stubGetObject = sandbox.stub(mdb, 'getObject');
       stubGetObject
-        .withArgs(oneglobals.get('COLLECTION_SESSIONS'), '5e1a0651741b255ddda996c4')
+        .withArgs(
+          oneglobals.get('COLLECTION_SESSIONS'),
+          '5e1a0651741b255ddda996c4',
+        )
         .callsFake(async () => {
           return mdbFixtures.oneKingpinSession;
         });
@@ -337,7 +340,10 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       // get session
       const stubGetObject = sandbox.stub(mdb, 'getObject');
       stubGetObject
-        .withArgs(oneglobals.get('COLLECTION_SESSIONS'), '5e1a0651741b255ddda996c4')
+        .withArgs(
+          oneglobals.get('COLLECTION_SESSIONS'),
+          '5e1a0651741b255ddda996c4',
+        )
         .callsFake(async () => {
           return mdbFixtures.oneKingpinSessionWithBadIP;
         });

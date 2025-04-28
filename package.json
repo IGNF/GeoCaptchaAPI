@@ -22,6 +22,7 @@
   "author": "mars@ign.fr",
   "license": "CeCILL",
   "dependencies": {
+    "bcrypt": "^5.1.1",
     "compression": "^1.8.0",
     "cors": "^2.8.5",
     "debug": "^4.4.0",

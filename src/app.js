@@ -102,6 +102,7 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('API_USE_SSL', 'boolean', 'optional', 'false');
   oneglobals.setConfigFromEnv('TOKEN_LIFETIME', 'duration', 'optional', '1h');
   oneglobals.setConfigFromEnv('JWT_SECRET_KEY', 'encrypt', 'mandatory');
+  oneglobals.setConfigFromEnv('PASSWORD_SALT', 'salt', 'optional', 10);
   oneglobals.setConfigFromEnv('NODE_ENV', 'node_env', 'optional', 'production');
   oneglobals.setConfigFromEnv('REVERSE_PROXY', 'endpoint', 'optional', '');
   oneglobals.setConfigFromEnv('HTTPS_PROXY', 'url', 'optional', '');
