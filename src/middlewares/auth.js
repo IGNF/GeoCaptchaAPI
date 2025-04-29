@@ -74,9 +74,7 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
   const route = req.path.substring(oneglobals.get('API_BASE_URL').length);
   let role = undefined;
 
-  const routeAdmin = oneglobals
-    .get('ADMIN_ROUTES')
-    .find((elem) => route.search(elem) >= 0);
+  const routeAdmin = oneglobals.get('ADMIN_ROUTES').find((elem) => route.search(elem) >= 0);
   if (routeAdmin != null) {
     onelogs.msg('debug', `admin route: ${route} match ${routeAdmin}`);
     role = await getUserRole(appId, apiKey);
@@ -91,18 +89,12 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
     return next();
   }
   else {
-    const routePrivate = oneglobals
-      .get('PRIVATE_ROUTES')
-      .find((elem) => route.search(elem) >= 0);
+    const routePrivate = oneglobals.get('PRIVATE_ROUTES').find((elem) => route.search(elem) >= 0);
     if (routePrivate != null) {
       onelogs.msg('debug', `private route: ${route} match ${routePrivate}`);
       role = await getUserRole(appId, apiKey);
       onelogs.msg('debug', `user role: ${role}`);
-      if (
-        !role ||
-        (role != oneglobals.get('ADMIN_ROLE') &&
-          role != oneglobals.get('PRIVATE_ROLE'))
-      ) {
+      if (!role || (role != oneglobals.get('ADMIN_ROLE') && role != oneglobals.get('PRIVATE_ROLE'))) {
         onelogs.msg('error', `authentication failed : ${appId} / ${apiKey}`);
         status = 403;
         result.msg = 'access forbidden';
@@ -112,9 +104,7 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
       return next();
     }
     else {
-      const routePublic = oneglobals
-        .get('PUBLIC_ROUTES')
-        .find((elem) => route.search(elem) >= 0);
+      const routePublic = oneglobals.get('PUBLIC_ROUTES').find((elem) => route.search(elem) >= 0);
       if (routePublic != null) {
         onelogs.msg('debug', `public route: ${route} match ${routePrivate}`);
         return next();

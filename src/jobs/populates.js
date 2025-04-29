@@ -30,9 +30,7 @@ async function init() {
   let appId = null;
   let apiKey = null;
 
-  const cusersDataString = fs.readFileSync(
-    oneglobals.get('POPULATES_CUSERS_PATH'),
-  );
+  const cusersDataString = fs.readFileSync(oneglobals.get('POPULATES_CUSERS_PATH'));
   const cusersData = JSON.parse(cusersDataString);
   onelogs.msg('verbose', `number of cusers found : ${cusersData.users.length}`);
   for (const elem of cusersData.users) {
@@ -42,10 +40,7 @@ async function init() {
       appId = elem.appId;
       apiKey = elem.apiKey;
     }
-    const id = await mdb.createObject(
-      oneglobals.get('COLLECTION_CUSERS'),
-      elem,
-    );
+    const id = await mdb.createObject(oneglobals.get('COLLECTION_CUSERS'), elem);
     onelogs.msg('debug', `id: ${id}`);
   }
   onelogs.msg('verbose', 'cusers imported');
@@ -60,14 +55,9 @@ async function init() {
     await mdb.deleteAllObjects(oneglobals.get('COLLECTION_KINGPINS'));
 
     onelogs.msg('verbose', 'import kingpins...');
-    const kingpinsDataString = fs.readFileSync(
-      oneglobals.get('POPULATES_KINGPINS_PATH'),
-    );
+    const kingpinsDataString = fs.readFileSync(oneglobals.get('POPULATES_KINGPINS_PATH'));
     const kingpinsData = JSON.parse(kingpinsDataString);
-    onelogs.msg(
-      'verbose',
-      `number of captchas found : ${kingpinsData.captchas.length}`,
-    );
+    onelogs.msg('verbose', `number of captchas found : ${kingpinsData.captchas.length}`);
 
     const headersInfo = {
       'Content-Type': 'application/json',
@@ -101,17 +91,11 @@ async function init() {
         });
 
         if (response.status == 200) {
-          onelogs.msg(
-            'verbose',
-            `API is responding on ${url} : ${response.statusText}`,
-          );
+          onelogs.msg('verbose', `API is responding on ${url} : ${response.statusText}`);
           break;
         }
         else {
-          onelogs.msg(
-            'verbose',
-            `API not ready on ${url} : ${response.statusText}`,
-          );
+          onelogs.msg('verbose', `API not ready on ${url} : ${response.statusText}`);
         }
       }
       catch (err) {
@@ -133,10 +117,7 @@ async function init() {
         });
 
         if (!response.ok) {
-          onelogs.msg(
-            'verbose',
-            `response error on ${elem.name}: ${response.statusText}`,
-          );
+          onelogs.msg('verbose', `response error on ${elem.name}: ${response.statusText}`);
           bOk = false;
         }
         else {

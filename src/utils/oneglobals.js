@@ -8,18 +8,12 @@ dotenv.config();
 const _config = {};
 
 function parse_env_var(param, type, state, default_value) {
-  onelogs.msg(
-    'debug',
-    `function parse_env_var ( ${param}, ${type}, ${state}, ${default_value} )`,
-  );
+  onelogs.msg('debug', `function parse_env_var ( ${param}, ${type}, ${state}, ${default_value} )`);
   if (param in process.env) {
     let b = false;
     switch (type) {
       case 'endpoint':
-        if (
-          validator.isIP(process.env[param]) ||
-          validator.isFQDN(process.env[param], { require_tld: false })
-        ) {
+        if (validator.isIP(process.env[param]) || validator.isFQDN(process.env[param], { require_tld: false })) {
           b = true;
         }
         break;
@@ -53,16 +47,7 @@ function parse_env_var(param, type, state, default_value) {
         break;
 
       case 'log_level':
-        if (
-          validator.isIn(process.env[param], [
-            'none',
-            'error',
-            'warn',
-            'info',
-            'verbose',
-            'debug',
-          ])
-        ) {
+        if (validator.isIn(process.env[param], ['none', 'error', 'warn', 'info', 'verbose', 'debug'])) {
           b = true;
         }
         break;
@@ -150,10 +135,7 @@ function parse_env_var(param, type, state, default_value) {
         break;
 
       default:
-        onelogs.msg(
-          'error',
-          `error parsing environment variable ${param} of type ${type}`,
-        );
+        onelogs.msg('error', `error parsing environment variable ${param} of type ${type}`);
     }
 
     if (b) {
@@ -168,10 +150,7 @@ function parse_env_var(param, type, state, default_value) {
   }
   else if (state === 'optional') {
     _config[param] = default_value;
-    onelogs.msg(
-      'verbose',
-      `environment variable ${param} set to default value`,
-    );
+    onelogs.msg('verbose', `environment variable ${param} set to default value`);
   }
   else {
     onelogs.msg('error', `environment variable ${param} is mandatory `);

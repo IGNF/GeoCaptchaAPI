@@ -10,9 +10,7 @@ export class Challenge {
 
   constructor() {
     if (new.target === Challenge) {
-      throw new Error(
-        "La classe 'Challenge' est abstraite et ne peut pas être instanciée directement.",
-      );
+      throw new Error("La classe 'Challenge' est abstraite et ne peut pas être instanciée directement.");
     }
     const methods = [
       'getMongoModel',
@@ -27,9 +25,7 @@ export class Challenge {
     ];
     for (const method of methods) {
       if (this[method] === undefined || typeof this[method] !== 'function') {
-        throw new Error(
-          `La méthode "${method}" doit être implémentée dans la classe ${this.constructor.name}.`,
-        );
+        throw new Error(`La méthode "${method}" doit être implémentée dans la classe ${this.constructor.name}.`);
       }
     }
   }
@@ -48,28 +44,20 @@ export class Challenge {
     Challenge._challengeLoadingPromise = (async () => {
       onelogs.msg('debug', 'Chargement des types de challenges');
 
-      const challenges_files = fs
-        .readdirSync('./src/captchas/types')
-        .filter((file) => file.endsWith('.js'));
+      const challenges_files = fs.readdirSync('./src/captchas/types').filter((file) => file.endsWith('.js'));
 
       for (const challenge_file of challenges_files) {
         const chemin = path.join('./types', challenge_file);
         onelogs.msg('debug', `Chargement du fichier ${chemin}`);
 
         const module = await import('./' + chemin);
-        onelogs.msg(
-          'debug',
-          `description du module :  ${util.inspect(module)}`,
-        );
+        onelogs.msg('debug', `description du module :  ${util.inspect(module)}`);
 
         const ClassExportee = Object.values(module)[0];
         const captchaType = new ClassExportee();
 
         if (!(captchaType instanceof Challenge)) {
-          onelogs.msg(
-            'error',
-            `${challenge_file} n'étend pas correctement la classe Challenge.`,
-          );
+          onelogs.msg('error', `${challenge_file} n'étend pas correctement la classe Challenge.`);
           exit(1);
         }
         else {
@@ -86,15 +74,15 @@ export class Challenge {
     // On retourne la promesse de chargement
     return Challenge._challengeLoadingPromise;
   }
-  static getChallengesTypes() {
-    const types = [];
-    Challenge.getChallenges().then((c) => {
-      c.forEach((e) => {
-        types.push(e.getChallengeType());
-      });
-    });
+  static async getChallengesTypes() {
+    let types = [];
+    const challenges = await Challenge.getChallenges();
+    for (const challenge of challenges) {
+      types.push(challenge.getChallengeType());
+    }
     return types;
   }
+
   static async makeChallenge(type) {
     const challenges = await Challenge.getChallenges();
     const challenge = challenges.find((c) => c.getChallengeType() === type);

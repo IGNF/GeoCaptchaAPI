@@ -232,17 +232,10 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
   if (!firstObject || firstObject == '') firstObject = 1;
   if (!nbObjects || nbObjects == '') nbObjects = 10;
 
-  onelogs.msg(
-    'debug',
-    `requesting cusers from # ${firstObject} to ${nbObjects}`,
-  );
+  onelogs.msg('debug', `requesting cusers from # ${firstObject} to ${nbObjects}`);
 
   try {
-    result.cusers = await mdb.findAll(
-      oneglobals.get('COLLECTION_CUSERS'),
-      firstObject,
-      nbObjects,
-    );
+    result.cusers = await mdb.findAll(oneglobals.get('COLLECTION_CUSERS'), firstObject, nbObjects);
     status = 200;
     if (result.cusers === null) {
       result.msg = 'no object';

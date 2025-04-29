@@ -8,6 +8,7 @@ import mdb from '../backend/mdb-gw.js';
 // ip : origin
 // type : type of captcha
 // referer : referer of client application
+// challenge : challenge linked to this session
 async function create(type, ip, referer, challenge) {
   onelogs.msg('verbose', 'Session / create');
   onelogs.msg('debug', `session creation : ${type} from ${ip}`);
@@ -198,10 +199,7 @@ async function read(id) {
 
   try {
     doc.visited = true;
-    const result = await mdb.putObject(
-      oneglobals.get('COLLECTION_SESSIONS'),
-      doc,
-    );
+    const result = await mdb.putObject(oneglobals.get('COLLECTION_SESSIONS'), doc);
     if (result === null) {
       onelogs.msg('error', `putObject on ${doc} error`);
       return null;

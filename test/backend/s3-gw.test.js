@@ -16,10 +16,7 @@ describe('S3-GW TEST SUITE', function () {
     let sandbox = null;
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
-      const stubBucketExists = sandbox.stub(
-        Minio.Client.prototype,
-        'bucketExists',
-      );
+      const stubBucketExists = sandbox.stub(Minio.Client.prototype, 'bucketExists');
       stubBucketExists.withArgs('tiles').callsFake(async () => {
         return true;
       });
@@ -44,15 +41,10 @@ describe('S3-GW TEST SUITE', function () {
     let sandbox = null;
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
-      const stubObjectExists = sandbox.stub(
-        Minio.Client.prototype,
-        'statObject',
-      );
-      stubObjectExists
-        .withArgs('tiles', s3Fixtures.statObject.id)
-        .callsFake(async () => {
-          return true;
-        });
+      const stubObjectExists = sandbox.stub(Minio.Client.prototype, 'statObject');
+      stubObjectExists.withArgs('tiles', s3Fixtures.statObject.id).callsFake(async () => {
+        return true;
+      });
       stubObjectExists.withArgs('tiles', 'fake.png').callsFake(async () => {
         return false;
       });
@@ -83,9 +75,7 @@ describe('S3-GW TEST SUITE', function () {
       const objs = await s3gw.findAll(4, 3);
       //onelogs.msg('debug', `objs fetched: ${util.inspect(objs)}`);
       expect(objs).to.be.an.instanceof(Array).to.have.lengthOf(3);
-      expect(objs[0])
-        .to.have.keys('name', 'lastModified', 'etag', 'size')
-        .to.eql(s3Fixtures.listOfTiles[3]);
+      expect(objs[0]).to.have.keys('name', 'lastModified', 'etag', 'size').to.eql(s3Fixtures.listOfTiles[3]);
     });
     it('controls firstobject is not 0', async function () {
       const b = await s3gw.findAll(0, 3);
@@ -174,10 +164,7 @@ describe('S3-GW TEST SUITE', function () {
     let sandbox = null;
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
-      const stubDelObject = sandbox.stub(
-        Minio.Client.prototype,
-        'removeObject',
-      );
+      const stubDelObject = sandbox.stub(Minio.Client.prototype, 'removeObject');
       stubDelObject.withArgs('tiles', 'test.png').callsFake(async () => {
         return true;
       });

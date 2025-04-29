@@ -28,10 +28,7 @@ class Coordinates {
   }
 
   getRounded(digits) {
-    return [
-      parseFloat(this.x.toFixed(digits)),
-      parseFloat(this.y.toFixed(digits)),
-    ];
+    return [parseFloat(this.x.toFixed(digits)), parseFloat(this.y.toFixed(digits))];
   }
 
   transformFromEPSG4326ToEPSG3857() {

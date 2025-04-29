@@ -24,10 +24,7 @@ async function createUser(info, hashedKey) {
 
   if (
     info.role === undefined ||
-    !validator.isIn(info.role, [
-      oneglobals.get('PRIVATE_ROLE'),
-      oneglobals.get('ADMIN_ROLE'),
-    ])
+    !validator.isIn(info.role, [oneglobals.get('PRIVATE_ROLE'), oneglobals.get('ADMIN_ROLE')])
   ) {
     onelogs.msg('error', 'no role available');
     return false;
@@ -70,12 +67,7 @@ async function updateUser(info) {
     return false;
   }
 
-  if (
-    !validator.isIn(info.role, [
-      oneglobals.get('PRIVATE_ROLE'),
-      oneglobals.get('ADMIN_ROLE'),
-    ])
-  ) {
+  if (!validator.isIn(info.role, [oneglobals.get('PRIVATE_ROLE'), oneglobals.get('ADMIN_ROLE')])) {
     onelogs.msg('error', 'role inconsistant');
     return false;
   }

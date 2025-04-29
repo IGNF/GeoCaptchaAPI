@@ -38,27 +38,19 @@ async function init() {
 // List all object paths in bucket
 async function findAll(firstObject, nbObjects) {
   onelogs.msg('verbose', 's3-gw.findAll');
-  onelogs.msg(
-    'verbose',
-    `requesting ${nbObjects} objects from  the ${firstObject} th`,
-  );
+  onelogs.msg('verbose', `requesting ${nbObjects} objects from  the ${firstObject} th`);
   const objs = [];
   let count = 1;
   let readObjects = 0;
   let passed = 0;
 
   if (firstObject < 1) {
-    onelogs.msg(
-      'error',
-      `firstObject must be greater or equal than 1, got ${firstObject}`,
-    );
+    onelogs.msg('error', `firstObject must be greater or equal than 1, got ${firstObject}`);
     return null;
   }
 
   try {
-    const listing = await s3Client.listObjectsV2(
-      oneglobals.get('S3_TILES_BUCKET'),
-    );
+    const listing = await s3Client.listObjectsV2(oneglobals.get('S3_TILES_BUCKET'));
     await listing.every(async (obj) => {
       passed += 1;
       if (count < firstObject) {
@@ -89,9 +81,7 @@ async function findAllNoRestriction() {
   const objs = [];
 
   try {
-    const listing = await s3Client.listObjectsV2(
-      oneglobals.get('S3_TILES_BUCKET'),
-    );
+    const listing = await s3Client.listObjectsV2(oneglobals.get('S3_TILES_BUCKET'));
     await listing.every(async (obj) => {
       objs.push(obj);
       return true;
@@ -110,10 +100,7 @@ async function getObject(id) {
 
   let objectSize = 0;
   try {
-    const stream = await s3Client.getObject(
-      oneglobals.get('S3_TILES_BUCKET'),
-      id,
-    );
+    const stream = await s3Client.getObject(oneglobals.get('S3_TILES_BUCKET'), id);
     if (stream === null) {
       onelogs.msg('error', 'stream from s3 is null');
       return null;
@@ -139,10 +126,7 @@ async function objectExists(id) {
   onelogs.msg('verbose', 's3-gw / objectExists');
 
   try {
-    const stats = await s3Client.statObject(
-      oneglobals.get('S3_TILES_BUCKET'),
-      id,
-    );
+    const stats = await s3Client.statObject(oneglobals.get('S3_TILES_BUCKET'), id);
     onelogs.msg('debug', `Object ${id} / stats: ${util.inspect(stats)}`);
     return stats;
   }
@@ -159,11 +143,7 @@ async function putObject(id, buffer) {
   let objInfo = null;
 
   try {
-    objInfo = await s3Client.putObject(
-      oneglobals.get('S3_TILES_BUCKET'),
-      id,
-      buffer,
-    );
+    objInfo = await s3Client.putObject(oneglobals.get('S3_TILES_BUCKET'), id, buffer);
   }
   catch (e) {
     onelogs.msg('error', e);

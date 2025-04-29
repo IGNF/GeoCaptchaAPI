@@ -12,10 +12,7 @@ adminRouter.use('/cuser', cuserRoute);
 async function setupAdminChallengesRoutes() {
   const challenges = await Challenge.getChallenges();
 
-  onelogs.msg(
-    'debug',
-    `Nombre de types de challenges à charger : ${challenges.length}...`,
-  );
+  onelogs.msg('debug', `Nombre de types de challenges à charger : ${challenges.length}...`);
   for (const challenge of challenges) {
     const type = challenge.getChallengeType(); // e.g. "kingpin"
     const router = challenge.getRouter();
@@ -25,10 +22,7 @@ async function setupAdminChallengesRoutes() {
       adminRouter.use(`/${type}`, router); // Si getRouter retourne directement un Router
     }
     else {
-      onelogs.msg(
-        'warn',
-        `Challenge ${type} ne fournit pas de routeur valide.`,
-      );
+      onelogs.msg('warn', `Challenge ${type} ne fournit pas de routeur valide.`);
     }
   }
 }

@@ -4,52 +4,30 @@ import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import token from '../utils/tokens.js';
 
-// MongoDB instance available
-let BInit = false;
-// MongoDB connexion
-let uriMongo = null;
-let optionsMongo = null;
-
 let modeles = [];
 
-// // Quiz Model
-// let QuizModel = null;
-// // Sessions Model
-// let SessionsModel = null;
-// // cUsers Model
-// let CUsersModel = null;
-// // kingpins Model
-// let KingpinsModel = null;
-
 async function start() {
-  onelogs.msg('debug', `Mongo URI connection : ${uriMongo}`);
-  onelogs.msg(
-    'debug',
-    `Mongo Options connection : ${util.inspect(optionsMongo)}`,
-  );
-
-  while (!connect()) {
-    return start();
+  if (mongoose.connection.readyState !== 1) {
+    mongoose;
+    const { uriMongo, optionsMongo } = init();
+    try {
+      await mongoose.connect(uriMongo, optionsMongo);
+      onelogs.msg('info', 'Database Connected Successfully!!');
+      return true;
+    }
+    catch (err) {
+      onelogs.msg('error', 'Could not connect to the database');
+      onelogs.msg('error', err.message);
+      return false;
+    }
   }
-
+  onelogs.msg('info', 'Database already Connected ');
   return true;
 }
 
-async function connect() {
-  init();
-  try {
-    await mongoose.connect(uriMongo, optionsMongo);
-    onelogs.msg('info', 'Database Connected Successfully!!');
-    return true;
-  }
-  catch (error) {
-    onelogs.msg('error', 'Could not connect to the database');
-    onelogs.msg('error', error);
-    return false;
-  }
-}
-
 function init() {
+  let uriMongo = null;
+  let optionsMongo = null;
   if (oneglobals.get('MDB_CLUSTER_CONNECTION') === 'false') {
     uriMongo = `mongodb://${oneglobals.get('MDB_DATABASE_SERVER')}:${oneglobals.get('MDB_DATABASE_PORT')}/${oneglobals.get('MDB_DATABASE_NAME')}`;
     optionsMongo = {
@@ -69,22 +47,13 @@ function init() {
       authSource: 'admin',
     };
   }
+  return { uriMongo, optionsMongo };
 }
 
 async function getModel(collection) {
   onelogs.msg('verbose', 'mdb-gw / getModel');
 
-  //TODO : reprendre le test de dispo
-  if (BInit === false) {
-    onelogs.msg('info', 'connecting to db...');
-    BInit = await start();
-    if (BInit === true) {
-      onelogs.msg('info', 'db available');
-    }
-    else {
-      onelogs.msg('error', 'db unavailable');
-    }
-  }
+  await start();
 
   if (collection in modeles) {
     return modeles[collection];
@@ -95,7 +64,7 @@ async function getModel(collection) {
   }
 }
 
-async function loadModel(name, schema, options) {
+function loadModel(name, schema, options) {
   const mongooseSchema = new mongoose.Schema(schema, options);
 
   modeles[name] = mongoose.model(name, mongooseSchema);
@@ -105,10 +74,7 @@ async function loadModel(name, schema, options) {
 // List first objects
 async function findAll(collection, firstObject, nbObjects) {
   onelogs.msg('verbose', 'mdb-gw.findAll');
-  onelogs.msg(
-    'debug',
-    `${collection} : requesting ${nbObjects} objects after ${firstObject} th`,
-  );
+  onelogs.msg('debug', `${collection} : requesting ${nbObjects} objects after ${firstObject} th`);
   let objs = [];
 
   if (firstObject < 1) {
@@ -391,10 +357,7 @@ async function getRandomObjects(collection, nbObjects) {
   }
 
   try {
-    objs = await model.aggregate([
-      { $match: { inactive: false } },
-      { $sample: { size: count } },
-    ]);
+    objs = await model.aggregate([{ $match: { inactive: false } }, { $sample: { size: count } }]);
   }
   catch (e) {
     onelogs.msg('debug', e);

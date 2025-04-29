@@ -44,12 +44,10 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
 
       // get session
       const stubGetObject = sandbox.stub(mdb, 'getObject');
-      stubGetObject
-        .withArgs('sessions', '5e1a0651741b255ddda996c4')
-        .callsFake(async () => {
-          onelogs.msg('debug', 'fake getObject / 5e1a0651741b255ddda996c4');
-          return mdbFixtures.oneQuizSession;
-        });
+      stubGetObject.withArgs('sessions', '5e1a0651741b255ddda996c4').callsFake(async () => {
+        onelogs.msg('debug', 'fake getObject / 5e1a0651741b255ddda996c4');
+        return mdbFixtures.oneQuizSession;
+      });
       const stubPutObject = sandbox.stub(mdb, 'putObject');
       stubPutObject.callsFake(async () => {
         onelogs.msg('debug', 'fake / putObject : 5e1a0651741b255ddda996c4');
@@ -117,11 +115,9 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
 
       // get session
       const stubGetObject = sandbox.stub(mdb, 'getObject');
-      stubGetObject
-        .withArgs('sessions', '5e1a0651741b255ddda996c4')
-        .callsFake(async () => {
-          return mdbFixtures.oneQuizSession;
-        });
+      stubGetObject.withArgs('sessions', '5e1a0651741b255ddda996c4').callsFake(async () => {
+        return mdbFixtures.oneQuizSession;
+      });
 
       // update session
       const stubPutObject = sandbox.stub(mdb, 'putObject');
@@ -130,10 +126,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
       });
 
       const payload = await tokens.readToken(_challenge.id); // payload from encrypted token
-      const obj = await mdb.getObject(
-        oneglobals.get('COLLECTION_SESSIONS'),
-        payload.session,
-      ); // session from db
+      const obj = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session); // session from db
 
       const h = oneglobals.get('HONEYPOT');
       const infos = {
@@ -196,11 +189,9 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
 
       // auth cuser
       const stubFindUserCredentials = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUserCredentials
-        .withArgs(_application_user.appId, _application_user.apiKey)
-        .callsFake(async () => {
-          return 'private';
-        });
+      stubFindUserCredentials.withArgs(_application_user.appId, _application_user.apiKey).callsFake(async () => {
+        return 'private';
+      });
 
       // get cuser profil
       const stubFindUser = sandbox.stub(mdb, 'findUser');
@@ -211,11 +202,9 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
 
       // get session
       const stubGetObject = sandbox.stub(mdb, 'getObject');
-      stubGetObject
-        .withArgs('sessions', '5e1a0651741b255ddda996c4')
-        .callsFake(async () => {
-          return mdbFixtures.oneQuizSession;
-        });
+      stubGetObject.withArgs('sessions', '5e1a0651741b255ddda996c4').callsFake(async () => {
+        return mdbFixtures.oneQuizSession;
+      });
 
       const stubPutObject = sandbox.stub(mdb, 'putObject');
       stubPutObject.callsFake(async () => {

@@ -15,12 +15,8 @@ describe('UTILS / SHARP', function () {
       const img1 = sharp('./test/fixtures/test.png');
       // metadata
       const md1 = await img1.metadata();
-      expect(md1)
-        .to.have.own.property('width')
-        .and.to.equal(oneglobals.get('KINGPIN_WIDTH'));
-      expect(md1)
-        .to.have.own.property('height')
-        .and.to.equal(oneglobals.get('KINGPIN_WIDTH'));
+      expect(md1).to.have.own.property('width').and.to.equal(oneglobals.get('KINGPIN_WIDTH'));
+      expect(md1).to.have.own.property('height').and.to.equal(oneglobals.get('KINGPIN_WIDTH'));
       // writing
       await img1.toFile('test-out.png');
       // re - reading
@@ -42,9 +38,7 @@ describe('UTILS / SHARP', function () {
       const mae = dst.mae_pixel_to_pixel(data1, data2);
       onelogs.msg('debug', `${util.inspect(mae)}`);
       if (mae.nmae <= 0.02) {
-        throw new Error(
-          'no detection of normalized mean squared error treshold for 2 differents images',
-        );
+        throw new Error('no detection of normalized mean squared error treshold for 2 differents images');
       }
     });
 
@@ -96,9 +90,7 @@ describe('UTILS / SHARP', function () {
       // $ gm composite ff.png bb.png test/fixtures/10725-37000-composite.png
 
       // composing backgound image with circle exclusion
-      const backgroundImage = sharp(
-        './test/fixtures/10725-37000-backend.png',
-      ).composite([
+      const backgroundImage = sharp('./test/fixtures/10725-37000-backend.png').composite([
         {
           input: 'test/fixtures/circle.png',
           blend: 'dest-in',
@@ -106,9 +98,7 @@ describe('UTILS / SHARP', function () {
       ]);
 
       // composing front image inside cercle
-      const frontBuffer = await sharp(
-        './test/fixtures/10725-37000-frontend.png',
-      )
+      const frontBuffer = await sharp('./test/fixtures/10725-37000-frontend.png')
         .composite([{ input: 'test/fixtures/circle.png', blend: 'dest-out' }])
         .toBuffer();
 

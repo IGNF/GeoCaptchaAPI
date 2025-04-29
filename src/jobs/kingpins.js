@@ -28,10 +28,7 @@ async function reset_kingpins(full, begin, end, inactive) {
     date1 = new Date(begin).getTime();
     date2 = new Date(end).getTime();
     if (date1 >= date2) {
-      onelogs.msg(
-        'error',
-        `arguments [begin,end], timestamps error : [${begin}, ${end}]`,
-      );
+      onelogs.msg('error', `arguments [begin,end], timestamps error : [${begin}, ${end}]`);
       return null;
     }
   }
@@ -48,10 +45,7 @@ async function reset_kingpins(full, begin, end, inactive) {
       }
 
       // full or timestamped elements are considered
-      if (
-        full ||
-        (elem.updatedAt.getTime() >= date1 && elem.updatedAt.getTime() <= date2)
-      ) {
+      if (full || (elem.updatedAt.getTime() >= date1 && elem.updatedAt.getTime() <= date2)) {
         // search for tiles
         const { _id, frontendId, backendId } = elem;
         onelogs.msg('debug', `reseting: ${elem._id}`);

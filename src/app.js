@@ -17,13 +17,10 @@ import { Schema } from 'mongoose';
 import onelogs from './utils/onelogs.js';
 import oneglobals from './utils/oneglobals.js';
 import token from './utils/tokens.js';
-import authMiddleware from './middleware/auth.js';
+import authMiddleware from './middlewares/auth.js';
 import healthRoute from './routes/healthRoute.js';
 import challengeRoute from './routes/challengeRoute.js';
-import {
-  adminRouter,
-  setupAdminChallengesRoutes,
-} from './routes/adminRoute.js';
+import { adminRouter, setupAdminChallengesRoutes } from './routes/adminRoute.js';
 import mdb from './backend/mdb-gw.js';
 import { Challenge } from './captchas/Challenge.js';
 import s3Gw from './backend/s3-gw.js';
@@ -37,66 +34,17 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('S3_PORT', 'port', 'optional', 443);
   oneglobals.setConfigFromEnv('S3_USESSL', 'boolean', 'optional', true);
   oneglobals.setConfigFromEnv('S3_TILES_KEY_ID', 'alphanumeric', 'mandatory');
-  oneglobals.setConfigFromEnv(
-    'S3_TILES_KEY_SECRET',
-    'alphanumeric',
-    'mandatory',
-  );
-  oneglobals.setConfigFromEnv(
-    'S3_TILES_BUCKET',
-    'alphanumeric',
-    'optional',
-    'geocaptcha',
-  );
-  oneglobals.setConfigFromEnv(
-    'S3_REGION',
-    'alphanumeric',
-    'optional',
-    'us-east-1',
-  );
-  oneglobals.setConfigFromEnv(
-    'MDB_DATABASE_SERVER',
-    'endpoint',
-    'optional',
-    '127.0.0.1',
-  );
+  oneglobals.setConfigFromEnv('S3_TILES_KEY_SECRET', 'alphanumeric', 'mandatory');
+  oneglobals.setConfigFromEnv('S3_TILES_BUCKET', 'alphanumeric', 'optional', 'geocaptcha');
+  oneglobals.setConfigFromEnv('S3_REGION', 'alphanumeric', 'optional', 'us-east-1');
+  oneglobals.setConfigFromEnv('MDB_DATABASE_SERVER', 'endpoint', 'optional', '127.0.0.1');
   oneglobals.setConfigFromEnv('MDB_DATABASE_PORT', 'port', 'optional', 27017);
-  oneglobals.setConfigFromEnv(
-    'MDB_DATABASE_NAME',
-    'alphanumeric',
-    'optional',
-    'challenges',
-  );
-  oneglobals.setConfigFromEnv(
-    'MDB_DATABASE_USER',
-    'alphanumeric',
-    'optional',
-    'geocaptcha',
-  );
-  oneglobals.setConfigFromEnv(
-    'MDB_DATABASE_PASSWORD',
-    'alphanumeric',
-    'mandatory',
-  );
-  oneglobals.setConfigFromEnv(
-    'MDB_CLUSTER_CONNECTION',
-    'boolean',
-    'optional',
-    'false',
-  );
-
-  oneglobals.setConfigFromEnv(
-    'API_ENDPOINT',
-    'url',
-    'optional',
-    'http://127.0.0.1:3000',
-  );
-  oneglobals.setConfigFromEnv(
-    'API_STATIC_ENDPOINT',
-    'url',
-    'optional',
-    'http://127.0.0.1:3000/api/v1/',
-  );
+  oneglobals.setConfigFromEnv('MDB_DATABASE_NAME', 'alphanumeric', 'optional', 'challenges');
+  oneglobals.setConfigFromEnv('MDB_DATABASE_USER', 'alphanumeric', 'optional', 'geocaptcha');
+  oneglobals.setConfigFromEnv('MDB_DATABASE_PASSWORD', 'alphanumeric', 'mandatory');
+  oneglobals.setConfigFromEnv('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', 'false');
+  oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000');
+  oneglobals.setConfigFromEnv('API_STATIC_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1/');
   oneglobals.setConfigFromEnv('API_PORT', 'port', 'optional', 3000);
   oneglobals.setConfigFromEnv('API_BASE_URL', 'path', 'optional', '/api/v1');
   oneglobals.setConfigFromEnv('API_USE_SSL', 'boolean', 'optional', 'false');
@@ -108,31 +56,10 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('HTTPS_PROXY', 'url', 'optional', '');
   oneglobals.setConfigFromEnv('HONEYPOT', 'alphanumeric', 'optional', 'h');
   oneglobals.setConfigFromEnv('INITIAL_DATA', 'boolean', 'optional', 'false');
-  oneglobals.setConfigFromEnv(
-    'MINIO_ROOT_PASSWORD',
-    'alphanumeric',
-    'optional',
-    'p@ssWord',
-  );
-  oneglobals.setConfigFromEnv(
-    'MINIO_API_ROOT_ACCESS',
-    'on_off',
-    'optional',
-    'off',
-  );
-  oneglobals.setConfigFromEnv(
-    'MONGO_INITDB_ROOT_USERNAME',
-    'alphanumeric',
-    'optional',
-    'ladmin_mdb',
-  );
-  oneglobals.setConfigFromEnv(
-    'MONGO_INITDB_ROOT_PASSWORD',
-    'alphanumeric',
-    'optional',
-    'p@ssWord',
-  );
-
+  oneglobals.setConfigFromEnv('MINIO_ROOT_PASSWORD', 'alphanumeric', 'optional', 'p@ssWord');
+  oneglobals.setConfigFromEnv('MINIO_API_ROOT_ACCESS', 'on_off', 'optional', 'off');
+  oneglobals.setConfigFromEnv('MONGO_INITDB_ROOT_USERNAME', 'alphanumeric', 'optional', 'ladmin_mdb');
+  oneglobals.setConfigFromEnv('MONGO_INITDB_ROOT_PASSWORD', 'alphanumeric', 'optional', 'p@ssWord');
   oneglobals.setConfigGlobals('COLLECTION_SESSIONS', 'sessions');
   oneglobals.setConfigGlobals('COLLECTION_CUSERS', 'cusers');
   oneglobals.setConfigGlobals('PUBLIC_ROLE', 'public');
@@ -242,8 +169,7 @@ function httpServerInit() {
   server.on('error', onHTTPError);
   server.on('listening', () => {
     const addr = server.address();
-    const bind =
-      typeof addr === 'string' ? `pipe ${addr}` : `port ${addr.port}`;
+    const bind = typeof addr === 'string' ? `pipe ${addr}` : `port ${addr.port}`;
     onelogs.msg('info', `Listening on ${bind}`);
   });
 }
@@ -280,18 +206,11 @@ async function generateSwagger() {
 
   const swaggerSpec = swaggerJSDoc(options);
   onelogs.msg('debug', `:: SWAGGER SPEC ::`);
-  onelogs.msg(
-    'debug',
-    `${util.inspect(swaggerSpec, { showHidden: true, depth: null })}`,
-  );
+  onelogs.msg('debug', `${util.inspect(swaggerSpec, { showHidden: true, depth: null })}`);
   return swaggerSpec;
 }
 
 function mongoModelInit() {
-  /* Initialisation des modèles communs MongoDB */
-  mdb.start();
-
-  //TODO : pourquoi la session à besoin d'un type?
   mdb.loadModel(
     oneglobals.get('COLLECTION_SESSIONS'),
     {
@@ -326,20 +245,18 @@ function mongoModelInit() {
 
   // et des types de challenges
 
-  Challenge.getChallenges().then((challenges) => {
-    onelogs.msg('debug', `challenges chargés : ${challenges.length}`);
-    // Crée un tableau de promesses à partir de loadModel
-    const loadModelPromises = challenges.map((challenge) =>
-      mdb.loadModel(
-        challenge.getChallengeType(),
-        challenge.getMongoModel(),
-        challenge.getMongoOption(),
-      ),
-    );
+  Challenge.getChallenges()
+    .then((challenges) => {
+      onelogs.msg('debug', `challenges chargés : ${challenges.length}`);
+      // Crée un tableau de promesses à partir de loadModel
+      const loadModelPromises = challenges.map((challenge) =>
+        mdb.loadModel(challenge.getChallengeType(), challenge.getMongoModel(), challenge.getMongoOption()),
+      );
 
-    // Attend que toutes les promesses soient résolues
-    return Promise.all(loadModelPromises);
-  });
+      // Attend que toutes les promesses soient résolues
+      return Promise.all(loadModelPromises);
+    })
+    .then(mdb.start());
 }
 
 function S3Init() {
@@ -348,8 +265,10 @@ function S3Init() {
 
 /* Main application */
 
-initGlobals();
+await initGlobals();
 JWTInit();
-mongoModelInit();
+
+// Les appels asynchrones peuvent être lancés en parallèle
 httpServerInit();
+mongoModelInit();
 S3Init();

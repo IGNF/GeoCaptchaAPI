@@ -17,36 +17,12 @@ function globalsInit() {
 
   oneglobals.setConfigFromEnv('LOG_LEVEL', 'log_level', 'optional', 'debug');
 
-  oneglobals.setConfigFromEnv(
-    'MDB_DATABASE_SERVER',
-    'endpoint',
-    'optional',
-    '127.0.0.1',
-  );
+  oneglobals.setConfigFromEnv('MDB_DATABASE_SERVER', 'endpoint', 'optional', '127.0.0.1');
   oneglobals.setConfigFromEnv('MDB_DATABASE_PORT', 'port', 'optional', 27017);
-  oneglobals.setConfigFromEnv(
-    'MDB_DATABASE_NAME',
-    'alphanumeric',
-    'optional',
-    'challenges',
-  );
-  oneglobals.setConfigFromEnv(
-    'MDB_DATABASE_USER',
-    'alphanumeric',
-    'optional',
-    'geocaptcha',
-  );
-  oneglobals.setConfigFromEnv(
-    'MDB_DATABASE_PASSWORD',
-    'alphanumeric',
-    'mandatory',
-  );
-  oneglobals.setConfigFromEnv(
-    'MDB_CLUSTER_CONNECTION',
-    'boolean',
-    'optional',
-    'false',
-  );
+  oneglobals.setConfigFromEnv('MDB_DATABASE_NAME', 'alphanumeric', 'optional', 'challenges');
+  oneglobals.setConfigFromEnv('MDB_DATABASE_USER', 'alphanumeric', 'optional', 'geocaptcha');
+  oneglobals.setConfigFromEnv('MDB_DATABASE_PASSWORD', 'alphanumeric', 'mandatory');
+  oneglobals.setConfigFromEnv('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', 'false');
   oneglobals.setConfigGlobals('COLLECTION_CUSERS', 'cusers');
 
   oneglobals.setConfigFromEnv('ADMIN_API_ID', 'alphanumeric', 'mandatory');
@@ -91,10 +67,7 @@ async function init() {
       "email": "${email}",
       "referer": "127.0.0.1"
       }`);
-    const id = await mdb.createObject(
-      oneglobals.get('COLLECTION_CUSERS'),
-      elem,
-    );
+    const id = await mdb.createObject(oneglobals.get('COLLECTION_CUSERS'), elem);
     onelogs.msg('info', `API admin id: ${id}`);
   }
   catch (err) {

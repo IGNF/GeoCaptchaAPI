@@ -35,10 +35,7 @@ async function generateToken(payload, delay) {
   onelogs.msg('verbose', 'tokens / generateToken');
 
   if (!isPayload(payload)) {
-    onelogs.msg(
-      'error',
-      `generateToken : payload unvailable => ${util.inspect(payload)}`,
-    );
+    onelogs.msg('error', `generateToken : payload unvailable => ${util.inspect(payload)}`);
     return null;
   }
 
@@ -69,10 +66,7 @@ async function readToken(token) {
   onelogs.msg('debug', token);
 
   try {
-    const { payload, protectedHeader } = await jose.jwtDecrypt(
-      token,
-      encryptSecret,
-    );
+    const { payload, protectedHeader } = await jose.jwtDecrypt(token, encryptSecret);
     onelogs.msg('debug', `header: ${util.inspect(protectedHeader)}`);
     onelogs.msg('debug', `payload: ${util.inspect(payload)}`);
 

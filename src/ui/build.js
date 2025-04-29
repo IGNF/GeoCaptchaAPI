@@ -17,33 +17,30 @@ const cssAsStringPlugin = {
         namespace: 'esbuild-css-as-string',
       };
     });
-    build.onLoad(
-      { filter: /.*/, namespace: 'esbuild-css-as-string' },
-      (args) => {
-        let initialOptions = build.initialOptions;
-        let opts = {
-          entryPoints: [args.path],
-          bundle: initialOptions.bundle || null,
-          minify: initialOptions.minify || null,
-          target: initialOptions.target || [],
-          write: false,
-        };
+    build.onLoad({ filter: /.*/, namespace: 'esbuild-css-as-string' }, (args) => {
+      let initialOptions = build.initialOptions;
+      let opts = {
+        entryPoints: [args.path],
+        bundle: initialOptions.bundle || null,
+        minify: initialOptions.minify || null,
+        target: initialOptions.target || [],
+        write: false,
+      };
 
-        return build.esbuild.build(opts).then((result) => {
-          return {
-            contents: `export default ${JSON.stringify(result.outputFiles[0].text)}`,
-            loader: 'js',
-          };
-        });
-      },
-    );
+      return build.esbuild.build(opts).then((result) => {
+        return {
+          contents: `export default ${JSON.stringify(result.outputFiles[0].text)}`,
+          loader: 'js',
+        };
+      });
+    });
   },
 };
 
 // API URLs
-// eslint-disable-next-line prettier/prettier
+
 const API_ENDPOINT = process.env.API_ENDPOINT == undefined ? '$API_ENDPOINT' : process.env.API_ENDPOINT;
-// eslint-disable-next-line prettier/prettier
+
 const API_BASE_URL = process.env.API_BASE_URL == undefined ? '$API_BASE_URL' : process.env.API_BASE_URL;
 
 const API_URL = `${API_ENDPOINT}${API_BASE_URL}`;

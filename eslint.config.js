@@ -66,6 +66,7 @@ export default [
           singleQuote: true,
           plugins: ['prettier-plugin-brace-style'], // ajoute le formatage stroustrup à Prettier
           braceStyle: 'stroustrup',
+          printWidth: 120,
         },
       ],
       'arrow-body-style': 'off',

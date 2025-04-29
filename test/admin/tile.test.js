@@ -36,24 +36,17 @@ describe('ADMIN / TILE TEST SUITE', function () {
 
       // get tiles listing
       stubGetObjects = sandbox.stub(s3gw, 'findAll');
-      stubGetObjects
-        .withArgs(firstObject.toString(), nbObjects.toString())
-        .callsFake(async () => {
-          onelogs.msg('debug', 'sub / s3gw / findAll');
-          return s3Fixtures.listOfTiles.slice(
-            firstObject - 1,
-            firstObject + nbObjects - 1,
-          );
-        });
+      stubGetObjects.withArgs(firstObject.toString(), nbObjects.toString()).callsFake(async () => {
+        onelogs.msg('debug', 'sub / s3gw / findAll');
+        return s3Fixtures.listOfTiles.slice(firstObject - 1, firstObject + nbObjects - 1);
+      });
 
       // get cuser with admin role
       stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUser
-        .withArgs(_admin_user.appId, _admin_user.apiKey)
-        .callsFake(async () => {
-          onelogs.msg('debug', 'stub / mdb / findUserCredentials');
-          return 'admin';
-        });
+      stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callsFake(async () => {
+        onelogs.msg('debug', 'stub / mdb / findUserCredentials');
+        return 'admin';
+      });
     });
 
     it('with available parameters, it responds with listing', async function () {
@@ -66,19 +59,9 @@ describe('ADMIN / TILE TEST SUITE', function () {
         .expect('Content-Type', /application\/json/)
         .expect(/"nbObjects":5/);
 
-      expect(response.body.tiles).to.eql(
-        s3Fixtures.listOfTiles.slice(
-          firstObject - 1,
-          firstObject + nbObjects - 1,
-        ),
-      );
-      expect(
-        stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount,
-      ).to.eql(++countFindUser);
-      expect(
-        stubGetObjects.withArgs(firstObject.toString(), nbObjects.toString())
-          .callCount,
-      ).to.eql(1);
+      expect(response.body.tiles).to.eql(s3Fixtures.listOfTiles.slice(firstObject - 1, firstObject + nbObjects - 1));
+      expect(stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount).to.eql(++countFindUser);
+      expect(stubGetObjects.withArgs(firstObject.toString(), nbObjects.toString()).callCount).to.eql(1);
     });
 
     it('with 0 sized array parameters, it should return a code HTTP 400', async function () {
@@ -91,9 +74,7 @@ describe('ADMIN / TILE TEST SUITE', function () {
         .expect('Content-Type', /application\/json/)
         .expect(/{"msg":".*"}/);
 
-      expect(
-        stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount,
-      ).to.eql(++countFindUser);
+      expect(stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount).to.eql(++countFindUser);
     });
 
     it('with too big array length parameters, it should return a code HTTP 400', async function () {
@@ -106,9 +87,7 @@ describe('ADMIN / TILE TEST SUITE', function () {
         .expect('Content-Type', /application\/json/)
         .expect(/{"msg":".*"}/);
 
-      expect(
-        stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount,
-      ).to.eql(++countFindUser);
+      expect(stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount).to.eql(++countFindUser);
     });
 
     it('with bad formated parameters, it should return a code HTTP 400', async function () {
@@ -121,9 +100,7 @@ describe('ADMIN / TILE TEST SUITE', function () {
         .expect('Content-Type', /application\/json/)
         .expect(/{"msg":".*"}/);
 
-      expect(
-        stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount,
-      ).to.eql(++countFindUser);
+      expect(stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount).to.eql(++countFindUser);
     });
 
     after('restore stubbed', function () {
@@ -143,11 +120,9 @@ describe('ADMIN / TILE TEST SUITE', function () {
 
       // get cuser
       stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUser
-        .withArgs(_admin_user.appId, _admin_user.apiKey)
-        .callsFake(async () => {
-          return 'admin';
-        });
+      stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callsFake(async () => {
+        return 'admin';
+      });
 
       // get tile
       stubGetTile = sandbox.stub(s3gw, 'getObject');
@@ -173,13 +148,9 @@ describe('ADMIN / TILE TEST SUITE', function () {
       let md = null;
       try {
         md = await sharp(response.body).metadata();
-        const image1 = await sharp(response.body)
-          .raw()
-          .toBuffer({ resolveWithObject: true });
+        const image1 = await sharp(response.body).raw().toBuffer({ resolveWithObject: true });
 
-        const image2 = await sharp(_test_filename)
-          .raw()
-          .toBuffer({ resolveWithObject: true });
+        const image2 = await sharp(_test_filename).raw().toBuffer({ resolveWithObject: true });
 
         onelogs.msg('debug', 'comparing images');
         imgCompare.compare_pixel_to_pixel(image1, image2);
@@ -187,16 +158,11 @@ describe('ADMIN / TILE TEST SUITE', function () {
       catch (error) {
         throw new Error(error);
       }
-      if (
-        md.width != oneglobals.get('KINGPIN_WIDTH') ||
-        md.height != oneglobals.get('KINGPIN_HEIGHT')
-      ) {
+      if (md.width != oneglobals.get('KINGPIN_WIDTH') || md.height != oneglobals.get('KINGPIN_HEIGHT')) {
         throw new Error('Image available but not well sized');
       }
       expect(stubGetTile.withArgs(_test_id).callCount).to.be.eql(1);
-      expect(
-        stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount,
-      ).to.be.eql(++countFindUser);
+      expect(stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount).to.be.eql(++countFindUser);
     });
 
     it('with not available parameters, it responds with error', async function () {
@@ -207,19 +173,13 @@ describe('ADMIN / TILE TEST SUITE', function () {
         .expect(400)
         .expect('Content-Type', /application\/json/);
 
-      expect(
-        stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount,
-      ).to.be.eql(++countFindUser);
+      expect(stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount).to.be.eql(++countFindUser);
     });
 
     it('with no available token, it responds with error', async function () {
-      await api.endpoint
-        .del(`${api.base_path}/admin/tile/toto.png`)
-        .expect(403);
+      await api.endpoint.del(`${api.base_path}/admin/tile/toto.png`).expect(403);
 
-      expect(
-        stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount,
-      ).to.be.eql(countFindUser);
+      expect(stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount).to.be.eql(countFindUser);
     });
 
     after('restore stubbed', function () {
@@ -238,11 +198,9 @@ describe('ADMIN / TILE TEST SUITE', function () {
 
       // get cuser
       stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUser
-        .withArgs(_admin_user.appId, _admin_user.apiKey)
-        .callsFake(async () => {
-          return 'admin';
-        });
+      stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callsFake(async () => {
+        return 'admin';
+      });
 
       // delete tile
       stubDeleteTile = sandbox.stub(s3gw, 'deleteObject');
@@ -259,9 +217,7 @@ describe('ADMIN / TILE TEST SUITE', function () {
         .expect(204);
 
       expect(stubDeleteTile.withArgs(_test_id).callCount).to.be.eql(1);
-      expect(
-        stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount,
-      ).to.be.eql(++countFindUser);
+      expect(stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount).to.be.eql(++countFindUser);
     });
 
     it('with unavailable parameters, it responds with error', async function () {
@@ -271,15 +227,11 @@ describe('ADMIN / TILE TEST SUITE', function () {
         .set('x-api-key', _admin_user.apiKey)
         .expect(400);
 
-      expect(
-        stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount,
-      ).to.be.eql(++countFindUser);
+      expect(stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount).to.be.eql(++countFindUser);
     });
 
     it('with no available token, it responds with error', async function () {
-      await api.endpoint
-        .del(`${api.base_path}/admin/tile/toto.png`)
-        .expect(403);
+      await api.endpoint.del(`${api.base_path}/admin/tile/toto.png`).expect(403);
     });
 
     after('restore stubbed', function () {
