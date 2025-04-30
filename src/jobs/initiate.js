@@ -28,6 +28,7 @@ function globalsInit() {
   oneglobals.setConfigFromEnv('ADMIN_API_ID', 'alphanumeric', 'mandatory');
   oneglobals.setConfigFromEnv('ADMIN_API_KEY', 'base64', 'mandatory');
   oneglobals.setConfigFromEnv('ADMIN_API_MAIL', 'email', 'mandatory');
+  oneglobals.setConfigFromEnv('PASSWORD_SALT', 'salt', 'optional', 10);
 }
 
 async function mongoModelInit() {
