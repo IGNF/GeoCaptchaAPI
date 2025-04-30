@@ -51,7 +51,7 @@ async function mongoModelInit() {
 async function init() {
   onelogs.setLogLevel('debug');
   globalsInit();
-  mongoModelInit();
+  await mongoModelInit();
 
   try {
     onelogs.msg('verbose', 'create global API admin');
