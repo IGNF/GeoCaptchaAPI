@@ -17,7 +17,7 @@ const _ORDERS = [
   },
 ];
 
-export class Quizz extends Challenge {
+export class Quiz extends Challenge {
   getMongoModel() {
     return {
       name: String,
@@ -34,8 +34,8 @@ export class Quizz extends Challenge {
     onelogs.msg('verbose', 'quiz / mkChallenge');
 
     let question = '';
-    const response = Math.round(Math.random() * 100) + 1;
-    let order = _ORDERS[Math.round(Math.random() * (_ORDERS.length - 1))];
+    const response = Math.floor(Math.random() * 97) + 2;
+    let order = _ORDERS[Math.floor(Math.random() * (_ORDERS.length - 1))];
     switch (order.order) {
       case 'BEFORE':
         question = order.question.replace('XX', response + 1);
@@ -77,7 +77,7 @@ export class Quizz extends Challenge {
         return true;
       }
     }
-    onelogs.msg('info', `stat: quiz,${challenge.question},echec,${infos.response}`);
+    onelogs.msg('info', `stat: quiz,${challenge.question},échec,${infos.response}`);
     return false;
   }
 
