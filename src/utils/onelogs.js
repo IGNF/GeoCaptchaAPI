@@ -1,9 +1,6 @@
 import process from 'process';
-import dotenv from 'dotenv';
 import util from 'util';
 import { Console } from 'node:console';
-
-dotenv.config();
 
 const LogLevels = {
   none: 0, // no message (used for mocha testing)
@@ -15,9 +12,7 @@ const LogLevels = {
 };
 
 let currentLogLevel = 'error';
-if ('LOG_LEVEL' in process.env) {
-  currentLogLevel = process.env.LOG_LEVEL;
-}
+
 const logger = new Console({ stdout: process.stdout, stderr: process.stderr });
 
 function setLogLevel(logLevel) {
@@ -44,11 +39,7 @@ function getLogLevel() {
 }
 
 function printable(logLevel) {
-  if (
-    logLevel in LogLevels &&
-    LogLevels[logLevel] != 0 &&
-    LogLevels[logLevel] <= LogLevels[currentLogLevel]
-  ) {
+  if (logLevel in LogLevels && LogLevels[logLevel] != 0 && LogLevels[logLevel] <= LogLevels[currentLogLevel]) {
     return true;
   }
   return false;

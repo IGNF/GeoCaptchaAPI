@@ -26,10 +26,7 @@ async function reset_sessions(full, begin, end) {
     date1 = new Date(begin);
     date2 = new Date(end);
     if (date1.getTime() >= date2.getTime()) {
-      onelogs.msg(
-        'error',
-        `arguments [begin,end], timestamps error : [${begin}, ${end}]`,
-      );
+      onelogs.msg('error', `arguments [begin,end], timestamps error : [${begin}, ${end}]`);
       return null;
     }
   }
@@ -37,16 +34,10 @@ async function reset_sessions(full, begin, end) {
   // reseting sessions...
   try {
     if (full) {
-      deletedSessions = await mdb.deleteAllObjects(
-        oneglobals('COLLECTION_SESSIONS'),
-      );
+      deletedSessions = await mdb.deleteAllObjects(oneglobals.get('COLLECTION_SESSIONS'));
     }
     else {
-      deletedSessions = await mdb.deleteObjectsInInterval(
-        oneglobals('COLLECTION_SESSIONS'),
-        date1,
-        date2,
-      );
+      deletedSessions = await mdb.deleteObjectsInInterval(oneglobals.get('COLLECTION_SESSIONS'), date1, date2);
     }
   }
   catch (err) {

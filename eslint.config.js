@@ -59,12 +59,14 @@ export default [
     },
     rules: {
       ...eslintConfigPrettier.rules, // suppression des règles de style proposées par ESLint
+      'max-len': ['warn', { code: 120 }],
       'prettier/prettier': [
         'error',
         {
           singleQuote: true,
           plugins: ['prettier-plugin-brace-style'], // ajoute le formatage stroustrup à Prettier
           braceStyle: 'stroustrup',
+          printWidth: 120,
         },
       ],
       'arrow-body-style': 'off',

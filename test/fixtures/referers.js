@@ -20,8 +20,7 @@ const valids = {
   'http://xn--froschgrn-x9a.com/': 'xn--froschgrn-x9a.com',
   'http://foo--bar.com': 'foo--bar.com',
   'http://xn--j1aac5a4g.xn--j1amh': 'xn--j1aac5a4g.xn--j1amh',
-  'http://xn------eddceddeftq7bvv7c4ke4c.xn--p1ai':
-    'xn------eddceddeftq7bvv7c4ke4c.xn--p1ai',
+  'http://xn------eddceddeftq7bvv7c4ke4c.xn--p1ai': 'xn------eddceddeftq7bvv7c4ke4c.xn--p1ai',
   'test.com?ref=http://test2.com': 'test.com',
   'http://example.com/example.json#/foo/bar': 'example.com',
   'http://1337.com': '1337.com',

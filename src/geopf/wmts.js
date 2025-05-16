@@ -64,8 +64,7 @@ const refImageFormat = {
 const refBaseUrl = {
   'ORTHOIMAGERY.ORTHOPHOTOS': 'https://data.geopf.fr/wmts',
   'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2': 'https://data.geopf.fr/wmts',
-  'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR':
-    'https://data.geopf.fr/private/wmts',
+  'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR': 'https://data.geopf.fr/private/wmts',
 };
 
 const refKeyParam = {
@@ -74,8 +73,7 @@ const refKeyParam = {
   'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR': 'apikey=ign_scan_ws&',
 };
 
-const basePath =
-  'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM';
+const basePath = 'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM';
 
 function getCR(tileMatrix, coord) {
   onelogs.msg('debug', 'function WMTS / getCR (coord Lon/Lat => tile Col/Row)');
@@ -94,35 +92,28 @@ function getCR(tileMatrix, coord) {
     }
     if (infos !== null) {
       const c = coord.transformFromEPSG4326ToEPSG3857();
-      const tileCol = Math.round(
-        (c.get()[0] - infos.x0) / (256 * infos.resolution),
-      );
-      const tileRow = Math.round(
-        (infos.y0 - c.get()[1]) / (256 * infos.resolution),
-      );
+      const tileCol = Math.round((c.get()[0] - infos.x0) / (256 * infos.resolution));
+      const tileRow = Math.round((infos.y0 - c.get()[1]) / (256 * infos.resolution));
       onelogs.msg('debug', `TO Tile: [${tileCol}, ${tileRow}]`);
       return [tileCol, tileRow];
     }
   }
 
-  onelogs.msg(
-    'error',
-    `Coord error: tileMatrix: ${tileMatrix} / coord: ${util.inspect(coord)}]`,
-  );
+  onelogs.msg('error', `Coord error: tileMatrix: ${tileMatrix} / coord: ${util.inspect(coord)}]`);
   return null;
 }
 
 async function tile(layer, tileMatrix, tileCol, tileRow) {
   onelogs.msg('debug', 'function: wmts / tile');
-
+  onelogs.msg('debug', `map params : ${layer}, ${tileMatrix} , ${tileCol} , ${tileRow}`);
   const url = `${refBaseUrl[layer]}?${basePath}&${refKeyParam[layer]}LAYER=${layer}&FORMAT=${refImageFormat[layer]}&TILEMATRIX=${tileMatrix}&TILEROW=${tileRow}&TILECOL=${tileCol}`;
   onelogs.msg('debug', `map url : ${url}`);
 
   try {
     let response = null;
-    if (oneglobals('HTTPS_PROXY') != '') {
+    if (oneglobals.get('HTTPS_PROXY') != '') {
       response = await fetch(url, {
-        agent: new HttpsProxyAgent(oneglobals('HTTPS_PROXY')),
+        agent: new HttpsProxyAgent(oneglobals.get('HTTPS_PROXY')),
       });
     }
     else {
@@ -137,8 +128,8 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
       onelogs.msg('debug', 'no tile available, WMTS responds HTTP code 404');
       /*return await sharp({
         create: {
-          width: oneglobals('TILE_PIXEL_SIZE'),
-          height: oneglobals('TILE_PIXEL_SIZE'),
+          width: oneglobals.get('TILE_PIXEL_SIZE'),
+          height: oneglobals.get('TILE_PIXEL_SIZE'),
           channels: 4,
           background: { r: 0, g: 0, b: 0, alpha: 0 },
         },

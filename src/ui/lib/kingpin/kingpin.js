@@ -69,11 +69,7 @@ function create(image, dialog) {
   let bboxCenter = {};
 
   function getAngle(evt) {
-    return -(
-      (Math.atan2(bboxCenter.y - evt.clientY, bboxCenter.x - evt.clientX) *
-        180) /
-      Math.PI
-    );
+    return -((Math.atan2(bboxCenter.y - evt.clientY, bboxCenter.x - evt.clientX) * 180) / Math.PI);
   }
 
   function move(evt) {

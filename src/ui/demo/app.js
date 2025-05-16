@@ -12,8 +12,7 @@ bouton.addEventListener('click', (evt) => {
   evt.preventDefault();
   geoCaptcha.launch({
     submit(token) {
-      document.getElementById('validation').innerText =
-        'Token : ' + token.substr(-15) + '...';
+      document.getElementById('validation').innerText = 'Token : ' + token.substr(-15) + '...';
     },
   });
 });

@@ -8,18 +8,18 @@ dotenv.config();
 const _config = {};
 
 function parse_env_var(param, type, state, default_value) {
-  onelogs.msg(
-    'debug',
-    `function parse_env_var ( ${param}, ${type}, ${state}, ${default_value} )`,
-  );
+  onelogs.msg('debug', `function parse_env_var ( ${param}, ${type}, ${state}, ${default_value} )`);
   if (param in process.env) {
     let b = false;
     switch (type) {
       case 'endpoint':
-        if (
-          validator.isIP(process.env[param]) ||
-          validator.isFQDN(process.env[param], { require_tld: false })
-        ) {
+        if (validator.isIP(process.env[param]) || validator.isFQDN(process.env[param], { require_tld: false })) {
+          b = true;
+        }
+        break;
+
+      case 'salt':
+        if (validator.isInt(process.env[param], { min: 4, max: 14 })) {
           b = true;
         }
         break;
@@ -47,16 +47,7 @@ function parse_env_var(param, type, state, default_value) {
         break;
 
       case 'log_level':
-        if (
-          validator.isIn(process.env[param], [
-            'none',
-            'error',
-            'warn',
-            'info',
-            'verbose',
-            'debug',
-          ])
-        ) {
+        if (validator.isIn(process.env[param], ['none', 'error', 'warn', 'info', 'verbose', 'debug'])) {
           b = true;
         }
         break;
@@ -122,11 +113,29 @@ function parse_env_var(param, type, state, default_value) {
         }
         break;
 
+      case 'email':
+        if (validator.isEmail(process.env['ADMIN_API_MAIL'])) {
+          b = true;
+        }
+        break;
+
+      case 'base64':
+        if (
+          validator.isBase64(process.env[param]) &&
+          validator.isLength(process.env[param], {
+            min: 16,
+            max: 256,
+          })
+        ) {
+          b = true;
+        }
+        else {
+          onelogs.msg('error', `pb base64!`);
+        }
+        break;
+
       default:
-        onelogs.msg(
-          'error',
-          `error parsing environment variable ${param} of type ${type}`,
-        );
+        onelogs.msg('error', `error parsing environment variable ${param} of type ${type}`);
     }
 
     if (b) {
@@ -141,10 +150,7 @@ function parse_env_var(param, type, state, default_value) {
   }
   else if (state === 'optional') {
     _config[param] = default_value;
-    onelogs.msg(
-      'verbose',
-      `environment variable ${param} set to default value`,
-    );
+    onelogs.msg('verbose', `environment variable ${param} set to default value`);
   }
   else {
     onelogs.msg('error', `environment variable ${param} is mandatory `);
@@ -152,174 +158,29 @@ function parse_env_var(param, type, state, default_value) {
   }
 }
 
-function setConfigEnv() {
-  // S3 :
-  // // S3_ENDPOINT: mandatory, example:  127.0.0.1, s3.sbg.io.cloud.ovh.net
-  parse_env_var('S3_ENDPOINT', 'endpoint', 'mandatory');
-  // // S3_PORT=9000
-  parse_env_var('S3_PORT', 'port', 'optional', 443);
-  // // S3_USESSL
-  parse_env_var('S3_USESSL', 'boolean', 'optional', true);
-  // // S3_TILES_KEY_ID=luser_minio
-  parse_env_var('S3_TILES_KEY_ID', 'alphanumeric', 'mandatory');
-  // //S3_TILES_KEY_SECRET=p@ssWord
-  parse_env_var('S3_TILES_KEY_SECRET', 'alphanumeric', 'mandatory');
-  // //S3_TILES_BUCKET=tiles
-  parse_env_var('S3_TILES_BUCKET', 'alphanumeric', 'optional', 'geocaptcha');
-  // //S3_TILES_BUCKET=tiles
-  parse_env_var('S3_REGION', 'alphanumeric', 'optional', 'us-east-1');
-
-  // MONGODB :
-  // // MDB_DATABASE_SERVER=127.0.0.1
-  parse_env_var('MDB_DATABASE_SERVER', 'endpoint', 'optional', '127.0.0.1');
-  // // MDB_DATABASE_PORT=27017
-  parse_env_var('MDB_DATABASE_PORT', 'port', 'optional', 27017);
-  // // MDB_DATABASE_NAME=challenges
-  parse_env_var('MDB_DATABASE_NAME', 'alphanumeric', 'optional', 'challenges');
-  // // MDB_DATABASE_USER=luser_mdb
-  parse_env_var('MDB_DATABASE_USER', 'alphanumeric', 'optional', 'geocaptcha');
-  // // MDB_DATABASE_PASSWORD=p@ssWord
-  parse_env_var('MDB_DATABASE_PASSWORD', 'alphanumeric', 'mandatory');
-  // // MDB_CLUSTER_CONNECTION=false
-  parse_env_var('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', 'false');
-
-  // Application :
-  // // LOG_LEVEL=debug
-  parse_env_var('LOG_LEVEL', 'log_level', 'optional', 'info');
-  // // API_ENDPOINT=http://127.0.0.1:3000
-  parse_env_var('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000');
-  // // API_STATIC_ENDPOINT=http://127.0.0.1:3000/api/v1
-  parse_env_var(
-    'API_STATIC_ENDPOINT',
-    'url',
-    'optional',
-    'http://127.0.0.1:3000/api/v1/',
-  );
-  // // API_PORT=3000
-  parse_env_var('API_PORT', 'port', 'optional', 3000);
-  // // API_BASE_URL=/api/v1
-  parse_env_var('API_BASE_URL', 'path', 'optional', '/api/v1');
-  // // API_USE_SSL=false
-  parse_env_var('API_USE_SSL', 'boolean', 'optional', 'false');
-  // // TOKEN_LIFETIME=1h
-  parse_env_var('TOKEN_LIFETIME', 'duration', 'optional', '1h');
-  // // JWT_SECRET_KEY=CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES
-  parse_env_var('JWT_SECRET_KEY', 'encrypt', 'mandatory');
-  // // NODE_ENV=production
-  parse_env_var('NODE_ENV', 'node_env', 'optional', 'production');
-  // // REVERSE_PROXY=127.0.0.1
-  parse_env_var('REVERSE_PROXY', 'endpoint', 'optional', '');
-  // // HTTPS_PROXY_URL=*******
-  parse_env_var('HTTPS_PROXY', 'url', 'optional', '');
-  // // HONEYPOT=******
-  parse_env_var('HONEYPOT', 'alphanumeric', 'optional', 'h');
-
-  // Populates :
-  // INITIAL_DATA=false
-  parse_env_var('INITIAL_DATA', 'boolean', 'optional', 'false');
-  // // POPULATES_KINGPINS_PATH='./.jobs/kingpins.j# MINIO (for local tests)
-  parse_env_var(
-    'POPULATES_KINGPINS_PATH',
-    'file_path_json',
-    'optional',
-    '/home/node/app/kingpins.json',
-  );
-  // // POPULATES_CUSERS_PATH='./.jobs/cusers.json'
-  parse_env_var(
-    'POPULATES_CUSERS_PATH',
-    'file_path_json',
-    'optional',
-    '/home/node/app/cusers.json',
-  );
-  // // POPULATES_PROXY_URL=http://proxy.ign.fr:3128/
-  parse_env_var('POPULATES_PROXY', 'url', 'optional', '');
-
-  // local backend installation (tests) :
-  // // MINIO_ROOT_USER=root_minio
-  parse_env_var('MINIO_ROOT_USER', 'alphanumeric', 'optional', 'root_minio');
-  // // MINIO_ROOT_PASSWORD=p@ssWord
-  parse_env_var('MINIO_ROOT_PASSWORD', 'alphanumeric', 'optional', 'p@ssWord');
-  // // MINIO_API_ROOT_ACCESS=on
-  parse_env_var('MINIO_API_ROOT_ACCESS', 'on_off', 'optional', 'off');
-  // // MONGO_INITDB_ROOT_USERNAME=ladmin_mdb
-  parse_env_var(
-    'MONGO_INITDB_ROOT_USERNAME',
-    'alphanumeric',
-    'optional',
-    'ladmin_mdb',
-  );
-  // // MONGO_INITDB_ROOT_PASSWORD=p@ssWord'
-  parse_env_var(
-    'MONGO_INITDB_ROOT_PASSWORD',
-    'alphanumeric',
-    'optional',
-    'p@ssWord',
-  );
+function setConfigFromEnv(name, type, optional, default_value) {
+  parse_env_var(name, type, optional, default_value);
 }
 
-function setConfigGlobals() {
-  // MongoDB collections
-  _config['COLLECTION_KINGPINS'] = 'kingpins';
-  _config['COLLECTION_QUIZ'] = 'quiz';
-  _config['COLLECTION_SESSIONS'] = 'sessions';
-  _config['COLLECTION_CUSERS'] = 'cusers';
-
-  // WMTS Géoplateforme layers (https://data.geopf.fr/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetCapabilities)
-  _config['LAYER_ORTHO'] = 'ORTHOIMAGERY.ORTHOPHOTOS';
-  _config['LAYER_PLAN'] = 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2';
-  _config['LAYER_SCAN'] = 'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR';
-
-  // pixel size of WMTS tiles
-  _config['TILE_PIXEL_SIZE'] = 256;
-
-  // kingpin variables
-  // width of the generated sprite
-  _config['KINGPIN_CHALL_WIDTH'] = 300;
-  // height of the images in the sprite
-  _config['KINGPIN_CHALL_HEIGHT'] = 200;
-  // width of stored WMTS images on S3
-  _config['KINGPIN_WIDTH'] = 361;
-  // (256 * sqrt(2))
-  // height of stored WMTS images on S3
-  _config['KINGPIN_HEIGHT'] = 361;
-  // (256 * sqrt(2))
-
-  // roles
-  // end users role
-  _config['PUBLIC_ROLE'] = 'public';
-  // friend applications role
-  _config['PRIVATE_ROLE'] = 'private';
-  // admin role
-  _config['ADMIN_ROLE'] = 'admin';
-
-  // authorizations
-  // public routes for end users
-  _config['PUBLIC_ROUTES'] = [
-    '^/lib.js',
-    '^/captcha.js',
-    '^/challenge',
-    '^/api-doc',
-    '^/health',
-    '^/',
-  ];
-  // client routes for applications
-  _config['PRIVATE_ROUTES'] = ['^/challenge/.*/validation'];
-  // admin routes
-  _config['ADMIN_ROUTES'] = ['^/admin'];
+function setConfigGlobals(name, value) {
+  _config[name] = value;
 }
 
-function config(key) {
+function get(key) {
   if (key in _config) {
     return _config[key];
   }
   else {
     onelogs.msg('error', `call to undefined global key: ${key}`);
-    return null;
+    return '';
   }
 }
 
-setConfigEnv();
-setConfigGlobals();
-Object.freeze(_config);
+//setConfigFromEnv();
+//setConfigGlobals();
 
-export default config;
+function freezeConfig() {
+  Object.freeze(_config);
+}
+
+export default { get, setConfigFromEnv, setConfigGlobals, freezeConfig };

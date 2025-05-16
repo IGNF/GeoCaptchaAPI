@@ -37,32 +37,22 @@ describe('ADMIN / SESSION TEST SUITE', function () {
 
       // get cuser
       stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUser
-        .withArgs(_admin_user.appId, _admin_user.apiKey)
-        .callsFake(async () => {
-          onelogs.msg('debug', 'finduser / admin user');
-          return 'admin';
-        });
-      stubFindUser
-        .withArgs(_admin_user.appId, false_api_key)
-        .callsFake(async () => {
-          onelogs.msg('debug', 'finduser / fake api_key');
-          return null;
-        });
+      stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callsFake(async () => {
+        onelogs.msg('debug', 'finduser / admin user');
+        return 'admin';
+      });
+      stubFindUser.withArgs(_admin_user.appId, false_api_key).callsFake(async () => {
+        onelogs.msg('debug', 'finduser / fake api_key');
+        return null;
+      });
 
       // get sessions list
       stubGetObjects = sandbox.stub(mdb, 'findAll');
       stubGetObjects
-        .withArgs(oneglobals('COLLECTION_SESSIONS'), firstObject, nbObjects)
+        .withArgs(oneglobals.get('COLLECTION_SESSIONS'), firstObject, nbObjects)
         .callsFake(async (collection, first, nb) => {
-          onelogs.msg(
-            'debug',
-            `calls fale mdb / findAll with args: ${collection}, ${first}, ${nb}`,
-          );
-          const resp = mdbFixtures.listOfSessions.slice(
-            parseInt(firstObject) - 1,
-            parseInt(nbObjects) + 1,
-          );
+          onelogs.msg('debug', `calls fale mdb / findAll with args: ${collection}, ${first}, ${nb}`);
+          const resp = mdbFixtures.listOfSessions.slice(parseInt(firstObject) - 1, parseInt(nbObjects) + 1);
           onelogs.msg('debug', `returns ${resp}`);
           return resp;
         });
@@ -79,17 +69,11 @@ describe('ADMIN / SESSION TEST SUITE', function () {
         .expect('Content-Type', /application\/json/)
         .expect(/"nbObjects":2/);
 
-      expect(
-        stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount,
-      ).to.eql(1);
+      expect(stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callCount).to.eql(1);
 
-      expect(
-        stubGetObjects.withArgs(
-          oneglobals('COLLECTION_SESSIONS'),
-          firstObject,
-          nbObjects,
-        ).callCount,
-      ).to.eql(1);
+      expect(stubGetObjects.withArgs(oneglobals.get('COLLECTION_SESSIONS'), firstObject, nbObjects).callCount).to.eql(
+        1,
+      );
     });
 
     it('with unavailable user, it responds with access forbidden', async function () {
@@ -102,17 +86,11 @@ describe('ADMIN / SESSION TEST SUITE', function () {
         .expect('Content-Type', /application\/json/)
         .expect(/"msg":"access forbidden"/);
 
-      expect(
-        stubFindUser.withArgs(_admin_user.appId, false_api_key).callCount,
-      ).to.eql(1);
+      expect(stubFindUser.withArgs(_admin_user.appId, false_api_key).callCount).to.eql(1);
 
-      expect(
-        stubGetObjects.withArgs(
-          oneglobals('COLLECTION_SESSIONS'),
-          firstObject,
-          nbObjects,
-        ).callCount,
-      ).to.eql(1);
+      expect(stubGetObjects.withArgs(oneglobals.get('COLLECTION_SESSIONS'), firstObject, nbObjects).callCount).to.eql(
+        1,
+      );
     });
 
     after('restore stubbed', function () {
@@ -127,19 +105,15 @@ describe('ADMIN / SESSION TEST SUITE', function () {
 
       // get cuser
       const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUser
-        .withArgs(_admin_user.appId, _admin_user.apiKey)
-        .callsFake(async () => {
-          return 'admin';
-        });
+      stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callsFake(async () => {
+        return 'admin';
+      });
 
       // get session
       const stubGetObject = sandbox.stub(mdb, 'getObject');
-      stubGetObject
-        .withArgs('sessions', '5e1a0651741b255ddda996c4')
-        .callsFake(async () => {
-          return mdbFixtures.oneKingpinSession;
-        });
+      stubGetObject.withArgs('sessions', '5e1a0651741b255ddda996c4').callsFake(async () => {
+        return mdbFixtures.oneKingpinSession;
+      });
     });
 
     it('with available session ID, it responds with success', async function () {
@@ -179,33 +153,21 @@ describe('ADMIN / SESSION TEST SUITE', function () {
 
       // get cuser
       const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUser
-        .withArgs(_admin_user.appId, _admin_user.apiKey)
-        .callsFake(async () => {
-          return 'admin';
-        });
+      stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callsFake(async () => {
+        return 'admin';
+      });
 
       // get session
       const stubDelObject = sandbox.stub(mdb, 'deleteObjectById');
-      stubDelObject
-        .withArgs('sessions', '5e1a0651741b255ddda996c4')
-        .callsFake(async () => {
-          onelogs.msg(
-            'debug',
-            'calls fake mdb / deleteObjectById with 5e1a0651741b255ddda996c4',
-          );
+      stubDelObject.withArgs('sessions', '5e1a0651741b255ddda996c4').callsFake(async () => {
+        onelogs.msg('debug', 'calls fake mdb / deleteObjectById with 5e1a0651741b255ddda996c4');
 
-          return true;
-        });
-      stubDelObject
-        .withArgs('sessions', '5e1a0651741b255eeeeeeeee')
-        .callsFake(async () => {
-          onelogs.msg(
-            'debug',
-            'calls fake mdb / deleteObjectById with 5e1a0651741b255eeeeeeeee',
-          );
-          return false;
-        });
+        return true;
+      });
+      stubDelObject.withArgs('sessions', '5e1a0651741b255eeeeeeeee').callsFake(async () => {
+        onelogs.msg('debug', 'calls fake mdb / deleteObjectById with 5e1a0651741b255eeeeeeeee');
+        return false;
+      });
     });
 
     it('with available session ID, it deletes with success', async function () {

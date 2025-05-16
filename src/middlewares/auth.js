@@ -19,8 +19,6 @@ import mdb from '../backend/mdb-gw.js';
  *     name: x-api-key
  */
 
-const API_BASE_URL_SIZE = oneglobals('API_BASE_URL').length;
-
 const authRoute = express.Router();
 
 const cUsersSchema = {
@@ -44,6 +42,14 @@ const cUsersSchema = {
   },
 };
 
+async function getUserRole(appId, apiKey) {
+  if (appId === undefined || apiKey === undefined) {
+    return oneglobals.get('PUBLIC_ROLE');
+  }
+
+  return await mdb.validateUserCredentials(appId, apiKey);
+}
+
 authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
   onelogs.msg('verbose', 'API Key Middleware / check');
   let status;
@@ -65,70 +71,45 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
   const apiKey = matchedData(req, { locations: ['headers'] })['x-api-key'];
   onelogs.msg('debug', `API Keys : ${appId} / ${apiKey}`);
 
-  // get role
-  let role = null;
+  const route = req.path.substring(oneglobals.get('API_BASE_URL').length);
+  let role = undefined;
 
-  if (appId === undefined && apiKey === undefined) {
-    role = oneglobals('PUBLIC_ROLE');
+  const routeAdmin = oneglobals.get('ADMIN_ROUTES').find((elem) => route.search(elem) >= 0);
+  if (routeAdmin != null) {
+    onelogs.msg('debug', `admin route: ${route} match ${routeAdmin}`);
+    role = await getUserRole(appId, apiKey);
+    onelogs.msg('debug', `user role: ${role}`);
+    if (!role || role != oneglobals.get('ADMIN_ROLE')) {
+      onelogs.msg('error', `authentication failed : ${appId} / ${apiKey}`);
+      status = 403;
+      result.msg = 'access forbidden';
+      return res.status(status).json(result);
+    }
+    onelogs.msg('debug', 'admin route authorized');
+    return next();
   }
   else {
-    // bond on db / cusers
-    try {
-      role = await mdb.findUserCredentials(appId, apiKey);
-      // no client
-      if (!role) {
+    const routePrivate = oneglobals.get('PRIVATE_ROUTES').find((elem) => route.search(elem) >= 0);
+    if (routePrivate != null) {
+      onelogs.msg('debug', `private route: ${route} match ${routePrivate}`);
+      role = await getUserRole(appId, apiKey);
+      onelogs.msg('debug', `user role: ${role}`);
+      if (!role || (role != oneglobals.get('ADMIN_ROLE') && role != oneglobals.get('PRIVATE_ROLE'))) {
         onelogs.msg('error', `authentication failed : ${appId} / ${apiKey}`);
         status = 403;
         result.msg = 'access forbidden';
         return res.status(status).json(result);
       }
-    }
-    catch (error) {
-      onelogs.msg('error', error);
-      result.msg = 'service unvailable';
-      status = 500;
-    }
-  }
-
-  const route = req.path.substring(API_BASE_URL_SIZE);
-  onelogs.msg('debug', `route: ${route}`);
-
-  // autorization phase
-  if (oneglobals('ADMIN_ROUTES').find((elem) => route.search(elem) >= 0)) {
-    if (role === oneglobals('ADMIN_ROLE')) {
-      onelogs.msg('debug', 'admin route available');
+      onelogs.msg('debug', 'private route authorized');
       return next();
     }
-
-    onelogs.msg('error', `admin privilege unautorized for ${appId}`);
-    status = 403;
-    result.msg = 'access forbidden';
-    res.status(status).send(result);
-    return true;
-  }
-
-  if (oneglobals('PRIVATE_ROUTES').find((elem) => route.search(elem) >= 0)) {
-    if (
-      role === oneglobals('ADMIN_ROLE') ||
-      role === oneglobals('PRIVATE_ROLE')
-    ) {
-      onelogs.msg('debug', 'private route available');
-      return next();
+    else {
+      const routePublic = oneglobals.get('PUBLIC_ROUTES').find((elem) => route.search(elem) >= 0);
+      if (routePublic != null) {
+        onelogs.msg('debug', `public route: ${route} match ${routePrivate}`);
+        return next();
+      }
     }
-
-    onelogs.msg('error', `private privilege unautorized for ${appId}`);
-    status = 403;
-    result.msg = 'access forbidden';
-    res.status(status).send(result);
-    return true;
-  }
-
-  if (
-    route === '' ||
-    oneglobals('PUBLIC_ROUTES').find((elem) => route.search(elem) >= 0)
-  ) {
-    onelogs.msg('debug', 'public route available');
-    return next();
   }
 
   onelogs.msg('error', `unknown base URL ${req.path}`);

@@ -2,7 +2,6 @@ import validator from 'validator';
 import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
 import s3Gw from '../backend/s3-gw.js';
-import oneglobals from '../utils/oneglobals.js';
 
 // reseting kingpins (and tiles linked)
 // arguments :
@@ -29,19 +28,14 @@ async function reset_kingpins(full, begin, end, inactive) {
     date1 = new Date(begin).getTime();
     date2 = new Date(end).getTime();
     if (date1 >= date2) {
-      onelogs.msg(
-        'error',
-        `arguments [begin,end], timestamps error : [${begin}, ${end}]`,
-      );
+      onelogs.msg('error', `arguments [begin,end], timestamps error : [${begin}, ${end}]`);
       return null;
     }
   }
 
   // reseting kingpins...
   try {
-    const elems = await mdb.findAllNoRestriction(
-      oneglobals('COLLECTION_KINGPINS'),
-    );
+    const elems = await mdb.findAllNoRestriction('kingpin');
     onelogs.msg('debug', `${elems.length} documents retrieved`);
 
     for (const elem of elems) {
@@ -51,17 +45,12 @@ async function reset_kingpins(full, begin, end, inactive) {
       }
 
       // full or timestamped elements are considered
-      if (
-        full ||
-        (elem.updatedAt.getTime() >= date1 && elem.updatedAt.getTime() <= date2)
-      ) {
+      if (full || (elem.updatedAt.getTime() >= date1 && elem.updatedAt.getTime() <= date2)) {
         // search for tiles
         const { _id, frontendId, backendId } = elem;
         onelogs.msg('debug', `reseting: ${elem._id}`);
         // delete kingpin
-        if (
-          await mdb.deleteObjectById(oneglobals('COLLECTION_KINGPINS'), _id)
-        ) {
+        if (await mdb.deleteObjectById('kingpin', _id)) {
           deletedKingpins += 1;
         }
         // delete tiles
