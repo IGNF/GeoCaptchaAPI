@@ -61,13 +61,14 @@ async function init() {
     const apiKey = oneglobals.get('ADMIN_API_KEY');
     const hashedKey = await tokens.generateHash(apiKey);
 
-    let elem = JSON.parse(`{
-      "appId": "${appId}",
-      "apiKey": "${hashedKey}",
-      "role": "admin",
-      "email": "${email}",
-      "referer": "127.0.0.1"
-      }`);
+    let elem = {
+      appId,
+      apiKey: hashedKey,
+      role: 'admin',
+      email,
+      referer: '127.0.0.1',
+    };
+
     const id = await mdb.createObject(oneglobals.get('COLLECTION_CUSERS'), elem);
     onelogs.msg('info', `API admin id: ${id}`);
   }

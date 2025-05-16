@@ -196,7 +196,7 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
     let currSession = await sessions.create(type, req.ip, referer, challenge);
 
     if (!currSession) {
-      throw new error('no challenge available');
+      throw new Error('no challenge available');
     }
 
     const payload = {
