@@ -1,0 +1,11 @@
+{
+  "users":
+  [
+    {
+      "appId": "demonstrateur",
+      "email": "admin@geocaptcha.local",
+      "referer": "http://127.0.0.1:3000/",
+      "role": "private"
+    }
+  ]
+}

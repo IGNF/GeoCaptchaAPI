@@ -38,11 +38,11 @@ async function mongoModelInit() {
   mdb.loadModel(
     oneglobals.get('COLLECTION_CUSERS'),
     {
-      appId: { $type: String },
+      appId: { $type: String, unique: true, required: true },
       apiKey: { $type: String },
-      role: { $type: String },
+      role: { $type: String, required: true },
       referer: { $type: String },
-      email: { $type: String },
+      email: { $type: String, unique: true, required: true },
     },
     { typeKey: '$type', timestamps: true },
   );

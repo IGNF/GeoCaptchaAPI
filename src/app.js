@@ -44,15 +44,14 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('MDB_DATABASE_PASSWORD', 'alphanumeric', 'mandatory');
   oneglobals.setConfigFromEnv('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', 'false');
   oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000');
-  oneglobals.setConfigFromEnv('API_STATIC_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1/');
-  oneglobals.setConfigFromEnv('API_PORT', 'port', 'optional', 3000);
   oneglobals.setConfigFromEnv('API_BASE_URL', 'path', 'optional', '/api/v1');
-  oneglobals.setConfigFromEnv('API_USE_SSL', 'boolean', 'optional', 'false');
+  oneglobals.setConfigFromEnv('API_STATIC_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1/');
+  oneglobals.setConfigFromEnv('NODE_PORT', 'port', 'optional', 3000);
   oneglobals.setConfigFromEnv('TOKEN_LIFETIME', 'duration', 'optional', '1h');
   oneglobals.setConfigFromEnv('JWT_SECRET_KEY', 'encrypt', 'mandatory');
   oneglobals.setConfigFromEnv('PASSWORD_SALT', 'salt', 'optional', 10);
   oneglobals.setConfigFromEnv('NODE_ENV', 'node_env', 'optional', 'production');
-  oneglobals.setConfigFromEnv('REVERSE_PROXY', 'endpoint', 'optional', '');
+  //oneglobals.setConfigFromEnv('REVERSE_PROXY', 'endpoint', 'optional', '');
   oneglobals.setConfigFromEnv('HTTPS_PROXY', 'url', 'optional', '');
   oneglobals.setConfigFromEnv('HONEYPOT', 'alphanumeric', 'optional', 'h');
   oneglobals.setConfigFromEnv('INITIAL_DATA', 'boolean', 'optional', 'false');
@@ -162,7 +161,7 @@ function httpServerInit() {
   });
 
   const server = http.createServer(app);
-  const port = normalizeHTTPPort(oneglobals.get('API_PORT') || '3000');
+  const port = normalizeHTTPPort(oneglobals.get('NODE_PORT') || '3000');
   onelogs.msg('debug', `port: ${port}`);
   app.set('port', port);
   server.listen(port);
@@ -215,32 +214,32 @@ function mongoModelInit() {
     oneglobals.get('COLLECTION_SESSIONS'),
     {
       captcha: {
-        type: { $type: String, enum: ['kingpin', 'quiz'] },
+        type: { type: String, enum: ['kingpin', 'quiz'] },
         challenge: Schema.Types.Mixed,
       },
       ip: String,
-      success: { $type: Boolean, default: false },
-      attempts: { $type: Number, default: 0 },
-      available: { $type: Boolean, default: true },
-      begin: { $type: Date, default: Date.now },
-      end: { $type: Date, default: null },
-      referer: { $type: String },
-      visited: { $type: Boolean, default: false },
-      challengeId: { $type: String, default: '' },
+      success: { type: Boolean, default: false },
+      attempts: { type: Number, default: 0 },
+      available: { type: Boolean, default: true },
+      begin: { type: Date, default: Date.now },
+      end: { type: Date, default: null },
+      referer: { type: String },
+      visited: { type: Boolean, default: false },
+      challengeId: { type: String, default: '' },
     },
-    { typeKey: '$type', timestamps: true },
+    { typeKey: 'type', timestamps: true },
   );
 
   mdb.loadModel(
     oneglobals.get('COLLECTION_CUSERS'),
     {
-      appId: { $type: String },
-      apiKey: { $type: String },
-      role: { $type: String },
-      referer: { $type: String },
-      email: { $type: String },
+      appId: { type: String, index: true, unique: true, required: true },
+      apiKey: { type: String },
+      role: { type: String, required: true },
+      referer: { type: String },
+      email: { type: String, index: true, unique: true, required: true },
     },
-    { typeKey: '$type', timestamps: true },
+    { typeKey: 'type', timestamps: true },
   );
 
   // et des types de challenges

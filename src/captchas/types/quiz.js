@@ -20,14 +20,14 @@ const _ORDERS = [
 export class Quiz extends Challenge {
   getMongoModel() {
     return {
-      name: String,
+      name: { type: String, index: true, unique: true },
       question: String,
       response: String,
     };
   }
 
   getMongoOption() {
-    return { timestamps: true };
+    return { typeKey: 'type', timestamps: true };
   }
 
   async makeChallenge() {

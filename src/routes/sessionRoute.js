@@ -5,7 +5,7 @@ import { validationResult, checkSchema, matchedData } from 'express-validator';
 import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
 import oneglobals from '../utils/oneglobals.js';
-import rs from '../jobs/sessions.js';
+//import rs from '../jobs/sessions.js';
 
 /**
  * @swagger
@@ -467,117 +467,6 @@ sessionRoute.delete('/:sessionId', checkSchema(sessionIdSchema), async (req, res
   }
 
   return res.status(status).send(result);
-});
-
-/**
- * @swagger
- * /admin/session/reset:
- *   post:
- *     tags:
- *       - RESET API
- *     summary: Reset sessions resources
- *     description: Reset sessions resources
- *     security:
- *       - apiKey: []
- *         appId: []
- *     requestBody:
- *       description: reset parameters
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - all
- *             properties:
- *               begin:
- *                 type: string
- *                 format: date-time
- *                 example: 2017-07-19T14:32:00Z
- *               end:
- *                 type: string
- *                 format: date-time
- *                 example: 2017-07-21T17:32:28Z
- *               full-no-remorse-no-regret:
- *                 type: boolean
- *                 example: false
- *     responses:
- *       200:
- *         description: sessions reseted
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 deletedSessions:
- *                   type: integer
- *                   description: number of sessions deleted
- *                   example: 12
- *                 msg:
- *                   type: string
- *                   example: "Sessions reseted"
- *       400:
- *         $ref: "#/components/responses/400"
- *       403:
- *         $ref: "#/components/responses/403"
- *       500:
- *         $ref: "#/components/responses/500"
- */
-sessionRoute.post('/reset', checkSchema(sessionResetSchema), async (req, res) => {
-  onelogs.msg('verbose', 'session/reset POST');
-  let status = 500;
-  const result = {};
-
-  onelogs.msg('debug', onelogs.fmtRequest(req));
-
-  const validate = validationResult(req);
-
-  if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
-    status = 400;
-    result.msg = validate.array()[0].msg;
-    res.status(status).send(result);
-    return true;
-  }
-
-  let full = matchedData(req, {
-    locations: ['body'],
-  })['full-no-remorse-no-regret'];
-  const { begin, end } = matchedData(req, {
-    locations: ['body'],
-  });
-
-  if (full === 'true') {
-    full = true;
-  }
-  else if (full === 'false') {
-    full = false;
-  }
-  else {
-    onelogs.msg('error', 'full is not available');
-    status = 400;
-    result.msg = 'full is not available';
-    res.status(status).send(result);
-    return true;
-  }
-
-  onelogs.msg('debug', `Resting : all: ${full} / from : ${begin} to :  ${end}`);
-
-  try {
-    const sr = await rs.reset_sessions(full, begin, end);
-    onelogs.msg('debug', `sr: ${util.inspect(sr)}`);
-    if (sr !== null) {
-      status = 200;
-      result.msg = 'sessions reseted';
-      result.deletedSessions = sr.deletedSessions;
-    }
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-  }
-
-  res.status(status).json(result);
-  return true;
 });
 
 export default sessionRoute;

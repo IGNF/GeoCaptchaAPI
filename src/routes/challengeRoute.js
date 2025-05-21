@@ -9,7 +9,6 @@ import { Buffer } from 'buffer';
 import mdb from '../backend/mdb-gw.js';
 import { Challenge } from '../captchas/Challenge.js';
 import sessions from '../captchas/sessions.js';
-import { error } from 'console';
 
 //TODO : swagger, ajouter dynamiquement les types dans l'enum de challenge
 /**

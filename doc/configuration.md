@@ -24,9 +24,8 @@ MDB_CLUSTER_CONNECTION | utilisation du protocole **Mongo+srv://** , sinon **mon
 LOG_LEVEL              | niveau des Logs : error, info, verbose, debug                            | info
 API_ENDPOINT           | URL d'accès à l'API                                                      | http://127.0.0.1:3000
 API_STATIC_ENDPOINT    | URL d'accès aux ressources statiques en mode de dev frontend (sans API)  | http://127.0.0.1:3000/api/v1/
-API_PORT               | Port d'accès à l'API                                                     | 3000
+NODE_PORT               | Port d'accès à l'API                                                     | 3000
 API_BASE_URL           | Chemin de l'API                                                          | /api/v1
-API_USE_SSL            | Utilisation de SSL                                                       | false
 TOKEN_LIFETIME         | Durée de vie d'un challenge                                              | 1h
 JWT_SECRET_KEY         | Clé secrète pour le chiffrement des challenges (A256CBC-HS512 algorithm) | **définition obligatoire**
 NODE_ENV               | Mode d'exécution node.js                                                 | production
