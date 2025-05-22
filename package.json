@@ -1,9 +1,9 @@
 {
   "name": "geocaptcha",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "cartographic based captcha",
   "type": "module",
-  "main": "index.js",
+  "main": "src/app.js",
   "scripts": {
     "lint": "ESLINT_USE_FLAT_CONFIG=true npx eslint src test --format html -o ./qa/report-eslint.html",
     "stylelint": "npx stylelint --output-file qa/report-stylelint.txt ./src/ui/**/*.css",
@@ -11,8 +11,8 @@
     "populates": "node src/jobs/populates.js",
     "coverage": "npx c8 --check-coverage true npm run test",
     "openapi": "npx validate-api ./src/spec/openapi.yaml",
-    "api-start": "node src/bin/www.js",
-    "api-dev": "nodemon src/bin/www.js",
+    "api-start": "node src/app.js",
+    "api-dev": "nodemon src/app.js",
     "cy:open": "cypress open",
     "cy:run": "cypress run",
     "cy:run:headed": "cypress run --headed",
@@ -22,6 +22,7 @@
   "author": "mars@ign.fr",
   "license": "CeCILL",
   "dependencies": {
+    "bcrypt": "^5.1.1",
     "compression": "^1.8.0",
     "cors": "^2.8.5",
     "debug": "^4.4.0",

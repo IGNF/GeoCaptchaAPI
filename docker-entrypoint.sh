@@ -3,10 +3,10 @@ set -eu
 
 if [ -w /home/node/app/static ]; then
     #TODO : vérifier format ENV VAR
-    API_PORT=${API_PORT:-3000}
-    API_ENDPOINT=${API_ENDPOINT:-http://127.0.0.1}
+    NODE_PORT=${NODE_PORT:-3000}
+    API_ENDPOINT=${API_ENDPOINT:-http://127.0.0.1:3000}
     API_BASE_URL=${API_BASE_URL:-/api/v1}
-    API_STATIC_ENDPOINT=${API_STATIC_ENDPOINT:-$API_ENDPOINT:API_PORT$API_BASE_URL}
+    API_STATIC_ENDPOINT=${API_STATIC_ENDPOINT:-$API_ENDPOINT$API_BASE_URL}
 
     for file in lib.js captcha.js; do
         envsubst < /home/node/app/static-tpl/$file.tpl > /home/node/app/static/$file

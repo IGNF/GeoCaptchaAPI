@@ -87,14 +87,11 @@ jobs:
         LOG_LEVEL: debug
         API_ENDPOINT: http://127.0.0.1:3000
         API_STATIC_ENDPOINT: http://127.0.0.1:3000/api/v1
-        API_PORT: 3000
+        NODE_PORT: 3000
         API_BASE_URL: /api/v1
-        API_USE_SSL: false
         TOKEN_LIFETIME: 1h
         JWT_SECRET_KEY: jshdgbfsjhdbgfxjhdvgxfzhjgvxzhjgvzhjgzjhcgxdxzjhgxzjhdexgzjhxdfgzvjhfzgj543543543543543543543hfgzx
         NODE_ENV: production
-        REVERSE_PROXY: false
-        HTTPS_PROXY_USED: false
         # Tests :
         TEST_API: expressjs
         TEST_ENDPOINT: http://127.0.0.1:3000

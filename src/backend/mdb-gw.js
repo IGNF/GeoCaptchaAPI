@@ -1,212 +1,82 @@
-import mongoose, { Schema } from 'mongoose';
+import mongoose from 'mongoose';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
+import token from '../utils/tokens.js';
 
-// MongoDB instance available
-let BInit = false;
-// Quiz Model
-let QuizModel = null;
-// Sessions Model
-let SessionsModel = null;
-// cUsers Model
-let CUsersModel = null;
-// kingpins Model
-let KingpinsModel = null;
-// MongoDB connexion
-let uriMongo = null;
-let optionsMongo = null;
+let modeles = [];
+
+async function start() {
+  if (mongoose.connection.readyState !== 1) {
+    mongoose;
+    const { uriMongo, optionsMongo } = init();
+    try {
+      await mongoose.connect(uriMongo, optionsMongo);
+      onelogs.msg('info', 'Database Connected Successfully!!');
+      return true;
+    }
+    catch (err) {
+      onelogs.msg('error', 'Could not connect to the database');
+      onelogs.msg('error', err.message);
+      return false;
+    }
+  }
+  onelogs.msg('debug', 'Database already Connected ');
+  return true;
+}
 
 function init() {
-  if (oneglobals('MDB_CLUSTER_CONNECTION') === 'false') {
-    uriMongo = `mongodb://${oneglobals('MDB_DATABASE_SERVER')}:${oneglobals('MDB_DATABASE_PORT')}/${oneglobals('MDB_DATABASE_NAME')}`;
+  let uriMongo = null;
+  let optionsMongo = null;
+  if (oneglobals.get('MDB_CLUSTER_CONNECTION') === 'false') {
+    uriMongo = `mongodb://${oneglobals.get('MDB_DATABASE_SERVER')}:${oneglobals.get(
+      'MDB_DATABASE_PORT',
+    )}/${oneglobals.get('MDB_DATABASE_NAME')}`;
     optionsMongo = {
       auth: {
-        username: oneglobals('MDB_DATABASE_USER'),
-        password: oneglobals('MDB_DATABASE_PASSWORD'),
+        username: oneglobals.get('MDB_DATABASE_USER'),
+        password: oneglobals.get('MDB_DATABASE_PASSWORD'),
       },
     };
   }
   else {
-    uriMongo = `mongodb+srv://${oneglobals('MDB_DATABASE_SERVER')}/${oneglobals('MDB_DATABASE_NAME')}`;
+    uriMongo = `mongodb+srv://${oneglobals.get('MDB_DATABASE_SERVER')}/${oneglobals.get('MDB_DATABASE_NAME')}`;
     optionsMongo = {
       auth: {
-        username: oneglobals('MDB_DATABASE_USER'),
-        password: oneglobals('MDB_DATABASE_PASSWORD'),
+        username: oneglobals.get('MDB_DATABASE_USER'),
+        password: oneglobals.get('MDB_DATABASE_PASSWORD'),
       },
       authSource: 'admin',
     };
   }
-}
-
-function isReady() {
-  init();
-  return connect();
-}
-
-async function connect() {
-  try {
-    await mongoose.connect(uriMongo, optionsMongo);
-    onelogs.msg('info', 'Database Connected Successfully!!');
-    return true;
-  }
-  catch (error) {
-    onelogs.msg('error', 'Could not connect to the database');
-    onelogs.msg('error', error);
-    return false;
-  }
+  return { uriMongo, optionsMongo };
 }
 
 async function getModel(collection) {
   onelogs.msg('verbose', 'mdb-gw / getModel');
 
-  if (BInit === false) {
-    onelogs.msg('info', 'connecting to db...');
-    BInit = await start();
-    if (BInit === true) {
-      onelogs.msg('info', 'db available');
-    }
-    else {
-      onelogs.msg('error', 'db unavailable');
-    }
-  }
+  await start();
 
-  if (collection === oneglobals('COLLECTION_KINGPINS')) {
-    if (KingpinsModel === null) {
-      onelogs.msg('error', 'init db error / KingpinsModel is null');
-    }
-    return KingpinsModel;
+  if (collection in modeles) {
+    return modeles[collection];
   }
-
-  if (collection === oneglobals('COLLECTION_QUIZ')) {
-    if (QuizModel === null) {
-      onelogs.msg('error', 'init db error / QuizModel is null');
-    }
-    return QuizModel;
+  else {
+    onelogs.msg('error', `no collection : ${collection}`);
+    return null;
   }
-
-  if (collection === oneglobals('COLLECTION_SESSIONS')) {
-    if (SessionsModel === null) {
-      onelogs.msg('error', 'init db error / SessionsModel is null');
-    }
-    return SessionsModel;
-  }
-
-  if (collection === oneglobals('COLLECTION_CUSERS')) {
-    if (CUsersModel === null) {
-      onelogs.msg('error', 'init db error / CUsersModel is null');
-    }
-    return CUsersModel;
-  }
-
-  onelogs.msg('error', `no collection : ${collection}`);
-  return null;
 }
 
-async function start() {
-  onelogs.msg('debug', `Mongo URI connection : ${uriMongo}`);
-  onelogs.msg(
-    'debug',
-    `Mongo Options connection : ${util.inspect(optionsMongo)}`,
-  );
+function loadModel(name, schema, options) {
+  const mongooseSchema = new mongoose.Schema(schema, options);
 
-  while (!isReady()) {
-    return start();
-  }
-
-  {
-    const kingpinsSchema = new mongoose.Schema(
-      {
-        name: String,
-        tileCoord: {
-          x: Number,
-          y: Number,
-        },
-        tileMatrix: Number,
-        mode: {
-          type: { $type: String, enum: ['scan', 'ortho'] },
-        },
-        backendId: { $type: String },
-        frontendId: { $type: String },
-        inactive: { $type: Boolean, default: false },
-      },
-      { typeKey: '$type', timestamps: true },
-    );
-
-    KingpinsModel = mongoose.model(
-      oneglobals('COLLECTION_KINGPINS'),
-      kingpinsSchema,
-    );
-    onelogs.msg('debug', 'KingpinsModel initialized');
-  }
-
-  {
-    const quizSchema = new mongoose.Schema(
-      {
-        name: String,
-        question: String,
-        response: String,
-      },
-      { timestamps: true },
-    );
-
-    QuizModel = mongoose.model(oneglobals('COLLECTION_QUIZ'), quizSchema);
-    onelogs.msg('debug', 'QuizModel initialized');
-  }
-
-  {
-    const sessionsSchema = new mongoose.Schema(
-      {
-        captcha: {
-          type: { $type: String, enum: ['kingpin', 'quiz'] },
-          challenge: Schema.Types.Mixed,
-        },
-        ip: String,
-        success: { $type: Boolean, default: false },
-        attempts: { $type: Number, default: 0 },
-        available: { $type: Boolean, default: true },
-        begin: { $type: Date, default: Date.now },
-        end: { $type: Date, default: null },
-        referer: { $type: String },
-        visited: { $type: Boolean, default: false },
-        challengeId: { $type: String, default: '' },
-      },
-      { typeKey: '$type', timestamps: true },
-    );
-
-    SessionsModel = mongoose.model(
-      oneglobals('COLLECTION_SESSIONS'),
-      sessionsSchema,
-    );
-    onelogs.msg('debug', 'SessionsModel initialized');
-  }
-
-  {
-    const cusersSchema = new mongoose.Schema(
-      {
-        appId: { $type: String },
-        apiKey: { $type: String },
-        role: { $type: String },
-        referer: { $type: String },
-        email: { $type: String },
-      },
-      { typeKey: '$type', timestamps: true },
-    );
-
-    CUsersModel = mongoose.model(oneglobals('COLLECTION_CUSERS'), cusersSchema);
-    onelogs.msg('debug', 'CUsersModel initialized');
-  }
-
-  return true;
+  modeles[name] = mongoose.model(name, mongooseSchema);
+  onelogs.msg('debug', '${name} initialized');
 }
 
 // List first objects
 async function findAll(collection, firstObject, nbObjects) {
   onelogs.msg('verbose', 'mdb-gw.findAll');
-  onelogs.msg(
-    'debug',
-    `${collection} : requesting ${nbObjects} objects after ${firstObject} th`,
-  );
+  onelogs.msg('debug', `${collection} : requesting ${nbObjects} objects after ${firstObject} th`);
   let objs = [];
 
   if (firstObject < 1) {
@@ -295,7 +165,12 @@ async function findObjectByName(collection, name) {
   }
 
   try {
-    obj = await model.findOne({ name }, '-_id');
+    obj = await model.findOne(
+      {
+        name,
+      },
+      '-_id',
+    );
     onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
   }
   catch (e) {
@@ -325,6 +200,9 @@ async function createObject(collection, infos) {
     result = obj;
   }
   catch (e) {
+    if (e.code == 11000) {
+      onelogs.msg('debug', `Duplicate entry for ${infos}`);
+    }
     onelogs.msg('error', e);
     result = null;
   }
@@ -359,7 +237,6 @@ async function putObject(collection, infos) {
       }
       obj = await currentObj.save();
     }
-
     result = obj;
   }
   catch (e) {
@@ -401,7 +278,7 @@ async function deleteObjectByName(collection, name) {
   return result;
 }
 
-// delete object based on field "name"
+// delete object based on field "id"
 async function deleteObjectById(collection, id) {
   onelogs.msg('verbose', 'mdb-gw / deleteObjectById');
   onelogs.msg('debug', `collection: ${collection}, id: ${id}`);
@@ -462,7 +339,10 @@ async function deleteObjectsInInterval(collection, begin, end) {
 
   try {
     const nb = await Model.deleteMany({
-      updatedAt: { $gt: begin, $lt: end },
+      updatedAt: {
+        $gt: begin,
+        $lt: end,
+      },
     });
     onelogs.msg('debug', `nb objects deleted : ${nb.deletedCount}`);
     result = nb.deletedCount;
@@ -490,8 +370,16 @@ async function getRandomObjects(collection, nbObjects) {
 
   try {
     objs = await model.aggregate([
-      { $match: { inactive: false } },
-      { $sample: { size: count } },
+      {
+        $match: {
+          inactive: false,
+        },
+      },
+      {
+        $sample: {
+          size: count,
+        },
+      },
     ]);
   }
   catch (e) {
@@ -526,36 +414,38 @@ async function count(collection) {
   return nb;
 }
 
-async function findUserCredentials(appId, apiKey) {
+async function validateUserCredentials(appId, apiKey) {
   onelogs.msg('verbose', 'mdb-gw / findUserCredentials');
   let obj = null;
 
-  const model = await getModel(oneglobals('COLLECTION_CUSERS'));
+  const model = await getModel(oneglobals.get('COLLECTION_CUSERS'));
   if (model === null) {
     return null;
   }
-
+  let validation = false;
   try {
-    obj = await model.findOne({ appId, apiKey });
-    onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
+    obj = await model.findOne({ appId });
+    onelogs.msg('debug', `findOne valid user : ${util.inspect(obj)}`);
+    validation = await token.verifyKey(apiKey, obj.apiKey);
   }
   catch (e) {
     onelogs.msg('debug', e);
     obj = null;
   }
-
-  onelogs.msg('debug', `findUserCredentials: ${util.inspect(obj)}`);
-  if (!obj) {
+  if (validation) {
+    onelogs.msg('debug', `findUserCredentials: ${util.inspect(obj)}`);
+    return obj.role;
+  }
+  else {
     return null;
   }
-  return obj.role;
 }
 
 async function findUser(appId) {
   onelogs.msg('verbose', 'mdb-gw / findUser');
   let obj = null;
 
-  const model = await getModel(oneglobals('COLLECTION_CUSERS'));
+  const model = await getModel(oneglobals.get('COLLECTION_CUSERS'));
   if (model === null) {
     return null;
   }
@@ -580,7 +470,7 @@ async function deleteUser(appId) {
   onelogs.msg('verbose', 'mdb-gw / deleteUser');
   let result = false;
 
-  const Model = await getModel(oneglobals('COLLECTION_CUSERS'));
+  const Model = await getModel(oneglobals.get('COLLECTION_CUSERS'));
   if (Model === null) {
     return null;
   }
@@ -604,97 +494,6 @@ async function deleteUser(appId) {
 
   return result;
 }
-
-/*async function findSession(challengeId) {
-  onelogs.msg('verbose', 'mdb-gw / findSession');
-  let obj = null;
-
-  if (
-    challengeId === undefined ||
-    !validator.matches(challengeId, {
-      options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
-    }) ||
-    !validator.isLength(challengeId, { min: 266, max: 266 })
-  ) {
-    onelogs.msg('error', 'no challengeId avalaible');
-    return false;
-  }
-
-  const model = await getModel(oneglobals('COLLECTION_SESSIONS'));
-  if (model === null) {
-    return null;
-  }
-
-  try {
-    obj = await model.findOne({ challengeId });
-    onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
-  }
-  catch (e) {
-    onelogs.msg('debug', e);
-    obj = null;
-  }
-
-  onelogs.msg('debug', `findSession: ${util.inspect(obj)}`);
-  if (!obj) {
-    return null;
-  }
-  return obj;
-}
-
-async function deleteSession(challengeId) {
-  onelogs.msg('verbose', 'mdb-gw / deleteSession');
-  let result = false;
-
-  const Model = await getModel(oneglobals('COLLECTION_SESSIONS'));
-  if (Model === null) {
-    return null;
-  }
-
-  try {
-    const elem = await Model.findOneAndDelete({ challengeId });
-
-    if (elem !== null) {
-      onelogs.msg('debug', `delete session ${challengeId}`);
-      result = true;
-    }
-    else {
-      onelogs.msg('debug', `no session ${challengeId}`);
-      result = false;
-    }
-  }
-  catch (e) {
-    onelogs.msg('error', e);
-    result = false;
-  }
-
-  return result;
-}*/
-
-// given a tile name
-// returns kingpins referencing this tile
-async function tileLinkedToKingpin(name) {
-  onelogs.msg('verbose', 'mdb-gw / tileLinkedToKingpin');
-  let result = null;
-
-  const model = await getModel(oneglobals('COLLECTION_KINGPINS'));
-  if (model === null) {
-    return null;
-  }
-
-  try {
-    result = await model.find({
-      $or: [{ backendId: name }, { frontendId: name }],
-    });
-    onelogs.msg('debug', `find result: ${util.inspect(result)}`);
-  }
-  catch (e) {
-    onelogs.msg('debug', e);
-    result = null;
-  }
-
-  return result;
-}
-
 // put inactive at true
 async function deactivate(collection, id) {
   onelogs.msg('verbose', 'mdb-gw / deactivate');
@@ -723,34 +522,10 @@ async function deactivate(collection, id) {
   }
 }
 
-/*async function distinctValues(collection, field) {
-  onelogs.msg('verbose', 'mdb-gw / distinct field values');
-
-  const model = await getModel(collection);
-  if (model === null) {
-    return null;
-  }
-
-  let distinct = null;
-  try {
-    distinct = await model.distinct(field);
-  }
-  catch (e) {
-    onelogs.msg('debug', e);
-  }
-
-  onelogs.msg(
-    'debug',
-    `${collection} / ${field} => distinct values: ${distinct}`,
-  );
-
-  return distinct;
-}*/
-
 export default {
   start,
-  isReady,
-  getModel, // sinon stubbing
+  getModel,
+  loadModel,
   findAll,
   findAllNoRestriction,
   getObject,
@@ -763,11 +538,8 @@ export default {
   deleteObjectsInInterval,
   getRandomObjects,
   count,
-  findUserCredentials,
+  validateUserCredentials,
   findUser,
   deleteUser,
-  tileLinkedToKingpin,
   deactivate,
-
-  //distinctValues,
 };

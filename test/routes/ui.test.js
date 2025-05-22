@@ -5,7 +5,7 @@ import util from 'util';
 import oneglobals from '../../src/utils/oneglobals.js';
 import onelogs from '../../src/utils/onelogs.js';
 
-const API_URL = `${oneglobals('API_ENDPOINT')}${oneglobals('API_BASE_URL')}`;
+const API_URL = `${oneglobals.get('API_ENDPOINT')}${oneglobals.get('API_BASE_URL')}`;
 
 //import onelogs from '../../src/utils/onelogs.js';
 

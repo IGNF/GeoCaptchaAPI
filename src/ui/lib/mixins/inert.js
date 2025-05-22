@@ -3,9 +3,7 @@
  */
 
 function getFocusableElements(parent) {
-  return parent.querySelectorAll(
-    'a[href], button, input, textarea, select, details, [tabindex]',
-  );
+  return parent.querySelectorAll('a[href], button, input, textarea, select, details, [tabindex]');
 }
 
 function addOrRemoveTabindex(inertElements, addTabindex) {

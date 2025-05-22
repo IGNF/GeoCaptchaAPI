@@ -94,8 +94,7 @@ function createGeoCaptcha(opts) {
   // add shadow dom
   let dialogShadowElement = document.createElement('div');
   document.body.appendChild(dialogShadowElement);
-  let shadowRootMode =
-    window.HTMLDialogElement === undefined ? 'open' : 'closed';
+  let shadowRootMode = window.HTMLDialogElement === undefined ? 'open' : 'closed';
   let dialogShadow = dialogShadowElement.attachShadow({ mode: shadowRootMode });
 
   // add styles
@@ -457,9 +456,7 @@ function getCaptchaType() {
 }
 
 function verifyCaptcha(verifyValue) {
-  return fetchAPI(
-    `${API_CHALLENGE}/${captchaToken}/attempt?value=${verifyValue}`,
-  ).then((data) => {
+  return fetchAPI(`${API_CHALLENGE}/${captchaToken}/attempt?value=${verifyValue}`).then((data) => {
     return data.result;
   });
 }

@@ -35,11 +35,9 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
 
       // get cuser
       const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUser
-        .withArgs(_admin_user.appId, _admin_user.apiKey)
-        .callsFake(async () => {
-          return 'admin';
-        });
+      stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callsFake(async () => {
+        return 'admin';
+      });
 
       // create new kingpin
       const stubCreateObject = sandbox.stub(mdb, 'putObject');
@@ -105,11 +103,9 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
 
       // get cuser
       const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUser
-        .withArgs(_admin_user.appId, _admin_user.apiKey)
-        .callsFake(async () => {
-          return 'admin';
-        });
+      stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callsFake(async () => {
+        return 'admin';
+      });
 
       // get kingpin challenge
       const stubGetRandomObjects = sandbox.stub(mdb, 'findAll');
@@ -125,11 +121,9 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
 
       // get session
       const stubGetObject = sandbox.stub(mdb, 'getObject');
-      stubGetObject
-        .withArgs('sessions', '5e1a0651741b255ddda996c4')
-        .callsFake(async () => {
-          return mdbFixtures.oneKingpinSession;
-        });
+      stubGetObject.withArgs('sessions', '5e1a0651741b255ddda996c4').callsFake(async () => {
+        return mdbFixtures.oneKingpinSession;
+      });
     });
 
     it('with available parameters, it responds with listing', async function () {
@@ -177,19 +171,15 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
 
       // get cuser
       const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUser
-        .withArgs(_admin_user.appId, _admin_user.apiKey)
-        .callsFake(async () => {
-          return 'admin';
-        });
+      stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callsFake(async () => {
+        return 'admin';
+      });
 
       // create one kingpin
       const stubFindObject = sandbox.stub(mdb, 'findObjectByName');
-      stubFindObject
-        .withArgs('kingpins', mdbFixtures.listOfDocuments[0].name)
-        .callsFake(async () => {
-          return mdbFixtures.listOfDocuments[0];
-        });
+      stubFindObject.withArgs('kingpins', mdbFixtures.listOfDocuments[0].name).callsFake(async () => {
+        return mdbFixtures.listOfDocuments[0];
+      });
 
       stubFindObject.withArgs('kingpins', 'thebadid').callsFake(async () => {
         return null;
@@ -198,9 +188,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
 
     it('with available parameters, it responds with success', async function () {
       await api.endpoint
-        .get(
-          `${api.base_path}/admin/kingpin/${mdbFixtures.listOfDocuments[0].name}`,
-        )
+        .get(`${api.base_path}/admin/kingpin/${mdbFixtures.listOfDocuments[0].name}`)
         .set('x-app-id', _admin_user.appId)
         .set('x-api-key', _admin_user.apiKey)
         .expect(200)
@@ -230,19 +218,15 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
 
       // get cuser
       const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUser
-        .withArgs(_admin_user.appId, _admin_user.apiKey)
-        .callsFake(async () => {
-          return 'admin';
-        });
+      stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callsFake(async () => {
+        return 'admin';
+      });
 
       // delete one kingpin
       const stubDeleteObject = sandbox.stub(mdb, 'deleteObjectByName');
-      stubDeleteObject
-        .withArgs('kingpins', mdbFixtures.listOfDocuments[0].name)
-        .callsFake(async () => {
-          return true;
-        });
+      stubDeleteObject.withArgs('kingpins', mdbFixtures.listOfDocuments[0].name).callsFake(async () => {
+        return true;
+      });
 
       stubDeleteObject.withArgs('kingpins', 'thebadid').callsFake(async () => {
         return false;
@@ -251,9 +235,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
 
     it('with available parameters, it deletes ont kingpin ', async function () {
       await api.endpoint
-        .del(
-          `${api.base_path}/admin/kingpin/${mdbFixtures.listOfDocuments[0].name}`,
-        )
+        .del(`${api.base_path}/admin/kingpin/${mdbFixtures.listOfDocuments[0].name}`)
         .set('x-app-id', _admin_user.appId)
         .set('x-api-key', _admin_user.apiKey)
         .expect(204);
@@ -283,41 +265,33 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
 
       // get cuser
       const stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUser
-        .withArgs(_admin_user.appId, _admin_user.apiKey)
-        .callsFake(async () => {
-          return 'admin';
-        });
+      stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callsFake(async () => {
+        return 'admin';
+      });
 
       doc = mdbFixtures.docTestPutObject;
 
       // create new kingpin
       const stubDeactivateObject = sandbox.stub(mdb, 'deactivate');
-      stubDeactivateObject
-        .withArgs(oneglobals('COLLECTION_KINGPINS'), doc._id)
-        .callsFake(async () => {
-          onelogs.msg('debug', 'calls fake deactivate : ok');
-          doc = {
-            ...doc,
-            inactive: true,
-          };
+      stubDeactivateObject.withArgs(oneglobals.get('COLLECTION_KINGPINS'), doc._id).callsFake(async () => {
+        onelogs.msg('debug', 'calls fake deactivate : ok');
+        doc = {
+          ...doc,
+          inactive: true,
+        };
 
-          return doc;
-        });
+        return doc;
+      });
 
-      stubDeactivateObject
-        .withArgs(oneglobals('COLLECTION_KINGPINS'), 'bad-id')
-        .callsFake(async () => {
-          onelogs.msg('debug', 'calls fake deactivate : ko');
-          return false;
-        });
+      stubDeactivateObject.withArgs(oneglobals.get('COLLECTION_KINGPINS'), 'bad-id').callsFake(async () => {
+        onelogs.msg('debug', 'calls fake deactivate : ko');
+        return false;
+      });
     });
 
     it('with available kingpin, it deactivates', async function () {
       await api.endpoint
-        .post(
-          `${api.base_path}/admin/kingpin/${mdbFixtures.docTestPutObject._id}/deactivate`,
-        )
+        .post(`${api.base_path}/admin/kingpin/${mdbFixtures.docTestPutObject._id}/deactivate`)
         .set('x-app-id', _admin_user.appId)
         .set('x-api-key', _admin_user.apiKey)
         .expect(200)

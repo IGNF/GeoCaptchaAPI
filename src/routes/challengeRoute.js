@@ -3,12 +3,14 @@ import { validationResult, checkSchema, matchedData } from 'express-validator';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import tokens from '../utils/tokens.js';
-import sessions from '../captchas/sessions.js';
 import oneglobals from '../utils/oneglobals.js';
 import cleanReferer from '../utils/cleanreferer.js';
 import { Buffer } from 'buffer';
 import mdb from '../backend/mdb-gw.js';
+import { Challenge } from '../captchas/Challenge.js';
+import sessions from '../captchas/sessions.js';
 
+// TODO : swagger, ajouter dynamiquement les types dans l'enum de challenge
 /**
  * @swagger
  * components:
@@ -26,19 +28,22 @@ import mdb from '../backend/mdb-gw.js';
 
 const challenge = express.Router();
 
+// middleware de debug
 challenge.use((req, res, next) => {
   onelogs.msg('debug', onelogs.fmtRequest(req));
   next();
 });
 
-const getchallengeSchema = {
+const challengesTypes = await Challenge.getChallengesTypes();
+
+const getChallengeSchema = {
   type: {
     escape: true,
     notEmpty: {
       errorMessage: 'no challenge type',
     },
     isIn: {
-      options: [['kingpin', 'quiz']],
+      options: [challengesTypes],
     },
     errorMessage: 'error parsing type parameter',
   },
@@ -159,13 +164,13 @@ const challengeResourceSchema = {
  *            examples:
  *              challenge token:
  *                value:
- *                  challengeId: eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..-WVjDIm--gJOa9G4kZfYyg.e4Yo6t3HX0J6IrCbnhOG92CA1Oo2WsrHEHiNOMBAQFgqjn2U6h3BSJ5Ajaortu238wKGxKSNm8FwRj_zteA4sLasQhsIVIzzok-9CLuK6W77I8LZedWho9M8m5G34S8ja_Iy0lZExdSA164ovTky8g.7QUzXhDCm0akL6Ns9QPqPD7lSLqkBaKU3ETn-pzyYIs
+ *                  challengeId: eyJhbGciOiJkaXIiLCJ.....
  *      400:
  *        $ref: "#/components/responses/400"
  *      500:
  *        $ref: "#/components/responses/500"
  */
-challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
+challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
   onelogs.msg('verbose', 'challenge.get');
   const result = {};
   let status = 500;
@@ -179,30 +184,20 @@ challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
     res.status(status).send(result);
     return true;
   }
-
-  const { type } = matchedData(req, { locations: ['query'] });
-  let { referer } = matchedData(req, { locations: ['headers'] });
-  referer = cleanReferer(referer);
-
-  onelogs.msg('debug', `requesting challenge type ${type} from ${referer}`);
-
-  let currSession = null;
-
   try {
-    currSession = await sessions.create(type, req.ip, referer);
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    status = 500;
-    result.msg = 'no challenge available';
-  }
+    const { type } = matchedData(req, { locations: ['query'] });
+    let { referer } = matchedData(req, { locations: ['headers'] });
+    referer = cleanReferer(referer);
 
-  if (!currSession) {
-    status = 500;
-    result.msg = 'no challenge available';
-    onelogs.msg('error', 'challenge creation error');
-  }
-  else {
+    onelogs.msg('debug', `requesting challenge type ${type} from ${referer}`);
+
+    let challenge = await Challenge.makeChallenge(type);
+    let currSession = await sessions.create(type, req.ip, referer, challenge);
+
+    if (!currSession) {
+      throw new Error('no challenge available');
+    }
+
     const payload = {
       time: currSession.begin,
       type: 'challenge',
@@ -212,41 +207,30 @@ challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
     onelogs.msg('debug', ' currSesssion payload : ');
     onelogs.msg('debug', payload);
 
-    try {
-      const challengeId = await tokens.generateToken(
-        payload,
-        oneglobals('TOKEN_LIFETIME'),
-      );
-      onelogs.msg('debug', 'challengeID payload : ' + util.inspect(payload));
-      onelogs.msg(
-        'debug',
-        'challengeID lifetime : ' + oneglobals('TOKEN_LIFETIME'),
-      );
-      onelogs.msg('debug', 'challengeID from /challenge : ' + challengeId);
-      if (!challengeId) {
-        status = 500;
-        result.msg = 'no tokenization available';
-        onelogs.msg('error', 'tokens.generateToken error');
-      }
-
-      const doc = await sessions.add_challenge(
-        currSession._id.toString(),
-        challengeId,
-      );
-      if (doc === null) {
-        status = 500;
-        result.msg = 'internal server error';
-      }
-      else {
-        status = 200;
-        result.challengeId = doc.challengeId;
-      }
-    }
-    catch (err) {
-      onelogs.msg('error', err);
+    const challengeId = await tokens.generateToken(payload, oneglobals.get('TOKEN_LIFETIME'));
+    onelogs.msg('debug', 'challengeID payload : ' + util.inspect(payload));
+    onelogs.msg('debug', 'challengeID lifetime : ' + oneglobals.get('TOKEN_LIFETIME'));
+    onelogs.msg('debug', 'challengeID from /challenge : ' + challengeId);
+    if (!challengeId) {
       status = 500;
-      result.msg = 'no challenge available';
+      result.msg = 'no tokenization available';
+      onelogs.msg('error', 'tokens.generateToken error');
     }
+
+    const doc = await sessions.add_challenge(currSession._id.toString(), challengeId);
+    if (doc === null) {
+      status = 500;
+      result.msg = 'internal server error';
+    }
+    else {
+      status = 200;
+      result.challengeId = doc.challengeId;
+    }
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    status = 500;
+    result.msg = 'no challenge available';
   }
 
   res.status(status).send(result);
@@ -259,7 +243,7 @@ challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
  *   get:
  *     tags:
  *       - CHALLENGE API
- *     summary: Get resource challenge (PNG or JSON)
+ *     summary: Get resource challenge (WebP or JSON)
  *     parameters:
  *       - name: challengeId
  *         in: path
@@ -271,11 +255,11 @@ challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
  *       200:
  *         description: challenge resources
  *         content:
- *           image/png:
+ *           image/webp:
  *             schema:
  *               type: string
  *               format: binary
- *               example: buffer of PNG sprite
+ *               example: buffer of WebP sprite
  *           application/json:
  *             schema:
  *               properties:
@@ -287,24 +271,20 @@ challenge.get('/', checkSchema(getchallengeSchema), async (req, res) => {
  *       500:
  *         $ref: "#/components/responses/500"
  */
-challenge.get(
-  '/:challengeId',
-  checkSchema(challengeResourceSchema),
-  async (req, res) => {
-    onelogs.msg('verbose', 'challenge.get image');
-    const result = {};
-    let status = 500;
+challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req, res) => {
+  onelogs.msg('verbose', 'challenge.get image');
+  const result = {};
+  let status = 500;
 
-    const validate = validationResult(req);
+  const validate = validationResult(req);
 
-    if (!validate.isEmpty()) {
-      onelogs.msg('error', validate.array());
-      status = 400;
-      result.msg = validate.array()[0].msg;
-      res.status(status).send(result);
-      return true;
-    }
-
+  if (!validate.isEmpty()) {
+    status = 400;
+    result.msg = validate.array()[0].msg;
+    onelogs.msg('error', validate.array());
+    return res.status(status).send(result);
+  }
+  try {
     const { challengeId } = matchedData(req, { locations: ['params'] });
     let { referer } = matchedData(req, { locations: ['headers'] });
     referer = cleanReferer(referer);
@@ -317,73 +297,53 @@ challenge.get(
       return res.status(status).send(result);
     }
 
-    let session = null;
-    try {
-      session = await mdb.getObject(
-        oneglobals('COLLECTION_SESSIONS'),
-        payload.session,
-      );
-      if (session === null) {
-        onelogs.msg('error', `no session id ${payload.session} available`);
-        return null;
-      }
-    }
-    catch (err) {
-      onelogs.msg('error', err);
-      return null;
-    }
-
-    if (session.referer !== referer) {
+    let session = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session);
+    if (session === null) {
+      status = 404;
       result.msg = 'no data available';
-      status = 400;
-      onelogs.msg(
-        'error',
-        `no matching for referer: ${session.referer} != ${referer}`,
-      );
+      onelogs.msg('error', `no session id ${payload.session} available`);
       return res.status(status).send(result);
     }
-
-    if (session.ip !== req.ip) {
+    if (session.referer !== referer) {
+      status = 404;
       result.msg = 'no data available';
-      status = 400;
+      onelogs.msg('error', `no matching for referer: ${session.referer} != ${referer}`);
+      return res.status(status).send(result);
+    }
+    if (session.ip !== req.ip) {
+      status = 404;
+      result.msg = 'no data available';
       onelogs.msg('error', `no matching for IP: ${session.ip} != ${req.ip}`);
       return res.status(status).send(result);
     }
 
-    try {
-      const resource = await sessions.getResource(session);
-      if (resource === null) {
-        result.msg = 'no data available';
-        status = 500;
-        onelogs.msg('error', result.msg);
-      }
-      else if (Buffer.isBuffer(resource)) {
-        // png image
-        res.type('image/png');
-        status = 200;
-        return res.status(status).send(resource);
-      }
-      else if (typeof resource === 'object') {
-        // png image
-        res.type('application/json');
-        status = 200;
-        return res.status(status).send(resource);
-      }
-      else {
-        result.msg = 'no data available';
-        status = 500;
-        onelogs.msg('error', result);
-      }
-    }
-    catch (error) {
-      result.msg = 'service unavailable';
-      status = 500;
-      onelogs.msg('error', error);
-    }
+    onelogs.msg('debug', `${util.inspect(session)}`);
 
-    return res.status(status).send(result);
-  },
-);
+    const resource = await Challenge.getRessource(session.captcha.type, session.captcha.challenge);
+    const ressourcetype = await Challenge.getRessourceType(session.captcha.type);
+
+    onelogs.msg('debug', `Ressource : ${util.inspect(resource)}`);
+    onelogs.msg('debug', `RessourceType : ${util.inspect(ressourcetype)}`);
+
+    if (resource === null) {
+      status = 404;
+      result.msg = 'no data available';
+      onelogs.msg('error', result.msg);
+    }
+    else {
+      status = 200;
+      res.type(ressourcetype);
+      return res.status(status).send(resource);
+    }
+  }
+  catch (error) {
+    status = 500;
+    onelogs.msg('error', error);
+    result.msg = 'service unavailable';
+  }
+
+  return res.status(status).send(result);
+});
 
 /**
  * @swagger
@@ -440,24 +400,21 @@ challenge.get(
  *       500:
  *         $ref: "#/components/responses/500"
  */
-challenge.get(
-  '/:challengeId/attempt',
-  checkSchema(challengeAttemptSchema),
-  async (req, res) => {
-    onelogs.msg('verbose', 'challenge.attempt');
-    const result = {};
-    let status = 500;
+challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), async (req, res) => {
+  onelogs.msg('verbose', 'challenge.attempt');
+  const result = {};
+  let status = 500;
 
-    const validate = validationResult(req);
+  const validate = validationResult(req);
 
-    if (!validate.isEmpty()) {
-      onelogs.msg('error', validate.array());
-      status = 400;
-      result.msg = validate.array()[0].msg;
-      res.status(status).send(result);
-      return true;
-    }
-
+  if (!validate.isEmpty()) {
+    onelogs.msg('error', validate.array());
+    status = 400;
+    result.msg = validate.array()[0].msg;
+    res.status(status).send(result);
+    return true;
+  }
+  try {
     const { challengeId } = matchedData(req, { locations: ['params'] });
     const { value } = matchedData(req, { locations: ['query'] });
     let { referer } = matchedData(req, { locations: ['headers'] });
@@ -468,88 +425,83 @@ challenge.get(
     const infos = JSON.parse(stringBase64Decoded);
     onelogs.msg('debug', `infos : ${util.inspect(infos)}`);
 
+    const payload = await tokens.readToken(challengeId);
+    if (!payload) {
+      status = 400;
+      result.msg = 'Challenge ID parsing error';
+      onelogs.msg('error', result);
+      return res.status(status).send(result);
+    }
+
+    onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
+
+    let session = null;
     try {
-      const payload = await tokens.readToken(challengeId);
-      if (!payload) {
-        status = 400;
-        result.msg = 'Challenge ID parsing error';
-        onelogs.msg('error', result);
-        return res.status(status).send(result);
-      }
-
-      onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
-
-      let session = null;
-      try {
-        session = await mdb.getObject(
-          oneglobals('COLLECTION_SESSIONS'),
-          payload.session,
-        );
-        if (session === null) {
-          onelogs.msg('error', `no session id ${payload.session} available`);
-          return null;
-        }
-      }
-      catch (err) {
-        onelogs.msg('error', err);
+      session = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session);
+      if (session === null) {
+        onelogs.msg('error', `no session id ${payload.session} available`);
         return null;
-      }
-
-      if (session.referer !== referer) {
-        result.msg = 'no data available';
-        status = 400;
-        onelogs.msg(
-          'error',
-          `no matching for referer: ${session.referer} != ${referer}`,
-        );
-        return res.status(status).send(result);
-      }
-
-      if (session.ip !== req.ip) {
-        result.msg = 'no data available';
-        status = 400;
-        onelogs.msg('error', `no matching for IP: ${session.ip} != ${req.ip}`);
-        return res.status(status).send(result);
-      }
-
-      const test = await sessions.update(
-        payload.session,
-        req.ip,
-        referer,
-        infos,
-      );
-      onelogs.msg('debug', `challenge test : ${test}`);
-
-      if (test === 1) {
-        status = 200;
-        result.result = true;
-        result.msg = 'is human';
-      }
-      else if (test === 0) {
-        status = 200;
-        result.result = false;
-        result.msg = 'not human';
-      }
-      else if (test > 1) {
-        status = 200;
-        result.result = false;
-        result.msg = 'too much attempts';
-      }
-      else {
-        // test === null or undefined
-        status = 500;
-        result.msg = 'internal server error';
       }
     }
     catch (err) {
       onelogs.msg('error', err);
-      status = 500;
-      result.msg = 'no challenge available';
+      return null;
     }
 
-    return res.status(status).json(result);
-  },
-);
+    if (session.referer !== referer) {
+      result.msg = 'no data available';
+      status = 400;
+      onelogs.msg('error', `no matching for referer: ${session.referer} != ${referer}`);
+      return res.status(status).send(result);
+    }
+
+    if (session.ip !== req.ip) {
+      result.msg = 'no data available';
+      status = 400;
+      onelogs.msg('error', `no matching for IP: ${session.ip} != ${req.ip}`);
+      return res.status(status).send(result);
+    }
+
+    // vérification du challenge
+    const reponse = await Challenge.testChallenge(session.captcha.type, session.captcha.challenge, infos);
+
+    onelogs.msg('debug', `Ressource : ${util.inspect(reponse)}`);
+
+    // Mise à jour session
+
+    const test = await sessions.update(payload.session, req.ip, referer, infos, reponse);
+
+    onelogs.msg('debug', `challenge test : ${test}`);
+
+    if (test === 1) {
+      status = 200;
+      result.result = true;
+      result.msg = 'is human';
+    }
+    else if (test === 0) {
+      status = 200;
+      result.result = false;
+      result.msg = 'not human';
+    }
+    else if (test > 1) {
+      status = 200;
+      result.result = false;
+      result.msg = 'too much attempts';
+    }
+    else {
+      // test === null or undefined
+      status = 500;
+      result.msg = 'internal server error';
+    }
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    status = 500;
+    result.msg = 'no challenge available';
+  }
+
+  return res.status(status).json(result);
+});
 
 /**
  * @swagger
@@ -601,7 +553,7 @@ challenge.get(
  *                   minimum: 0
  *                 available:
  *                   type: boolean
- *                   description: avaibility of current session, if false, something wrong has happened (multiple ips sources for example)
+ *                   description: avaibility of current session, if false, something wrong has happened
  *                 begin:
  *                   type: string
  *                   description: beginning session timestamp
@@ -645,70 +597,62 @@ challenge.get(
  *       500:
  *         $ref: "#/components/responses/500"
  */
-challenge.get(
-  '/:challengeId/validation',
-  checkSchema(challengeValidationSchema),
-  async (req, res) => {
-    onelogs.msg('verbose', 'challenge.validation');
-    const result = {};
-    let status = 500;
+challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema), async (req, res) => {
+  onelogs.msg('verbose', 'challenge.validation');
+  const result = {};
+  let status = 500;
 
-    const validate = validationResult(req);
+  const validate = validationResult(req);
 
-    if (!validate.isEmpty()) {
-      onelogs.msg('error', validate.array());
-      status = 400;
-      result.msg = validate.array()[0].msg;
-      res.status(status).send(result);
-      return true;
-    }
-
+  if (!validate.isEmpty()) {
+    onelogs.msg('error', validate.array());
+    status = 400;
+    result.msg = validate.array()[0].msg;
+    res.status(status).send(result);
+    return true;
+  }
+  try {
     const { challengeId } = matchedData(req, { locations: ['params'] });
     const appId = matchedData(req, { locations: ['headers'] })['x-app-id'];
 
     onelogs.inspect('debug', `appID: ${util.inspect(appId)}`);
 
-    try {
-      const payload = await tokens.readToken(challengeId);
-      if (!payload) {
-        status = 400;
-        result.msg = 'Challenge ID parsing error';
-        onelogs.msg('error', result);
-        return res.status(status).send(result);
-      }
-
-      onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
-
-      const appReferer = await mdb.findUser(appId).then((user) => {
-        onelogs.inspect('debug', `user for referer: ${util.inspect(user)}`);
-        return cleanReferer(user.referer);
-      });
-
-      const session = await sessions.read(payload.session);
-
-      if (session.referer !== appReferer) {
-        onelogs.msg(
-          'error',
-          `different referers : ${session.referer} <> ${appReferer}`,
-        );
-        result.result = false;
-        result.msg = 'Application unknown';
-        status = 400;
-      }
-      else {
-        result.result = session.success;
-        result.msg = session;
-        status = 200;
-      }
-    }
-    catch (err) {
-      onelogs.msg('error', err);
-      status = 500;
-      result.msg = 'no challenge available';
+    const payload = await tokens.readToken(challengeId);
+    if (!payload) {
+      status = 400;
+      result.msg = 'Challenge ID parsing error';
+      onelogs.msg('error', result);
+      return res.status(status).send(result);
     }
 
-    return res.status(status).json(result);
-  },
-);
+    onelogs.inspect('debug', `payload: ${util.inspect(payload)}`);
+
+    const appReferer = await mdb.findUser(appId).then((user) => {
+      onelogs.inspect('debug', `user for referer: ${util.inspect(user)}`);
+      return cleanReferer(user.referer);
+    });
+
+    const session = await sessions.read(payload.session);
+
+    if (session.referer !== appReferer) {
+      onelogs.msg('error', `different referers : ${session.referer} <> ${appReferer}`);
+      result.result = false;
+      result.msg = 'Application unknown';
+      status = 400;
+    }
+    else {
+      result.result = session.success;
+      result.msg = session;
+      status = 200;
+    }
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    status = 500;
+    result.msg = 'no challenge available';
+  }
+
+  return res.status(status).json(result);
+});
 
 export default challenge;

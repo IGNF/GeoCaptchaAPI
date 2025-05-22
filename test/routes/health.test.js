@@ -18,20 +18,14 @@ describe('HEALTH TEST SUITE', function () {
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
         return true;
       });
-      const stubEstimatedDocumentCount = sandbox.stub(
-        mongoose.Model,
-        'estimatedDocumentCount',
-      );
+      const stubEstimatedDocumentCount = sandbox.stub(mongoose.Model, 'estimatedDocumentCount');
       stubEstimatedDocumentCount.callsFake(async () => {
         onelogs.msg('debug', 'retournera 20');
         return 20;
       });
 
       // Minio stub
-      const stubBucketExists = sandbox.stub(
-        Minio.Client.prototype,
-        'bucketExists',
-      );
+      const stubBucketExists = sandbox.stub(Minio.Client.prototype, 'bucketExists');
       stubBucketExists.withArgs('tiles').callsFake(async () => {
         return true;
       });
@@ -59,20 +53,14 @@ describe('HEALTH TEST SUITE', function () {
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
         return true;
       });
-      const stubEstimatedDocumentCount = sandbox.stub(
-        mongoose.Model,
-        'estimatedDocumentCount',
-      );
+      const stubEstimatedDocumentCount = sandbox.stub(mongoose.Model, 'estimatedDocumentCount');
       stubEstimatedDocumentCount.callsFake(async () => {
         onelogs.msg('debug', 'retournera null');
         return null;
       });
 
       // Minio stub
-      const stubBucketExists = sandbox.stub(
-        Minio.Client.prototype,
-        'bucketExists',
-      );
+      const stubBucketExists = sandbox.stub(Minio.Client.prototype, 'bucketExists');
       stubBucketExists.withArgs('tiles').callsFake(async () => {
         return true;
       });
@@ -100,19 +88,13 @@ describe('HEALTH TEST SUITE', function () {
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
         return true;
       });
-      const stubEstimatedDocumentCount = sandbox.stub(
-        mongoose.Model,
-        'estimatedDocumentCount',
-      );
+      const stubEstimatedDocumentCount = sandbox.stub(mongoose.Model, 'estimatedDocumentCount');
       stubEstimatedDocumentCount.callsFake(async () => {
         return 20;
       });
 
       // Minio stub
-      const stubBucketExists = sandbox.stub(
-        Minio.Client.prototype,
-        'bucketExists',
-      );
+      const stubBucketExists = sandbox.stub(Minio.Client.prototype, 'bucketExists');
       stubBucketExists.withArgs('tiles').callsFake(async () => {
         return false;
       });

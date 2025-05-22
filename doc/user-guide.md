@@ -3,6 +3,7 @@
 ## Front
 
 - Chargez l’API JavaScript
+
 ```html
 <script src="https://geocaptcha.ign.fr/kingpin/lib.js"></script>
 ```
@@ -46,6 +47,7 @@ Pour un contrôle avancé, il est possible de déclencher le GéoCaptcha au mome
     <button>Valider</button>
 </form>
 ```
+
 ```js
 form.addEventListener('submit', evt => {
     evt.preventDefault();

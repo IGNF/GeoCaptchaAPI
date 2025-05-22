@@ -28,7 +28,7 @@ describe('MDB-GW TEST SUITE', function () {
         });
     });
     it('Fetch n docs...', async function () {
-      const docs = await mdb.findAll(oneglobals('COLLECTION_KINGPINS'), 1, 3);
+      const docs = await mdb.findAll(oneglobals.get('COLLECTION_KINGPINS'), 1, 3);
       expect(docs).to.be.an.instanceof(Array).to.have.lengthOf(3);
       expect(docs[0])
         .to.have.keys(
@@ -72,12 +72,8 @@ describe('MDB-GW TEST SUITE', function () {
       });
     });
     it('Fetch alls docs in collection...', async function () {
-      const docs = await mdb.findAllNoRestriction(
-        oneglobals('COLLECTION_KINGPINS'),
-      );
-      expect(docs)
-        .to.be.an.instanceof(Array)
-        .to.have.lengthOf(mdbFixtures.listOfDocuments.length);
+      const docs = await mdb.findAllNoRestriction(oneglobals.get('COLLECTION_KINGPINS'));
+      expect(docs).to.be.an.instanceof(Array).to.have.lengthOf(mdbFixtures.listOfDocuments.length);
       expect(docs[1])
         .to.have.keys(
           'tileCoord',
@@ -117,10 +113,7 @@ describe('MDB-GW TEST SUITE', function () {
     });
     it('Fetch doc...', async function () {
       const doc = await mdb.getObject('kingpins', '5e1a0651741b255ddda996c4');
-      expect(doc)
-        .to.be.an('object')
-        .to.have.keys('content')
-        .to.eql({ content: 'ObjectId consistant and found' });
+      expect(doc).to.be.an('object').to.have.keys('content').to.eql({ content: 'ObjectId consistant and found' });
     });
     it('Get null if no document', async function () {
       const doc = await mdb.getObject('kingpins', '56cb91bdc3464f14678934ca');
@@ -144,16 +137,12 @@ describe('MDB-GW TEST SUITE', function () {
         return true;
       });
       const stubFindOne = sandbox.stub(mongoose.Model, 'findOne');
-      stubFindOne
-        .withArgs({ name: '570-02000' }, '-_id')
-        .callsFake(async () => {
-          return mdbFixtures.listOfDocuments[0];
-        });
-      stubFindOne
-        .withArgs({ name: '570-02000ddd' }, '-_id')
-        .callsFake(async () => {
-          return null;
-        });
+      stubFindOne.withArgs({ name: '570-02000' }, '-_id').callsFake(async () => {
+        return mdbFixtures.listOfDocuments[0];
+      });
+      stubFindOne.withArgs({ name: '570-02000ddd' }, '-_id').callsFake(async () => {
+        return null;
+      });
     });
     it('GET existing document...', async function () {
       const doc = await mdb.findObjectByName('kingpins', '570-02000');
@@ -182,10 +171,7 @@ describe('MDB-GW TEST SUITE', function () {
       });
     });
     it('SAVE new document...', async function () {
-      const doc = await mdb.createObject(
-        'kingpins',
-        mdbFixtures.listOfDocuments[0],
-      );
+      const doc = await mdb.createObject('kingpins', mdbFixtures.listOfDocuments[0]);
       expect(doc).to.be.an('object').to.eql(mdbFixtures.listOfDocuments[0]);
     });
     after('restore stubbed', function () {
@@ -203,12 +189,10 @@ describe('MDB-GW TEST SUITE', function () {
         return true;
       });
       const stubGetOne = sandbox.stub(mongoose.Model, 'findById');
-      stubGetOne
-        .withArgs(mdbFixtures.docTestPutObject._id)
-        .callsFake(async () => {
-          const model = await mdb.getModel('kingpins');
-          return new model(mdbFixtures.docTestPutObject);
-        });
+      stubGetOne.withArgs(mdbFixtures.docTestPutObject._id).callsFake(async () => {
+        const model = await mdb.getModel('kingpin');
+        return new model(mdbFixtures.docTestPutObject);
+      });
       stubGetOne.withArgs('5e1a0651741b255ddda996e7').callsFake(async () => {
         return null;
       });
@@ -220,10 +204,7 @@ describe('MDB-GW TEST SUITE', function () {
       updateDocument.tileMatrix = 120;
     });
     it('PUT new document...', async function () {
-      const doc = await mdb.putObject(
-        'kingpins',
-        mdbFixtures.newDocTestPutObject,
-      );
+      const doc = await mdb.putObject('kingpins', mdbFixtures.newDocTestPutObject);
       expect(doc).to.eql(mdbFixtures.docTestPutObject);
     });
     it('UPDATE document', async function () {
@@ -243,20 +224,13 @@ describe('MDB-GW TEST SUITE', function () {
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
         return true;
       });
-      const stubFindOneAndDelete = sandbox.stub(
-        mongoose.Model,
-        'findOneAndDelete',
-      );
-      stubFindOneAndDelete
-        .withArgs({ name: '570-02000' })
-        .callsFake(async () => {
-          return true;
-        });
-      stubFindOneAndDelete
-        .withArgs({ name: '570-02000ddd' })
-        .callsFake(async () => {
-          return false;
-        });
+      const stubFindOneAndDelete = sandbox.stub(mongoose.Model, 'findOneAndDelete');
+      stubFindOneAndDelete.withArgs({ name: '570-02000' }).callsFake(async () => {
+        return true;
+      });
+      stubFindOneAndDelete.withArgs({ name: '570-02000ddd' }).callsFake(async () => {
+        return false;
+      });
     });
     it('DEL existing document...', async function () {
       const doc = await mdb.deleteObjectByName('kingpins', '570-02000');
@@ -267,10 +241,7 @@ describe('MDB-GW TEST SUITE', function () {
       expect(doc).to.be.true;
     });
     it('GET null if collection not existing', async function () {
-      const doc = await mdb.deleteObjectByName(
-        'kingpinsddd',
-        '570-02000dddttt',
-      );
+      const doc = await mdb.deleteObjectByName('kingpinsddd', '570-02000dddttt');
       expect(doc).to.be.null;
     });
     after('restore stubbed', function () {
@@ -286,21 +257,13 @@ describe('MDB-GW TEST SUITE', function () {
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
         return true;
       });
-      const stubFindOneAndDelete = sandbox.stub(
-        mongoose.Model,
-        'findOneAndDelete',
-      );
-      stubFindOneAndDelete
-        .withArgs({ _id: mdbFixtures.docTestPutObject._id })
-        .callsFake(async () => {
-          return true;
-        });
+      const stubFindOneAndDelete = sandbox.stub(mongoose.Model, 'findOneAndDelete');
+      stubFindOneAndDelete.withArgs({ _id: mdbFixtures.docTestPutObject._id }).callsFake(async () => {
+        return true;
+      });
     });
     it('DEL existing document...', async function () {
-      const res = await mdb.deleteObjectById(
-        'kingpins',
-        mdbFixtures.docTestPutObject._id,
-      );
+      const res = await mdb.deleteObjectById('kingpins', mdbFixtures.docTestPutObject._id);
       expect(res).to.be.true;
     });
     it('GET null if collection not existing', async function () {
@@ -330,10 +293,7 @@ describe('MDB-GW TEST SUITE', function () {
       expect(n).to.eql(20);
     });
     it('GET null if collection not existing', async function () {
-      const doc = await mdb.deleteObjectByName(
-        'kingpinsddd',
-        '570-02000dddttt',
-      );
+      const doc = await mdb.deleteObjectByName('kingpinsddd', '570-02000dddttt');
       expect(doc).to.be.null;
     });
     after('restore stubbed', function () {
@@ -351,20 +311,14 @@ describe('MDB-GW TEST SUITE', function () {
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
         return true;
       });
-      const stubDeleteObjectsInInterval = sandbox.stub(
-        mongoose.Model,
-        'deleteMany',
-      );
+      const stubDeleteObjectsInInterval = sandbox.stub(mongoose.Model, 'deleteMany');
 
       stubDeleteObjectsInInterval
         .withArgs({
           updatedAt: { $gt: begin, $lt: end },
         })
         .callsFake(async () => {
-          onelogs.msg(
-            'debug',
-            'Calls fake deleteMany with begin, end parameters',
-          );
+          onelogs.msg('debug', 'Calls fake deleteMany with begin, end parameters');
           return { deletedCount: 1 };
         });
     });
@@ -391,21 +345,16 @@ describe('MDB-GW TEST SUITE', function () {
         return true;
       });
       const stubAggregate = sandbox.stub(mongoose.Model, 'aggregate');
-      stubAggregate
-        .withArgs([{ $match: { inactive: false } }, { $sample: { size: 5 } }])
-        .callsFake(async () => {
-          onelogs.msg(
-            'debug',
-            'calls fake model / agggregate with [{ $match: { inactive: false } }, { $sample: { size: 5 } }]',
-          );
-          return mdbFixtures.listOfDocuments.slice(4, 9);
-        });
+      stubAggregate.withArgs([{ $match: { inactive: false } }, { $sample: { size: 5 } }]).callsFake(async () => {
+        onelogs.msg(
+          'debug',
+          'calls fake model / agggregate with [{ $match: { inactive: false } }, { $sample: { size: 5 } }]',
+        );
+        return mdbFixtures.listOfDocuments.slice(4, 9);
+      });
     });
     it('GET random documents...', async function () {
-      const docs = await mdb.getRandomObjects(
-        oneglobals('COLLECTION_KINGPINS'),
-        5,
-      );
+      const docs = await mdb.getRandomObjects(oneglobals.get('COLLECTION_KINGPINS'), 5);
       expect(docs).to.be.an.instanceof(Array).to.be.lengthOf(5);
       expect(docs[0]).to.eql(mdbFixtures.listOfDocuments[4]);
     });
@@ -426,10 +375,7 @@ describe('MDB-GW TEST SUITE', function () {
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
         return true;
       });
-      const stubEstimatedDocumentCount = sandbox.stub(
-        mongoose.Model,
-        'estimatedDocumentCount',
-      );
+      const stubEstimatedDocumentCount = sandbox.stub(mongoose.Model, 'estimatedDocumentCount');
       stubEstimatedDocumentCount.callsFake(async () => {
         return 20;
       });
@@ -456,16 +402,12 @@ describe('MDB-GW TEST SUITE', function () {
         return true;
       });
       const stubFindOne = sandbox.stub(mongoose.Model, 'findOne');
-      stubFindOne
-        .withArgs({ appId: 'l_appId', apiKey: 'l_apiKey' })
-        .callsFake(async () => {
-          return { appId: 'l_appId', apiKey: 'l_apiKey', role: 'private' };
-        });
-      stubFindOne
-        .withArgs({ appId: 'fake_appId', apiKey: 'fake_apiKey' })
-        .callsFake(async () => {
-          return null;
-        });
+      stubFindOne.withArgs({ appId: 'l_appId', apiKey: 'l_apiKey' }).callsFake(async () => {
+        return { appId: 'l_appId', apiKey: 'l_apiKey', role: 'private' };
+      });
+      stubFindOne.withArgs({ appId: 'fake_appId', apiKey: 'fake_apiKey' }).callsFake(async () => {
+        return null;
+      });
     });
     it('Finds existing user...', async function () {
       const role = await mdb.findUserCredentials('l_appId', 'l_apiKey');
@@ -489,11 +431,9 @@ describe('MDB-GW TEST SUITE', function () {
         return true;
       });
       const stubFindOne = sandbox.stub(mongoose.Model, 'findOne');
-      stubFindOne
-        .withArgs({ appId: mdbFixtures.oneUser.appId })
-        .callsFake(async () => {
-          return mdbFixtures.oneUser;
-        });
+      stubFindOne.withArgs({ appId: mdbFixtures.oneUser.appId }).callsFake(async () => {
+        return mdbFixtures.oneUser;
+      });
       stubFindOne.withArgs({ appiId: 'fakeappid' }).callsFake(async () => {
         return null;
       });
@@ -520,11 +460,9 @@ describe('MDB-GW TEST SUITE', function () {
         return true;
       });
       const stubFindOne = sandbox.stub(mongoose.Model, 'findOneAndDelete');
-      stubFindOne
-        .withArgs({ appId: mdbFixtures.oneUser.appId })
-        .callsFake(async () => {
-          return mdbFixtures.oneUser;
-        });
+      stubFindOne.withArgs({ appId: mdbFixtures.oneUser.appId }).callsFake(async () => {
+        return mdbFixtures.oneUser;
+      });
       stubFindOne.withArgs({ appId: 'fakeappid' }).callsFake(async () => {
         return null;
       });

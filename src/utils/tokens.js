@@ -1,12 +1,16 @@
 import util from 'util';
 import * as jose from 'jose';
+import bcrypt from 'bcrypt';
+
 import onelogs from './onelogs.js';
 import oneglobals from './oneglobals.js';
 
 const encryptAlgorithm = 'A256CBC-HS512';
-const encryptSecret = Uint8Array.from(
-  oneglobals('JWT_SECRET_KEY').substring(0, 64),
-);
+let encryptSecret = null;
+
+function setSecret(s) {
+  encryptSecret = Uint8Array.from(s.substring(0, 64));
+}
 
 function isPayload(payload) {
   onelogs.msg('verbose', 'tokens / isPayload');
@@ -31,10 +35,7 @@ async function generateToken(payload, delay) {
   onelogs.msg('verbose', 'tokens / generateToken');
 
   if (!isPayload(payload)) {
-    onelogs.msg(
-      'error',
-      `generateToken : payload unvailable => ${util.inspect(payload)}`,
-    );
+    onelogs.msg('error', `generateToken : payload unvailable => ${util.inspect(payload)}`);
     return null;
   }
 
@@ -65,10 +66,7 @@ async function readToken(token) {
   onelogs.msg('debug', token);
 
   try {
-    const { payload, protectedHeader } = await jose.jwtDecrypt(
-      token,
-      encryptSecret,
-    );
+    const { payload, protectedHeader } = await jose.jwtDecrypt(token, encryptSecret);
     onelogs.msg('debug', `header: ${util.inspect(protectedHeader)}`);
     onelogs.msg('debug', `payload: ${util.inspect(payload)}`);
 
@@ -87,10 +85,29 @@ async function readToken(token) {
   return null;
 }
 
-async function generateKey() {
-  const secret = await jose.generateSecret('HS512', { extractable: true });
-  const jwk = await jose.exportJWK(secret);
-  return jwk.k;
+async function generateHash(key) {
+  const saltRounds = oneglobals.get('PASSWORD_SALT');
+  return await bcrypt.hash(key, Number(saltRounds));
 }
 
-export default { readToken, generateToken, generateKey };
+async function generateKeyAndHash() {
+  const secret = await jose.generateSecret('HS512', { extractable: true });
+  const jwk = await jose.exportJWK(secret);
+  const key = jwk.k;
+  const hashedKey = await generateHash(key);
+  return { key, hashedKey };
+}
+
+async function verifyKey(key, hashedKey) {
+  onelogs.msg('debug', `Verifying : ${key} with ${hashedKey}`);
+  return await bcrypt.compare(key, hashedKey);
+}
+
+export default {
+  setSecret,
+  readToken,
+  generateToken,
+  generateHash,
+  generateKeyAndHash,
+  verifyKey,
+};
