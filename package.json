@@ -1,9 +1,9 @@
 {
   "name": "geocaptcha",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "cartographic based captcha",
   "type": "module",
-  "main": "index.js",
+  "main": "src/app.js",
   "scripts": {
     "lint": "ESLINT_USE_FLAT_CONFIG=true npx eslint src test --format html -o ./qa/report-eslint.html",
     "stylelint": "npx stylelint --output-file qa/report-stylelint.txt ./src/ui/**/*.css",
