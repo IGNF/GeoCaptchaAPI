@@ -30,10 +30,10 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('LOG_LEVEL', 'log_level', 'optional', 'info');
   onelogs.setLogLevel(oneglobals.get('LOG_LEVEL'));
 
-  oneglobals.setConfigFromEnv('S3_ENDPOINT', 'endpoint', 'mandatory');
+  oneglobals.setConfigFromEnv('S3_ENDPOINT', 'endpoint', 'optional', '127.0.0.1');
   oneglobals.setConfigFromEnv('S3_PORT', 'port', 'optional', 443);
   oneglobals.setConfigFromEnv('S3_USESSL', 'boolean', 'optional', true);
-  oneglobals.setConfigFromEnv('S3_TILES_KEY_ID', 'alphanumeric', 'mandatory');
+  oneglobals.setConfigFromEnv('S3_TILES_KEY_ID', 'alphanumeric', 'optional', 'geocaptcha');
   oneglobals.setConfigFromEnv('S3_TILES_KEY_SECRET', 'alphanumeric', 'mandatory');
   oneglobals.setConfigFromEnv('S3_TILES_BUCKET', 'alphanumeric', 'optional', 'geocaptcha');
   oneglobals.setConfigFromEnv('S3_REGION', 'alphanumeric', 'optional', 'us-east-1');
@@ -51,14 +51,8 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('JWT_SECRET_KEY', 'encrypt', 'mandatory');
   oneglobals.setConfigFromEnv('PASSWORD_SALT', 'salt', 'optional', 10);
   oneglobals.setConfigFromEnv('NODE_ENV', 'node_env', 'optional', 'production');
-  //oneglobals.setConfigFromEnv('REVERSE_PROXY', 'endpoint', 'optional', '');
   oneglobals.setConfigFromEnv('HTTPS_PROXY', 'url', 'optional', '');
   oneglobals.setConfigFromEnv('HONEYPOT', 'alphanumeric', 'optional', 'h');
-  oneglobals.setConfigFromEnv('INITIAL_DATA', 'boolean', 'optional', 'false');
-  oneglobals.setConfigFromEnv('MINIO_ROOT_PASSWORD', 'alphanumeric', 'optional', 'p@ssWord');
-  oneglobals.setConfigFromEnv('MINIO_API_ROOT_ACCESS', 'on_off', 'optional', 'off');
-  oneglobals.setConfigFromEnv('MONGO_INITDB_ROOT_USERNAME', 'alphanumeric', 'optional', 'ladmin_mdb');
-  oneglobals.setConfigFromEnv('MONGO_INITDB_ROOT_PASSWORD', 'alphanumeric', 'optional', 'p@ssWord');
   oneglobals.setConfigGlobals('COLLECTION_SESSIONS', 'sessions');
   oneglobals.setConfigGlobals('COLLECTION_CUSERS', 'cusers');
   oneglobals.setConfigGlobals('PUBLIC_ROLE', 'public');
@@ -126,9 +120,6 @@ function httpServerInit() {
   app.use(express.json());
   app.use(express.urlencoded({ extended: false }));
   app.use(cors(corsOptions));
-  if (oneglobals.get('REVERSE_PROXY') != '') {
-    app.set('trust proxy', oneglobals.get('REVERSE_PROXY'));
-  }
   app.use(compression());
   app.use(authMiddleware);
   app.use(`${oneglobals.get('API_BASE_URL')}/health`, healthRoute);

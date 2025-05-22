@@ -19,8 +19,8 @@ async function init() {
   oneglobals.setConfigFromEnv('ADMIN_API_KEY', 'base64', 'mandatory');
   oneglobals.setConfigFromEnv('ADMIN_API_MAIL', 'email', 'mandatory');
   oneglobals.setConfigFromEnv('HTTPS_PROXY', 'url', 'optional', '');
-  oneglobals.setConfigFromEnv('CUSERS_PATH', 'path', 'optional', './');
-  oneglobals.setConfigFromEnv('KINGPINS_PATH', 'path', 'optional', './');
+  oneglobals.setConfigFromEnv('CUSERS_PATH', 'path', 'optional', '/home/node/app/cusers.json');
+  oneglobals.setConfigFromEnv('KINGPINS_PATH', 'path', 'optional', '/home/node/app/kingpins.json');
 
   const headersInfo = {
     'Content-Type': 'application/json',
@@ -66,7 +66,10 @@ async function init() {
       onelogs.msg('verbose', `response error on ${elem.id}: ${response.statusText}`);
     }
     else {
-      onelogs.msg('verbose', `${elem.id} imported`);
+      //write credential in a file
+      const responseData = await response.json();
+      onelogs.msg('info', util.inspect(responseData.cuser));
+      await fs.appendFileSync('/home/node/app/credentials.json', JSON.stringify(responseData.cuser) + '\n');
     }
   }
 

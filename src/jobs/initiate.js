@@ -7,6 +7,7 @@ This file create the global api admin with mandatory ENVVARS :
 to use in production in place of populates jobs
 */
 import process from 'process';
+import util from 'util';
 import mdb from '../backend/mdb-gw.js';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
@@ -38,13 +39,13 @@ async function mongoModelInit() {
   mdb.loadModel(
     oneglobals.get('COLLECTION_CUSERS'),
     {
-      appId: { $type: String, unique: true, required: true },
-      apiKey: { $type: String },
-      role: { $type: String, required: true },
-      referer: { $type: String },
-      email: { $type: String, unique: true, required: true },
+      appId: { type: String, index: true, unique: true, required: true },
+      apiKey: { type: String },
+      role: { type: String, required: true },
+      referer: { type: String },
+      email: { type: String, index: true, unique: true, required: true },
     },
-    { typeKey: '$type', timestamps: true },
+    { typeKey: 'type', timestamps: true },
   );
 }
 
@@ -70,6 +71,10 @@ async function init() {
     };
 
     const id = await mdb.createObject(oneglobals.get('COLLECTION_CUSERS'), elem);
+    if (id == null) {
+      onelogs.msg('info', `API admin has no id or already exists`);
+      process.exit(0);
+    }
     onelogs.msg('info', `API admin id: ${id}`);
   }
   catch (err) {

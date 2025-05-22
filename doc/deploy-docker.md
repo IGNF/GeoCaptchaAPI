@@ -33,40 +33,45 @@ Lorsque la stack tourne, vous pouvez visualiser les logs avec cette commande :
 docker compose logs -f
  ```
 
-Si vous rencontrez des erreurs lors de la génération de la stack, il faudra peut-être adapter la configuration à votre environnement (PRoxy d'entreprise , etc...) .
-Pour cela, renommez le fichier `env.default` du dossier `developpement` en '.env', puis adaptez son contenu en fonction de vos besoins.
-La description de l'ensemble des variables d'environnements utilisées et disponible ici : <developpeur/Configuration.md>
+Si vous rencontrez des erreurs lors de la génération de la stack, il faudra peut-être adapter la configuration à votre environnement (Proxy d'entreprise , etc...) .
+Pour cela, créez un fichier '.env', puis adaptez son contenu en fonction de vos besoins en y ajoutant les variables d'environnement que vous voulez modifier.
+La description de l'ensemble des variables d'environnements utilisées et disponible ici : <developpeur/Configuration.md> , par exemple :
+
+```bash
+
+LOG_LEVEL=error
+
+```
 
 Par défaut, l'API est exposée sur le port 3000, vous pouvez donc accéder à la page de test depuis votre navigateur : <http://127.0.0.1:3000/api/v1/>, et tester le Geocaptcha à partir du jeu test.
 
 En cas de problème ou tout simplement pour faire du ménage, il est possible de détruire la stack. Par défaut les volumes minio et mongodb seront sauvegardés.
-Cette commande va supprimer la stack et tous les volumes non utilisés ou non nommés (Attention, y compris de vos autres stack !! )
 
 ```bash
-docker compose down && docker volume prune
+docker compose down
 ```
 
 Si vous voulez repartir de zéro et également détruire les données minio et mongodb :
 
 ```bash
-docker volume rm developpement_geocaptcha-minio developpement_geocaptcha-mongo`
+docker compose down -v
 ```
 
 ## Travailler sur l'API Géocapcha
 
 Pour pouvoir travailler sur le code de l'API afin d'y apporter des modifications, il faut modifier légèrement la stack docker pour continuer d'utiliser les dépendances (minio / mongodb)
 
-Le première étape est donc de dé-commenter les expositions de ports des services mongo et minio dans le fichier `docker-compose.yaml`, par exemple pour minio, dé-commentez les lignes 45 à 47.
+Le première étape est donc de dé-commenter les expositions de ports des services mongo et minio dans le fichier `compose.yaml`, par exemple pour minio, dé-commentez les lignes 58 à 60.
 
 ```yaml
-42    ...
-43    environment:
-44      << : [*env-global, *env-minio]
-45    # ports:
-46    #   - 9000:9000
-47    #   - 9001:9001
-48    volumes:
-49    ...
+55    ...
+56    environment:
+57      << : [*env-global, *env-minio]
+58    # ports:
+59    #   - 9000:9000
+60    #   - 9001:9001
+61    volumes:
+62    ...
 ```
 
 Faites de même pour le service mongo, puis relancer la stack.
@@ -75,42 +80,38 @@ Faites de même pour le service mongo, puis relancer la stack.
 docker compose up -d
  ```
 
-Les services minio et mongo sont maintenant accessibles via votre host : <http://127.0.0.1:9000> <http://127.0.0.1:27027>, ainsi que le dashboard d'administration de minion : <http://127.0.0.1:9001>, les accès sont ceux définis par les variables d'environnement du `docker-compose.yaml` ou éventuellement du `.env` si vous les avez surchargées.
+Les services minio et mongo sont maintenant accessibles via votre host : <http://127.0.0.1:9000> <http://127.0.0.1:27027>, ainsi que le dashboard d'administration de minio : <http://127.0.0.1:9001>, les accès sont ceux définis par les variables d'environnement du `compose.yaml` ou éventuellement du `.env` si vous les avez surchargées.
 
-Il faut ensuite arrêter le service API qui tourne dans le stack 
+Il faut ensuite arrêter le service API qui tourne dans le stack
 
 ```bash
 docker compose stop api
 ```
 
-Placez vous ensuite  à la racine du dépôt , il faut définir les variables d'environnement nécessaires à la partie développement de l'API.
-Si vous avez déjà surchargé des variables d'environnement pour la stack Docker via le fichier .env, il faut les répercuter au niveau de la racine, pour cela, on peut réaliser un lien symbolique afin d'éviter de dupliquer ce fichier :
+Placez vous ensuite  à la racine du dépôt, il faut définir les variables d'environnement nécessaires à la partie développement de l'API.
+Si vous avez déjà surchargé des variables d'environnement pour la stack Docker via le fichier `.env`, il faut les répercuter au niveau de la racine, pour cela, on peut réaliser un lien symbolique afin d'éviter de dupliquer ce fichier :
 
 ```bash
 ln -s ./developpement/.env .env
 ```
 
-Si vous n'aviez pas surchargé ce fichier, utilisez le fichier défaut 👍
+Si vous n'aviez pas surchargé ce fichier, Créez un nouveau fichier `.env` 👍
+Dans ce fichier `.env` il faut maintenant indiquer que les services dépendances sont disponible sur votre hôte, et indiquer à minima toutes les variables non facultatives afin de correspondre à celle déclarées dans le fichier `compose.yaml`, et éventuellements celles que vous avez modifiées dans le `compose.yaml`, comme par exemple ce qui serait spécifique à votre environnement (ce qui touche au PROXY particulièrement).
 
 ```bash
-cp ./developpement/env.default .env
-```
-
-Dans ce fichier `.env` il faut maintenant indiquer que les services dépendances sont disponible sur votre hôte, remplacez donc les valeur suivantes : 
-
-```bash
-...
-NODE_ENV=dev
-...
-S3_ENDPOINT=127.0.0.1
-...
+# Mongodb
 MDB_DATABASE_SERVER=127.0.0.1
-...
+MDB_DATABASE_PASSWORD=pAssw0rd
+# S3
+S3_ENDPOINT=127.0.0.1
+S3_TILES_KEY_SECRET=pAssw0rd
+# APP
+LOG_LEVEL=debug
+NODE_ENV=dev
+JWT_SECRET_KEY=CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES
 ```
 
-Le reste est normalement inchangé si ce n'est le cas des variables d'environnement spécifique à votre environnement (ce qui touche au PROXY particulièrement).
-
-Pour lancer l'API Geocaptcha en mode développement, il faut avant tout un environnement node fonctionnel avec une version <> minimal de node.js.
+Pour lancer l'API **Geocaptcha** en mode développement, il faut avant tout un environnement node fonctionnel avec une version <> minimal de node.js.
 
 ( TODO: détailler environnement nodejs avec 'n' )
 
@@ -125,13 +126,12 @@ Utilisez ensuite l'API Géocaptcha pour interagir avec les jeux tests <http://12
 
 ## Construire l'image docker en local
 
-Pour construire l'image à partir des sources, utiliser la commande suivante à partir de la racine du dépôt:
+Pour construire l'image à partir des sources, utiliser la commande suivante à partir de la racine du dépôt, elle construit une image nommée **geocaptcha:local**:
 
 ```bash
 docker build --tag geocaptcha:local .
 ```
 
-Vous pouvez ensuite adapter le docker-compose.yaml pour utiliser cette image (api et data-injection).
-
+Vous pouvez ensuite adapter le `compose.yaml` pour utiliser cette image dans les sections *api* et *data-injection*.
 
 **NB :** Toutes les variables d'environnement sont listées dans le fichier [configuration](./configuration.md).

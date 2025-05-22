@@ -40,8 +40,8 @@ x-env-api: &env-api
     TOKEN_LIFETIME: ${TOKEN_LIFETIME:-5m}
     HONEYPOT: ${HONEYPOT:-h}
     JWT_SECRET_KEY: ${JWT_SECRET_KEY:-CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES}
-    INITIAL_DATA: ${INITIAL_DATA:-false}
 x-env-init: &env-init
+    INITIAL_DATA: ${INITIAL_DATA:-false}
     ADMIN_API_ID: ${ADMIN_API_ID:-admin}
     ADMIN_API_KEY: ${ADMIN_API_KEY:-YW16ZWFsdXZhenVvdmhhbXZoYW11dmhhZXBydXZoYWVwdmhhb211aAo=}
     ADMIN_API_MAIL: ${ADMIN_API_MAIL:-admin@geocaptcha.local} 
@@ -55,9 +55,9 @@ services:
     restart: always 
     environment:
       << : [*env-global, *env-minio]
-    ports:
-      - 9000:9000
-      - 9001:9001
+    # ports:
+    #   - 9000:9000
+    #   - 9001:9001
     volumes:
       - geocaptcha-minio:/bitnami/minio/data
     networks:
@@ -87,8 +87,8 @@ services:
     restart: always
     environment:
       << : [*env-global, *env-mongo]
-    ports:
-      - 27017:27017
+    # ports:
+    #   - 27017:27017
     volumes:
       - geocaptcha-mongo:/data/db
       - ./docker/mongo-init/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
@@ -133,12 +133,13 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    tmpfs:
-      - /home/node/app/static:mode=700,size=1M,uid=1000,gid=10000  # useless here but mandatory to start
+    #tmpfs:
+    #  - /home/node/app/static:mode=700,size=1M,uid=1000,gid=10000  # useless here but mandatory to start
     volumes:
       - ./docker/api-init/entrypoint.sh:/home/node/app/entrypoint.sh
       - ./docker/data/cusers.json:/home/node/app/cusers.json
       - ./docker/data/kingpins.json:/home/node/app/kingpins.json
+      - ./docker/data/credentials.json:/home/node/app/credentials.json
     entrypoint: /bin/sh /home/node/app/entrypoint.sh
     command: ["node","src/jobs/jeu-test.js"]
     networks:

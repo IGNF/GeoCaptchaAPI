@@ -193,6 +193,9 @@ async function createObject(collection, infos) {
     result = obj;
   }
   catch (e) {
+    if (e.code == 11000) {
+      onelogs.msg('debug', `Duplicate entry for ${infos}`);
+    }
     onelogs.msg('error', e);
     result = null;
   }
