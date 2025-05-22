@@ -9,7 +9,7 @@ RUN npm run ui-build
 
 FROM node:lts-alpine AS image
 
-ENV API_PORT=${API_PORT:-3000}
+ENV NODE_PORT=${NODE_PORT:-3000}
 
 RUN apk add envsubst 
 RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
@@ -25,6 +25,6 @@ COPY docker-entrypoint.sh ./
 RUN chmod +x docker-entrypoint.sh
 
 USER node
-EXPOSE ${API_PORT}
+EXPOSE ${NODE_PORT}
 ENTRYPOINT ["/home/node/app/docker-entrypoint.sh"]
 CMD ["npm", "run", "api-start"]

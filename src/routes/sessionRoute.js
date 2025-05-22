@@ -5,7 +5,7 @@ import { validationResult, checkSchema, matchedData } from 'express-validator';
 import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
 import oneglobals from '../utils/oneglobals.js';
-import rs from '../jobs/sessions.js';
+//import rs from '../jobs/sessions.js';
 
 /**
  * @swagger
@@ -50,7 +50,7 @@ import rs from '../jobs/sessions.js';
  *           minimum: 0
  *         available:
  *           type: boolean
- *           description: avaibility of current session, if false, something wrong has happened (multiple ips sources for example)
+ *           description: avaibility of current session, if false, something wrong has happened
  *         begin:
  *           type: string
  *           description: session beginning timestamp
@@ -129,29 +129,6 @@ const sessionIdSchema = {
     },
     isString: true,
     errorMessage: 'error parsing mongo ObjectID parameter',
-  },
-};
-
-const sessionResetSchema = {
-  'full-no-remorse-no-regret': {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no all parameter',
-    },
-    isBoolean: true,
-    errorMessage: 'error parsing all parameter',
-  },
-  begin: {
-    optional: true,
-    escape: true,
-    isISO8601: { strict: true, strictSeparator: true },
-    errorMessage: 'error parsing begin Date - Time parameter',
-  },
-  end: {
-    optional: true,
-    escape: true,
-    isISO8601: { strict: true, strictSeparator: true },
-    errorMessage: 'error parsing begin Date - Time parameter',
   },
 };
 
@@ -287,7 +264,7 @@ sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
  *               end: 2020-05-12T23:53:12.543Z
  *               visited: false
  *               referer: https://aplication-client1.ign.fr
- *               challengeId: eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..KK-toKnclYZ_NkoQr08Kyw._tKqpY6atGRA_7gsgGZ-Q89ezi8N7ByxMWl6-zrnwr953jfeB8Bmi189XfE9as-7Tmi3NrSQV1IRd7WXSoL-5qXDtIGqZx49Hha71O6GG0frXnoJTIua-th7WSru8c3SU2sw5Ps75q9_UB7RlDGM_g.7xl-oh0_YZ4g4iAxBd06l0RLpUnvr_zr26ZXUtqtDeg
+ *               challengeId: eyJhbGciOiJkaXIiLCJlb....
  *       400:
  *         $ref: "#/components/responses/400"
  *       403:
@@ -467,117 +444,6 @@ sessionRoute.delete('/:sessionId', checkSchema(sessionIdSchema), async (req, res
   }
 
   return res.status(status).send(result);
-});
-
-/**
- * @swagger
- * /admin/session/reset:
- *   post:
- *     tags:
- *       - RESET API
- *     summary: Reset sessions resources
- *     description: Reset sessions resources
- *     security:
- *       - apiKey: []
- *         appId: []
- *     requestBody:
- *       description: reset parameters
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - all
- *             properties:
- *               begin:
- *                 type: string
- *                 format: date-time
- *                 example: 2017-07-19T14:32:00Z
- *               end:
- *                 type: string
- *                 format: date-time
- *                 example: 2017-07-21T17:32:28Z
- *               full-no-remorse-no-regret:
- *                 type: boolean
- *                 example: false
- *     responses:
- *       200:
- *         description: sessions reseted
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 deletedSessions:
- *                   type: integer
- *                   description: number of sessions deleted
- *                   example: 12
- *                 msg:
- *                   type: string
- *                   example: "Sessions reseted"
- *       400:
- *         $ref: "#/components/responses/400"
- *       403:
- *         $ref: "#/components/responses/403"
- *       500:
- *         $ref: "#/components/responses/500"
- */
-sessionRoute.post('/reset', checkSchema(sessionResetSchema), async (req, res) => {
-  onelogs.msg('verbose', 'session/reset POST');
-  let status = 500;
-  const result = {};
-
-  onelogs.msg('debug', onelogs.fmtRequest(req));
-
-  const validate = validationResult(req);
-
-  if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
-    status = 400;
-    result.msg = validate.array()[0].msg;
-    res.status(status).send(result);
-    return true;
-  }
-
-  let full = matchedData(req, {
-    locations: ['body'],
-  })['full-no-remorse-no-regret'];
-  const { begin, end } = matchedData(req, {
-    locations: ['body'],
-  });
-
-  if (full === 'true') {
-    full = true;
-  }
-  else if (full === 'false') {
-    full = false;
-  }
-  else {
-    onelogs.msg('error', 'full is not available');
-    status = 400;
-    result.msg = 'full is not available';
-    res.status(status).send(result);
-    return true;
-  }
-
-  onelogs.msg('debug', `Resting : all: ${full} / from : ${begin} to :  ${end}`);
-
-  try {
-    const sr = await rs.reset_sessions(full, begin, end);
-    onelogs.msg('debug', `sr: ${util.inspect(sr)}`);
-    if (sr !== null) {
-      status = 200;
-      result.msg = 'sessions reseted';
-      result.deletedSessions = sr.deletedSessions;
-    }
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-  }
-
-  res.status(status).json(result);
-  return true;
 });
 
 export default sessionRoute;

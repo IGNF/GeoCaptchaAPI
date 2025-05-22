@@ -145,74 +145,26 @@ const kingpinPostSchema = {
   },
 };
 
-// const kingpinPatchSchema = {
-//   numOfCaptchas: {
-//     escape: true,
-//     notEmpty: {
-//       errorMessage:
-//         'no number of captchas to substitute (numOfCaptchas) as parameter',
-//     },
-//     isInt: {
-//       options: {
-//         min: 1,
-//       },
-//       errorMessage: 'number of catpchas to substitue must be positive',
-//     },
-//     errorMessage: 'error parsing numOfCaptchas parameter',
-//   },
-// };
-
-// const kingpinResetSchema = {
-//   'reset-inactive-only': {
-//     escape: true,
-//     notEmpty: {
-//       errorMessage: 'no all parameter',
-//     },
-//     isBoolean: true,
-//     errorMessage: 'error parsing all parameter',
-//   },
-//   'full-no-remorse-no-regret': {
-//     escape: true,
-//     notEmpty: {
-//       errorMessage: 'no all parameter',
-//     },
-//     isBoolean: true,
-//     errorMessage: 'error parsing all parameter',
-//   },
-//   begin: {
-//     optional: true,
-//     escape: true,
-//     isISO8601: { strict: true, strictSeparator: true },
-//     errorMessage: 'error parsing begin Date - Time parameter',
-//   },
-//   end: {
-//     optional: true,
-//     escape: true,
-//     isISO8601: { strict: true, strictSeparator: true },
-//     errorMessage: 'error parsing begin Date - Time parameter',
-//   },
-// };
-
 export class Kingpin extends Challenge {
   getMongoModel() {
     return {
-      name: String,
+      name: { type: String, required: true, index: true, unique: true },
       tileCoord: {
         x: Number,
         y: Number,
       },
       tileMatrix: Number,
       mode: {
-        type: { $type: String, enum: ['scan', 'ortho'] },
+        type: { type: String, enum: ['scan', 'ortho'] },
       },
-      backendId: { $type: String },
-      frontendId: { $type: String },
-      inactive: { $type: Boolean, default: false },
+      backendId: { type: String },
+      frontendId: { type: String },
+      inactive: { type: Boolean, default: false },
     };
   }
 
   getMongoOption() {
-    return { typeKey: '$type', timestamps: true };
+    return { typeKey: 'type', timestamps: true };
   }
 
   async makeChallenge() {
