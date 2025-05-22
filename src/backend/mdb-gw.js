@@ -29,7 +29,9 @@ function init() {
   let uriMongo = null;
   let optionsMongo = null;
   if (oneglobals.get('MDB_CLUSTER_CONNECTION') === 'false') {
-    uriMongo = `mongodb://${oneglobals.get('MDB_DATABASE_SERVER')}:${oneglobals.get('MDB_DATABASE_PORT')}/${oneglobals.get('MDB_DATABASE_NAME')}`;
+    uriMongo = `mongodb://${oneglobals.get('MDB_DATABASE_SERVER')}:${oneglobals.get(
+      'MDB_DATABASE_PORT',
+    )}/${oneglobals.get('MDB_DATABASE_NAME')}`;
     optionsMongo = {
       auth: {
         username: oneglobals.get('MDB_DATABASE_USER'),
@@ -163,7 +165,12 @@ async function findObjectByName(collection, name) {
   }
 
   try {
-    obj = await model.findOne({ name }, '-_id');
+    obj = await model.findOne(
+      {
+        name,
+      },
+      '-_id',
+    );
     onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
   }
   catch (e) {
@@ -230,7 +237,6 @@ async function putObject(collection, infos) {
       }
       obj = await currentObj.save();
     }
-
     result = obj;
   }
   catch (e) {
@@ -333,7 +339,10 @@ async function deleteObjectsInInterval(collection, begin, end) {
 
   try {
     const nb = await Model.deleteMany({
-      updatedAt: { $gt: begin, $lt: end },
+      updatedAt: {
+        $gt: begin,
+        $lt: end,
+      },
     });
     onelogs.msg('debug', `nb objects deleted : ${nb.deletedCount}`);
     result = nb.deletedCount;
@@ -360,7 +369,18 @@ async function getRandomObjects(collection, nbObjects) {
   }
 
   try {
-    objs = await model.aggregate([{ $match: { inactive: false } }, { $sample: { size: count } }]);
+    objs = await model.aggregate([
+      {
+        $match: {
+          inactive: false,
+        },
+      },
+      {
+        $sample: {
+          size: count,
+        },
+      },
+    ]);
   }
   catch (e) {
     onelogs.msg('debug', e);

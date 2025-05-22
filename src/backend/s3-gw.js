@@ -24,14 +24,16 @@ async function init() {
 
   onelogs.msg(
     'verbose',
-    `S3 conf : ${s3Config.endPoint} ${s3Config.port} ${s3Config.useSSL} ${s3Config.accessKey} ${s3Config.secretKey} ${s3Config.region}`,
+    `S3 conf : ${s3Config.endPoint} ${s3Config.port} ${s3Config.useSSL} ${s3Config.accessKey} ${s3Config.secretKey} ${
+      s3Config.region
+    }`,
   );
 
   s3Client = await new Minio.Client(s3Config);
 
   onelogs.msg('debug', `s3 client initialized with ${util.inspect(s3Config)}`);
 
-  //TODO : retour en fonction de l'état S3
+  // TODO : retour en fonction de l'état S3
   return true;
 }
 

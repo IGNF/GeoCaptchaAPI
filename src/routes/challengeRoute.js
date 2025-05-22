@@ -10,7 +10,7 @@ import mdb from '../backend/mdb-gw.js';
 import { Challenge } from '../captchas/Challenge.js';
 import sessions from '../captchas/sessions.js';
 
-//TODO : swagger, ajouter dynamiquement les types dans l'enum de challenge
+// TODO : swagger, ajouter dynamiquement les types dans l'enum de challenge
 /**
  * @swagger
  * components:
@@ -164,7 +164,7 @@ const challengeResourceSchema = {
  *            examples:
  *              challenge token:
  *                value:
- *                  challengeId: eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..-WVjDIm--gJOa9G4kZfYyg.e4Yo6t3HX0J6IrCbnhOG92CA1Oo2WsrHEHiNOMBAQFgqjn2U6h3BSJ5Ajaortu238wKGxKSNm8FwRj_zteA4sLasQhsIVIzzok-9CLuK6W77I8LZedWho9M8m5G34S8ja_Iy0lZExdSA164ovTky8g.7QUzXhDCm0akL6Ns9QPqPD7lSLqkBaKU3ETn-pzyYIs
+ *                  challengeId: eyJhbGciOiJkaXIiLCJ.....
  *      400:
  *        $ref: "#/components/responses/400"
  *      500:
@@ -462,12 +462,12 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
       return res.status(status).send(result);
     }
 
-    //vérification du challenge
+    // vérification du challenge
     const reponse = await Challenge.testChallenge(session.captcha.type, session.captcha.challenge, infos);
 
     onelogs.msg('debug', `Ressource : ${util.inspect(reponse)}`);
 
-    //Mise à jour session
+    // Mise à jour session
 
     const test = await sessions.update(payload.session, req.ip, referer, infos, reponse);
 
@@ -553,7 +553,7 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
  *                   minimum: 0
  *                 available:
  *                   type: boolean
- *                   description: avaibility of current session, if false, something wrong has happened (multiple ips sources for example)
+ *                   description: avaibility of current session, if false, something wrong has happened
  *                 begin:
  *                   type: string
  *                   description: beginning session timestamp

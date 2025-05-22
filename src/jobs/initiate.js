@@ -7,7 +7,6 @@ This file create the global api admin with mandatory ENVVARS :
 to use in production in place of populates jobs
 */
 import process from 'process';
-import util from 'util';
 import mdb from '../backend/mdb-gw.js';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';

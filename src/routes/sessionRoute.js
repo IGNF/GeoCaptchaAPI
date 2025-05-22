@@ -50,7 +50,7 @@ import oneglobals from '../utils/oneglobals.js';
  *           minimum: 0
  *         available:
  *           type: boolean
- *           description: avaibility of current session, if false, something wrong has happened (multiple ips sources for example)
+ *           description: avaibility of current session, if false, something wrong has happened
  *         begin:
  *           type: string
  *           description: session beginning timestamp
@@ -129,29 +129,6 @@ const sessionIdSchema = {
     },
     isString: true,
     errorMessage: 'error parsing mongo ObjectID parameter',
-  },
-};
-
-const sessionResetSchema = {
-  'full-no-remorse-no-regret': {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no all parameter',
-    },
-    isBoolean: true,
-    errorMessage: 'error parsing all parameter',
-  },
-  begin: {
-    optional: true,
-    escape: true,
-    isISO8601: { strict: true, strictSeparator: true },
-    errorMessage: 'error parsing begin Date - Time parameter',
-  },
-  end: {
-    optional: true,
-    escape: true,
-    isISO8601: { strict: true, strictSeparator: true },
-    errorMessage: 'error parsing begin Date - Time parameter',
   },
 };
 
@@ -287,7 +264,7 @@ sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
  *               end: 2020-05-12T23:53:12.543Z
  *               visited: false
  *               referer: https://aplication-client1.ign.fr
- *               challengeId: eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..KK-toKnclYZ_NkoQr08Kyw._tKqpY6atGRA_7gsgGZ-Q89ezi8N7ByxMWl6-zrnwr953jfeB8Bmi189XfE9as-7Tmi3NrSQV1IRd7WXSoL-5qXDtIGqZx49Hha71O6GG0frXnoJTIua-th7WSru8c3SU2sw5Ps75q9_UB7RlDGM_g.7xl-oh0_YZ4g4iAxBd06l0RLpUnvr_zr26ZXUtqtDeg
+ *               challengeId: eyJhbGciOiJkaXIiLCJlb....
  *       400:
  *         $ref: "#/components/responses/400"
  *       403:
