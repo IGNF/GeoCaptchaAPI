@@ -21,7 +21,7 @@ async function start() {
       return false;
     }
   }
-  onelogs.msg('info', 'Database already Connected ');
+  onelogs.msg('debug', 'Database already Connected ');
   return true;
 }
 
