@@ -46,6 +46,7 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000');
   oneglobals.setConfigFromEnv('API_BASE_URL', 'path', 'optional', '/api/v1');
   oneglobals.setConfigFromEnv('API_STATIC_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1/');
+  oneglobals.setConfigFromEnv('PUBLISH_DEMO', 'boolean', 'optional', 'false');
   oneglobals.setConfigFromEnv('NODE_PORT', 'port', 'optional', 3000);
   oneglobals.setConfigFromEnv('TOKEN_LIFETIME', 'duration', 'optional', '1h');
   oneglobals.setConfigFromEnv('JWT_SECRET_KEY', 'encrypt', 'mandatory');
@@ -58,6 +59,7 @@ async function initGlobals() {
   oneglobals.setConfigGlobals('PUBLIC_ROLE', 'public');
   oneglobals.setConfigGlobals('PRIVATE_ROLE', 'private');
   oneglobals.setConfigGlobals('ADMIN_ROLE', 'admin');
+
   oneglobals.setConfigGlobals('PUBLIC_ROUTES', [
     '^/lib.js',
     '^/captcha.js',
@@ -132,11 +134,21 @@ function httpServerInit() {
   app.use('/api/v1/api-doc', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
   // redirection de la racine vers la version de l'API
-  app.all('/', (req, res) => {
-    res.set('location', `${oneglobals.get('API_BASE_URL')}`);
-    res.status(301).send();
-  });
-  app.use(`${oneglobals.get('API_BASE_URL')}`, express.static('static'));
+  if (oneglobals.get('PUBLISH_DEMO') === 'true') {
+    onelogs.msg('debug', 'PUBLISH STATIC DEMO');
+    app.all('/', (req, res) => {
+      res.set('location', `${oneglobals.get('API_BASE_URL')}/`);
+      res.status(301).send();
+    });
+    app.use(`${oneglobals.get('API_BASE_URL')}`, express.static('static'));
+  }
+  else {
+    onelogs.msg('debug', 'NO STATIC DEMO');
+    app.use(`${oneglobals.get('API_BASE_URL')}`, (req, res) => {
+      res.json({ message: 'no root access to API. Doc at https://github.com/IGNF/GeocaptchaAPI' }).send();
+    });
+  }
+
   // catch 404 and forward to error handler
   app.use((req, res, next) => {
     next(createError(404));
