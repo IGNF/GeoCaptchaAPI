@@ -133,6 +133,7 @@ function httpServerInit() {
 
   // redirection de la racine vers la version de l'API
   app.all('/', (req, res) => {
+    onelogs.msg('debug', `redirection ${req.url} vers ${oneglobals.get('API_BASE_URL')}`);
     res.set('location', `${oneglobals.get('API_BASE_URL')}`);
     res.status(301).send();
   });
