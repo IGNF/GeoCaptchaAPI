@@ -164,7 +164,7 @@ function httpServerInit() {
   });
 }
 
-async function generateSwagger() {
+function generateSwagger() {
   /* Gestion du swagger de doc */
   let swaggerDefinition = null;
   try {
@@ -182,14 +182,14 @@ async function generateSwagger() {
     swaggerDefinition,
     apis: [
       './src/spec/tags.yaml', // TAGS
+      //'./src/middleware/auth.js', // security schema
+      './src/spec/http-standard-codes.yaml', // responses schemas
       './src/spec/root-path.yaml', // librairies cliente JS
       './src/routes/challengeRoute.js',
       './src/routes/healthRoute.js',
       './src/routes/cuserRoute.js',
       './src/routes/sessionRoute.js',
       './src/routes/AdminRoute.js',
-      './src/middleware/auth.js', // security schemas
-      './src/spec/http-standard-codes.yaml', // responses schemas
       './src/captchas/types/*.js',
     ],
   };
