@@ -129,7 +129,7 @@ function httpServerInit() {
   setupAdminChallengesRoutes();
 
   const swaggerSpec = generateSwagger();
-  app.use('/api/v1/api-doc', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+  app.use(`${oneglobals.get('API_BASE_URL')}/api-doc`, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
   // redirection de la racine vers la version de l'API
   app.all('/', (req, res) => {
@@ -137,6 +137,7 @@ function httpServerInit() {
     res.status(301).send();
   });
   app.use(`${oneglobals.get('API_BASE_URL')}`, express.static('static'));
+
   // catch 404 and forward to error handler
   app.use((req, res, next) => {
     next(createError(404));
