@@ -131,11 +131,11 @@ function httpServerInit() {
   setupAdminChallengesRoutes();
 
   const swaggerSpec = generateSwagger();
-  app.use('/api/v1/api-doc', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+  app.use(`${oneglobals.get('API_BASE_URL')}/api-doc`, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-  // redirection de la racine vers la version de l'API
+  // redirection de la racine vers la version de l'API en cas de site de démo.
   if (oneglobals.get('PUBLISH_DEMO') === 'true') {
-    onelogs.msg('debug', 'PUBLISH STATIC DEMO');
+    onelogs.msg('info', 'Deploy demo website');
     app.all('/', (req, res) => {
       res.set('location', `${oneglobals.get('API_BASE_URL')}/`);
       res.status(301).send();
@@ -143,7 +143,7 @@ function httpServerInit() {
     app.use(`${oneglobals.get('API_BASE_URL')}`, express.static('static'));
   }
   else {
-    onelogs.msg('debug', 'NO STATIC DEMO');
+    onelogs.msg('info', 'No demo website');
     app.use(`${oneglobals.get('API_BASE_URL')}`, (req, res) => {
       res.json({ message: 'no root access to API. Doc at https://github.com/IGNF/GeocaptchaAPI' }).send();
     });
