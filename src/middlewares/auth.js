@@ -5,20 +5,6 @@ import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
 
-/**
- * @swagger
- * components:
- *  securitySchemes:
- *   appId:
- *     type: apiKey
- *     in: header
- *     name: x-app-id
- *   apiKey:
- *     type: apiKey
- *     in: header
- *     name: x-api-key
- */
-
 const authRoute = express.Router();
 
 const cUsersSchema = {
