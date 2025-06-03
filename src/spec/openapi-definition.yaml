@@ -20,3 +20,13 @@ servers:
   - url: https://geocaptcha.ign.fr/api/v1
     description: Production service
 paths: {}
+components:
+  securitySchemes:
+    appId:
+      type: apiKey
+      in: header
+      name: x-app-id
+    apiKey:
+      type: apiKey
+      in: header
+      name: x-api-key
