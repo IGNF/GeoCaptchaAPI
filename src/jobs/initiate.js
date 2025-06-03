@@ -54,7 +54,7 @@ async function init() {
   await mongoModelInit();
 
   try {
-    onelogs.msg('verbose', 'create global API admin');
+    onelogs.msg('info', 'create global API admin');
 
     const appId = oneglobals.get('ADMIN_API_ID');
     const email = oneglobals.get('ADMIN_API_MAIL');

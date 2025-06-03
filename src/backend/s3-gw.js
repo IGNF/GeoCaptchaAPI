@@ -23,7 +23,7 @@ async function init() {
   };
 
   onelogs.msg(
-    'verbose',
+    'info',
     `S3 conf : ${s3Config.endPoint} ${s3Config.port} ${s3Config.useSSL} ${s3Config.accessKey} ${s3Config.secretKey} ${
       s3Config.region
     }`,
@@ -39,8 +39,8 @@ async function init() {
 
 // List all object paths in bucket
 async function findAll(firstObject, nbObjects) {
-  onelogs.msg('verbose', 's3-gw.findAll');
-  onelogs.msg('verbose', `requesting ${nbObjects} objects from  the ${firstObject} th`);
+  onelogs.msg('info', 's3-gw.findAll');
+  onelogs.msg('info', `requesting ${nbObjects} objects from  the ${firstObject} th`);
   const objs = [];
   let count = 1;
   let readObjects = 0;
@@ -78,8 +78,8 @@ async function findAll(firstObject, nbObjects) {
 
 // List all object paths in bucket
 async function findAllNoRestriction() {
-  onelogs.msg('verbose', 's3-gw.findAllNoRestriction');
-  onelogs.msg('verbose', `requesting objects`);
+  onelogs.msg('info', 's3-gw.findAllNoRestriction');
+  onelogs.msg('info', `requesting objects`);
   const objs = [];
 
   try {
@@ -97,7 +97,7 @@ async function findAllNoRestriction() {
 }
 
 async function getObject(id) {
-  onelogs.msg('verbose', 's3-gw / getObject');
+  onelogs.msg('info', 's3-gw / getObject');
   const data = [];
 
   let objectSize = 0;
@@ -125,7 +125,7 @@ async function getObject(id) {
 }
 
 async function objectExists(id) {
-  onelogs.msg('verbose', 's3-gw / objectExists');
+  onelogs.msg('info', 's3-gw / objectExists');
 
   try {
     const stats = await s3Client.statObject(oneglobals.get('S3_TILES_BUCKET'), id);
@@ -141,7 +141,7 @@ async function objectExists(id) {
 }
 
 async function putObject(id, buffer) {
-  onelogs.msg('verbose', 's3-gw / putObject');
+  onelogs.msg('info', 's3-gw / putObject');
   let objInfo = null;
 
   try {
@@ -156,7 +156,7 @@ async function putObject(id, buffer) {
 }
 
 async function deleteObject(id) {
-  onelogs.msg('verbose', 's3-gw / deleteObject');
+  onelogs.msg('info', 's3-gw / deleteObject');
 
   try {
     await s3Client.removeObject(oneglobals.get('S3_TILES_BUCKET'), id);
@@ -172,7 +172,7 @@ async function deleteObject(id) {
 }
 
 async function isBucket(bucketName) {
-  onelogs.msg('verbose', 's3-gw / isBucket');
+  onelogs.msg('info', 's3-gw / isBucket');
   let b = null;
 
   try {

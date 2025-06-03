@@ -168,7 +168,7 @@ export class Kingpin extends Challenge {
   }
 
   async makeChallenge() {
-    onelogs.msg('verbose', 'kingpin / mkChallenge');
+    onelogs.msg('info', 'kingpin / mkChallenge');
     let challenge = null;
 
     try {
@@ -200,7 +200,7 @@ export class Kingpin extends Challenge {
   }
 
   async testChallenge(challenge, infos) {
-    onelogs.msg('verbose', 'kingpin / testChallenge');
+    onelogs.msg('info', 'kingpin / testChallenge');
     let { angle } = infos;
 
     onelogs.msg('debug', `angle = ${angle}`);
@@ -220,7 +220,7 @@ export class Kingpin extends Challenge {
   }
 
   async getRessource(challenge) {
-    onelogs.msg('verbose', 'kingpin / getResource');
+    onelogs.msg('info', 'kingpin / getResource');
 
     const { frontendId, backendId, angle } = challenge;
 
@@ -398,7 +398,7 @@ export class Kingpin extends Challenge {
      *         $ref: "#/components/responses/500"
      */
     kingpinRoute.get('/', checkSchema(kingpinGetSchema), async (req, res) => {
-      onelogs.msg('verbose', 'kingpin.get');
+      onelogs.msg('info', 'kingpin.get');
       let status;
       const result = {};
 
@@ -428,7 +428,7 @@ export class Kingpin extends Challenge {
       }
       catch (err) {
         status = 500;
-        onelogs.msg('verbose', err);
+        onelogs.msg('info', err);
         result.msg = 'internal server error';
       }
 
@@ -466,7 +466,7 @@ export class Kingpin extends Challenge {
      *         $ref: "#/components/responses/500"
      */
     kingpinRoute.post('/', checkSchema(kingpinPostSchema), async (req, res) => {
-      onelogs.msg('verbose', 'kingpin/kingping POST');
+      onelogs.msg('info', 'kingpin/kingping POST');
       let status = 500;
       const result = {};
       const infos = {};
@@ -559,7 +559,7 @@ export class Kingpin extends Challenge {
      *         $ref: "#/components/responses/500"
      */
     kingpinRoute.get('/:kingpinId', checkSchema(kingpinSchemaName), async (req, res) => {
-      onelogs.msg('verbose', 'kingpin.get name');
+      onelogs.msg('info', 'kingpin.get name');
       let status;
       const result = {};
 
@@ -630,7 +630,7 @@ export class Kingpin extends Challenge {
      *         $ref: "#/components/responses/500"
      */
     kingpinRoute.delete('/:kingpinId', checkSchema(kingpinSchemaName), async (req, res) => {
-      onelogs.msg('verbose', 'kingpin.delete name');
+      onelogs.msg('info', 'kingpin.delete name');
       let status;
       const result = {};
 
@@ -699,7 +699,7 @@ export class Kingpin extends Challenge {
      *         $ref: "#/components/responses/500"
      */
     kingpinRoute.post('/:kingpinId/deactivate', checkSchema(kingpinSchemaName), async (req, res) => {
-      onelogs.msg('verbose', 'kingpin.deactivate name');
+      onelogs.msg('info', 'kingpin.deactivate name');
       let status;
       const result = {};
 
@@ -762,7 +762,7 @@ export class Kingpin extends Challenge {
 }
 
 async function mkBaseImage(tileCoord, tileMatrix, mode) {
-  onelogs.msg('verbose', 'kingpin / mkBaseImage');
+  onelogs.msg('info', 'kingpin / mkBaseImage');
 
   if (!Array.isArray(tileCoord) || tileCoord.length !== 2) {
     onelogs.msg('error', 'captcha generation error');
@@ -963,7 +963,7 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
 }
 
 async function addCaptcha(infos) {
-  onelogs.msg('verbose', 'kingpin / addCaptcha');
+  onelogs.msg('info', 'kingpin / addCaptcha');
 
   if (
     infos.name === undefined ||

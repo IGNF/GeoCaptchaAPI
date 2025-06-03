@@ -47,7 +47,7 @@ function parse_env_var(param, type, state, default_value) {
         break;
 
       case 'log_level':
-        if (validator.isIn(process.env[param], ['none', 'error', 'warn', 'info', 'verbose', 'debug'])) {
+        if (validator.isIn(process.env[param], ['silent', 'error', 'warn', 'info', 'debug'])) {
           b = true;
         }
         break;
@@ -150,7 +150,7 @@ function parse_env_var(param, type, state, default_value) {
   }
   else if (state === 'optional') {
     _config[param] = default_value;
-    onelogs.msg('verbose', `environment variable ${param} set to default value`);
+    onelogs.msg('info', `environment variable ${param} set to default value`);
   }
   else {
     onelogs.msg('error', `environment variable ${param} is mandatory `);

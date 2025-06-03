@@ -1,7 +1,7 @@
 import onelogs from './onelogs.js';
 
 function cleanReferer(referer) {
-  onelogs.msg('verbose', 'referer / cleanReferer');
+  onelogs.msg('info', 'referer / cleanReferer');
 
   onelogs.msg('debug', `type of referer : ${typeof referer}`);
   // Si l'URL ne commence pas par "http://" ou "https://", on y ajoute "http://"

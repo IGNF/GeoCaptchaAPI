@@ -46,10 +46,10 @@ async function init() {
     agent = new http.Agent({ keepAlive: true });
   }
 
-  onelogs.msg('verbose', `import cusers  from ${oneglobals.get('CUSERS_PATH')}`);
+  onelogs.msg('info', `import cusers  from ${oneglobals.get('CUSERS_PATH')}`);
   const cusersDataString = fs.readFileSync(oneglobals.get('CUSERS_PATH'));
   const cusersData = JSON.parse(cusersDataString);
-  onelogs.msg('verbose', `number of cusers to import : ${cusersData.users.length}`);
+  onelogs.msg('info', `number of cusers to import : ${cusersData.users.length}`);
 
   for (const elem of cusersData.users) {
     onelogs.msg('debug', `importing ${util.inspect(elem)}`);
@@ -63,7 +63,7 @@ async function init() {
     });
     onelogs.msg('debug', util.inspect(response));
     if (!response.ok) {
-      onelogs.msg('verbose', `response error on ${elem.id}: ${response.statusText}`);
+      onelogs.msg('info', `response error on ${elem.id}: ${response.statusText}`);
     }
     else {
       //write credential in a file
@@ -73,10 +73,10 @@ async function init() {
     }
   }
 
-  onelogs.msg('verbose', `import kingpins... from ${oneglobals.get('KINGPINS_PATH')}`);
+  onelogs.msg('info', `import kingpins... from ${oneglobals.get('KINGPINS_PATH')}`);
   const kingpinsDataString = fs.readFileSync(oneglobals.get('KINGPINS_PATH'));
   const kingpinsData = JSON.parse(kingpinsDataString);
-  onelogs.msg('verbose', `number of captchas to import : ${kingpinsData.captchas.length}`);
+  onelogs.msg('info', `number of captchas to import : ${kingpinsData.captchas.length}`);
 
   for (const elem of kingpinsData.captchas) {
     onelogs.msg('debug', `importing ${util.inspect(elem)}`);
@@ -90,10 +90,10 @@ async function init() {
     });
     onelogs.msg('debug', util.inspect(response));
     if (!response.ok) {
-      onelogs.msg('verbose', `response error on ${elem.id}: ${response.statusText}`);
+      onelogs.msg('info', `response error on ${elem.id}: ${response.statusText}`);
     }
     else {
-      onelogs.msg('verbose', `${elem.id} imported`);
+      onelogs.msg('info', `${elem.id} imported`);
     }
   }
 }

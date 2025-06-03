@@ -10,7 +10,7 @@ import mdb from '../backend/mdb-gw.js';
 // referer : referer of client application
 // challenge : challenge linked to this session
 async function create(type, ip, referer, challenge) {
-  onelogs.msg('verbose', 'Session / create');
+  onelogs.msg('info', 'Session / create');
   onelogs.msg('debug', `session creation : ${type} from ${ip}`);
 
   if (challenge === null) {
@@ -63,7 +63,7 @@ async function create(type, ip, referer, challenge) {
 // true : honeypot field is not available or is available but not empty (anormal behavior)
 // false : honeypot field is available and empty (normal behavior)
 function honeypot_activated(infos) {
-  onelogs.msg('verbose', 'function sessions / honeypot_activated');
+  onelogs.msg('info', 'function sessions / honeypot_activated');
 
   const field = oneglobals.get('HONEYPOT');
   if (field in infos && infos[field] === '') {
@@ -76,7 +76,7 @@ function honeypot_activated(infos) {
 }
 
 async function add_challenge(sessionId, challengeId) {
-  onelogs.msg('verbose', 'session / add_challenge');
+  onelogs.msg('info', 'session / add_challenge');
   let result = null;
 
   let doc = null;
@@ -116,7 +116,7 @@ async function add_challenge(sessionId, challengeId) {
 //   N => number of attempts (N) > 1
 //   null => error in attempt control
 async function update(id, ip, referer, infos, result) {
-  onelogs.msg('verbose', 'session / update');
+  onelogs.msg('info', 'session / update');
 
   let doc = null;
   try {
@@ -171,7 +171,7 @@ async function update(id, ip, referer, infos, result) {
 // return public fields to client
 // marked as Visited !
 async function read(id) {
-  onelogs.msg('verbose', 'session / read');
+  onelogs.msg('info', 'session / read');
 
   let doc = null;
   try {

@@ -84,7 +84,7 @@ challenge.get(
   '/',
   checkSchema(getchallengeSchema),
   async (req, res) => {
-    onelogs.msg('verbose', 'challenge.get');
+    onelogs.msg('info', 'challenge.get');
     const result = {};
     let status = 500;
 

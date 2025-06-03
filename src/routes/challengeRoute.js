@@ -171,7 +171,7 @@ const challengeResourceSchema = {
  *        $ref: "#/components/responses/500"
  */
 challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
-  onelogs.msg('verbose', 'challenge.get');
+  onelogs.msg('info', 'challenge.get');
   const result = {};
   let status = 500;
 
@@ -272,7 +272,7 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
  *         $ref: "#/components/responses/500"
  */
 challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req, res) => {
-  onelogs.msg('verbose', 'challenge.get image');
+  onelogs.msg('info', 'challenge.get image');
   const result = {};
   let status = 500;
 
@@ -401,7 +401,7 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
  *         $ref: "#/components/responses/500"
  */
 challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), async (req, res) => {
-  onelogs.msg('verbose', 'challenge.attempt');
+  onelogs.msg('info', 'challenge.attempt');
   const result = {};
   let status = 500;
 
@@ -598,7 +598,7 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
  *         $ref: "#/components/responses/500"
  */
 challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema), async (req, res) => {
-  onelogs.msg('verbose', 'challenge.validation');
+  onelogs.msg('info', 'challenge.validation');
   const result = {};
   let status = 500;
 

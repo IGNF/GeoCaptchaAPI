@@ -5,7 +5,6 @@ import util from 'util';
 import http from 'http';
 import express from 'express';
 import { exit } from 'process';
-import logger from 'morgan';
 import cors from 'cors';
 import { readFileSync } from 'node:fs';
 import yaml from 'yaml';
@@ -115,8 +114,7 @@ function httpServerInit() {
     optionsSuccessStatus: 200,
   };
   const app = express();
-  // chargement des middlewares
-  app.use(logger('dev'));
+  app.use(onelogs.expressLogger);
   app.use(express.json());
   app.use(express.urlencoded({ extended: false }));
   app.use(cors(corsOptions));

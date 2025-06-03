@@ -4,7 +4,7 @@ import onelogs from './onelogs.js';
 import oneglobals from './oneglobals.js';
 
 async function createUser(info, hashedKey) {
-  onelogs.msg('verbose', 'cuser / createUser');
+  onelogs.msg('info', 'cuser / createUser');
   onelogs.msg('debug', info);
 
   if (info.appId === undefined || !validator.isLength(info.appId, { min: 5 })) {
@@ -48,7 +48,7 @@ async function createUser(info, hashedKey) {
 }
 
 async function updateUser(info) {
-  onelogs.msg('verbose', 'cuser / updateUser');
+  onelogs.msg('info', 'cuser / updateUser');
   onelogs.msg('debug', info);
 
   //probablement pas nécéssaire en réalité, car utilisation de l'ID mongo !
@@ -93,7 +93,7 @@ async function updateUser(info) {
 }
 
 async function renewApiKey(info, apiKey) {
-  onelogs.msg('verbose', 'cuser / renewApiKey');
+  onelogs.msg('info', 'cuser / renewApiKey');
   onelogs.msg('debug', info);
 
   try {

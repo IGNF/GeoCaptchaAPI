@@ -13,7 +13,7 @@ function setSecret(s) {
 }
 
 function isPayload(payload) {
-  onelogs.msg('verbose', 'tokens / isPayload');
+  onelogs.msg('info', 'tokens / isPayload');
 
   // JSON ?
   try {
@@ -23,7 +23,7 @@ function isPayload(payload) {
     }
   }
   catch (error) {
-    onelogs.msg('verbose', `no payload : ${error}`);
+    onelogs.msg('info', `no payload : ${error}`);
     return false;
   }
 
@@ -32,7 +32,7 @@ function isPayload(payload) {
 
 // Generating JWT
 async function generateToken(payload, delay) {
-  onelogs.msg('verbose', 'tokens / generateToken');
+  onelogs.msg('info', 'tokens / generateToken');
 
   if (!isPayload(payload)) {
     onelogs.msg('error', `generateToken : payload unvailable => ${util.inspect(payload)}`);
@@ -62,7 +62,7 @@ async function generateToken(payload, delay) {
 
 // Verification of JWT
 async function readToken(token) {
-  onelogs.msg('verbose', 'tokens / readToken');
+  onelogs.msg('info', 'tokens / readToken');
   onelogs.msg('debug', token);
 
   try {
