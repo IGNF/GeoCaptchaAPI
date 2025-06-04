@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
 import createError from 'http-errors';
-import util from 'util';
 import http from 'http';
 import express from 'express';
 import { exit } from 'process';
@@ -42,10 +41,11 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('MDB_DATABASE_NAME', 'alphanumeric', 'optional', 'challenges');
   oneglobals.setConfigFromEnv('MDB_DATABASE_USER', 'alphanumeric', 'optional', 'geocaptcha');
   oneglobals.setConfigFromEnv('MDB_DATABASE_PASSWORD', 'alphanumeric', 'mandatory');
-  oneglobals.setConfigFromEnv('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', 'false');
+  oneglobals.setConfigFromEnv('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', false);
   oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000');
   oneglobals.setConfigFromEnv('API_BASE_URL', 'path', 'optional', '/api/v1');
   oneglobals.setConfigFromEnv('API_STATIC_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1/');
+  oneglobals.setConfigFromEnv('PUBLISH_DEMO', 'boolean', 'optional', false);
   oneglobals.setConfigFromEnv('NODE_PORT', 'port', 'optional', 3000);
   oneglobals.setConfigFromEnv('TOKEN_LIFETIME', 'duration', 'optional', '1h');
   oneglobals.setConfigFromEnv('JWT_SECRET_KEY', 'encrypt', 'mandatory');
@@ -58,6 +58,7 @@ async function initGlobals() {
   oneglobals.setConfigGlobals('PUBLIC_ROLE', 'public');
   oneglobals.setConfigGlobals('PRIVATE_ROLE', 'private');
   oneglobals.setConfigGlobals('ADMIN_ROLE', 'admin');
+
   oneglobals.setConfigGlobals('PUBLIC_ROUTES', [
     '^/lib.js',
     '^/captcha.js',
@@ -129,14 +130,24 @@ function httpServerInit() {
   setupAdminChallengesRoutes();
 
   const swaggerSpec = generateSwagger();
-  app.use('/api/v1/api-doc', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+  app.use(`${oneglobals.get('API_BASE_URL')}/api-doc`, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-  // redirection de la racine vers la version de l'API
-  app.all('/', (req, res) => {
-    res.set('location', `${oneglobals.get('API_BASE_URL')}`);
-    res.status(301).send();
-  });
-  app.use(`${oneglobals.get('API_BASE_URL')}`, express.static('static'));
+  // redirection de la racine vers la version de l'API en cas de site de démo.
+  if (oneglobals.get('PUBLISH_DEMO') == true) {
+    onelogs.msg('info', 'Deploy demo website');
+    app.all('/', (req, res) => {
+      res.set('location', `${oneglobals.get('API_BASE_URL')}/`);
+      res.status(301).send();
+    });
+    app.use(`${oneglobals.get('API_BASE_URL')}`, express.static('static'));
+  }
+  else {
+    onelogs.msg('info', 'No demo website');
+    app.use(`${oneglobals.get('API_BASE_URL')}`, (req, res) => {
+      res.json({ message: 'no root access to API. Doc at https://github.com/IGNF/GeocaptchaAPI' }).send();
+    });
+  }
+
   // catch 404 and forward to error handler
   app.use((req, res, next) => {
     next(createError(404));
@@ -164,7 +175,7 @@ function httpServerInit() {
   });
 }
 
-async function generateSwagger() {
+function generateSwagger() {
   /* Gestion du swagger de doc */
   let swaggerDefinition = null;
   try {
@@ -182,21 +193,21 @@ async function generateSwagger() {
     swaggerDefinition,
     apis: [
       './src/spec/tags.yaml', // TAGS
+      //'./src/middleware/auth.js', // security schema
+      './src/spec/http-standard-codes.yaml', // responses schemas
       './src/spec/root-path.yaml', // librairies cliente JS
       './src/routes/challengeRoute.js',
       './src/routes/healthRoute.js',
       './src/routes/cuserRoute.js',
       './src/routes/sessionRoute.js',
       './src/routes/AdminRoute.js',
-      './src/middleware/auth.js', // security schemas
-      './src/spec/http-standard-codes.yaml', // responses schemas
       './src/captchas/types/*.js',
     ],
   };
 
   const swaggerSpec = swaggerJSDoc(options);
-  onelogs.msg('debug', `:: SWAGGER SPEC ::`);
-  onelogs.msg('debug', `${util.inspect(swaggerSpec, { showHidden: true, depth: null })}`);
+  //onelogs.msg('debug', `:: SWAGGER SPEC ::`);
+  //onelogs.msg('debug', `${util.inspect(swaggerSpec, { showHidden: true, depth: null })}`);
   return swaggerSpec;
 }
 

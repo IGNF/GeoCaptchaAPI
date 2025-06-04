@@ -5,20 +5,6 @@ import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
 
-/**
- * @swagger
- * components:
- *  securitySchemes:
- *   appId:
- *     type: apiKey
- *     in: header
- *     name: x-app-id
- *   apiKey:
- *     type: apiKey
- *     in: header
- *     name: x-api-key
- */
-
 const authRoute = express.Router();
 
 const cUsersSchema = {
@@ -71,6 +57,13 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
   const apiKey = matchedData(req, { locations: ['headers'] })['x-api-key'];
   onelogs.msg('debug', `API Keys : ${appId} / ${apiKey}`);
 
+  if (!req.path.includes(oneglobals.get('API_BASE_URL'))) {
+    // nous ne sommes pas sur une route de l'API
+    onelogs.msg('error', `unknown route called: ${req.path}`);
+    return next();
+  }
+
+  // nous sommes sur une route de l'API
   const route = req.path.substring(oneglobals.get('API_BASE_URL').length);
   let role = undefined;
 
@@ -106,7 +99,7 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
     else {
       const routePublic = oneglobals.get('PUBLIC_ROUTES').find((elem) => route.search(elem) >= 0);
       if (routePublic != null) {
-        onelogs.msg('debug', `public route: ${route} match ${routePrivate}`);
+        onelogs.msg('debug', `public route: ${route} match ${routePublic}`);
         return next();
       }
     }

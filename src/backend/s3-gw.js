@@ -9,7 +9,7 @@ let s3Client = null;
 
 async function init() {
   let bUseSSL = true;
-  if (oneglobals.get('S3_USESSL') === 'false') {
+  if (oneglobals.get('S3_USESSL') == false) {
     bUseSSL = false;
   }
 

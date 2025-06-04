@@ -28,7 +28,8 @@ async function start() {
 function init() {
   let uriMongo = null;
   let optionsMongo = null;
-  if (oneglobals.get('MDB_CLUSTER_CONNECTION') === 'false') {
+  if (oneglobals.get('MDB_CLUSTER_CONNECTION') == false) {
+    onelogs.msg('debug', 'Mongo single node connection');
     uriMongo = `mongodb://${oneglobals.get('MDB_DATABASE_SERVER')}:${oneglobals.get(
       'MDB_DATABASE_PORT',
     )}/${oneglobals.get('MDB_DATABASE_NAME')}`;
@@ -40,6 +41,7 @@ function init() {
     };
   }
   else {
+    onelogs.msg('debug', 'Mongo  mongodb+srv connection');
     uriMongo = `mongodb+srv://${oneglobals.get('MDB_DATABASE_SERVER')}/${oneglobals.get('MDB_DATABASE_NAME')}`;
     optionsMongo = {
       auth: {
