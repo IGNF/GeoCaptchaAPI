@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
 import createError from 'http-errors';
-import util from 'util';
 import http from 'http';
 import express from 'express';
 import { exit } from 'process';
