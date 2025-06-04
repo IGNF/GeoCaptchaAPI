@@ -42,11 +42,11 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('MDB_DATABASE_NAME', 'alphanumeric', 'optional', 'challenges');
   oneglobals.setConfigFromEnv('MDB_DATABASE_USER', 'alphanumeric', 'optional', 'geocaptcha');
   oneglobals.setConfigFromEnv('MDB_DATABASE_PASSWORD', 'alphanumeric', 'mandatory');
-  oneglobals.setConfigFromEnv('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', 'false');
+  oneglobals.setConfigFromEnv('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', false);
   oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000');
   oneglobals.setConfigFromEnv('API_BASE_URL', 'path', 'optional', '/api/v1');
   oneglobals.setConfigFromEnv('API_STATIC_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1/');
-  oneglobals.setConfigFromEnv('PUBLISH_DEMO', 'boolean', 'optional', 'false');
+  oneglobals.setConfigFromEnv('PUBLISH_DEMO', 'boolean', 'optional', false);
   oneglobals.setConfigFromEnv('NODE_PORT', 'port', 'optional', 3000);
   oneglobals.setConfigFromEnv('TOKEN_LIFETIME', 'duration', 'optional', '1h');
   oneglobals.setConfigFromEnv('JWT_SECRET_KEY', 'encrypt', 'mandatory');
@@ -134,7 +134,7 @@ function httpServerInit() {
   app.use(`${oneglobals.get('API_BASE_URL')}/api-doc`, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
   // redirection de la racine vers la version de l'API en cas de site de démo.
-  if (oneglobals.get('PUBLISH_DEMO') === 'true') {
+  if (oneglobals.get('PUBLISH_DEMO') == true) {
     onelogs.msg('info', 'Deploy demo website');
     app.all('/', (req, res) => {
       res.set('location', `${oneglobals.get('API_BASE_URL')}/`);
@@ -207,8 +207,8 @@ function generateSwagger() {
   };
 
   const swaggerSpec = swaggerJSDoc(options);
-  onelogs.msg('debug', `:: SWAGGER SPEC ::`);
-  onelogs.msg('debug', `${util.inspect(swaggerSpec, { showHidden: true, depth: null })}`);
+  //onelogs.msg('debug', `:: SWAGGER SPEC ::`);
+  //onelogs.msg('debug', `${util.inspect(swaggerSpec, { showHidden: true, depth: null })}`);
   return swaggerSpec;
 }
 

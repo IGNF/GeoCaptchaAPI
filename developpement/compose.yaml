@@ -134,13 +134,10 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    #tmpfs:
-    #  - /home/node/app/static:mode=700,size=1M,uid=1000,gid=10000  # useless here but mandatory to start
     volumes:
       - ./docker/api-init/entrypoint.sh:/home/node/app/entrypoint.sh
       - ./docker/data/cusers.json:/home/node/app/cusers.json
       - ./docker/data/kingpins.json:/home/node/app/kingpins.json
-      - ./docker/data/credentials.json:/home/node/app/credentials.json
     entrypoint: /bin/sh /home/node/app/entrypoint.sh
     command: ["node","src/jobs/jeu-test.js"]
     networks:
