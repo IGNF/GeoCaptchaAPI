@@ -1,3 +1,4 @@
+# language: fr
 # Fonctionnalité : Gestion des challenges
 # En tant qu'utilisateur ou développeur,
 # Je veux pouvoir interagir avec l'API des challenges
