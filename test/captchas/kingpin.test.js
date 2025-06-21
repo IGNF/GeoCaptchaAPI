@@ -53,21 +53,25 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
       stubWMTSGet
         .withArgs(oneglobals.get('LAYER_PLAN'), location.tileMatrix, location.coord[0] - 1, location.coord[1])
         .callsFake(async () => {
-          onelogs.msg('debug', `RED : ${location.tileMatrix}, [${location.coord[0] - 1},${location.coord[1]}]`);
+          onelogs.msg('debug', {
+            msg: `RED : ${location.tileMatrix}, [${location.coord[0] - 1},${location.coord[1]}]`,
+          });
           return fs.readFileSync('./test/fixtures/tiles/tile_red.png');
         });
 
       stubWMTSGet
         .withArgs(oneglobals.get('LAYER_PLAN'), location.tileMatrix, location.coord[0], location.coord[1])
         .callsFake(async () => {
-          onelogs.msg('debug', `GREEN : ${location.tileMatrix}, [${location.coord[0]},${location.coord[1]}]`);
+          onelogs.msg('debug', { msg: `GREEN : ${location.tileMatrix}, [${location.coord[0]},${location.coord[1]}]` });
           return fs.readFileSync('./test/fixtures/tiles/tile_green.png');
         });
 
       stubWMTSGet
         .withArgs(oneglobals.get('LAYER_PLAN'), location.tileMatrix, location.coord[0] + 1, location.coord[1])
         .callsFake(async () => {
-          onelogs.msg('debug', `BLUE : ${location.tileMatrix}, [${location.coord[0] + 1},${location.coord[1]}]`);
+          onelogs.msg('debug', {
+            msg: `BLUE : ${location.tileMatrix}, [${location.coord[0] + 1},${location.coord[1]}]`,
+          });
 
           return fs.readFileSync('./test/fixtures/tiles/tile_blue.png');
         });
@@ -75,7 +79,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
       stubWMTSGet
         .withArgs(oneglobals.get('LAYER_ORTHO'), location.tileMatrix, location.coord[0], location.coord[1])
         .callsFake(async () => {
-          onelogs.msg('debug', `PINK : ${location.tileMatrix}, [${location.coord[0]},${location.coord[1]}]`);
+          onelogs.msg('debug', { msg: `PINK : ${location.tileMatrix}, [${location.coord[0]},${location.coord[1]}]` });
 
           return fs.readFileSync('./test/fixtures/tiles/tile_pink.jpg');
         });
@@ -123,7 +127,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       {
         let mae = dst.mae_pixel_to_pixel(refBackendBuffer, backend);
-        onelogs.msg('debug', `backend : ${util.inspect(mae)}`);
+        onelogs.msg('debug', { msg: `backend : ${util.inspect(mae)}` });
         if (mae.nmae >= nmae_treshold) {
           throw new Error('Above normalized mean squared error treshold');
         }
@@ -131,7 +135,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       {
         let mae = dst.mae_pixel_to_pixel(refFrontendBuffer, frontend);
-        onelogs.msg('debug', `frontend : ${util.inspect(mae)}`);
+        onelogs.msg('debug', { msg: `frontend : ${util.inspect(mae)}` });
         if (mae.nmae >= nmae_treshold) {
           throw new Error('Above normalized mean squared error treshold');
         }
@@ -157,7 +161,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       {
         let mae = dst.mae_pixel_to_pixel(refBuffer, rawBuffer);
-        onelogs.msg('debug', `challenge buffer : ${util.inspect(mae)}`);
+        onelogs.msg('debug', { msg: `challenge buffer : ${util.inspect(mae)}` });
         if (mae.nmae >= nmae_treshold) {
           throw new Error('Above normalized mean squared error treshold');
         }
@@ -178,21 +182,25 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
       stubWMTSGet
         .withArgs(oneglobals.get('LAYER_PLAN'), location.tileMatrix, location.coord[0] - 1, location.coord[1])
         .callsFake(async () => {
-          onelogs.msg('debug', `LEFT : ${location.tileMatrix}, [${location.coord[0] - 1},${location.coord[1]}]`);
+          onelogs.msg('debug', {
+            msg: `LEFT : ${location.tileMatrix}, [${location.coord[0] - 1},${location.coord[1]}]`,
+          });
           return fs.readFileSync('./test/fixtures/tiles/GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2-66876-47961.png');
         });
 
       stubWMTSGet
         .withArgs(oneglobals.get('LAYER_PLAN'), location.tileMatrix, location.coord[0], location.coord[1])
         .callsFake(async () => {
-          onelogs.msg('debug', `GREEN : ${location.tileMatrix}, [${location.coord[0]},${location.coord[1]}]`);
+          onelogs.msg('debug', { msg: `GREEN : ${location.tileMatrix}, [${location.coord[0]},${location.coord[1]}]` });
           return fs.readFileSync('./test/fixtures/tiles/GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2-66877-47961.png');
         });
 
       stubWMTSGet
         .withArgs(oneglobals.get('LAYER_PLAN'), location.tileMatrix, location.coord[0] + 1, location.coord[1])
         .callsFake(async () => {
-          onelogs.msg('debug', `BLUE : ${location.tileMatrix}, [${location.coord[0] + 1},${location.coord[1]}]`);
+          onelogs.msg('debug', {
+            msg: `BLUE : ${location.tileMatrix}, [${location.coord[0] + 1},${location.coord[1]}]`,
+          });
 
           return fs.readFileSync('./test/fixtures/tiles/GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2-66878-47961.png');
         });
@@ -200,7 +208,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
       stubWMTSGet
         .withArgs(oneglobals.get('LAYER_ORTHO'), location.tileMatrix, location.coord[0], location.coord[1])
         .callsFake(async () => {
-          onelogs.msg('debug', `PINK : ${location.tileMatrix}, [${location.coord[0]},${location.coord[1]}]`);
+          onelogs.msg('debug', { msg: `PINK : ${location.tileMatrix}, [${location.coord[0]},${location.coord[1]}]` });
 
           return fs.readFileSync('./test/fixtures/tiles/ORTHOIMAGERY.ORTHOPHOTOS-66877-47961.png');
         });
@@ -248,7 +256,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       {
         let mae = dst.mae_pixel_to_pixel(refBackendBuffer, backend);
-        onelogs.msg('debug', `backend : ${util.inspect(mae)}`);
+        onelogs.msg('debug', { msg: `backend : ${util.inspect(mae)}` });
         if (mae.nmae >= nmae_treshold) {
           throw new Error('Above normalized mean squared error treshold');
         }
@@ -256,7 +264,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       {
         let mae = dst.mae_pixel_to_pixel(refFrontendBuffer, frontend);
-        onelogs.msg('debug', `frontend : ${util.inspect(mae)}`);
+        onelogs.msg('debug', { msg: `frontend : ${util.inspect(mae)}` });
         if (mae.nmae >= 0.01) {
           throw new Error('Above normalized mean squared error treshold');
         }
@@ -282,7 +290,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       {
         let mae = dst.mae_pixel_to_pixel(refBuffer, rawBuffer);
-        onelogs.msg('debug', `challenge buffer : ${util.inspect(mae)}`);
+        onelogs.msg('debug', { msg: `challenge buffer : ${util.inspect(mae)}` });
         if (mae.nmae >= nmae_treshold) {
           throw new Error('Above normalized mean squared error treshold');
         }
@@ -308,7 +316,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       {
         let mae = dst.mae_pixel_to_pixel(buffer1, buffer2);
-        onelogs.msg('debug', `infos : ${util.inspect(mae)}`);
+        onelogs.msg('debug', { msg: `infos : ${util.inspect(mae)}` });
         if (mae.nmae <= nmae_treshold) {
           throw new Error('normalized mean squared error treshold does not detect different images');
         }
@@ -327,7 +335,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       {
         let mae = dst.mae_pixel_to_pixel(buffer1, buffer2);
-        onelogs.msg('debug', `infos : ${util.inspect(mae)}`);
+        onelogs.msg('debug', { msg: `infos : ${util.inspect(mae)}` });
         if (mae.nmae <= nmae_treshold) {
           throw new Error('normalized mean squared error treshold does not detect different images');
         }
@@ -369,7 +377,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       {
         let mae = dst.mae_pixel_to_pixel(refBuffer, rawBuffer);
-        onelogs.msg('debug', `challenge buffer : ${util.inspect(mae)}`);
+        onelogs.msg('debug', { msg: `challenge buffer : ${util.inspect(mae)}` });
         if (mae.nmae >= nmae_treshold) {
           throw new Error('Above normalized mean squared error treshold');
         }
@@ -420,7 +428,7 @@ describe('CAPTCHAS / KINGPIN / IMAGES', function () {
 
       {
         let mae = dst.mae_pixel_to_pixel(refBuffer, rawBuffer);
-        onelogs.msg('debug', `challenge buffer : ${util.inspect(mae)}`);
+        onelogs.msg('debug', { msg: `challenge buffer : ${util.inspect(mae)}` });
         if (mae.nmae >= nmae_treshold) {
           throw new Error('Above normalized mean squared error treshold');
         }

@@ -37,14 +37,14 @@ describe('ADMIN / TILE TEST SUITE', function () {
       // get tiles listing
       stubGetObjects = sandbox.stub(s3gw, 'findAll');
       stubGetObjects.withArgs(firstObject.toString(), nbObjects.toString()).callsFake(async () => {
-        onelogs.msg('debug', 'sub / s3gw / findAll');
+        onelogs.msg('debug', { msg: 'sub / s3gw / findAll' });
         return s3Fixtures.listOfTiles.slice(firstObject - 1, firstObject + nbObjects - 1);
       });
 
       // get cuser with admin role
       stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
       stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callsFake(async () => {
-        onelogs.msg('debug', 'stub / mdb / findUserCredentials');
+        onelogs.msg('debug', { msg: 'stub / mdb / findUserCredentials' });
         return 'admin';
       });
     });
@@ -152,7 +152,7 @@ describe('ADMIN / TILE TEST SUITE', function () {
 
         const image2 = await sharp(_test_filename).raw().toBuffer({ resolveWithObject: true });
 
-        onelogs.msg('debug', 'comparing images');
+        onelogs.msg('debug', { msg: 'comparing images' });
         imgCompare.compare_pixel_to_pixel(image1, image2);
       }
       catch (error) {

@@ -73,7 +73,7 @@ import oneglobals from '../utils/oneglobals.js';
 const sessionRoute = express.Router();
 
 sessionRoute.use((req, res, next) => {
-  onelogs.msg('debug', onelogs.fmtRequest(req));
+  onelogs.msg('debug', req);
 
   next();
 });
@@ -183,14 +183,14 @@ const sessionIdSchema = {
  *         $ref: "#/components/responses/500"
  */
 sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
-  onelogs.msg('info', 'session.get');
+  onelogs.msg('info', { msg: 'session.get' });
   let status = 500;
   const result = {};
 
   const validate = validationResult(req);
 
   if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
+    onelogs.msg('error', { msg: validate.array() });
     status = 400;
     result.msg = validate.array()[0].msg;
     res.status(status).send(result);
@@ -200,7 +200,7 @@ sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
   const { firstObject, nbObjects } = matchedData(req, {
     locations: ['query'],
   });
-  onelogs.msg('debug', `requesting sessions from # ${firstObject} of ${nbObjects} objects`);
+  onelogs.msg('debug', { msg: `requesting sessions from # ${firstObject} of ${nbObjects} objects` });
 
   try {
     result.sessions = await mdb.findAll(oneglobals.get('COLLECTION_SESSIONS'), firstObject, nbObjects);
@@ -218,7 +218,7 @@ sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
     result.msg = 'internal server error';
   }
 
-  onelogs.msg('debug', `result sessions.get: ${util.inspect(result)}`);
+  onelogs.msg('debug', { msg: `result sessions.get: ${util.inspect(result)}` });
   res.status(status).send(result);
   return true;
 });
@@ -273,14 +273,14 @@ sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
  *         $ref: "#/components/responses/500"
  */
 sessionRoute.get('/:sessionId', checkSchema(sessionIdSchema), async (req, res) => {
-  onelogs.msg('info', 'session.get sessionId');
+  onelogs.msg('info', { msg: 'session.get sessionId' });
   let status = 500;
   const result = {};
 
   const validate = validationResult(req);
 
   if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
+    onelogs.msg('error', { msg: validate.array() });
     status = 400;
     result.msg = validate.array()[0].msg;
     res.status(status).send(result);
@@ -293,7 +293,7 @@ sessionRoute.get('/:sessionId', checkSchema(sessionIdSchema), async (req, res) =
 
   try {
     const doc = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), sessionId);
-    onelogs.msg('debug', `session read: ${util.inspect(doc)}`);
+    onelogs.msg('debug', { 'session read': doc });
     if (doc !== null) {
       result.session = doc;
       status = 200;
@@ -351,14 +351,14 @@ sessionRoute.get('/:sessionId', checkSchema(sessionIdSchema), async (req, res) =
  *         $ref: "#/components/responses/500"
  */
 sessionRoute.delete('/:sessionId', checkSchema(sessionIdSchema), async (req, res) => {
-  onelogs.msg('info', 'sessionRoute.delete sessionId');
+  onelogs.msg('info', { msg: 'sessionRoute.delete sessionId' });
   let status = 500;
   const result = {};
 
   const validate = validationResult(req);
 
   if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
+    onelogs.msg('error', { msg: validate.array() });
     status = 400;
     result.msg = validate.array()[0].msg;
     res.status(status).send(result);
@@ -370,7 +370,7 @@ sessionRoute.delete('/:sessionId', checkSchema(sessionIdSchema), async (req, res
   });
 
   if (sessionId === undefined || sessionId === '' || sessionId === null) {
-    onelogs.msg('error', 'deleting unavailable challengeId');
+    onelogs.msg('error', { msg: 'deleting unavailable challengeId' });
     status = 400;
     result.msg = 'no challengeId parameter available';
     res.status(status).send(result);
@@ -399,14 +399,14 @@ sessionRoute.delete('/:sessionId', checkSchema(sessionIdSchema), async (req, res
 });
 
 sessionRoute.delete('/:sessionId', checkSchema(sessionIdSchema), async (req, res) => {
-  onelogs.msg('info', 'sessionRoute.delete sessionId');
+  onelogs.msg('info', { msg: 'sessionRoute.delete sessionId' });
   let status = 500;
   const result = {};
 
   const validate = validationResult(req);
 
   if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
+    onelogs.msg('error', { msg: validate.array() });
     status = 400;
     result.msg = validate.array()[0].msg;
     res.status(status).send(result);
@@ -418,7 +418,7 @@ sessionRoute.delete('/:sessionId', checkSchema(sessionIdSchema), async (req, res
   });
 
   if (sessionId === undefined || sessionId === '' || sessionId === null) {
-    onelogs.msg('error', 'deleting unavailable sessionId');
+    onelogs.msg('error', { msg: 'deleting unavailable sessionId' });
     status = 400;
     result.msg = 'no sessionId parameter available';
     res.status(status).send(result);

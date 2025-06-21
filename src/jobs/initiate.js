@@ -54,7 +54,7 @@ async function init() {
   await mongoModelInit();
 
   try {
-    onelogs.msg('info', 'create global API admin');
+    onelogs.msg('info', { msg: 'create global API admin' });
 
     const appId = oneglobals.get('ADMIN_API_ID');
     const email = oneglobals.get('ADMIN_API_MAIL');
@@ -71,17 +71,17 @@ async function init() {
 
     const id = await mdb.createObject(oneglobals.get('COLLECTION_CUSERS'), elem);
     if (id == null) {
-      onelogs.msg('info', `API admin has no id or already exists`);
+      onelogs.msg('info', { msg: `API admin has no id or already exists` });
       process.exit(0);
     }
-    onelogs.msg('info', `API admin id: ${id}`);
+    onelogs.msg('info', { msg: `API admin id: ${id}` });
   }
   catch (err) {
-    onelogs.msg('error', err.message);
+    onelogs.msg('error', err);
     process.exit(1);
   }
   process.exit(0);
 }
 
-onelogs.msg('info', "=== Initialisation de l'API ===");
+onelogs.msg('info', { msg: "=== Initialisation de l'API ===" });
 init();

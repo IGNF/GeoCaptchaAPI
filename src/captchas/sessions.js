@@ -10,11 +10,11 @@ import mdb from '../backend/mdb-gw.js';
 // referer : referer of client application
 // challenge : challenge linked to this session
 async function create(type, ip, referer, challenge) {
-  onelogs.msg('info', 'Session / create');
-  onelogs.msg('debug', `session creation : ${type} from ${ip}`);
+  onelogs.msg('info', { msg: "Session / create" });
+  onelogs.msg('debug', { msg: `session creation : ${type} from ${ip}` });
 
   if (challenge === null) {
-    onelogs.msg('error', 'no challenge, returning null');
+    onelogs.msg('error', { msg: "no challenge, returning null" });
     return null;
   }
 
@@ -44,9 +44,9 @@ async function create(type, ip, referer, challenge) {
 
   let doc = null;
   try {
-    onelogs.msg('debug', `preparing new session : ${util.inspect(data)}`);
+    onelogs.msg('debug', { msg: `preparing new session : ${util.inspect(data)}` });
     doc = await mdb.createObject(oneglobals.get('COLLECTION_SESSIONS'), data);
-    onelogs.msg('debug', `session created: ${util.inspect(doc)}`);
+    onelogs.msg('debug', { msg: `session created: ${util.inspect(doc)}` });
     if (doc === null) {
       return null;
     }
@@ -56,34 +56,34 @@ async function create(type, ip, referer, challenge) {
     return null;
   }
 
-  onelogs.msg('debug', `doc : ${util.inspect(doc)}`);
+  onelogs.msg('debug', { msg: `doc : ${util.inspect(doc)}` });
   return doc;
 }
 
 // true : honeypot field is not available or is available but not empty (anormal behavior)
 // false : honeypot field is available and empty (normal behavior)
 function honeypot_activated(infos) {
-  onelogs.msg('info', 'function sessions / honeypot_activated');
+  onelogs.msg('info', { msg: "function sessions / honeypot_activated" });
 
   const field = oneglobals.get('HONEYPOT');
   if (field in infos && infos[field] === '') {
     return false;
   }
   else {
-    onelogs.msg('error', `honeypot action: ${util.inspect(infos)}`);
+    onelogs.msg('error', { msg: `honeypot action: ${util.inspect(infos)}` });
     return true;
   }
 }
 
 async function add_challenge(sessionId, challengeId) {
-  onelogs.msg('info', 'session / add_challenge');
+  onelogs.msg('info', { msg: "session / add_challenge" });
   let result = null;
 
   let doc = null;
   try {
     doc = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), sessionId);
     if (doc === null) {
-      onelogs.msg('error', `no session id ${sessionId} available`);
+      onelogs.msg('error', { msg: `no session id ${sessionId} available` });
       return null;
     }
   }
@@ -116,13 +116,13 @@ async function add_challenge(sessionId, challengeId) {
 //   N => number of attempts (N) > 1
 //   null => error in attempt control
 async function update(id, ip, referer, infos, result) {
-  onelogs.msg('info', 'session / update');
+  onelogs.msg('info', { msg: "session / update" });
 
   let doc = null;
   try {
     doc = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), id);
     if (doc === null) {
-      onelogs.msg('error', `no session id ${id} available`);
+      onelogs.msg('error', { msg: `no session id ${id} available` });
       return null;
     }
   }
@@ -137,7 +137,7 @@ async function update(id, ip, referer, infos, result) {
   if (doc.attempts > 1) {
     result = doc.attempts;
     doc.available = false;
-    onelogs.msg('debug', 'too much attempts');
+    onelogs.msg('debug', { msg: "too much attempts" });
   }
   else if (doc.attempts === 1) {
     doc.ip = ip;
@@ -171,13 +171,13 @@ async function update(id, ip, referer, infos, result) {
 // return public fields to client
 // marked as Visited !
 async function read(id) {
-  onelogs.msg('info', 'session / read');
+  onelogs.msg('info', { msg: "session / read" });
 
   let doc = null;
   try {
     doc = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), id);
     if (doc === null) {
-      onelogs.msg('error', `no session id ${id} available`);
+      onelogs.msg('error', { msg: `no session id ${id} available` });
       return null;
     }
   }
@@ -201,7 +201,7 @@ async function read(id) {
     doc.visited = true;
     const result = await mdb.putObject(oneglobals.get('COLLECTION_SESSIONS'), doc);
     if (result === null) {
-      onelogs.msg('error', `putObject on ${doc} error`);
+      onelogs.msg('error', { msg: `putObject on ${doc} error` });
       return null;
     }
   }

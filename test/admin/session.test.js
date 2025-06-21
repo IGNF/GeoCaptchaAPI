@@ -40,11 +40,11 @@ describe('ADMIN / SESSION TEST SUITE', function () {
       // get cuser
       stubFindUser = sandbox.stub(mdb, 'findUserCredentials');
       stubFindUser.withArgs(_admin_user.appId, _admin_user.apiKey).callsFake(async () => {
-        onelogs.msg('debug', 'finduser / admin user');
+        onelogs.msg('debug', { msg: 'finduser / admin user' });
         return 'admin';
       });
       stubFindUser.withArgs(_admin_user.appId, false_api_key).callsFake(async () => {
-        onelogs.msg('debug', 'finduser / fake api_key');
+        onelogs.msg('debug', { msg: 'finduser / fake api_key' });
         return null;
       });
 
@@ -53,9 +53,9 @@ describe('ADMIN / SESSION TEST SUITE', function () {
       stubGetObjects
         .withArgs(oneglobals.get('COLLECTION_SESSIONS'), firstObject, nbObjects)
         .callsFake(async (collection, first, nb) => {
-          onelogs.msg('debug', `calls fale mdb / findAll with args: ${collection}, ${first}, ${nb}`);
+          onelogs.msg('debug', { msg: `calls fale mdb / findAll with args: ${collection}, ${first}, ${nb}` });
           const resp = mdbFixtures.listOfSessions.slice(parseInt(firstObject) - 1, parseInt(nbObjects) + 1);
-          onelogs.msg('debug', `returns ${resp}`);
+          onelogs.msg('debug', { msg: `returns ${resp}` });
           return resp;
         });
     });
@@ -128,7 +128,7 @@ describe('ADMIN / SESSION TEST SUITE', function () {
 
       expect(response.body.session).to.eql(mdbFixtures.oneKingpinSession);
 
-      onelogs.msg('debug', `response.body ==> ${util.inspect(response.body)}`);
+      onelogs.msg('debug', { msg: `response.body ==> ${util.inspect(response.body)}` });
     });
 
     it('with inexistant challenge ID, it should return a code HTTP 400', async function () {
@@ -162,12 +162,12 @@ describe('ADMIN / SESSION TEST SUITE', function () {
       // get session
       const stubDelObject = sandbox.stub(mdb, 'deleteObjectById');
       stubDelObject.withArgs('sessions', '5e1a0651741b255ddda996c4').callsFake(async () => {
-        onelogs.msg('debug', 'calls fake mdb / deleteObjectById with 5e1a0651741b255ddda996c4');
+        onelogs.msg('debug', { msg: 'calls fake mdb / deleteObjectById with 5e1a0651741b255ddda996c4' });
 
         return true;
       });
       stubDelObject.withArgs('sessions', '5e1a0651741b255eeeeeeeee').callsFake(async () => {
-        onelogs.msg('debug', 'calls fake mdb / deleteObjectById with 5e1a0651741b255eeeeeeeee');
+        onelogs.msg('debug', { msg: 'calls fake mdb / deleteObjectById with 5e1a0651741b255eeeeeeeee' });
         return false;
       });
     });

@@ -30,70 +30,70 @@ async function init() {
   const headers = new Headers(headersInfo);
   let agent = null;
   if (oneglobals.get('API_ENDPOINT') == 'http://api:3000') {
-    onelogs.msg('debug', 'transport HTTP direct');
+    onelogs.msg('debug', { msg: 'transport HTTP direct' });
     agent = new http.Agent({ keepAlive: true });
   }
   else if (oneglobals.get('HTTPS_PROXY') != '') {
-    onelogs.msg('debug', 'transport proxy HTTPS');
+    onelogs.msg('debug', { msg: 'transport proxy HTTPS' });
     agent = new HttpsProxyAgent(oneglobals.get('HTTPS_PROXY'));
   }
   else if (oneglobals.get('API_ENDPOINT').startsWith('https')) {
-    onelogs.msg('debug', 'transport HTTPS');
+    onelogs.msg('debug', { msg: 'transport HTTPS' });
     agent = new https.Agent({ keepAlive: true });
   }
   else {
-    onelogs.msg('debug', 'transport HTTP');
+    onelogs.msg('debug', { msg: 'transport HTTP' });
     agent = new http.Agent({ keepAlive: true });
   }
 
-  onelogs.msg('info', `import cusers  from ${oneglobals.get('CUSERS_PATH')}`);
+  onelogs.msg('info', { msg: `import cusers  from ${oneglobals.get('CUSERS_PATH')}` });
   const cusersDataString = fs.readFileSync(oneglobals.get('CUSERS_PATH'));
   const cusersData = JSON.parse(cusersDataString);
-  onelogs.msg('info', `number of cusers to import : ${cusersData.users.length}`);
+  onelogs.msg('info', { msg: `number of cusers to import : ${cusersData.users.length}` });
 
   for (const elem of cusersData.users) {
-    onelogs.msg('debug', `importing ${util.inspect(elem)}`);
+    onelogs.msg('debug', { msg: `importing ${util.inspect(elem)}` });
     const url = `${oneglobals.get('API_ENDPOINT')}${oneglobals.get('API_BASE_URL')}/admin/cuser`;
-    onelogs.msg('debug', `importing ${util.inspect(url)}`);
+    onelogs.msg('debug', { msg: `importing ${util.inspect(url)}` });
     const response = await fetch(url, {
       method: 'post',
       body: JSON.stringify(elem),
       headers: headers,
       agent: agent,
     });
-    onelogs.msg('debug', util.inspect(response));
+    onelogs.msg('debug', { msg: util.inspect(response) });
     if (!response.ok) {
-      onelogs.msg('info', `response error on ${elem.id}: ${response.statusText}`);
+      onelogs.msg('info', { msg: `response error on ${elem.id}: ${response.statusText}` });
     }
     else {
       //write credential in a file
       const responseData = await response.json();
-      onelogs.msg('info', util.inspect(responseData.cuser));
-      await fs.appendFileSync('/home/node/app/credentials.json', JSON.stringify(responseData.cuser) + '\n');
+      onelogs.msg('info', { msg: util.inspect(responseData.cuser) });
+      fs.appendFileSync('/home/node/app/credentials.json', JSON.stringify(responseData.cuser) + '\n');
     }
   }
 
-  onelogs.msg('info', `import kingpins... from ${oneglobals.get('KINGPINS_PATH')}`);
+  onelogs.msg('info', { msg: `import kingpins... from ${oneglobals.get('KINGPINS_PATH')}` });
   const kingpinsDataString = fs.readFileSync(oneglobals.get('KINGPINS_PATH'));
   const kingpinsData = JSON.parse(kingpinsDataString);
-  onelogs.msg('info', `number of captchas to import : ${kingpinsData.captchas.length}`);
+  onelogs.msg('info', { msg: `number of captchas to import : ${kingpinsData.captchas.length}` });
 
   for (const elem of kingpinsData.captchas) {
-    onelogs.msg('debug', `importing ${util.inspect(elem)}`);
+    onelogs.msg('debug', { msg: `importing ${util.inspect(elem)}` });
     const url = `${oneglobals.get('API_ENDPOINT')}${oneglobals.get('API_BASE_URL')}/admin/kingpin`;
-    onelogs.msg('debug', `importing ${util.inspect(url)}`);
+    onelogs.msg('debug', { msg: `importing ${util.inspect(url)}` });
     const response = await fetch(url, {
       method: 'post',
       body: JSON.stringify(elem),
       headers: headers,
       agent: agent,
     });
-    onelogs.msg('debug', util.inspect(response));
+    onelogs.msg('debug', { msg: util.inspect(response) });
     if (!response.ok) {
-      onelogs.msg('info', `response error on ${elem.id}: ${response.statusText}`);
+      onelogs.msg('info', { msg: `response error on ${elem.id}: ${response.statusText}` });
     }
     else {
-      onelogs.msg('info', `${elem.id} imported`);
+      onelogs.msg('info', { msg: `${elem.id} imported` });
     }
   }
 }

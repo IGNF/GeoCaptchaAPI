@@ -6,7 +6,7 @@ import oneglobals from '../src/utils/oneglobals.js';
 
 const currentLogLevel = onelogs.getLogLevel();
 onelogs.setLogLevel('debug');
-onelogs.msg('debug', 'TEST SUITE : initialization');
+onelogs.msg('debug', { msg: "TEST SUITE : initialization" });
 const endpoint = request(app);
 const base_path = oneglobals.get('API_BASE_URL');
 onelogs.setLogLevel(currentLogLevel);

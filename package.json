@@ -12,7 +12,7 @@
     "coverage": "npx c8 --check-coverage true npm run test",
     "openapi": "npx validate-api ./src/spec/openapi.yaml",
     "api-start": "node src/app.js",
-    "api-dev": "nodemon src/app.js | npx pino-pretty --single-line --hideObject",
+    "api-dev": "nodemon src/app.js | npx pino-pretty --single-line",
     "cy:open": "cypress open",
     "cy:run": "cypress run",
     "cy:run:headed": "cypress run --headed",

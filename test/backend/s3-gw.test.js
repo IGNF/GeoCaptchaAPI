@@ -73,7 +73,7 @@ describe('S3-GW TEST SUITE', function () {
     });
     it('Fetch objs...', async function () {
       const objs = await s3gw.findAll(4, 3);
-      //onelogs.msg('debug', `objs fetched: ${util.inspect(objs)}`);
+      //onelogs.msg('debug', { msg: `objs fetched: ${util.inspect(objs)}` });
       expect(objs).to.be.an.instanceof(Array).to.have.lengthOf(3);
       expect(objs[0]).to.have.keys('name', 'lastModified', 'etag', 'size').to.eql(s3Fixtures.listOfTiles[3]);
     });
@@ -110,7 +110,7 @@ describe('S3-GW TEST SUITE', function () {
       }
       try {
         const md = await sharp(buffer).metadata();
-        //onelogs.msg('debug', `md : ${util.inspect(md)}`);
+        //onelogs.msg('debug', { msg: `md : ${util.inspect(md)}` });
         expect(md)
           .to.be.an('object')
           .to.include({ format: 'png' })

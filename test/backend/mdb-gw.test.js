@@ -13,7 +13,7 @@ describe('MDB-GW TEST SUITE', function () {
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
-        onelogs.msg('debug', 'calls fake monggose / connect');
+        onelogs.msg('debug', { msg: 'calls fake monggose / connect' });
         return true;
       });
       const stubFind = sandbox.stub(mongoose.Model, 'find');
@@ -23,7 +23,7 @@ describe('MDB-GW TEST SUITE', function () {
           skip: 0,
         })
         .callsFake(async () => {
-          onelogs.msg('debug', 'calls fake mongoose / find');
+          onelogs.msg('debug', { msg: 'calls fake mongoose / find' });
           return mdbFixtures.listOfDocuments.slice(2, 5);
         });
     });
@@ -62,12 +62,12 @@ describe('MDB-GW TEST SUITE', function () {
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
-        onelogs.msg('debug', 'calls fake monggose / connect');
+        onelogs.msg('debug', { msg: 'calls fake monggose / connect' });
         return true;
       });
       const stubFindAll = sandbox.stub(mongoose.Model, 'find');
       stubFindAll.withArgs({}).callsFake(async () => {
-        onelogs.msg('debug', 'calls fake mongoose / model');
+        onelogs.msg('debug', { msg: 'calls fake mongoose / model' });
         return mdbFixtures.listOfDocuments;
       });
     });
@@ -318,7 +318,7 @@ describe('MDB-GW TEST SUITE', function () {
           updatedAt: { $gt: begin, $lt: end },
         })
         .callsFake(async () => {
-          onelogs.msg('debug', 'Calls fake deleteMany with begin, end parameters');
+          onelogs.msg('debug', { msg: 'Calls fake deleteMany with begin, end parameters' });
           return { deletedCount: 1 };
         });
     });
@@ -341,7 +341,7 @@ describe('MDB-GW TEST SUITE', function () {
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
-        onelogs.msg('debug', 'calls fake mongoose connect');
+        onelogs.msg('debug', { msg: 'calls fake mongoose connect' });
         return true;
       });
       const stubAggregate = sandbox.stub(mongoose.Model, 'aggregate');

@@ -1,5 +1,4 @@
 import express from 'express';
-import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
@@ -8,7 +7,7 @@ import s3Gw from '../backend/s3-gw.js';
 const health = express.Router();
 
 health.use((req, res, next) => {
-  onelogs.msg('debug', onelogs.fmtRequest(req));
+  onelogs.msg('debug', req);
   next();
 });
 
@@ -67,14 +66,14 @@ health.use((req, res, next) => {
  *         $ref: "#/components/responses/500"
  */
 health.get('/', async (req, res) => {
-  onelogs.msg('info', 'health.get');
+  onelogs.msg('info', { msg: 'health.get' });
   let status = 200;
   const result = { health: 'OK' };
 
   // test connection
   try {
     const nb = await mdb.count(oneglobals.get('COLLECTION_SESSIONS'));
-    onelogs.msg(`locations / count : ${util.inspect(nb)}`);
+    onelogs.msg('verbose', { 'nb sessions': nb });
     if (Number.isInteger(nb) && nb >= 0) {
       result.db = 'OK';
     }
@@ -102,7 +101,7 @@ health.get('/', async (req, res) => {
     result.objects = 'KO';
   }
 
-  onelogs.msg('debug', `health: ${util.inspect(result)}`);
+  onelogs.msg('debug', result);
   res.status(status).send(result);
   return true;
 });

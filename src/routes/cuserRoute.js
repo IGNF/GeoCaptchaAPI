@@ -211,14 +211,14 @@ const cuserIdSchema = {
  *         $ref: "#/components/responses/500"
  */
 cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
-  onelogs.msg('info', 'cuserRoute.get');
+  onelogs.msg('info', { msg: 'cuserRoute.get' });
   let status = 500;
   const result = {};
 
   const validate = validationResult(req);
 
   if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
+    onelogs.msg('error', { msg: validate.array() });
     status = 400;
     result.msg = validate.array()[0].msg;
     res.status(status).send(result);
@@ -232,7 +232,7 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
   if (!firstObject || firstObject == '') firstObject = 1;
   if (!nbObjects || nbObjects == '') nbObjects = 10;
 
-  onelogs.msg('debug', `requesting cusers from # ${firstObject} to ${nbObjects}`);
+  onelogs.msg('debug', { msg: `requesting cusers from # ${firstObject} to ${nbObjects}` });
 
   try {
     result.cusers = await mdb.findAll(oneglobals.get('COLLECTION_CUSERS'), firstObject, nbObjects);
@@ -258,7 +258,7 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
     result.msg = 'internal server error';
   }
 
-  onelogs.msg('debug', `result cusers.get: ${util.inspect(result)}`);
+  onelogs.msg('debug', { msg: `result cusers.get: ${util.inspect(result)}` });
   res.status(status).send(result);
   return true;
 });
@@ -302,14 +302,14 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
  *         $ref: "#/components/responses/500"
  */
 cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
-  onelogs.msg('info', 'cuserRoute.post');
+  onelogs.msg('info', { msg: 'cuserRoute.post' });
   let status = 500;
   const result = {};
 
   const validate = validationResult(req);
 
   if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
+    onelogs.msg('error', { msg: validate.array() });
     status = 400;
     result.msg = validate.array()[0].msg;
     res.status(status).send(result);
@@ -335,7 +335,7 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
     const { key, hashedKey } = await token.generateKeyAndHash();
     const doc = await cuser.createUser(user, hashedKey);
 
-    onelogs.msg('debug', `API KEY versions :  ${key} | ${hashedKey}`);
+    onelogs.msg('debug', { msg: `API KEY versions :  ${key} | ${hashedKey}` });
 
     if (doc === null || doc === false) {
       status = 500;
@@ -344,7 +344,7 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
       return true;
     }
     else {
-      onelogs.msg('debug', `created User info :  ${util.inspect(doc)}`);
+      onelogs.msg('debug', { msg: `created User info :  ${util.inspect(doc)}` });
       const plainDoc = { ...doc }['_doc'];
       plainDoc.apiKey = key; // return the real apiKey
       status = 201;
@@ -418,14 +418,14 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
  *         $ref: "#/components/responses/500"
  */
 cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
-  onelogs.msg('info', 'cuserRoute.get appId');
+  onelogs.msg('info', { msg: 'cuserRoute.get appId' });
   let status = 500;
   const result = {};
 
   const validate = validationResult(req);
 
   if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
+    onelogs.msg('error', { msg: validate.array() });
     status = 400;
     result.msg = validate.array()[0].msg;
     res.status(status).send(result);
@@ -525,7 +525,7 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
  *         $ref: "#/components/responses/500"
  */
 cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
-  onelogs.msg('info', 'cuserRoute.put appId');
+  onelogs.msg('info', { msg: 'cuserRoute.put appId' });
   let status = 500;
   const result = {};
 
@@ -536,7 +536,7 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
   });
 
   if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
+    onelogs.msg('error', { msg: validate.array() });
     status = 400;
     result.msg = validate.array()[0].msg;
     res.status(status).send(result);
@@ -630,14 +630,14 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
  *         $ref: "#/components/responses/500"
  */
 cuserRoute.delete('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
-  onelogs.msg('info', 'cuserRoute.delete cuser');
+  onelogs.msg('info', { msg: 'cuserRoute.delete cuser' });
   let status = 500;
   const result = {};
 
   const validate = validationResult(req);
 
   if (!validate.isEmpty()) {
-    onelogs.msg('error', validate.array());
+    onelogs.msg('error', { msg: validate.array() });
     status = 400;
     result.msg = validate.array()[0].msg;
     res.status(status).send(result);
@@ -649,7 +649,7 @@ cuserRoute.delete('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
   });
 
   if (appId === 'admin') {
-    onelogs.msg('error', 'deleting admin is forbidden');
+    onelogs.msg('error', { msg: 'deleting admin is forbidden' });
     status = 400;
     result.msg = 'deleting admin is forbidden';
     res.status(status).send(result);
@@ -657,7 +657,7 @@ cuserRoute.delete('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
   }
 
   if (appId === undefined || appId === '' || appId === null) {
-    onelogs.msg('error', 'deleting unavailable appId');
+    onelogs.msg('error', { msg: 'deleting unavailable appId' });
     status = 400;
     result.msg = 'no appId parameter available';
     res.status(status).send(result);
