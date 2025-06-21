@@ -35,7 +35,7 @@ async function init() {
 
 // List all object paths in bucket
 async function findAll(firstObject, nbObjects) {
-  onelogs.msg('info', { msg: 's3-gw.findAll' });
+  onelogs.msg('info', { function: 's3-gw.findAll' });
   onelogs.msg('info', { msg: `requesting ${nbObjects} objects from  the ${firstObject} th` });
   const objs = [];
   let count = 1;
@@ -74,7 +74,7 @@ async function findAll(firstObject, nbObjects) {
 
 // List all object paths in bucket
 async function findAllNoRestriction() {
-  onelogs.msg('info', { msg: 's3-gw.findAllNoRestriction' });
+  onelogs.msg('info', { function: 's3-gw.findAllNoRestriction' });
   onelogs.msg('info', { msg: `requesting objects` });
   const objs = [];
 
@@ -93,7 +93,7 @@ async function findAllNoRestriction() {
 }
 
 async function getObject(id) {
-  onelogs.msg('info', { msg: 's3-gw / getObject' });
+  onelogs.msg('info', { function: 's3-gw / getObject' });
   const data = [];
 
   let objectSize = 0;
@@ -121,7 +121,7 @@ async function getObject(id) {
 }
 
 async function objectExists(id) {
-  onelogs.msg('info', { msg: 's3-gw / objectExists' });
+  onelogs.msg('info', { function: 's3-gw / objectExists' });
 
   try {
     const stats = await s3Client.statObject(oneglobals.get('S3_TILES_BUCKET'), id);
@@ -137,7 +137,7 @@ async function objectExists(id) {
 }
 
 async function putObject(id, buffer) {
-  onelogs.msg('info', { msg: 's3-gw / putObject' });
+  onelogs.msg('info', { function: 's3-gw / putObject' });
   let objInfo = null;
 
   try {
@@ -152,7 +152,7 @@ async function putObject(id, buffer) {
 }
 
 async function deleteObject(id) {
-  onelogs.msg('info', { msg: 's3-gw / deleteObject' });
+  onelogs.msg('info', { function: 's3-gw / deleteObject' });
 
   try {
     await s3Client.removeObject(oneglobals.get('S3_TILES_BUCKET'), id);
@@ -168,7 +168,7 @@ async function deleteObject(id) {
 }
 
 async function isBucket(bucketName) {
-  onelogs.msg('info', { msg: 's3-gw / isBucket' });
+  onelogs.msg('info', { function: 's3-gw / isBucket' });
   let b = null;
 
   try {

@@ -13,7 +13,7 @@ function setSecret(s) {
 }
 
 function isPayload(payload) {
-  onelogs.msg('info', { msg: 'tokens / isPayload' });
+  onelogs.msg('info', { function: 'tokens / isPayload' });
 
   // JSON ?
   try {
@@ -32,7 +32,7 @@ function isPayload(payload) {
 
 // Generating JWT
 async function generateToken(payload, delay) {
-  onelogs.msg('info', { msg: 'tokens / generateToken' });
+  onelogs.msg('info', { function: 'tokens / generateToken' });
 
   if (!isPayload(payload)) {
     onelogs.msg('error', { msg: `generateToken : payload unvailable => ${util.inspect(payload)}` });
@@ -62,7 +62,7 @@ async function generateToken(payload, delay) {
 
 // Verification of JWT
 async function readToken(token) {
-  onelogs.msg('info', { msg: 'tokens / readToken' });
+  onelogs.msg('info', { function: 'tokens / readToken' });
   onelogs.msg('debug', token);
 
   try {

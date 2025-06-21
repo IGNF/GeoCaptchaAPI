@@ -168,13 +168,13 @@ export class Kingpin extends Challenge {
   }
 
   async makeChallenge() {
-    onelogs.msg('info', { msg: "kingpin / mkChallenge" });
+    onelogs.msg('info', { function: 'kingpin / mkChallenge' });
     let challenge = null;
 
     try {
       const objs = await mdb.getRandomObjects('kingpin', 1);
       if (!Array.isArray(objs) || objs.length !== 1) {
-        onelogs.msg('error', { msg: "No kingpin available" });
+        onelogs.msg('error', { msg: 'No kingpin available' });
         return null;
       }
 
@@ -200,7 +200,7 @@ export class Kingpin extends Challenge {
   }
 
   async testChallenge(challenge, infos) {
-    onelogs.msg('info', { msg: "kingpin / testChallenge" });
+    onelogs.msg('info', { function: 'kingpin / testChallenge' });
     let { angle } = infos;
 
     onelogs.msg('debug', { msg: `angle = ${angle}` });
@@ -208,7 +208,7 @@ export class Kingpin extends Challenge {
     angle %= 360;
     const ecart = Math.abs(angle - challenge.angle);
     if (ecart > 2) {
-      onelogs.msg('error', { msg: "kingpin placement error" });
+      onelogs.msg('error', { msg: 'kingpin placement error' });
       onelogs.msg('info', { msg: `stat: kingpin,${challenge.name},echec,${ecart}` });
       return false;
     }
@@ -220,7 +220,7 @@ export class Kingpin extends Challenge {
   }
 
   async getRessource(challenge) {
-    onelogs.msg('info', { msg: "kingpin / getResource" });
+    onelogs.msg('info', { function: 'kingpin / getResource' });
 
     const { frontendId, backendId, angle } = challenge;
 
@@ -237,7 +237,7 @@ export class Kingpin extends Challenge {
       const frontendPromise = s3GW.getObject(frontendId);
 
       const asyncs = await Promise.allSettled([backendPromise, frontendPromise]);
-      onelogs.msg('debug', { msg: "Promise.allSettled passed" });
+      onelogs.msg('debug', { msg: 'Promise.allSettled passed' });
 
       {
         const backendResult = asyncs[0];
@@ -265,7 +265,7 @@ export class Kingpin extends Challenge {
       return null;
     }
 
-    onelogs.msg('debug', { msg: "images extracted from S3" });
+    onelogs.msg('debug', { msg: 'images extracted from S3' });
 
     try {
       // create full image (frontend on top of backend)
@@ -306,7 +306,7 @@ export class Kingpin extends Challenge {
         .sharpen()
         .toBuffer();
 
-      onelogs.msg('debug', { msg: "Foreground buffer is ready" });
+      onelogs.msg('debug', { msg: 'Foreground buffer is ready' });
 
       // composing sprite
       // and returns webp
@@ -322,7 +322,7 @@ export class Kingpin extends Challenge {
         .webp({ quality: 75 })
         .toBuffer();
 
-      onelogs.msg('debug', { msg: "Background and Foreground are merged" });
+      onelogs.msg('debug', { msg: 'Background and Foreground are merged' });
 
       return buffer;
     }
@@ -398,7 +398,7 @@ export class Kingpin extends Challenge {
      *         $ref: "#/components/responses/500"
      */
     kingpinRoute.get('/', checkSchema(kingpinGetSchema), async (req, res) => {
-      onelogs.msg('info', { msg: "kingpin.get" });
+      onelogs.msg('info', { function: 'kingpin.get' });
       let status;
       const result = {};
 
@@ -466,7 +466,7 @@ export class Kingpin extends Challenge {
      *         $ref: "#/components/responses/500"
      */
     kingpinRoute.post('/', checkSchema(kingpinPostSchema), async (req, res) => {
-      onelogs.msg('info', { msg: "kingpin/kingping POST" });
+      onelogs.msg('info', { function: 'kingpin/kingping POST' });
       let status = 500;
       const result = {};
       const infos = {};
@@ -494,7 +494,7 @@ export class Kingpin extends Challenge {
         return true;
       }
       else if (ok === '1') {
-        onelogs.msg('debug', { msg: "validated kingpin" });
+        onelogs.msg('debug', { msg: 'validated kingpin' });
       }
       else {
         status = 400;
@@ -559,7 +559,7 @@ export class Kingpin extends Challenge {
      *         $ref: "#/components/responses/500"
      */
     kingpinRoute.get('/:kingpinId', checkSchema(kingpinSchemaName), async (req, res) => {
-      onelogs.msg('info', { msg: "kingpin.get name" });
+      onelogs.msg('info', { function: 'kingpin.get name' });
       let status;
       const result = {};
 
@@ -630,7 +630,7 @@ export class Kingpin extends Challenge {
      *         $ref: "#/components/responses/500"
      */
     kingpinRoute.delete('/:kingpinId', checkSchema(kingpinSchemaName), async (req, res) => {
-      onelogs.msg('info', { msg: "kingpin.delete name" });
+      onelogs.msg('info', { function: 'kingpin.delete name' });
       let status;
       const result = {};
 
@@ -699,7 +699,7 @@ export class Kingpin extends Challenge {
      *         $ref: "#/components/responses/500"
      */
     kingpinRoute.post('/:kingpinId/deactivate', checkSchema(kingpinSchemaName), async (req, res) => {
-      onelogs.msg('info', { msg: "kingpin.deactivate name" });
+      onelogs.msg('info', { function: 'kingpin.deactivate name' });
       let status;
       const result = {};
 
@@ -762,10 +762,10 @@ export class Kingpin extends Challenge {
 }
 
 async function mkBaseImage(tileCoord, tileMatrix, mode) {
-  onelogs.msg('info', { msg: "kingpin / mkBaseImage" });
+  onelogs.msg('info', { function: 'kingpin / mkBaseImage' });
 
   if (!Array.isArray(tileCoord) || tileCoord.length !== 2) {
-    onelogs.msg('error', { msg: "captcha generation error" });
+    onelogs.msg('error', { msg: 'captcha generation error' });
     onelogs.msg('error', { msg: `type kingpin / Coordinates: ${tileCoord}` });
     return null;
   }
@@ -810,12 +810,12 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       tileBackRightPromise,
       tileFrontPromise,
     ]);
-    onelogs.msg('debug', { msg: "WMTS step passed" });
+    onelogs.msg('debug', { msg: 'WMTS step passed' });
 
     asyncs.forEach((tileResult) => {
       if (tileResult.status === 'fulfilled') {
         if (tileResult.value === null) {
-          onelogs.msg('error', { msg: "WMTS tile missing..." });
+          onelogs.msg('error', { msg: 'WMTS tile missing...' });
           return null;
         }
         tiles.push(tileResult.value);
@@ -827,7 +827,7 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
     });
 
     if (tiles.length != 4) {
-      onelogs.msg('error', { msg: "WMTS error..." });
+      onelogs.msg('error', { msg: 'WMTS error...' });
       onelogs.msg('error', { msg: `type kingpin / Coordinates: ${tileCoord}` });
       return null;
     }
@@ -838,7 +838,7 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
     return null;
   }
 
-  onelogs.msg('debug', { msg: "4 image tiles available" });
+  onelogs.msg('debug', { msg: '4 image tiles available' });
 
   try {
     onelogs.msg('debug', 'pixelsize ' + oneglobals.get('TILE_PIXEL_SIZE'));
@@ -893,7 +893,7 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       .png()
       .toBuffer();
 
-    onelogs.msg('debug', { msg: "backend composed and created" });
+    onelogs.msg('debug', { msg: 'backend composed and created' });
 
     // Create frontend image (400x400)
     // Image will be squared (based on height)
@@ -951,7 +951,7 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
       .png()
       .toBuffer();
 
-    onelogs.msg('debug', { msg: "frontend composed and created" });
+    onelogs.msg('debug', { msg: 'frontend composed and created' });
 
     return [backendBuffer, frontendBuffer];
   }
@@ -963,7 +963,7 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
 }
 
 async function addCaptcha(infos) {
-  onelogs.msg('info', { msg: "kingpin / addCaptcha" });
+  onelogs.msg('info', { function: 'kingpin / addCaptcha' });
 
   if (
     infos.name === undefined ||
@@ -972,7 +972,7 @@ async function addCaptcha(infos) {
     infos.tileMatrix === undefined ||
     infos.mode === undefined
   ) {
-    onelogs.msg('error', { msg: "addCaptcha called with unavailable parameters" });
+    onelogs.msg('error', { msg: 'addCaptcha called with unavailable parameters' });
     return false;
   }
 
@@ -991,7 +991,7 @@ async function addCaptcha(infos) {
       [backendImage, frontendImage] = images;
     }
     else {
-      onelogs.msg('error', { msg: "empty image buffers from mkBaseImage" });
+      onelogs.msg('error', { msg: 'empty image buffers from mkBaseImage' });
       return false;
     }
   }
@@ -1000,7 +1000,7 @@ async function addCaptcha(infos) {
     return false;
   }
 
-  onelogs.msg('debug', { msg: "mkBaseImage succedeed" });
+  onelogs.msg('debug', { msg: 'mkBaseImage succedeed' });
 
   infos.backendId = `${name}-backend.png`;
   infos.frontendId = `${name}-frontend.png`;

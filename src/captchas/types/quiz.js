@@ -31,7 +31,7 @@ export class Quiz extends Challenge {
   }
 
   async makeChallenge() {
-    onelogs.msg('info', { msg: "quiz / mkChallenge" });
+    onelogs.msg('info', { function: 'quiz / mkChallenge' });
 
     let question = '';
     const response = Math.floor(Math.random() * 97) + 2;
@@ -62,7 +62,7 @@ export class Quiz extends Challenge {
   }
 
   testChallenge(challenge, infos) {
-    onelogs.msg('info', { msg: "quiz / testChallenge" });
+    onelogs.msg('info', { function: 'quiz / testChallenge' });
     onelogs.msg('debug', { msg: `response received = ${infos.response}` });
     onelogs.msg('debug', { msg: `response stored = ${challenge.response}` });
 
@@ -82,7 +82,7 @@ export class Quiz extends Challenge {
   }
 
   async getRessource(challenge) {
-    onelogs.msg('info', { msg: "quiz / getResource" });
+    onelogs.msg('info', { function: 'quiz / getResource' });
     onelogs.msg('debug', { msg: `type: quiz, question: ${challenge.question}` });
 
     if ('question' in challenge) {

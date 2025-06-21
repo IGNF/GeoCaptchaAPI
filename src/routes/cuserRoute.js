@@ -211,7 +211,7 @@ const cuserIdSchema = {
  *         $ref: "#/components/responses/500"
  */
 cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
-  onelogs.msg('info', { msg: 'cuserRoute.get' });
+  onelogs.msg('info', { function: 'cuserRoute.get' });
   let status = 500;
   const result = {};
 
@@ -302,7 +302,7 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
  *         $ref: "#/components/responses/500"
  */
 cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
-  onelogs.msg('info', { msg: 'cuserRoute.post' });
+  onelogs.msg('info', { function: 'cuserRoute.post' });
   let status = 500;
   const result = {};
 
@@ -418,7 +418,7 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
  *         $ref: "#/components/responses/500"
  */
 cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
-  onelogs.msg('info', { msg: 'cuserRoute.get appId' });
+  onelogs.msg('info', { function: 'cuserRoute.get appId' });
   let status = 500;
   const result = {};
 
@@ -525,7 +525,7 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
  *         $ref: "#/components/responses/500"
  */
 cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
-  onelogs.msg('info', { msg: 'cuserRoute.put appId' });
+  onelogs.msg('info', { function: 'cuserRoute.put appId' });
   let status = 500;
   const result = {};
 
@@ -630,7 +630,7 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
  *         $ref: "#/components/responses/500"
  */
 cuserRoute.delete('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
-  onelogs.msg('info', { msg: 'cuserRoute.delete cuser' });
+  onelogs.msg('info', { function: 'cuserRoute.delete cuser' });
   let status = 500;
   const result = {};
 

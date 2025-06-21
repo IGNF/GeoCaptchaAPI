@@ -9,6 +9,7 @@ import oneglobals from '../utils/oneglobals.js';
 import onelogs from '../utils/onelogs.js';
 
 async function init() {
+  onelogs.msg('info', { function: 'jeu-test / init' });
   oneglobals.setConfigFromEnv('LOG_LEVEL', 'log_level', 'optional', 'debug');
   onelogs.setLogLevel(oneglobals.get('LOG_LEVEL'));
   oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000');

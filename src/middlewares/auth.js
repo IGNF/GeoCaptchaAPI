@@ -51,7 +51,7 @@ async function getUserRole(appId, apiKey) {
 }
 
 authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
-  onelogs.msg('info', { msg: 'API Key Middleware / check' });
+  onelogs.msg('info', { function: 'API Key Middleware / check' });
   let status;
   const result = {};
 

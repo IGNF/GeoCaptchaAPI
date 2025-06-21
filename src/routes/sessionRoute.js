@@ -183,7 +183,7 @@ const sessionIdSchema = {
  *         $ref: "#/components/responses/500"
  */
 sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
-  onelogs.msg('info', { msg: 'session.get' });
+  onelogs.msg('info', { function: 'session.get' });
   let status = 500;
   const result = {};
 
@@ -273,7 +273,7 @@ sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
  *         $ref: "#/components/responses/500"
  */
 sessionRoute.get('/:sessionId', checkSchema(sessionIdSchema), async (req, res) => {
-  onelogs.msg('info', { msg: 'session.get sessionId' });
+  onelogs.msg('info', { function: 'session.get sessionId' });
   let status = 500;
   const result = {};
 
@@ -351,7 +351,7 @@ sessionRoute.get('/:sessionId', checkSchema(sessionIdSchema), async (req, res) =
  *         $ref: "#/components/responses/500"
  */
 sessionRoute.delete('/:sessionId', checkSchema(sessionIdSchema), async (req, res) => {
-  onelogs.msg('info', { msg: 'sessionRoute.delete sessionId' });
+  onelogs.msg('info', { function: 'sessionRoute.delete sessionId' });
   let status = 500;
   const result = {};
 
@@ -399,7 +399,7 @@ sessionRoute.delete('/:sessionId', checkSchema(sessionIdSchema), async (req, res
 });
 
 sessionRoute.delete('/:sessionId', checkSchema(sessionIdSchema), async (req, res) => {
-  onelogs.msg('info', { msg: 'sessionRoute.delete sessionId' });
+  onelogs.msg('info', { function: 'sessionRoute.delete sessionId' });
   let status = 500;
   const result = {};
 

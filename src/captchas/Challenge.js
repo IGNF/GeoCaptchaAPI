@@ -42,7 +42,7 @@ export class Challenge {
 
     // Sinon, on lance le chargement et on le mémorise
     Challenge._challengeLoadingPromise = (async () => {
-      onelogs.msg('debug', { msg: "Chargement des types de challenges" });
+      onelogs.msg('debug', { msg: 'Chargement des types de challenges' });
 
       const challenges_files = fs.readdirSync('./src/captchas/types').filter((file) => file.endsWith('.js'));
 

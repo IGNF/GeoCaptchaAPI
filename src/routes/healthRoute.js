@@ -66,7 +66,7 @@ health.use((req, res, next) => {
  *         $ref: "#/components/responses/500"
  */
 health.get('/', async (req, res) => {
-  onelogs.msg('info', { msg: 'health.get' });
+  onelogs.msg('info', { function: 'health.get' });
   let status = 200;
   const result = { health: 'OK' };
 

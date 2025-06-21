@@ -10,11 +10,11 @@ import mdb from '../backend/mdb-gw.js';
 // referer : referer of client application
 // challenge : challenge linked to this session
 async function create(type, ip, referer, challenge) {
-  onelogs.msg('info', { msg: "Session / create" });
+  onelogs.msg('info', { function: 'Session / create' });
   onelogs.msg('debug', { msg: `session creation : ${type} from ${ip}` });
 
   if (challenge === null) {
-    onelogs.msg('error', { msg: "no challenge, returning null" });
+    onelogs.msg('error', { msg: 'no challenge, returning null' });
     return null;
   }
 
@@ -63,7 +63,7 @@ async function create(type, ip, referer, challenge) {
 // true : honeypot field is not available or is available but not empty (anormal behavior)
 // false : honeypot field is available and empty (normal behavior)
 function honeypot_activated(infos) {
-  onelogs.msg('info', { msg: "function sessions / honeypot_activated" });
+  onelogs.msg('info', { function: 'function sessions / honeypot_activated' });
 
   const field = oneglobals.get('HONEYPOT');
   if (field in infos && infos[field] === '') {
@@ -76,7 +76,7 @@ function honeypot_activated(infos) {
 }
 
 async function add_challenge(sessionId, challengeId) {
-  onelogs.msg('info', { msg: "session / add_challenge" });
+  onelogs.msg('info', { function: 'session / add_challenge' });
   let result = null;
 
   let doc = null;
@@ -116,7 +116,7 @@ async function add_challenge(sessionId, challengeId) {
 //   N => number of attempts (N) > 1
 //   null => error in attempt control
 async function update(id, ip, referer, infos, result) {
-  onelogs.msg('info', { msg: "session / update" });
+  onelogs.msg('info', { function: 'session / update' });
 
   let doc = null;
   try {
@@ -137,7 +137,7 @@ async function update(id, ip, referer, infos, result) {
   if (doc.attempts > 1) {
     result = doc.attempts;
     doc.available = false;
-    onelogs.msg('debug', { msg: "too much attempts" });
+    onelogs.msg('debug', { msg: 'too much attempts' });
   }
   else if (doc.attempts === 1) {
     doc.ip = ip;
@@ -171,7 +171,7 @@ async function update(id, ip, referer, infos, result) {
 // return public fields to client
 // marked as Visited !
 async function read(id) {
-  onelogs.msg('info', { msg: "session / read" });
+  onelogs.msg('info', { function: 'session / read' });
 
   let doc = null;
   try {
