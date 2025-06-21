@@ -47,7 +47,7 @@ function parse_env_var(param, type, state, default_value) {
         break;
 
       case 'log_level':
-        if (validator.isIn(process.env[param], ['silent', 'error', 'warn', 'info', 'debug'])) {
+        if (validator.isIn(process.env[param], ['silent', 'stat', 'error', 'warn', 'info', 'debug'])) {
           b = true;
         }
         break;

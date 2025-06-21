@@ -209,11 +209,11 @@ export class Kingpin extends Challenge {
     const ecart = Math.abs(angle - challenge.angle);
     if (ecart > 2) {
       onelogs.msg('error', { msg: 'kingpin placement error' });
-      onelogs.msg('info', { msg: `stat: kingpin,${challenge.name},echec,${ecart}` });
+      onelogs.msg('stat', { type: 'kingpin', name: challenge.name, resultat: 'echec', ecart });
       return false;
     }
     else {
-      onelogs.msg('info', { msg: `stat: kingpin,${challenge.name},reussite,${ecart}` });
+      onelogs.msg('stat', { type: 'kingpin', name: challenge.name, resultat: 'reussite', ecart });
     }
 
     return true;
