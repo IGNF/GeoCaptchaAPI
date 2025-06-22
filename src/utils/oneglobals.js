@@ -10,35 +10,39 @@ const _config = {};
 function parse_env_var(param, type, state, default_value) {
   onelogs.msg('debug', { msg: `function parse_env_var ( ${param}, ${type}, ${state}, ${default_value} )` });
   if (param in process.env) {
+    let paramValue = process.env[param];
     let b = false;
     switch (type) {
       case 'endpoint':
-        if (validator.isIP(process.env[param]) || validator.isFQDN(process.env[param], { require_tld: false })) {
+        if (validator.isIP(paramValue) || validator.isFQDN(paramValue, { require_tld: false })) {
           b = true;
         }
         break;
 
       case 'salt':
-        if (validator.isInt(process.env[param], { min: 4, max: 14 })) {
+        if (validator.isInt(paramValue, { min: 4, max: 14 })) {
+          paramValue = validator.toInt(paramValue);
           b = true;
         }
         break;
 
       case 'port':
-        if (validator.isPort(process.env[param])) {
+        if (validator.isPort(paramValue)) {
+          paramValue = validator.toInt(paramValue);
           b = true;
         }
         break;
 
       case 'boolean':
-        if (validator.isBoolean(process.env[param])) {
+        if (validator.isBoolean(paramValue)) {
+          paramValue = validator.toBoolean(paramValue);
           b = true;
         }
         break;
 
       case 'alphanumeric':
         if (
-          validator.isAlphanumeric(process.env[param], 'en-US', {
+          validator.isAlphanumeric(paramValue, 'en-US', {
             ignore: '-_',
           })
         ) {
@@ -53,26 +57,26 @@ function parse_env_var(param, type, state, default_value) {
         break;
 
       case 'node_env':
-        if (validator.isIn(process.env[param], ['production', 'development'])) {
+        if (validator.isIn(paramValue, ['production', 'development'])) {
           b = true;
         }
         break;
 
       case 'test_api':
-        if (validator.isIn(process.env[param], ['expressjs', 'remote'])) {
+        if (validator.isIn(paramValue, ['expressjs', 'remote'])) {
           b = true;
         }
         break;
 
       case 'on_off':
-        if (validator.isIn(process.env[param], ['on', 'off'])) {
+        if (validator.isIn(paramValue, ['on', 'off'])) {
           b = true;
         }
         break;
 
       case 'url':
         if (
-          validator.isURL(process.env[param], {
+          validator.isURL(paramValue, {
             require_tld: false,
             require_protocol: true,
             require_valid_protocol: true,
@@ -84,27 +88,27 @@ function parse_env_var(param, type, state, default_value) {
         break;
 
       case 'path':
-        if (validator.matches(process.env[param], /^\/[\w/]+/)) {
+        if (validator.matches(paramValue, /^\/[\w/]+/)) {
           b = true;
         }
         break;
 
       case 'file_path_json':
-        if (validator.matches(process.env[param], /^[.]?\/[\w/]+\.json$/)) {
+        if (validator.matches(paramValue, /^[.]?\/[\w/]+\.json$/)) {
           b = true;
         }
         break;
 
       case 'duration':
-        if (validator.matches(process.env[param], /^[\d]+[hms]$/)) {
+        if (validator.matches(paramValue, /^[\d]+[hms]$/)) {
           b = true;
         }
         break;
 
       case 'encrypt':
         if (
-          validator.isAlphanumeric(process.env[param], 'en-US') &&
-          validator.isLength(process.env[param], {
+          validator.isAlphanumeric(paramValue, 'en-US') &&
+          validator.isLength(paramValue, {
             min: 64,
             max: 256,
           })
@@ -121,8 +125,8 @@ function parse_env_var(param, type, state, default_value) {
 
       case 'base64':
         if (
-          validator.isBase64(process.env[param]) &&
-          validator.isLength(process.env[param], {
+          validator.isBase64(paramValue) &&
+          validator.isLength(paramValue, {
             min: 16,
             max: 256,
           })

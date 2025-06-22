@@ -22,7 +22,7 @@ function globalsInit() {
   oneglobals.setConfigFromEnv('MDB_DATABASE_NAME', 'alphanumeric', 'optional', 'challenges');
   oneglobals.setConfigFromEnv('MDB_DATABASE_USER', 'alphanumeric', 'optional', 'geocaptcha');
   oneglobals.setConfigFromEnv('MDB_DATABASE_PASSWORD', 'alphanumeric', 'mandatory');
-  oneglobals.setConfigFromEnv('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', 'false');
+  oneglobals.setConfigFromEnv('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', false);
   oneglobals.setConfigGlobals('COLLECTION_CUSERS', 'cusers');
 
   oneglobals.setConfigFromEnv('ADMIN_API_ID', 'alphanumeric', 'mandatory');

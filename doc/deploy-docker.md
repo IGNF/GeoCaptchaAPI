@@ -15,6 +15,18 @@ Le dépôt github hébergeant le code le l'API étant privé, les images ne sont
  INITIAL_DATA=true docker compose up -d
 ```
 
+Vous pouvez suivre l'avancement de la création du jeu test avec cette commande :
+
+```bash
+docker compose logs -f data-injection
+```
+
+Une fois la création du jeu test terminé, vous pouvez récupérer les informations de l'utilisateur de test de l'api créé  dans un fichier `credentials.json`:
+
+```bash
+docker compose cp  data-injection:/tmp/credentials.json .
+```
+
 Par la suite, pour arrêter la Stack :
 
  ```bash
@@ -27,7 +39,7 @@ Puis pour la relancer :
 docker compose up -d
  ```
 
-Lorsque la stack tourne, vous pouvez visualiser les logs avec cette commande :
+Lorsque la stack tourne, vous pouvez visualiser les logs de l'ensemble des conteneurs avec cette commande :
 
 ```bash
 docker compose logs -f
@@ -96,7 +108,7 @@ ln -s ./developpement/.env .env
 ```
 
 Si vous n'aviez pas surchargé ce fichier, Créez un nouveau fichier `.env` 👍
-Dans ce fichier `.env` il faut maintenant indiquer que les services dépendances sont disponible sur votre hôte, et indiquer à minima toutes les variables non facultatives afin de correspondre à celle déclarées dans le fichier `compose.yaml`, et éventuellements celles que vous avez modifiées dans le `compose.yaml`, comme par exemple ce qui serait spécifique à votre environnement (ce qui touche au PROXY particulièrement).
+Dans ce fichier `.env` il faut maintenant indiquer que les services dépendances sont disponible sur votre hôte, et indiquer à minima toutes les variables non facultatives afin de correspondre à celle déclarées dans le fichier `compose.yaml`, et éventuellement celles que vous avez modifiées dans le `compose.yaml`, comme par exemple ce qui serait spécifique à votre environnement (ce qui touche au PROXY particulièrement).
 
 ```bash
 # Mongodb
@@ -105,24 +117,44 @@ MDB_DATABASE_PASSWORD=pAssw0rd
 # S3
 S3_ENDPOINT=127.0.0.1
 S3_TILES_KEY_SECRET=pAssw0rd
-# APP
+# API
 LOG_LEVEL=debug
 NODE_ENV=dev
 JWT_SECRET_KEY=CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES
+# STATICS
+API_ENDPOINT=http://127.0.0.1:3000
+API_BASE_URL=/api/v1
 ```
 
-Pour lancer l'API **Geocaptcha** en mode développement, il faut avant tout un environnement node fonctionnel avec une version <> minimal de node.js.
+Pour lancer l'API **Geocaptcha** en mode développement, il faut :
 
-( TODO: détailler environnement nodejs avec 'n' )
+- se placer à la racine du dépôt
+- un environnement node fonctionnel avec la dernière version LTS de Node.js (un exemple est donné avec le gestionnaire nvm : https://github.com/nvm-sh/nvm)
+- installer les paquets (npm)
+- construire la partie statique de l'application
+- s'assurer que le conteneur "API" est bien stoppé ! (`docker compose stop api`)
+- lancer l'instance API
 
 ```bash
-npm install
+## BUILD phase
 
-npm run api-dev
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | bash # This downloads nvm
 
+export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" # This loads nvm
+
+nvm install --lts # This installs Node.js last LTS version
+
+npm install # This installs dependencies
+
+## RUN phase
+
+npm run ui-build # This builds static part off Géocaptcha
+
+npm run api-dev # This runs Géocpatcha API  
 ```
 
-Utilisez ensuite l'API Géocaptcha pour interagir avec les jeux tests <http://127.0.0.7:3000/api/v1/api-doc/>, et vos développements.
+Utilisez ensuite l'API Géocaptcha pour interagir avec les jeux tests <http://127.0.0.1:3000/api/v1/api-doc/>, et vos développements.
 
 ## Construire l'image docker en local
 
