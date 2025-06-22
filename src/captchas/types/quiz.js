@@ -73,11 +73,16 @@ export class Quiz extends Challenge {
       Number.isInteger(infos.response)
     ) {
       if (challenge.response === infos.response) {
-        onelogs.msg('info', { msg: `stat: quiz,${challenge.question},reussite,${infos.response}` });
+        onelogs.msg('stat', {
+          type: 'quiz',
+          question: challenge.question,
+          resultat: 'reussite',
+          response: infos.response,
+        });
         return true;
       }
     }
-    onelogs.msg('info', { msg: `stat: quiz,${challenge.question},échec,${infos.response}` });
+    onelogs.msg('stat', { type: 'quiz', question: challenge.question, resultat: 'echec', response: infos.response });
     return false;
   }
 

@@ -3,10 +3,11 @@ import pinoHttp from 'pino-http';
 
 const _LogLevels = {
   silent: 100, // aucun log n'est généré (utile pour l'affichage des tests fonctionnels qui a son propre rendu console)
-  error: 90, // un comportement est apparu avec un impact pour l'application
-  warn: 80, // un comportement inattendu est apparu, mais pas d'impact connu pour l'application
-  info: 60, // les entrées de fonctions sont indiquées, quelques informations saillantes sont autorisées
-  debug: 40, // toutes les traces sont générées
+  stat: 80, // statistiques de l'application, par exemple le nombre de requêtes traitées
+  error: 50, // un comportement est apparu avec un impact pour l'application
+  warn: 40, // un comportement inattendu est apparu, mais pas d'impact connu pour l'application
+  info: 30, // les entrées de fonctions sont indiquées, quelques informations saillantes sont autorisées
+  debug: 20, // toutes les traces sont générées
 };
 
 const _pinoOptions = {
@@ -18,12 +19,14 @@ const _pinoOptions = {
   base: undefined, // no hostame nor pid
   timestamp: () => `,"time":"${new Date(Date.now()).toISOString()}"`,
   destination: 1, // STDOUT
+  customLevels: { stat: 80 },
+  useOnlyCustomLevels: false,
 };
 
 const _logger = pino(_pinoOptions);
 
 const _pinoHttpOPtions = {
-  _logger,
+  logger: _logger,
   // Define a custom success message
   customSuccessObject: function (req, res) {
     return `HTTP ${res.statusCode} : ${req.method} ${req.url}`;
@@ -49,13 +52,18 @@ function setLogLevel(logLevel) {
   else if (logLevel == 'silent') {
     _logger.info(`application LOGs deactivated`);
     _logger.level = logLevel;
+    expressLogger.logger.level = logLevel;
+    _logger.info({ msg: 'ce message will not be logged' });
   }
   else if (_logger.level == 'silent' && logLevel != 'silent') {
     _logger.level = logLevel;
+    expressLogger.logger.level = logLevel;
     _logger.info(`application LOGs activated`);
+    msg(logLevel, { msg: `application log changed from silent to ${logLevel}` });
   }
   else {
     _logger.level = logLevel;
+    expressLogger.logger.level = logLevel;
     _logger.info(`application log changed from ${_logger.level} to ${logLevel}`);
   }
 }
@@ -77,6 +85,9 @@ function msg(logLevel, obj) {
       break;
     case 'debug':
       _logger.debug(obj);
+      break;
+    case 'stat':
+      _logger.stat(obj);
       break;
     default:
       _logger.error(`bad logLevel received: ${logLevel}`);

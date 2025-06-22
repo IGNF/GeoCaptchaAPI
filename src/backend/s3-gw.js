@@ -9,7 +9,7 @@ let s3Client = null;
 
 async function init() {
   let bUseSSL = true;
-  if (oneglobals.get('S3_USESSL') === 'false') {
+  if (oneglobals.get('S3_USESSL') == false) {
     bUseSSL = false;
   }
 
@@ -22,7 +22,7 @@ async function init() {
     region: oneglobals.get('S3_REGION'),
   };
 
-  onelogs.msg('info', { msg: `${s3Config.endPoint}:${s3Config.port} / ${s3Config.accessKey}`, secretKey: 'tete' });
+  onelogs.msg('info', { msg: `${s3Config.endPoint}:${s3Config.port} / ${s3Config.accessKey}` });
   onelogs.msg('info', { msg: 'S3 conf', ...s3Config });
 
   s3Client = await new Minio.Client(s3Config);

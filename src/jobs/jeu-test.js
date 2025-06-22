@@ -70,7 +70,13 @@ async function init() {
       //write credential in a file
       const responseData = await response.json();
       onelogs.msg('info', { msg: util.inspect(responseData.cuser) });
-      fs.appendFileSync('/home/node/app/credentials.json', JSON.stringify(responseData.cuser) + '\n');
+      try {
+        await fs.appendFileSync('/tmp/credentials.json', JSON.stringify(responseData.cuser) + '\n');
+      }
+      catch (e) {
+        onelogs.msg('debug', util.inspect(e));
+        onelogs.msg('error', 'Error when writing credentials to file');
+      }
     }
   }
 
