@@ -143,18 +143,18 @@ function parse_env_var(param, type, state, default_value) {
     }
 
     if (b) {
-      _config[param] = process.env[param];
+      _config[param] = paramValue;
       onelogs.msg('debug', { msg: `${param} => ${_config[param]}` });
     }
     else {
       onelogs.msg('error', { msg: `environment variable ${param} is inconsistant` });
-      onelogs.msg('error', { msg: `process.env( ${param} ) => ${process.env[param]}` });
+      onelogs.msg('error', { msg: `process.env( ${param} ) => ${paramValue}` });
       process.exit(1);
     }
   }
   else if (state === 'optional') {
     _config[param] = default_value;
-    onelogs.msg('info', { msg: `environment variable ${param} set to default value` });
+    onelogs.msg('info', { msg: `environment variable ${param} set to ${default_value}` });
   }
   else {
     onelogs.msg('error', { msg: `environment variable ${param} is mandatory ` });
