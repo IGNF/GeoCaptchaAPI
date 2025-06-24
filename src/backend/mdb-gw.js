@@ -397,7 +397,7 @@ async function getRandomObjects(collection, nbObjects) {
 }
 
 async function count(collection) {
-  onelogs.msg('function', { msg: 'mdb-gw / count' });
+  onelogs.msg('info', { function: 'mdb-gw / count' });
   let nb = null;
 
   const model = await getModel(collection);
