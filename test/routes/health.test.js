@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
 import * as Minio from 'minio';
 
 import onelogs from '../../src/utils/onelogs.js';
+import oneglobals from '../../src/utils/oneglobals.js';
 //onelogs.setLogLevel('debug');
 
 describe('HEALTH TEST SUITE', function () {
@@ -16,17 +17,19 @@ describe('HEALTH TEST SUITE', function () {
 
       // Mongoose stub
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
+        onelogs.msg('debug', { msg: 'Mongoose connect stubbed' });
         return true;
       });
       const stubEstimatedDocumentCount = sandbox.stub(mongoose.Model, 'estimatedDocumentCount');
       stubEstimatedDocumentCount.callsFake(async () => {
-        onelogs.msg('debug', { msg: 'retournera 20' });
+        onelogs.msg('debug', { msg: 'estimatedDocumentCount stubbed retournera 20' });
         return 20;
       });
 
       // Minio stub
       const stubBucketExists = sandbox.stub(Minio.Client.prototype, 'bucketExists');
-      stubBucketExists.withArgs('tiles').callsFake(async () => {
+      stubBucketExists.withArgs(oneglobals.get('S3_TILES_BUCKET')).callsFake(async () => {
+        onelogs.msg('debug', { msg: 'bucketExists retournera true' });
         return true;
       });
     });
@@ -51,17 +54,19 @@ describe('HEALTH TEST SUITE', function () {
 
       // Mongoose stub
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
+        onelogs.msg('debug', { msg: 'Mongoose connect stubbed' });
         return true;
       });
       const stubEstimatedDocumentCount = sandbox.stub(mongoose.Model, 'estimatedDocumentCount');
       stubEstimatedDocumentCount.callsFake(async () => {
-        onelogs.msg('debug', { msg: 'retournera null' });
+        onelogs.msg('debug', { msg: 'estimatedDocumentCount stubbed retournera null' });
         return null;
       });
 
       // Minio stub
       const stubBucketExists = sandbox.stub(Minio.Client.prototype, 'bucketExists');
-      stubBucketExists.withArgs('tiles').callsFake(async () => {
+      stubBucketExists.withArgs(oneglobals.get('S3_TILES_BUCKET')).callsFake(async () => {
+        onelogs.msg('debug', { msg: 'bucketExists stubbed retournera true' });
         return true;
       });
     });
@@ -95,7 +100,7 @@ describe('HEALTH TEST SUITE', function () {
 
       // Minio stub
       const stubBucketExists = sandbox.stub(Minio.Client.prototype, 'bucketExists');
-      stubBucketExists.withArgs('tiles').callsFake(async () => {
+      stubBucketExists.withArgs(oneglobals.get('S3_TILES_BUCKET')).callsFake(async () => {
         return false;
       });
     });

@@ -23,6 +23,8 @@ import mdb from './backend/mdb-gw.js';
 import { Challenge } from './captchas/Challenge.js';
 import s3Gw from './backend/s3-gw.js';
 
+const app = express();
+
 async function initGlobals() {
   /* Gestion des variables globales */
   oneglobals.setConfigFromEnv('LOG_LEVEL', 'log_level', 'optional', 'info');
@@ -114,7 +116,6 @@ function httpServerInit() {
     origin: '*',
     optionsSuccessStatus: 200,
   };
-  const app = express();
   app.use(onelogs.expressLogger);
   app.use(express.json());
   app.use(express.urlencoded({ extended: false }));
@@ -270,3 +271,5 @@ JWTInit();
 httpServerInit();
 mongoModelInit();
 S3Init();
+
+export default app;
