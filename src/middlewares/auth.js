@@ -99,7 +99,7 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
     else {
       const routePublic = oneglobals.get('PUBLIC_ROUTES').find((elem) => route.search(elem) >= 0);
       if (routePublic != null) {
-        onelogs.msg('debug', { msg: `public route: ${route} match ${routePrivate}` });
+        onelogs.msg('debug', { msg: `public route: ${route} match ${routePublic}` });
         return next();
       }
     }

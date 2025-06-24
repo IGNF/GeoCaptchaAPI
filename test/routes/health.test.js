@@ -1,6 +1,7 @@
 import api from '../api.js';
 
 import sinon from 'sinon';
+import { expect } from 'chai';
 
 import mongoose from 'mongoose';
 import * as Minio from 'minio';
@@ -16,17 +17,19 @@ describe('HEALTH TEST SUITE', function () {
 
       // Mongoose stub
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
+        onelogs.msg('debug', { msg: 'Mongoose connect stubbed' });
         return true;
       });
       const stubEstimatedDocumentCount = sandbox.stub(mongoose.Model, 'estimatedDocumentCount');
       stubEstimatedDocumentCount.callsFake(async () => {
-        onelogs.msg('debug', { msg: 'retournera 20' });
+        onelogs.msg('debug', { msg: 'estimatedDocumentCount retournera 20' });
         return 20;
       });
 
       // Minio stub
       const stubBucketExists = sandbox.stub(Minio.Client.prototype, 'bucketExists');
       stubBucketExists.withArgs('tiles').callsFake(async () => {
+        onelogs.msg('debug', { msg: 'bucketExists retournera true' });
         return true;
       });
     });
@@ -38,6 +41,8 @@ describe('HEALTH TEST SUITE', function () {
         .expect(/"health":"OK"/)
         .expect(/"db":"OK"/)
         .expect(/"objects":"OK"/);
+
+      expect(sandbox.stubEstimatedDocumentCount.callCount).to.equal(1);
     });
     after('reset ok backends', function reset_ok_backends() {
       sandbox.restore();

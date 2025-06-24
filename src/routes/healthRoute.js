@@ -73,7 +73,7 @@ health.get('/', async (req, res) => {
   // test connection
   try {
     const nb = await mdb.count(oneglobals.get('COLLECTION_SESSIONS'));
-    onelogs.msg('verbose', { 'nb sessions': nb });
+    onelogs.msg('debug', { 'nb sessions': nb });
     if (Number.isInteger(nb) && nb >= 0) {
       result.db = 'OK';
     }
