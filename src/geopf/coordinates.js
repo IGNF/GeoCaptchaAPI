@@ -17,10 +17,10 @@ import onelogs from '../utils/onelogs.js';
 
 class Coordinates {
   constructor(x, y) {
-    onelogs.msg('debug', `Coordinates constructor ([${x},${y}]`);
+    onelogs.msg('debug', { msg: `Coordinates constructor ([${x},${y}]` });
     this.x = parseFloat(x);
     this.y = parseFloat(y);
-    onelogs.msg('debug', `create coord: [${this.x},${this.y}]`);
+    onelogs.msg('debug', { msg: `create coord: [${this.x},${this.y}]` });
   }
 
   get() {
@@ -35,9 +35,9 @@ class Coordinates {
     const fromProjection = 'EPSG:4326';
     const toProjection = 'EPSG:3857';
     const coordIn = this.getRounded(20);
-    onelogs.msg('debug', `transform FROM ${util.inspect(coordIn)}`);
+    onelogs.msg('debug', { msg: `transform FROM ${util.inspect(coordIn)}` });
     const coordOut = proj4(fromProjection, toProjection, coordIn);
-    onelogs.msg('debug', `transform TO ${util.inspect(coordOut)}`);
+    onelogs.msg('debug', { msg: `transform TO ${util.inspect(coordOut)}` });
     return new Coordinates(coordOut[0], coordOut[1]);
   }
 }

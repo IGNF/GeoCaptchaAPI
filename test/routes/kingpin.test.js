@@ -36,14 +36,14 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       // get kingpin challenge
       const stubGetRandomObjects = sandbox.stub(mdb, 'getRandomObjects');
       stubGetRandomObjects.withArgs(oneglobals.get('COLLECTION_KINGPINS'), 1).callsFake(async () => {
-        onelogs.msg('debug', 'calls fake mdb / getRandomObjects with kingpins, 1');
+        onelogs.msg('debug', { msg: 'calls fake mdb / getRandomObjects with kingpins, 1' });
         return [mdbFixtures.listOfDocuments[0]];
       });
 
       // create new session
       const stubCreateObject = sandbox.stub(mdb, 'createObject');
       stubCreateObject.callsFake(async () => {
-        onelogs.msg('debug', 'calls fake mdb / createObject');
+        onelogs.msg('debug', { msg: 'calls fake mdb / createObject' });
         return mdbFixtures.oneKingpinSession;
       });
 
@@ -52,7 +52,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       stubGetObject
         .withArgs(oneglobals.get('COLLECTION_SESSIONS'), mdbFixtures.oneKingpinSession._id)
         .callsFake(async () => {
-          onelogs.msg('debug', 'calls fake mdb / getObject');
+          onelogs.msg('debug', { msg: 'calls fake mdb / getObject' });
           return mdbFixtures.oneKingpinSession;
         });
 
@@ -61,19 +61,19 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       stubPutObject
         .withArgs(oneglobals.get('COLLECTION_SESSIONS'), mdbFixtures.oneKingpinSession)
         .callsFake(async () => {
-          onelogs.msg('debug', 'calls fake mdb / putObject');
+          onelogs.msg('debug', { msg: 'calls fake mdb / putObject' });
           return mdbFixtures.oneKingpinSession;
         });
 
       // get images
       const stubGetImage = sandbox.stub(s3gw, 'getObject');
       stubGetImage.withArgs(mdbFixtures.listOfDocuments[0].frontendId).callsFake(async () => {
-        onelogs.msg('debug', 'calls fake s3gw / getObject with args listOfDocuments[0].frontendId');
+        onelogs.msg('debug', { msg: 'calls fake s3gw / getObject with args listOfDocuments[0].frontendId' });
         return readFileSync(`./test/fixtures/${mdbFixtures.listOfDocuments[0].frontendId}`);
       });
 
       stubGetImage.withArgs(mdbFixtures.listOfDocuments[0].backendId).callsFake(async () => {
-        onelogs.msg('debug', 'calls fake s3gw / getObject with args listOfDocuments[0].backendId');
+        onelogs.msg('debug', { msg: 'calls fake s3gw / getObject with args listOfDocuments[0].backendId' });
         return readFileSync(`./test/fixtures/${mdbFixtures.listOfDocuments[0].backendId}`);
       });
     });
@@ -124,7 +124,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
       const buffer = response.body;
       const md = await sharp(buffer).metadata();
-      onelogs.msg('debug', `image size : [${md.width},${md.height}]`);
+      onelogs.msg('debug', { msg: `image size : [${md.width},${md.height}]` });
       onelogs.msg(
         'debug',
         `search size : [${oneglobals.get('KINGPIN_CHALL_WIDTH')},${oneglobals.get('KINGPIN_CHALL_HEIGHT')}]`,
@@ -332,28 +332,28 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       // auth cuser
       const stubFindUserCredentials = sandbox.stub(mdb, 'findUserCredentials');
       stubFindUserCredentials.withArgs(_application_user.appId, _application_user.apiKey).callsFake(async () => {
-        onelogs.msg('debug', 'calls fake mdb / findUserCredentials');
+        onelogs.msg('debug', { msg: 'calls fake mdb / findUserCredentials' });
         return 'private';
       });
 
       // get cuser profile
       const stubFindUser = sandbox.stub(mdb, 'findUser');
       stubFindUser.withArgs(_application_user.appId).callsFake(async () => {
-        onelogs.msg('debug', 'calls fake mdb / findUser');
+        onelogs.msg('debug', { msg: 'calls fake mdb / findUser' });
         return _application_user;
       });
 
       // get session
       const stubGetObject = sandbox.stub(mdb, 'getObject');
       stubGetObject.withArgs('sessions', '5e1a0651741b255ddda996c4').callsFake(async () => {
-        onelogs.msg('debug', 'calls fake mdb / getObject with id 5e1a0651741b255ddda996c4');
+        onelogs.msg('debug', { msg: 'calls fake mdb / getObject with id 5e1a0651741b255ddda996c4' });
         return mdbFixtures.oneKingpinSession;
       });
 
       // update session with boolean visited
       const stubPutObject = sandbox.stub(mdb, 'putObject');
       stubPutObject.withArgs('sessions', mdbFixtures.oneKingpinSession).callsFake(async () => {
-        onelogs.msg('debug', 'calls fake mdb / getObject with id 5e1a0651741b255ddda996c4');
+        onelogs.msg('debug', { msg: 'calls fake mdb / getObject with id 5e1a0651741b255ddda996c4' });
         return mdbFixtures.oneKingpinSession;
       });
     });

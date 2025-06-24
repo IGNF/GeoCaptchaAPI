@@ -8,7 +8,7 @@ dotenv.config();
 const _config = {};
 
 function parse_env_var(param, type, state, default_value) {
-  //onelogs.msg('debug', `function parse_env_var ( ${param}, ${type}, ${state}, ${default_value} )`);
+  onelogs.msg('debug', { msg: `function parse_env_var ( ${param}, ${type}, ${state}, ${default_value} )` });
   if (param in process.env) {
     let paramValue = process.env[param];
     let b = false;
@@ -51,7 +51,7 @@ function parse_env_var(param, type, state, default_value) {
         break;
 
       case 'log_level':
-        if (validator.isIn(paramValue, ['none', 'error', 'warn', 'info', 'verbose', 'debug'])) {
+        if (validator.isIn(process.env[param], ['silent', 'stat', 'error', 'warn', 'info', 'debug'])) {
           b = true;
         }
         break;
@@ -134,30 +134,30 @@ function parse_env_var(param, type, state, default_value) {
           b = true;
         }
         else {
-          onelogs.msg('error', `pb base64!`);
+          onelogs.msg('error', { msg: `pb base64!` });
         }
         break;
 
       default:
-        onelogs.msg('error', `error parsing environment variable ${param} of type ${type}`);
+        onelogs.msg('error', { msg: `error parsing environment variable ${param} of type ${type}` });
     }
 
     if (b) {
       _config[param] = paramValue;
-      onelogs.msg('debug', `${param} => ${_config[param]}`);
+      onelogs.msg('debug', { msg: `${param} => ${_config[param]}` });
     }
     else {
-      onelogs.msg('error', `environment variable ${param} is inconsistant`);
-      onelogs.msg('error', `process.env( ${param} ) => ${paramValue}`);
+      onelogs.msg('error', { msg: `environment variable ${param} is inconsistant` });
+      onelogs.msg('error', { msg: `process.env( ${param} ) => ${paramValue}` });
       process.exit(1);
     }
   }
   else if (state === 'optional') {
     _config[param] = default_value;
-    onelogs.msg('verbose', `environment variable ${param} set to default value : ${default_value}`);
+    onelogs.msg('info', { msg: `environment variable ${param} set to ${default_value}` });
   }
   else {
-    onelogs.msg('error', `environment variable ${param} is mandatory `);
+    onelogs.msg('error', { msg: `environment variable ${param} is mandatory ` });
     process.exit(1);
   }
 }
@@ -175,7 +175,7 @@ function get(key) {
     return _config[key];
   }
   else {
-    onelogs.msg('error', `call to undefined global key: ${key}`);
+    onelogs.msg('error', { msg: `call to undefined global key: ${key}` });
     return '';
   }
 }

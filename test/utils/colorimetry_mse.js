@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import onelogs from '../../src/utils/onelogs.js';
 
 function compare_pixel_to_pixel(data1, data2, diff) {
-  onelogs.msg('debug', 'function compare_pixel_to_pixel');
+  onelogs.msg('debug', { msg: 'function compare_pixel_to_pixel' });
   if (diff === undefined) {
     diff = 0;
   }
@@ -22,7 +22,9 @@ function compare_pixel_to_pixel(data1, data2, diff) {
   const height = data1.info.height;
   const length = data1.data.length;
 
-  onelogs.msg('debug', `image features : ${channels} channels, [${width}, ${height}], ${length} sized buffer}`);
+  onelogs.msg('debug', {
+    msg: `image features : ${channels} channels, [${width}, ${height}], ${length} sized buffer}`,
+  });
 
   for (let col = 0; col < width; col++) {
     for (let row = 0; row < height; row++) {
@@ -35,7 +37,7 @@ function compare_pixel_to_pixel(data1, data2, diff) {
 }
 
 function mae_pixel_to_pixel(data1, data2) {
-  onelogs.msg('debug', 'function mae_pixel_to_pixel');
+  onelogs.msg('debug', { msg: 'function mae_pixel_to_pixel' });
 
   expect(data1).to.have.own.property('info').and.not.be.undefined;
   expect(data1.info).to.have.own.property('width');
@@ -52,7 +54,9 @@ function mae_pixel_to_pixel(data1, data2) {
   const height = data1.info.height;
   const length = data1.data.length;
 
-  onelogs.msg('debug', `image features : ${channels} channels, [${width}, ${height}], ${length} sized buffer}`);
+  onelogs.msg('debug', {
+    msg: `image features : ${channels} channels, [${width}, ${height}], ${length} sized buffer}`,
+  });
 
   // Mean squared error
   const mae = { total: 0 };

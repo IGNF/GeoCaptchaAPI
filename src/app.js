@@ -4,7 +4,6 @@ import createError from 'http-errors';
 import http from 'http';
 import express from 'express';
 import { exit } from 'process';
-import logger from 'morgan';
 import cors from 'cors';
 import { readFileSync } from 'node:fs';
 import yaml from 'yaml';
@@ -97,11 +96,11 @@ function onHTTPError(error, port) {
   const bind = typeof port === 'string' ? `Pipe ${port}` : `Port ${port}`;
   switch (error.code) {
     case 'EACCES':
-      onelogs.msg('error', `${bind} requires elevated privileges`);
+      onelogs.msg('error', { msg: `${bind} requires elevated privileges` });
       exit(1);
       break;
     case 'EADDRINUSE':
-      onelogs.msg('error', `${bind} is already in use`);
+      onelogs.msg('error', { msg: `${bind} is already in use` });
       exit(1);
       break;
     default:
@@ -116,8 +115,7 @@ function httpServerInit() {
     optionsSuccessStatus: 200,
   };
   const app = express();
-  // chargement des middlewares
-  app.use(logger('dev'));
+  app.use(onelogs.expressLogger);
   app.use(express.json());
   app.use(express.urlencoded({ extended: false }));
   app.use(cors(corsOptions));
@@ -164,14 +162,14 @@ function httpServerInit() {
 
   const server = http.createServer(app);
   const port = normalizeHTTPPort(oneglobals.get('NODE_PORT') || '3000');
-  onelogs.msg('debug', `port: ${port}`);
+  onelogs.msg('debug', { msg: `port: ${port}` });
   app.set('port', port);
   server.listen(port);
   server.on('error', onHTTPError);
   server.on('listening', () => {
     const addr = server.address();
     const bind = typeof addr === 'string' ? `pipe ${addr}` : `port ${addr.port}`;
-    onelogs.msg('info', `Listening on ${bind}`);
+    onelogs.msg('info', { msg: `Listening on ${bind}` });
   });
 }
 
@@ -181,7 +179,7 @@ function generateSwagger() {
   try {
     const data = readFileSync('./src/spec/openapi-definition.yaml', 'utf8');
     swaggerDefinition = yaml.parse(data);
-    onelogs.msg('info', 'Open API initialized');
+    onelogs.msg('info', { msg: 'Open API initialized' });
   }
   catch (err) {
     onelogs.msg('error', err);
@@ -206,8 +204,7 @@ function generateSwagger() {
   };
 
   const swaggerSpec = swaggerJSDoc(options);
-  //onelogs.msg('debug', `:: SWAGGER SPEC ::`);
-  //onelogs.msg('debug', `${util.inspect(swaggerSpec, { showHidden: true, depth: null })}`);
+  onelogs.msg('debug', { SWAGGER_SPEC: `${util.inspect(swaggerSpec, { showHidden: true, depth: null })}` });
   return swaggerSpec;
 }
 
@@ -248,7 +245,7 @@ function mongoModelInit() {
 
   Challenge.getChallenges()
     .then((challenges) => {
-      onelogs.msg('debug', `challenges chargés : ${challenges.length}`);
+      onelogs.msg('debug', { msg: `challenges chargés : ${challenges.length}` });
       // Crée un tableau de promesses à partir de loadModel
       const loadModelPromises = challenges.map((challenge) =>
         mdb.loadModel(challenge.getChallengeType(), challenge.getMongoModel(), challenge.getMongoOption()),

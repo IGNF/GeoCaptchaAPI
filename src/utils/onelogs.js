@@ -1,82 +1,102 @@
-import process from 'process';
-import util from 'util';
-import { Console } from 'node:console';
+import pino from 'pino';
+import pinoHttp from 'pino-http';
 
-const LogLevels = {
-  none: 0, // no message (used for mocha testing)
-  error: 1,
-  info: 2,
-  warn: 3,
-  verbose: 4,
-  debug: 5,
+const _LogLevels = {
+  silent: 100, // aucun log n'est généré (utile pour l'affichage des tests fonctionnels qui a son propre rendu console)
+  stat: 80, // statistiques de l'application, par exemple le nombre de requêtes traitées
+  error: 50, // un comportement est apparu avec un impact pour l'application
+  warn: 40, // un comportement inattendu est apparu, mais pas d'impact connu pour l'application
+  info: 30, // les entrées de fonctions sont indiquées, quelques informations saillantes sont autorisées
+  debug: 20, // toutes les traces sont générées
 };
 
-let currentLogLevel = 'error';
+const _pinoOptions = {
+  // secrets redacted
+  /*redact: {
+    paths: ['*.S3_TILES_KEY_SECRET', '*.MDB_DATABASE_PASSWORD', '*.JWT_SECRET_KEY', '*.ADMIN_API_KEY', '*.secretKey'],
+  },*/
+  redact: ['*.secretKey'],
+  base: undefined, // no hostame nor pid
+  timestamp: () => `,"time":"${new Date(Date.now()).toISOString()}"`,
+  destination: 1, // STDOUT
+  customLevels: { stat: 80 },
+  useOnlyCustomLevels: false,
+};
 
-const logger = new Console({ stdout: process.stdout, stderr: process.stderr });
+const _logger = pino(_pinoOptions);
+
+const _pinoHttpOPtions = {
+  logger: _logger,
+  // Define a custom success message
+  customSuccessObject: function (req, res) {
+    return `HTTP ${res.statusCode} : ${req.method} ${req.url}`;
+  },
+
+  // Define a custom receive message
+  customReceivedObject: function (req, res) {
+    return `HTTP ${res.statusCode} : ${req.method} ${req.url}`;
+  },
+
+  // Define a custom error message
+  customErrorObject: function (req, res) {
+    return `HTTP ${res.statusCode} : ${req.method} ${req.url}`;
+  },
+};
+
+const expressLogger = pinoHttp(_pinoHttpOPtions);
 
 function setLogLevel(logLevel) {
-  if (!(logLevel in LogLevels)) {
-    logger.log(`error: ${logLevel} is not a LOG level`);
+  if (!(logLevel in _LogLevels)) {
+    _logger.error(`${logLevel} is not a LOG level`);
   }
-  if (LogLevels[currentLogLevel] == 0) {
-    logger.log(`info: application LOGs activated`);
+  else if (logLevel == 'silent') {
+    _logger.info(`application LOGs deactivated`);
+    _logger.level = logLevel;
+    expressLogger.logger.level = logLevel;
+    _logger.info({ msg: 'ce message will not be logged' });
   }
-  if (logLevel in LogLevels) {
-    currentLogLevel = logLevel;
-    logger.log(`info: loglevel => ${currentLogLevel}`);
-    if (LogLevels[logLevel] == 0) {
-      logger.log(`info: application LOGs deactivated`);
-    }
+  else if (_logger.level == 'silent' && logLevel != 'silent') {
+    _logger.level = logLevel;
+    expressLogger.logger.level = logLevel;
+    _logger.info(`application LOGs activated`);
+    msg(logLevel, { msg: `application log changed from silent to ${logLevel}` });
   }
   else {
-    logger.log(`error : log level unavailable => ${logLevel}`);
+    _logger.level = logLevel;
+    expressLogger.logger.level = logLevel;
+    _logger.info(`application log changed from ${_logger.level} to ${logLevel}`);
   }
 }
 
 function getLogLevel() {
-  return currentLogLevel;
+  return _logger.level;
 }
 
-function printable(logLevel) {
-  if (logLevel in LogLevels && LogLevels[logLevel] != 0 && LogLevels[logLevel] <= LogLevels[currentLogLevel]) {
-    return true;
+function msg(logLevel, obj) {
+  switch (logLevel) {
+    case 'error':
+      _logger.error(obj);
+      break;
+    case 'warn':
+      _logger.warn(obj);
+      break;
+    case 'info':
+      _logger.info(obj);
+      break;
+    case 'debug':
+      _logger.debug(obj);
+      break;
+    case 'stat':
+      _logger.stat(obj);
+      break;
+    default:
+      _logger.error(`bad logLevel received: ${logLevel}`);
   }
-  return false;
-}
-
-function msg(logLevel, str) {
-  if (printable(logLevel)) {
-    logger.log(new Date(Date.now()).toISOString(), ':', logLevel, ':', str);
-  }
-}
-
-function inspect(logLevel, obj) {
-  if (printable(logLevel)) {
-    logger.log(util.inspect(obj, true, 5, true));
-  }
-}
-
-function fmtRequest(req) {
-  return [
-    req.method,
-    ' : ',
-    req.url,
-    '\nheaders: ',
-    util.inspect(req.headers),
-    '\nquery: ',
-    util.inspect(req.query),
-    '\nparams: ',
-    util.inspect(req.params),
-    '\nbody: ',
-    util.inspect(req.body),
-  ].join(' ');
 }
 
 export default {
+  expressLogger,
   setLogLevel,
   getLogLevel,
   msg,
-  fmtRequest,
-  inspect,
 };

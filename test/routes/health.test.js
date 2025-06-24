@@ -20,7 +20,7 @@ describe('HEALTH TEST SUITE', function () {
       });
       const stubEstimatedDocumentCount = sandbox.stub(mongoose.Model, 'estimatedDocumentCount');
       stubEstimatedDocumentCount.callsFake(async () => {
-        onelogs.msg('debug', 'retournera 20');
+        onelogs.msg('debug', { msg: 'retournera 20' });
         return 20;
       });
 
@@ -55,7 +55,7 @@ describe('HEALTH TEST SUITE', function () {
       });
       const stubEstimatedDocumentCount = sandbox.stub(mongoose.Model, 'estimatedDocumentCount');
       stubEstimatedDocumentCount.callsFake(async () => {
-        onelogs.msg('debug', 'retournera null');
+        onelogs.msg('debug', { msg: 'retournera null' });
         return null;
       });
 

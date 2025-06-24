@@ -22,16 +22,12 @@ async function init() {
     region: oneglobals.get('S3_REGION'),
   };
 
-  onelogs.msg(
-    'verbose',
-    `S3 conf : ${s3Config.endPoint} ${s3Config.port} ${s3Config.useSSL} ${s3Config.accessKey} ${s3Config.secretKey} ${
-      s3Config.region
-    }`,
-  );
+  onelogs.msg('info', { msg: `${s3Config.endPoint}:${s3Config.port} / ${s3Config.accessKey}` });
+  onelogs.msg('info', { msg: 'S3 conf', ...s3Config });
 
   s3Client = await new Minio.Client(s3Config);
 
-  onelogs.msg('debug', `s3 client initialized with ${util.inspect(s3Config)}`);
+  onelogs.msg('debug', { msg: `s3 client initialized with ${util.inspect(s3Config)}` });
 
   // TODO : retour en fonction de l'état S3
   return true;
@@ -39,15 +35,15 @@ async function init() {
 
 // List all object paths in bucket
 async function findAll(firstObject, nbObjects) {
-  onelogs.msg('verbose', 's3-gw.findAll');
-  onelogs.msg('verbose', `requesting ${nbObjects} objects from  the ${firstObject} th`);
+  onelogs.msg('info', { function: 's3-gw.findAll' });
+  onelogs.msg('info', { msg: `requesting ${nbObjects} objects from  the ${firstObject} th` });
   const objs = [];
   let count = 1;
   let readObjects = 0;
   let passed = 0;
 
   if (firstObject < 1) {
-    onelogs.msg('error', `firstObject must be greater or equal than 1, got ${firstObject}`);
+    onelogs.msg('error', { msg: `firstObject must be greater or equal than 1, got ${firstObject}` });
     return null;
   }
 
@@ -71,15 +67,15 @@ async function findAll(firstObject, nbObjects) {
     onelogs.msg('error', err);
   }
 
-  onelogs.msg('debug', `${nbObjects} readed from ${firstObject} th`);
-  onelogs.msg('debug', `passed: ${passed}`);
+  onelogs.msg('debug', { msg: `${nbObjects} readed from ${firstObject} th` });
+  onelogs.msg('debug', { msg: `passed: ${passed}` });
   return objs;
 }
 
 // List all object paths in bucket
 async function findAllNoRestriction() {
-  onelogs.msg('verbose', 's3-gw.findAllNoRestriction');
-  onelogs.msg('verbose', `requesting objects`);
+  onelogs.msg('info', { function: 's3-gw.findAllNoRestriction' });
+  onelogs.msg('info', { msg: `requesting objects` });
   const objs = [];
 
   try {
@@ -97,14 +93,14 @@ async function findAllNoRestriction() {
 }
 
 async function getObject(id) {
-  onelogs.msg('verbose', 's3-gw / getObject');
+  onelogs.msg('info', { function: 's3-gw / getObject' });
   const data = [];
 
   let objectSize = 0;
   try {
     const stream = await s3Client.getObject(oneglobals.get('S3_TILES_BUCKET'), id);
     if (stream === null) {
-      onelogs.msg('error', 'stream from s3 is null');
+      onelogs.msg('error', { msg: 'stream from s3 is null' });
       return null;
     }
     await stream.forEach(async (chunk) => {
@@ -118,18 +114,18 @@ async function getObject(id) {
   }
 
   if (data === null || objectSize === 0) {
-    onelogs.msg('error', 'data streamed is nulled or 0 sized');
+    onelogs.msg('error', { msg: 'data streamed is nulled or 0 sized' });
     return null;
   }
   return Buffer.concat(data);
 }
 
 async function objectExists(id) {
-  onelogs.msg('verbose', 's3-gw / objectExists');
+  onelogs.msg('info', { function: 's3-gw / objectExists' });
 
   try {
     const stats = await s3Client.statObject(oneglobals.get('S3_TILES_BUCKET'), id);
-    onelogs.msg('debug', `Object ${id} / stats: ${util.inspect(stats)}`);
+    onelogs.msg('debug', { msg: `Object ${id} / stats: ${util.inspect(stats)}` });
     return stats;
   }
   catch (err) {
@@ -141,7 +137,7 @@ async function objectExists(id) {
 }
 
 async function putObject(id, buffer) {
-  onelogs.msg('verbose', 's3-gw / putObject');
+  onelogs.msg('info', { function: 's3-gw / putObject' });
   let objInfo = null;
 
   try {
@@ -156,12 +152,12 @@ async function putObject(id, buffer) {
 }
 
 async function deleteObject(id) {
-  onelogs.msg('verbose', 's3-gw / deleteObject');
+  onelogs.msg('info', { function: 's3-gw / deleteObject' });
 
   try {
     await s3Client.removeObject(oneglobals.get('S3_TILES_BUCKET'), id);
     // removeObject not returning anything, but throwing if error
-    onelogs.msg('debug', `remove object ok : ${id}`);
+    onelogs.msg('debug', { msg: `remove object ok : ${id}` });
   }
   catch (e) {
     onelogs.msg('error', e);
@@ -172,12 +168,12 @@ async function deleteObject(id) {
 }
 
 async function isBucket(bucketName) {
-  onelogs.msg('verbose', 's3-gw / isBucket');
+  onelogs.msg('info', { function: 's3-gw / isBucket' });
   let b = null;
 
   try {
     b = await s3Client.bucketExists(bucketName);
-    onelogs.msg('debug', `bucket ${bucketName} exists : ${b}`);
+    onelogs.msg('debug', { msg: `bucket ${bucketName} exists : ${b}` });
     if (b === undefined) {
       b = false;
     }

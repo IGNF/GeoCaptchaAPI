@@ -7,25 +7,27 @@ import token from '../utils/tokens.js';
 let modeles = [];
 
 async function start() {
+  onelogs.msg('info', { function: 'mdb-gw / start' });
   if (mongoose.connection.readyState !== 1) {
     mongoose;
     const { uriMongo, optionsMongo } = init();
     try {
       await mongoose.connect(uriMongo, optionsMongo);
-      onelogs.msg('info', 'Database Connected Successfully!!');
+      onelogs.msg('info', { msg: 'Database Connected Successfully!!' });
       return true;
     }
     catch (err) {
-      onelogs.msg('error', 'Could not connect to the database');
+      onelogs.msg('error', { msg: 'Could not connect to the database' });
       onelogs.msg('error', err.message);
       return false;
     }
   }
-  onelogs.msg('debug', 'Database already Connected ');
+  onelogs.msg('debug', { msg: 'Database already Connected ' });
   return true;
 }
 
 function init() {
+  onelogs.msg('info', { function: 'mdb-gw / init' });
   let uriMongo = null;
   let optionsMongo = null;
   if (oneglobals.get('MDB_CLUSTER_CONNECTION') == false) {
@@ -51,11 +53,12 @@ function init() {
       authSource: 'admin',
     };
   }
+  onelogs.msg('debug', { uriMongo, optionsMongo: util.inspect(optionsMongo) });
   return { uriMongo, optionsMongo };
 }
 
 async function getModel(collection) {
-  onelogs.msg('verbose', 'mdb-gw / getModel');
+  onelogs.msg('info', { function: 'mdb-gw / getModel' });
 
   await start();
 
@@ -63,7 +66,7 @@ async function getModel(collection) {
     return modeles[collection];
   }
   else {
-    onelogs.msg('error', `no collection : ${collection}`);
+    onelogs.msg('error', { msg: `no collection : ${collection}` });
     return null;
   }
 }
@@ -72,13 +75,13 @@ function loadModel(name, schema, options) {
   const mongooseSchema = new mongoose.Schema(schema, options);
 
   modeles[name] = mongoose.model(name, mongooseSchema);
-  onelogs.msg('debug', '${name} initialized');
+  onelogs.msg('debug', { 'load Model': `${name} loaded` });
 }
 
 // List first objects
 async function findAll(collection, firstObject, nbObjects) {
-  onelogs.msg('verbose', 'mdb-gw.findAll');
-  onelogs.msg('debug', `${collection} : requesting ${nbObjects} objects after ${firstObject} th`);
+  onelogs.msg('info', { function: 'mdb-gw.findAll' });
+  onelogs.msg('debug', { msg: `${collection} : requesting ${nbObjects} objects after ${firstObject} th` });
   let objs = [];
 
   if (firstObject < 1) {
@@ -107,8 +110,8 @@ async function findAll(collection, firstObject, nbObjects) {
 
 // List first objects
 async function findAllNoRestriction(collection) {
-  onelogs.msg('verbose', 'mdb-gw.findAllNoRestriction');
-  onelogs.msg('debug', `iterating over ${collection}`);
+  onelogs.msg('info', { function: 'mdb-gw.findAllNoRestriction' });
+  onelogs.msg('debug', { msg: `iterating over ${collection}` });
   let objs = [];
 
   const model = await getModel(collection);
@@ -128,8 +131,8 @@ async function findAllNoRestriction(collection) {
 }
 
 async function getObject(collection, id) {
-  onelogs.msg('verbose', 'mdb-gw / getObject');
-  onelogs.msg('debug', `id: ${id}`);
+  onelogs.msg('info', { function: 'mdb-gw / getObject' });
+  onelogs.msg('debug', { msg: `id: ${id}` });
 
   // see undefined behavior : https://mongoosejs.com/docs/api/model.html#Model.findById()
   if (id === null || id === undefined) {
@@ -151,13 +154,13 @@ async function getObject(collection, id) {
     obj = null;
   }
 
-  onelogs.msg('debug', `getObject: ${util.inspect(obj)}`);
+  onelogs.msg('debug', { msg: `getObject: ${util.inspect(obj)}` });
   return obj;
 }
 
 async function findObjectByName(collection, name) {
-  onelogs.msg('verbose', 'mdb-gw / findObjectByName');
-  onelogs.msg('debug', `name: ${name}`);
+  onelogs.msg('info', { function: 'mdb-gw / findObjectByName' });
+  onelogs.msg('debug', { msg: `name: ${name}` });
 
   let obj = null;
 
@@ -173,20 +176,20 @@ async function findObjectByName(collection, name) {
       },
       '-_id',
     );
-    onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
+    onelogs.msg('debug', { msg: `findOne result: ${util.inspect(obj)}` });
   }
   catch (e) {
     onelogs.msg('debug', e);
     obj = null;
   }
 
-  onelogs.msg('debug', `findObjectByName: ${util.inspect(obj)}`);
+  onelogs.msg('debug', { msg: `findObjectByName: ${util.inspect(obj)}` });
   return obj;
 }
 
 // create an object
 async function createObject(collection, infos) {
-  onelogs.msg('verbose', 'mdb-gw / createObject');
+  onelogs.msg('info', { function: 'mdb-gw / createObject' });
   let result = null;
 
   const Model = await getModel(collection);
@@ -203,7 +206,7 @@ async function createObject(collection, infos) {
   }
   catch (e) {
     if (e.code == 11000) {
-      onelogs.msg('debug', `Duplicate entry for ${infos}`);
+      onelogs.msg('debug', { msg: `Duplicate entry for ${infos}` });
     }
     onelogs.msg('error', e);
     result = null;
@@ -215,7 +218,7 @@ async function createObject(collection, infos) {
 
 // put (create or update)
 async function putObject(collection, infos) {
-  onelogs.msg('verbose', 'mdb-gw / putObject');
+  onelogs.msg('info', { function: 'mdb-gw / putObject' });
   let result = null;
 
   const Model = await getModel(collection);
@@ -228,12 +231,12 @@ async function putObject(collection, infos) {
   try {
     const currentObj = await getObject(collection, infos._id);
     if (currentObj === null) {
-      onelogs.msg('debug', 'creating new object');
+      onelogs.msg('debug', { msg: 'creating new object' });
       const newobj = new Model(infos);
       obj = await newobj.save();
     }
     else {
-      onelogs.msg('debug', 'updating object');
+      onelogs.msg('debug', { msg: 'updating object' });
       for (const [key, value] of Object.entries(infos)) {
         currentObj[key] = value;
       }
@@ -252,8 +255,8 @@ async function putObject(collection, infos) {
 
 // delete object based on field "name"
 async function deleteObjectByName(collection, name) {
-  onelogs.msg('verbose', 'mdb-gw / deleteObjectByName');
-  onelogs.msg('debug', `collection: ${collection}, name: ${name}`);
+  onelogs.msg('info', { function: 'mdb-gw / deleteObjectByName' });
+  onelogs.msg('debug', { msg: `collection: ${collection}, name: ${name}` });
   let result = false;
 
   const Model = await getModel(collection);
@@ -263,9 +266,9 @@ async function deleteObjectByName(collection, name) {
 
   try {
     const elem = await Model.findOneAndDelete({ name });
-    onelogs.msg('debug', `deleting object ${name} : ${elem}`);
+    onelogs.msg('debug', { msg: `deleting object ${name} : ${elem}` });
     if (elem !== null) {
-      onelogs.msg('debug', `delete object ok: ${name}`);
+      onelogs.msg('debug', { msg: `delete object ok: ${name}` });
       result = true;
     }
     else {
@@ -282,8 +285,8 @@ async function deleteObjectByName(collection, name) {
 
 // delete object based on field "id"
 async function deleteObjectById(collection, id) {
-  onelogs.msg('verbose', 'mdb-gw / deleteObjectById');
-  onelogs.msg('debug', `collection: ${collection}, id: ${id}`);
+  onelogs.msg('info', { function: 'mdb-gw / deleteObjectById' });
+  onelogs.msg('debug', { msg: `collection: ${collection}, id: ${id}` });
   let result = false;
 
   const Model = await getModel(collection);
@@ -297,7 +300,7 @@ async function deleteObjectById(collection, id) {
       result = true;
     }
     else {
-      onelogs.msg('debug', `object not deleted: ${id}`);
+      onelogs.msg('debug', { msg: `object not deleted: ${id}` });
       result = false;
     }
   }
@@ -310,7 +313,7 @@ async function deleteObjectById(collection, id) {
 }
 
 async function deleteAllObjects(collection) {
-  onelogs.msg('verbose', 'mdb-gw / deleteAllObjects');
+  onelogs.msg('info', { function: 'mdb-gw / deleteAllObjects' });
   let result = -1;
 
   const Model = await getModel(collection);
@@ -320,7 +323,7 @@ async function deleteAllObjects(collection) {
 
   try {
     const nb = await Model.deleteMany({});
-    onelogs.msg('debug', `nb objects deleted : ${nb.deletedCount}`);
+    onelogs.msg('debug', { msg: `nb objects deleted : ${nb.deletedCount}` });
     result = nb.deletedCount;
   }
   catch (e) {
@@ -331,7 +334,7 @@ async function deleteAllObjects(collection) {
 }
 
 async function deleteObjectsInInterval(collection, begin, end) {
-  onelogs.msg('verbose', 'mdb-gw / deleteObjectsInInterval');
+  onelogs.msg('info', { function: 'mdb-gw / deleteObjectsInInterval' });
   let result = null;
 
   const Model = await getModel(collection);
@@ -346,7 +349,7 @@ async function deleteObjectsInInterval(collection, begin, end) {
         $lt: end,
       },
     });
-    onelogs.msg('debug', `nb objects deleted : ${nb.deletedCount}`);
+    onelogs.msg('debug', { msg: `nb objects deleted : ${nb.deletedCount}` });
     result = nb.deletedCount;
   }
   catch (e) {
@@ -357,7 +360,7 @@ async function deleteObjectsInInterval(collection, begin, end) {
 }
 
 async function getRandomObjects(collection, nbObjects) {
-  onelogs.msg('verbose', 'mdb-gw / getRandomObjects');
+  onelogs.msg('info', { function: 'mdb-gw / getRandomObjects' });
   let objs = null;
   const count = parseInt(nbObjects);
 
@@ -389,12 +392,12 @@ async function getRandomObjects(collection, nbObjects) {
     objs = null;
   }
 
-  onelogs.msg('debug', `getObject: ${util.inspect(objs)}`);
+  onelogs.msg('debug', { msg: `getObject: ${util.inspect(objs)}` });
   return objs;
 }
 
 async function count(collection) {
-  onelogs.msg('verbose', 'mdb-gw / count');
+  onelogs.msg('function', { msg: 'mdb-gw / count' });
   let nb = null;
 
   const model = await getModel(collection);
@@ -405,19 +408,19 @@ async function count(collection) {
 
   try {
     nb = await model.estimatedDocumentCount();
-    onelogs.msg('debug', `estimatedDocumentCount: ${nb}`);
+    onelogs.msg('debug', { msg: `estimatedDocumentCount: ${nb}` });
   }
   catch (e) {
     onelogs.msg('debug', e);
     nb = null;
   }
 
-  onelogs.msg('debug', `${collection} / count: ${nb}`);
+  onelogs.msg('debug', { msg: `${collection} / count: ${nb}` });
   return nb;
 }
 
 async function validateUserCredentials(appId, apiKey) {
-  onelogs.msg('verbose', 'mdb-gw / findUserCredentials');
+  onelogs.msg('info', { function: 'mdb-gw / findUserCredentials' });
   let obj = null;
 
   const model = await getModel(oneglobals.get('COLLECTION_CUSERS'));
@@ -427,7 +430,7 @@ async function validateUserCredentials(appId, apiKey) {
   let validation = false;
   try {
     obj = await model.findOne({ appId });
-    onelogs.msg('debug', `findOne valid user : ${util.inspect(obj)}`);
+    onelogs.msg('debug', { msg: `findOne valid user : ${util.inspect(obj)}` });
     validation = await token.verifyKey(apiKey, obj.apiKey);
   }
   catch (e) {
@@ -435,7 +438,7 @@ async function validateUserCredentials(appId, apiKey) {
     obj = null;
   }
   if (validation) {
-    onelogs.msg('debug', `findUserCredentials: ${util.inspect(obj)}`);
+    onelogs.msg('debug', { msg: `findUserCredentials: ${util.inspect(obj)}` });
     return obj.role;
   }
   else {
@@ -444,7 +447,7 @@ async function validateUserCredentials(appId, apiKey) {
 }
 
 async function findUser(appId) {
-  onelogs.msg('verbose', 'mdb-gw / findUser');
+  onelogs.msg('info', { function: 'mdb-gw / findUser' });
   let obj = null;
 
   const model = await getModel(oneglobals.get('COLLECTION_CUSERS'));
@@ -454,14 +457,14 @@ async function findUser(appId) {
 
   try {
     obj = await model.findOne({ appId });
-    onelogs.msg('debug', `findOne result: ${util.inspect(obj)}`);
+    onelogs.msg('debug', { msg: `findOne result: ${util.inspect(obj)}` });
   }
   catch (e) {
     onelogs.msg('debug', e);
     obj = null;
   }
 
-  onelogs.msg('debug', `findUser: ${util.inspect(obj)}`);
+  onelogs.msg('debug', { msg: `findUser: ${util.inspect(obj)}` });
   if (!obj) {
     return null;
   }
@@ -469,7 +472,7 @@ async function findUser(appId) {
 }
 
 async function deleteUser(appId) {
-  onelogs.msg('verbose', 'mdb-gw / deleteUser');
+  onelogs.msg('info', { function: 'mdb-gw / deleteUser' });
   let result = false;
 
   const Model = await getModel(oneglobals.get('COLLECTION_CUSERS'));
@@ -481,11 +484,11 @@ async function deleteUser(appId) {
     const elem = await Model.findOneAndDelete({ appId });
 
     if (elem !== undefined && elem !== null) {
-      onelogs.msg('debug', `delete cuser ${appId}`);
+      onelogs.msg('debug', { msg: `delete cuser ${appId}` });
       result = true;
     }
     else {
-      onelogs.msg('debug', `no cuser ${appId}`);
+      onelogs.msg('debug', { msg: `no cuser ${appId}` });
       result = false;
     }
   }
@@ -498,7 +501,7 @@ async function deleteUser(appId) {
 }
 // put inactive at true
 async function deactivate(collection, id) {
-  onelogs.msg('verbose', 'mdb-gw / deactivate');
+  onelogs.msg('info', { function: 'mdb-gw / deactivate' });
 
   const Model = await getModel(collection);
   if (Model === null) {
@@ -512,7 +515,7 @@ async function deactivate(collection, id) {
       return null;
     }
     else {
-      onelogs.msg('debug', 'doc found');
+      onelogs.msg('debug', { msg: 'doc found' });
       currentObj['inactive'] = true;
       await currentObj.save();
       return true;

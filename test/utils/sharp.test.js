@@ -36,7 +36,7 @@ describe('UTILS / SHARP', function () {
       const data1 = await img1.raw().toBuffer({ resolveWithObject: true });
       const data2 = await img2.raw().toBuffer({ resolveWithObject: true });
       const mae = dst.mae_pixel_to_pixel(data1, data2);
-      onelogs.msg('debug', `${util.inspect(mae)}`);
+      onelogs.msg('debug', { msg: `${util.inspect(mae)}` });
       if (mae.nmae <= 0.02) {
         throw new Error('no detection of normalized mean squared error treshold for 2 differents images');
       }
@@ -53,7 +53,7 @@ describe('UTILS / SHARP', function () {
       const data1 = await img1.raw().toBuffer({ resolveWithObject: true });
       const data2 = await img2.raw().toBuffer({ resolveWithObject: true });
       const mae = dst.mae_pixel_to_pixel(data1, data2);
-      onelogs.msg('debug', `${util.inspect(mae)}`);
+      onelogs.msg('debug', { msg: `${util.inspect(mae)}` });
       if (mae.nmae > 0.02) {
         throw new Error('Above normalized mean squared error treshold');
       }
@@ -117,7 +117,7 @@ describe('UTILS / SHARP', function () {
       const data1 = await img1.raw().toBuffer({ resolveWithObject: true });
       const data2 = await img2.raw().toBuffer({ resolveWithObject: true });
       const mae = dst.mae_pixel_to_pixel(data1, data2);
-      onelogs.msg('debug', `MAE : ${util.inspect(mae)}`);
+      onelogs.msg('debug', { msg: `MAE : ${util.inspect(mae)}` });
       if (mae.nmae > 0.02) {
         throw new Error('Above normalized mean squared error treshold');
       }

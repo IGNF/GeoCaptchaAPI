@@ -26,7 +26,7 @@ describe('UI TEST SUITE', function () {
         .get(`${api.base_path}`)
         .expect(301)
         .expect((response) => {
-          onelogs.msg('debug', `headers: ${util.inspect(response.headers)}`);
+          onelogs.msg('debug', { msg: `headers: ${util.inspect(response.headers)}` });
           expect(response.headers).to.have.property('location');
           expect(response.headers.location).to.eql('/api/v1/');
         });

@@ -42,31 +42,31 @@ export class Challenge {
 
     // Sinon, on lance le chargement et on le mémorise
     Challenge._challengeLoadingPromise = (async () => {
-      onelogs.msg('debug', 'Chargement des types de challenges');
+      onelogs.msg('debug', { msg: 'Chargement des types de challenges' });
 
       const challenges_files = fs.readdirSync('./src/captchas/types').filter((file) => file.endsWith('.js'));
 
       for (const challenge_file of challenges_files) {
         const chemin = path.join('./types', challenge_file);
-        onelogs.msg('debug', `Chargement du fichier ${chemin}`);
+        onelogs.msg('debug', { msg: `Chargement du fichier ${chemin}` });
 
         const module = await import('./' + chemin);
-        onelogs.msg('debug', `description du module :  ${util.inspect(module)}`);
+        onelogs.msg('debug', { msg: `description du module :  ${util.inspect(module)}` });
 
         const ClassExportee = Object.values(module)[0];
         const captchaType = new ClassExportee();
 
         if (!(captchaType instanceof Challenge)) {
-          onelogs.msg('error', `${challenge_file} n'étend pas correctement la classe Challenge.`);
+          onelogs.msg('error', { msg: `${challenge_file} n'étend pas correctement la classe Challenge.` });
           exit(1);
         }
         else {
-          onelogs.msg('info', `${challenge_file} correctement chargé.`);
+          onelogs.msg('info', { msg: `${challenge_file} correctement chargé.` });
           Challenge.challenges.push(captchaType);
         }
       }
 
-      onelogs.msg('info', `Liste des challenges chargée.`);
+      onelogs.msg('info', { msg: `Liste des challenges chargée.` });
 
       return Challenge.challenges;
     })();
@@ -90,7 +90,7 @@ export class Challenge {
       return await challenge.makeChallenge();
     }
     else {
-      onelogs.msg('warn', `Challenge type "${type}" non trouvé.`);
+      onelogs.msg('warn', { msg: `Challenge type "${type}" non trouvé.` });
       return null;
     }
   }
@@ -101,7 +101,7 @@ export class Challenge {
       return await challenge.getRessource(challenge_data);
     }
     else {
-      onelogs.msg('warn', `Challenge type "${type}" non trouvé.`);
+      onelogs.msg('warn', { msg: `Challenge type "${type}" non trouvé.` });
       return null;
     }
   }
@@ -112,7 +112,7 @@ export class Challenge {
       return await challenge.getRessourceType();
     }
     else {
-      onelogs.msg('warn', `Challenge type "${type}" non trouvé.`);
+      onelogs.msg('warn', { msg: `Challenge type "${type}" non trouvé.` });
       return null;
     }
   }
@@ -123,7 +123,7 @@ export class Challenge {
       return await challenge.testChallenge(challenge_data, info);
     }
     else {
-      onelogs.msg('warn', `Challenge type "${type}" non trouvé.`);
+      onelogs.msg('warn', { msg: `Challenge type "${type}" non trouvé.` });
       return null;
     }
   }

@@ -4,21 +4,21 @@ import onelogs from './onelogs.js';
 import oneglobals from './oneglobals.js';
 
 async function createUser(info, hashedKey) {
-  onelogs.msg('verbose', 'cuser / createUser');
+  onelogs.msg('info', { function: 'cuser / createUser' });
   onelogs.msg('debug', info);
 
   if (info.appId === undefined || !validator.isLength(info.appId, { min: 5 })) {
-    onelogs.msg('error', 'no appId avalaible');
+    onelogs.msg('error', { msg: 'no appId avalaible' });
     return false;
   }
 
   if (info.email === undefined || !validator.isEmail(info.email)) {
-    onelogs.msg('error', 'no email available');
+    onelogs.msg('error', { msg: 'no email available' });
     return false;
   }
 
   if (info.referer === undefined || !validator.isURL(info.referer)) {
-    onelogs.msg('error', 'no referer available');
+    onelogs.msg('error', { msg: 'no referer available' });
     return false;
   }
 
@@ -26,7 +26,7 @@ async function createUser(info, hashedKey) {
     info.role === undefined ||
     !validator.isIn(info.role, [oneglobals.get('PRIVATE_ROLE'), oneglobals.get('ADMIN_ROLE')])
   ) {
-    onelogs.msg('error', 'no role available');
+    onelogs.msg('error', { msg: 'no role available' });
     return false;
   }
 
@@ -36,7 +36,7 @@ async function createUser(info, hashedKey) {
       user = { ...info, apiKey: hashedKey };
     }
     else {
-      onelogs.msg('error', 'User already exists');
+      onelogs.msg('error', { msg: 'User already exists' });
       return false;
     }
     return await mdb.putObject(oneglobals.get('COLLECTION_CUSERS'), user);
@@ -48,34 +48,34 @@ async function createUser(info, hashedKey) {
 }
 
 async function updateUser(info) {
-  onelogs.msg('verbose', 'cuser / updateUser');
+  onelogs.msg('info', { function: 'cuser / updateUser' });
   onelogs.msg('debug', info);
 
   //probablement pas nécéssaire en réalité, car utilisation de l'ID mongo !
   if (info.appId === undefined) {
-    onelogs.msg('error', ' appId is mandatory to update User');
+    onelogs.msg('error', { function: ' appId is mandatory to update User' });
     return false;
   }
 
   if (!validator.isEmail(info.email)) {
-    onelogs.msg('error', 'email inconsistant');
+    onelogs.msg('error', { msg: 'email inconsistant' });
     return false;
   }
 
   if (!validator.isURL(info.referer)) {
-    onelogs.msg('error', 'referer inconsistant');
+    onelogs.msg('error', { msg: 'referer inconsistant' });
     return false;
   }
 
   if (!validator.isIn(info.role, [oneglobals.get('PRIVATE_ROLE'), oneglobals.get('ADMIN_ROLE')])) {
-    onelogs.msg('error', 'role inconsistant');
+    onelogs.msg('error', { msg: 'role inconsistant' });
     return false;
   }
 
   try {
     let user = await mdb.findUser(info.appId);
     if (user === null) {
-      onelogs.msg('error', 'non existent User');
+      onelogs.msg('error', { msg: 'non existent User' });
       return false;
     }
     else {
@@ -93,13 +93,13 @@ async function updateUser(info) {
 }
 
 async function renewApiKey(info, apiKey) {
-  onelogs.msg('verbose', 'cuser / renewApiKey');
+  onelogs.msg('info', { function: 'cuser / renewApiKey' });
   onelogs.msg('debug', info);
 
   try {
     let user = await mdb.findUser(info.appId);
     if (user === null) {
-      onelogs.msg('error', 'User do not exist');
+      onelogs.msg('error', { msg: 'User do not exist' });
       return false;
     }
     else {
