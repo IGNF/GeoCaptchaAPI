@@ -204,7 +204,7 @@ function generateSwagger() {
   };
 
   const swaggerSpec = swaggerJSDoc(options);
-  onelogs.msg('debug', { SWAGGER_SPEC: `${util.inspect(swaggerSpec, { showHidden: true, depth: null })}` });
+  //onelogs.msg('debug', { SWAGGER_SPEC: `${util.inspect(swaggerSpec, { showHidden: true, depth: null })}` });
   return swaggerSpec;
 }
 
