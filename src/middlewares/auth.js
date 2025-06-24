@@ -64,6 +64,11 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
   }
 
   // nous sommes sur une route de l'API
+  if (req.path === oneglobals.get('API_BASE_URL')) {
+    onelogs.msg('debug', { msg: `route is API_BASE_URL: ${oneglobals.get('API_BASE_URL')}` });
+    return next();
+  }
+
   const route = req.path.substring(oneglobals.get('API_BASE_URL').length);
   let role = undefined;
 
