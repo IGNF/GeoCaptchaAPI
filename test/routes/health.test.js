@@ -1,6 +1,7 @@
 import api from '../api.js';
 
 import sinon from 'sinon';
+import { expect } from 'chai';
 
 import mongoose from 'mongoose';
 import * as Minio from 'minio';
@@ -17,6 +18,7 @@ describe('HEALTH TEST SUITE', function () {
 
       // Mongoose stub
       sandbox.stub(mongoose, 'connect').callsFake(async () => {
+        onelogs.msg('debug', { msg: 'Mongoose connect stubbed' });
         onelogs.msg('debug', { msg: 'Mongoose connect stubbed' });
         return true;
       });
@@ -41,6 +43,8 @@ describe('HEALTH TEST SUITE', function () {
         .expect(/"health":"OK"/)
         .expect(/"db":"OK"/)
         .expect(/"objects":"OK"/);
+
+      expect(sandbox.stubEstimatedDocumentCount.callCount).to.equal(1);
     });
     after('reset ok backends', function reset_ok_backends() {
       sandbox.restore();
