@@ -4,8 +4,6 @@ import chokidar from 'chokidar';
 import * as esbuild from 'esbuild';
 import process from 'process';
 import 'dotenv/config';
-import htmlPlugin from '@chialab/esbuild-plugin-html';
-import cssImportPlugin from '@chialab/esbuild-plugin-css-import';
 
 // modified "esbuild-css-as-string" plugin
 const cssAsStringPlugin = {
@@ -40,8 +38,7 @@ const cssAsStringPlugin = {
 // API URLs
 
 const API_ENDPOINT = process.env.API_ENDPOINT == undefined ? '$API_ENDPOINT' : process.env.API_ENDPOINT;
-
-const API_BASE_URL = process.env.API_BASE_URL == undefined ? '$API_BASE_URL' : process.env.API_BASE_URL;
+const API_BASE_URL = '/api/v1';
 
 const API_URL = `${API_ENDPOINT}${API_BASE_URL}`;
 let API_STATIC_URL = API_URL;
@@ -67,31 +64,6 @@ let libOpts = {
   plugins: [cssAsStringPlugin],
 };
 
-let demoOpts = {
-  ...opts,
-  entryPoints: ['./src/ui/demo/index.html'],
-  entryNames: 'index', // html file
-  chunkNames: 'assets/[name]', // js, css files
-  assetNames: 'assets/[name]', // other files (imgs, etc.)
-  loader: { '.png': 'file' },
-  plugins: [
-    cssImportPlugin(),
-    htmlPlugin({
-      /*
-      extensions: ['.ejs'],
-      preprocess(html) {
-        return ejs.render(html, {
-          libUrl: `${process.env.API_ENDPOINT}${process.env.API_BASE_URL}/lib.js`,
-        });
-      },
-      */
-      minifyOptions: {
-        collapseWhitespace: 'aggressive',
-      },
-    }),
-  ],
-};
-
 // first, clean static
 fs.rmSync('./static', { recursive: true, force: true });
 
@@ -102,10 +74,6 @@ if (process.argv[2] && process.argv[2] === '--watch') {
   let ctxLib = await esbuild.context(libOpts);
   await ctxLib.watch();
 
-  // demo
-  let ctxDemo = await esbuild.context(demoOpts);
-  await ctxDemo.watch();
-
   // specific for css files for lib
   chokidar.watch('./src/ui/lib/**/*.css').on('change', () => {
     esbuild.build(libOpts);
@@ -113,5 +81,4 @@ if (process.argv[2] && process.argv[2] === '--watch') {
 }
 else {
   await esbuild.build(libOpts);
-  await esbuild.build(demoOpts);
 }

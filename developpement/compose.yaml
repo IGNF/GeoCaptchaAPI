@@ -35,12 +35,10 @@ x-env-api: &env-api
     MDB_DATABASE_PASSWORD: ${MDB_DATABASE_PASSWORD:-pAssw0rd}
     NODE_PORT: ${NODE_PORT:-3000}
     API_ENDPOINT: ${API_ENDPOINT:-http://127.0.0.1:3000}
-    API_BASE_URL: ${API_BASE_URL:-/api/v1}
     API_STATIC_ENDPOINT: ${API_STATIC_ENDPOINT:-http://127.0.0.1:3000/api/v1}
     TOKEN_LIFETIME: ${TOKEN_LIFETIME:-5m}
     HONEYPOT: ${HONEYPOT:-h}
     JWT_SECRET_KEY: ${JWT_SECRET_KEY:-CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES}
-    PUBLISH_DEMO: ${PUBLISH_DEMO:-true}
 x-env-init: &env-init
     INITIAL_DATA: ${INITIAL_DATA:-false}
     ADMIN_API_ID: ${ADMIN_API_ID:-admin}
@@ -48,6 +46,9 @@ x-env-init: &env-init
     ADMIN_API_MAIL: ${ADMIN_API_MAIL:-admin@geocaptcha.local} 
     KINGPINS_PATH: ${KINGPINS_PATH:-/home/node/app/kingpins.json}
     CUSERS_PATH: ${CUSERS_PATH:-/home/node/app/cusers.json}
+x-env-demo: &env-demo
+    API_ENDPOINT: ${API_ENDPOINT:-http://127.0.0.1:3000}
+
 
 services:
   minio:
@@ -56,9 +57,9 @@ services:
     restart: always 
     environment:
       << : [*env-global, *env-minio]
-    # ports:
-    #   - 9000:9000
-    #   - 9001:9001
+    ports:
+      - 9000:9000
+      - 9001:9001
     volumes:
       - geocaptcha-minio:/bitnami/minio/data
     networks:
@@ -88,8 +89,8 @@ services:
     restart: always
     environment:
       << : [*env-global, *env-mongo]
-    # ports:
-    #   - 27017:27017
+    ports:
+      - 27017:27017
     volumes:
       - geocaptcha-mongo:/data/db
       - ./docker/mongo-init/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
@@ -140,6 +141,21 @@ services:
       - ./docker/data/kingpins.json:/home/node/app/kingpins.json
     entrypoint: /bin/sh /home/node/app/entrypoint.sh
     command: ["node","src/jobs/jeu-test.js"]
+    networks:
+      - geocaptcha-dev
+
+  demo:
+    image: ghcr.io/ignf/geocaptchademo:latest
+    container_name: geocaptcha_data-injection
+    restart: always
+    read_only: true
+    environment:
+      << : [*env-global, *env-demo ]
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - 8080:8080
     networks:
       - geocaptcha-dev
 
