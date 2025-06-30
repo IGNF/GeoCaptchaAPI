@@ -482,7 +482,11 @@ function validateCaptcha(opts) {
   }
   // if callback, execute and pass token
   if (opts?.submit) {
-    opts.submit(captchaToken);
+    // async execute
+    // (in case submit fn is failing)
+    setTimeout(() => {
+      opts.submit(captchaToken);
+    }, 0);
   }
 }
 
