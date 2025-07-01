@@ -20,7 +20,7 @@
     "ui-dev": "node src/ui/build.js --watch"
   },
   "author": "mars@ign.fr",
-  "license": "CeCILL",
+  "license": "MIT",
   "dependencies": {
     "bcrypt": "^5.1.1",
     "compression": "^1.8.0",
