@@ -47,7 +47,7 @@ x-env-init: &env-init
     KINGPINS_PATH: ${KINGPINS_PATH:-/home/node/app/kingpins.json}
     CUSERS_PATH: ${CUSERS_PATH:-/home/node/app/cusers.json}
 x-env-demo: &env-demo
-    API_ENDPOINT: ${API_ENDPOINT:-http://127.0.0.1:3000}
+    API_ENDPOINT: ${API_ENDPOINT:-http://127.0.0.1:3000/api/v1}
 
 
 services:
@@ -146,9 +146,12 @@ services:
 
   demo:
     image: ghcr.io/ignf/geocaptchademo:latest
-    container_name: geocaptcha_data-injection
+    container_name: geocaptcha_demo
     restart: always
     read_only: true
+    tmpfs:
+      - /tmp
+      - /usr/share/nginx/html:mode=755,uid=101,gid=101
     environment:
       << : [*env-global, *env-demo ]
     depends_on:
@@ -165,3 +168,4 @@ networks:
 volumes:
   geocaptcha-mongo:
   geocaptcha-minio:
+  geocaptcha-demo:
