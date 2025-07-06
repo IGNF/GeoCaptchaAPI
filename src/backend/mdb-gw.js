@@ -53,7 +53,7 @@ function init() {
       authSource: 'admin',
     };
   }
-  onelogs.msg('debug', { uriMongo, optionsMongo: util.inspect(optionsMongo) });
+  onelogs.msg('debug', { uriMongo, optionsMongo: { ...optionsMongo } });
   return { uriMongo, optionsMongo };
 }
 

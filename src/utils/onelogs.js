@@ -12,10 +12,14 @@ const _LogLevels = {
 
 const _pinoOptions = {
   // secrets redacted
-  /*redact: {
-    paths: ['*.S3_TILES_KEY_SECRET', '*.MDB_DATABASE_PASSWORD', '*.JWT_SECRET_KEY', '*.ADMIN_API_KEY', '*.secretKey'],
-  },*/
-  redact: ['*.secretKey'],
+  redact: [
+    'secretKey',
+    'msg.*.secretKey',
+    'optionsMongo.*.password',
+    'S3_TILES_KEY_SECRET',
+    'MDB_DATABASE_PASSWORD',
+    'JWT_SECRET_KEY',
+  ], // redaction of sensitive information
   base: undefined, // no hostame nor pid
   timestamp: () => `,"time":"${new Date(Date.now()).toISOString()}"`,
   destination: 1, // STDOUT
