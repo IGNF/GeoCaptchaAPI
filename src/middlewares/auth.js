@@ -55,7 +55,7 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
   // get credentials
   const appId = matchedData(req, { locations: ['headers'] })['x-app-id'];
   const apiKey = matchedData(req, { locations: ['headers'] })['x-api-key'];
-  onelogs.msg('debug', { msg: `API Keys : ${appId} / ${apiKey}` });
+  onelogs.msg('debug', { msg: 'API Keys', appId, apiKey });
 
   if (!req.path.includes(oneglobals.get('API_BASE_URL'))) {
     // nous ne sommes pas sur une route de l'API
@@ -73,7 +73,7 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
     role = await getUserRole(appId, apiKey);
     onelogs.msg('debug', { msg: `user role: ${role}` });
     if (!role || role != oneglobals.get('ADMIN_ROLE')) {
-      onelogs.msg('error', { msg: `authentication failed : ${appId} / ${apiKey}` });
+      onelogs.msg('error', { msg: 'authentication failed', appId, apiKey });
       status = 403;
       result.msg = 'access forbidden';
       return res.status(status).json(result);
@@ -88,7 +88,7 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
       role = await getUserRole(appId, apiKey);
       onelogs.msg('debug', { msg: `user role: ${role}` });
       if (!role || (role != oneglobals.get('ADMIN_ROLE') && role != oneglobals.get('PRIVATE_ROLE'))) {
-        onelogs.msg('error', { msg: `authentication failed : ${appId} / ${apiKey}` });
+        onelogs.msg('error', { msg: 'authentication failed', appId, apiKey });
         status = 403;
         result.msg = 'access forbidden';
         return res.status(status).json(result);

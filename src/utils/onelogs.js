@@ -19,6 +19,7 @@ const _pinoOptions = {
     'S3_TILES_KEY_SECRET',
     'MDB_DATABASE_PASSWORD',
     'JWT_SECRET_KEY',
+    'apiKey',
   ], // redaction of sensitive information
   base: undefined, // no hostame nor pid
   timestamp: () => `,"time":"${new Date(Date.now()).toISOString()}"`,
