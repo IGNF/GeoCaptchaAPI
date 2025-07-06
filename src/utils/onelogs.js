@@ -20,6 +20,7 @@ const _pinoOptions = {
     'MDB_DATABASE_PASSWORD',
     'JWT_SECRET_KEY',
     'apiKey',
+    'req.headers["x-api-key"]',
   ], // redaction of sensitive information
   base: undefined, // no hostame nor pid
   timestamp: () => `,"time":"${new Date(Date.now()).toISOString()}"`,
