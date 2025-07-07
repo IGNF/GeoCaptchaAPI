@@ -18,6 +18,8 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+- lib: éxécute la fonction de callback (onSubmit) en async pour gérer les erreurs (fix #276)
+
 ## [0.1] - 2025-03-17
 
 ### Added
