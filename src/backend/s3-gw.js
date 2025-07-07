@@ -22,12 +22,9 @@ async function init() {
     region: oneglobals.get('S3_REGION'),
   };
 
-  onelogs.msg('info', { msg: `${s3Config.endPoint}:${s3Config.port} / ${s3Config.accessKey}` });
   onelogs.msg('info', { msg: 'S3 conf', ...s3Config });
 
-  s3Client = await new Minio.Client(s3Config);
-
-  onelogs.msg('debug', { msg: `s3 client initialized with ${util.inspect(s3Config)}` });
+  s3Client = new Minio.Client(s3Config);
 
   // TODO : retour en fonction de l'état S3
   return true;

@@ -8,10 +8,10 @@ dotenv.config();
 const _config = {};
 
 function parse_env_var(param, type, state, default_value) {
-  onelogs.msg('debug', { msg: `function parse_env_var ( ${param}, ${type}, ${state}, ${default_value} )` });
+  onelogs.msg('info', { function: 'parse_env_var', param, type, state });
   if (param in process.env) {
     let paramValue = process.env[param];
-    let b = false;
+    let b = false; // boolean to check if the param is valid
     switch (type) {
       case 'endpoint':
         if (validator.isIP(paramValue) || validator.isFQDN(paramValue, { require_tld: false })) {
@@ -144,17 +144,16 @@ function parse_env_var(param, type, state, default_value) {
 
     if (b) {
       _config[param] = paramValue;
-      onelogs.msg('debug', { msg: `${param} => ${_config[param]}` });
+      onelogs.msg('debug', { msg: 'env. variable parsed', [param]: paramValue });
     }
     else {
-      onelogs.msg('error', { msg: `environment variable ${param} is inconsistant` });
-      onelogs.msg('error', { msg: `process.env( ${param} ) => ${paramValue}` });
+      onelogs.msg('error', { msg: 'env. variable inconsistant', [param]: paramValue });
       process.exit(1);
     }
   }
   else if (state === 'optional') {
     _config[param] = default_value;
-    onelogs.msg('info', { msg: `environment variable ${param} set to ${default_value}` });
+    onelogs.msg('info', { msg: 'env. variable set to default', [param]: default_value });
   }
   else {
     onelogs.msg('error', { msg: `environment variable ${param} is mandatory ` });
@@ -179,9 +178,6 @@ function get(key) {
     return '';
   }
 }
-
-//setConfigFromEnv();
-//setConfigGlobals();
 
 function freezeConfig() {
   Object.freeze(_config);

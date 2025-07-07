@@ -11,6 +11,7 @@ import swaggerUi from 'swagger-ui-express';
 import swaggerJSDoc from 'swagger-jsdoc';
 import compression from 'compression';
 import { Schema } from 'mongoose';
+import util from 'util';
 
 import onelogs from './utils/onelogs.js';
 import oneglobals from './utils/oneglobals.js';
@@ -44,9 +45,7 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('MDB_DATABASE_PASSWORD', 'alphanumeric', 'mandatory');
   oneglobals.setConfigFromEnv('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', false);
   oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000');
-  oneglobals.setConfigFromEnv('API_BASE_URL', 'path', 'optional', '/api/v1');
   oneglobals.setConfigFromEnv('API_STATIC_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1/');
-  oneglobals.setConfigFromEnv('PUBLISH_DEMO', 'boolean', 'optional', false);
   oneglobals.setConfigFromEnv('NODE_PORT', 'port', 'optional', 3000);
   oneglobals.setConfigFromEnv('TOKEN_LIFETIME', 'duration', 'optional', '1h');
   oneglobals.setConfigFromEnv('JWT_SECRET_KEY', 'encrypt', 'mandatory');
@@ -54,12 +53,13 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('NODE_ENV', 'node_env', 'optional', 'production');
   oneglobals.setConfigFromEnv('HTTPS_PROXY', 'url', 'optional', '');
   oneglobals.setConfigFromEnv('HONEYPOT', 'alphanumeric', 'optional', 'h');
+
+  oneglobals.setConfigGlobals('API_BASE_URL', '/api/v1');
   oneglobals.setConfigGlobals('COLLECTION_SESSIONS', 'sessions');
   oneglobals.setConfigGlobals('COLLECTION_CUSERS', 'cusers');
   oneglobals.setConfigGlobals('PUBLIC_ROLE', 'public');
   oneglobals.setConfigGlobals('PRIVATE_ROLE', 'private');
   oneglobals.setConfigGlobals('ADMIN_ROLE', 'admin');
-
   oneglobals.setConfigGlobals('PUBLIC_ROUTES', [
     '^/lib.js',
     '^/captcha.js',
@@ -131,36 +131,32 @@ function httpServerInit() {
   const swaggerSpec = generateSwagger();
   app.use(`${oneglobals.get('API_BASE_URL')}/api-doc`, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-  // redirection de la racine vers la version de l'API en cas de site de démo.
-  if (oneglobals.get('PUBLISH_DEMO') == true) {
-    onelogs.msg('info', 'Deploy demo website');
-    app.all('/', (req, res) => {
-      res.set('location', `${oneglobals.get('API_BASE_URL')}/`);
-      res.status(301).send();
-    });
-    app.use(`${oneglobals.get('API_BASE_URL')}`, express.static('static'));
-  }
-  else {
-    onelogs.msg('info', 'No demo website');
-    app.use(`${oneglobals.get('API_BASE_URL')}`, (req, res) => {
-      res.json({ message: 'no root access to API. Doc at https://github.com/IGNF/GeocaptchaAPI' }).send();
-    });
-  }
+  // diffusion lib.js/captcha.js
+  app.use(`${oneglobals.get('API_BASE_URL')}/lib.js`, express.static('static/lib.js'));
+  app.use(`${oneglobals.get('API_BASE_URL')}/captcha.js`, express.static('static/captcha.js'));
 
-  // catch 404 and forward to error handler
+  // redirection de la racine vers l'api
+  app.all('/', (req, res) => {
+    res.set('location', `${oneglobals.get('API_BASE_URL')}/`);
+    res.status(301).send();
+  });
+  app.use(`${oneglobals.get('API_BASE_URL')}`, (req, res) => {
+    res.json({ message: 'no root access to API. Doc at https://github.com/IGNF/GeocaptchaAPI' }).send();
+  });
+
+  // interception des erreurs 404
   app.use((req, res, next) => {
     next(createError(404));
   });
-  // error handler
+  // traitement des erreurs
   app.use((err, req, res) => {
-    // set locals, only providing error in development
     res.locals.message = err.message;
     res.locals.error = req.app.get('env') === 'development' ? err : {};
-    // render the error page
     res.status(err.status || 500);
     res.send('error');
   });
 
+  // Initialisation du serveur HTTP
   const server = http.createServer(app);
   const port = normalizeHTTPPort(oneglobals.get('NODE_PORT') || '3000');
   onelogs.msg('debug', { msg: `port: ${port}` });
@@ -174,8 +170,8 @@ function httpServerInit() {
   });
 }
 
+/* Gestion du swagger de doc */
 function generateSwagger() {
-  /* Gestion du swagger de doc */
   let swaggerDefinition = null;
   try {
     const data = readFileSync('./src/spec/openapi-definition.yaml', 'utf8');
