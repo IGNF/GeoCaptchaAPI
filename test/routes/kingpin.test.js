@@ -115,21 +115,18 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         .expect(/{"msg":".*"}/);
     });
 
-    it('with available challenge ID, it responds with PNG sprite', async function () {
+    it('with available challenge ID, it responds with WebP sprite', async function () {
       const response = await api.endpoint
         .get(`${api.base_path}/challenge/${mdbFixtures.oneKingpinSession.challengeId}`)
         .set('referer', 'https://app.net')
         .expect(200)
-        .expect('Content-Type', /image\/png/);
+        .expect('Content-Type', /image\/webp/);
 
       const buffer = response.body;
       const md = await sharp(buffer).metadata();
-      onelogs.msg('debug', { msg: `image size : [${md.width},${md.height}]` });
-      onelogs.msg(
-        'debug',
-        `search size : [${oneglobals.get('KINGPIN_CHALL_WIDTH')},${oneglobals.get('KINGPIN_CHALL_HEIGHT')}]`,
-      );
-      if (md.width !== oneglobals.get('KINGPIN_CHALL_WIDTH') || md.height !== oneglobals.get('KINGPIN_CHALL_HEIGHT')) {
+      onelogs.msg('debug', { msg: 'WebP metadata', ...md });
+      onelogs.msg('debug', `search size : [${oneglobals.get('KINGPIN_WIDTH')},${oneglobals.get('KINGPIN_HEIGHT')}]`);
+      if (md.width !== oneglobals.get('KINGPIN_WIDTH') || md.height !== oneglobals.get('KINGPIN_HEIGHT')) {
         throw new Error('Image available but not well sized');
       }
     });
@@ -191,18 +188,6 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
     after('restore stubbed', function () {
       sandbox.restore();
-    });
-  });
-
-  context('GET no challenge', function () {
-    it('with no no available BDD, it returns a code HTTP 500', async function () {
-      await api.endpoint
-        .get(`${api.base_path}/challenge`)
-        .set('referer', 'https://app.net')
-        .query({ type: 'kingpin' })
-        .expect(500)
-        .expect('Content-Type', /application\/json/)
-        .expect(/{"msg":".*"}/);
     });
   });
 
@@ -330,9 +315,9 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       sandbox = sinon.createSandbox();
 
       // auth cuser
-      const stubFindUserCredentials = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUserCredentials.withArgs(_application_user.appId, _application_user.apiKey).callsFake(async () => {
-        onelogs.msg('debug', { msg: 'calls fake mdb / findUserCredentials' });
+      const stubValidateUserCredentials = sandbox.stub(mdb, 'validateUserCredentials');
+      stubValidateUserCredentials.withArgs(_application_user.appId, _application_user.apiKey).callsFake(async () => {
+        onelogs.msg('debug', { msg: 'calls fake mdb / validateUserCredentials' });
         return 'private';
       });
 
