@@ -5,6 +5,16 @@ Tous les changement notables seront documentés dans ce fichier.
 Le format est basé sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
+
+## [0.2.0] - XXXX
+
+### Added
+
+- mise en place du framework pino pour les LOG
+  - passage au JSON pour tous les logs
+  - Offuscation des secrets dans les LOG (mode redacted de pino)
+
+
 ## [1.9] - 2025-03-17
 
 ### Added
