@@ -14,6 +14,11 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
   - passage au JSON pour tous les logs
   - Offuscation des secrets dans les LOG (mode redacted de pino)
 
+- remise en place des tests fonctionnels
+  - utilisation de Mocha / Sinon en attendant l'intégration de Cucumber
+  - routes Health et Challenge (Kingpin et Quiz)
+
+
 ### Changed
 
 ### Fixed
