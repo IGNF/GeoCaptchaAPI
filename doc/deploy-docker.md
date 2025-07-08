@@ -149,7 +149,7 @@ npm install # This installs dependencies
 
 ## RUN phase
 
-npm run ui-build # This builds static part off Géocaptcha
+npm run ui-build # This builds static part of Géocaptcha
 
 npm run api-dev # This runs Géocpatcha API  
 ```

@@ -30,7 +30,6 @@ JWT_SECRET_KEY         | Clé secrète pour le chiffrement des challenges (A256C
 NODE_ENV               | Mode d'exécution node.js                                                 | production
 HONEY_POT              | Nom du champs de honeypot                                                | h
 HTTPS_PROXY            | Utilisation d'un proxy sortant pour les appels à la GPF, ignoré si vide  | ''
-PUBLISH_DEMO           | Publication du site de démo sur la racine de l'API                       | false
 
 Variables d'environnement spécifiques à la génération du jeu test :
 
