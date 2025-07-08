@@ -115,7 +115,7 @@ function httpServerInit() {
     origin: '*',
     optionsSuccessStatus: 200,
   };
-  const app = express();
+
   app.enable('trust proxy');
   app.use(onelogs.expressLogger);
   app.use(express.json());
