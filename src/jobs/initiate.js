@@ -22,7 +22,7 @@ function globalsInit() {
   oneglobals.setConfigFromEnv('MDB_DATABASE_NAME', 'alphanumeric', 'optional', 'challenges');
   oneglobals.setConfigFromEnv('MDB_DATABASE_USER', 'alphanumeric', 'optional', 'geocaptcha');
   oneglobals.setConfigFromEnv('MDB_DATABASE_PASSWORD', 'alphanumeric', 'mandatory');
-  oneglobals.setConfigFromEnv('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', 'false');
+  oneglobals.setConfigFromEnv('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', false);
   oneglobals.setConfigGlobals('COLLECTION_CUSERS', 'cusers');
 
   oneglobals.setConfigFromEnv('ADMIN_API_ID', 'alphanumeric', 'mandatory');
@@ -54,7 +54,7 @@ async function init() {
   await mongoModelInit();
 
   try {
-    onelogs.msg('verbose', 'create global API admin');
+    onelogs.msg('info', { msg: 'create global API admin' });
 
     const appId = oneglobals.get('ADMIN_API_ID');
     const email = oneglobals.get('ADMIN_API_MAIL');
@@ -71,17 +71,17 @@ async function init() {
 
     const id = await mdb.createObject(oneglobals.get('COLLECTION_CUSERS'), elem);
     if (id == null) {
-      onelogs.msg('info', `API admin has no id or already exists`);
+      onelogs.msg('info', { msg: `API admin has no id or already exists` });
       process.exit(0);
     }
-    onelogs.msg('info', `API admin id: ${id}`);
+    onelogs.msg('info', { msg: `API admin id: ${id}` });
   }
   catch (err) {
-    onelogs.msg('error', err.message);
+    onelogs.msg('error', err);
     process.exit(1);
   }
   process.exit(0);
 }
 
-onelogs.msg('info', "=== Initialisation de l'API ===");
+onelogs.msg('info', { msg: "=== Initialisation de l'API ===" });
 init();

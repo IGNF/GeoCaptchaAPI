@@ -35,7 +35,6 @@ x-env-api: &env-api
     MDB_DATABASE_PASSWORD: ${MDB_DATABASE_PASSWORD:-pAssw0rd}
     NODE_PORT: ${NODE_PORT:-3000}
     API_ENDPOINT: ${API_ENDPOINT:-http://127.0.0.1:3000}
-    API_BASE_URL: ${API_BASE_URL:-/api/v1}
     API_STATIC_ENDPOINT: ${API_STATIC_ENDPOINT:-http://127.0.0.1:3000/api/v1}
     TOKEN_LIFETIME: ${TOKEN_LIFETIME:-5m}
     HONEYPOT: ${HONEYPOT:-h}
@@ -47,6 +46,9 @@ x-env-init: &env-init
     ADMIN_API_MAIL: ${ADMIN_API_MAIL:-admin@geocaptcha.local} 
     KINGPINS_PATH: ${KINGPINS_PATH:-/home/node/app/kingpins.json}
     CUSERS_PATH: ${CUSERS_PATH:-/home/node/app/cusers.json}
+x-env-demo: &env-demo
+    API_ENDPOINT: ${API_ENDPOINT:-http://127.0.0.1:3000/api/v1}
+
 
 services:
   minio:
@@ -133,15 +135,30 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    #tmpfs:
-    #  - /home/node/app/static:mode=700,size=1M,uid=1000,gid=10000  # useless here but mandatory to start
     volumes:
       - ./docker/api-init/entrypoint.sh:/home/node/app/entrypoint.sh
       - ./docker/data/cusers.json:/home/node/app/cusers.json
       - ./docker/data/kingpins.json:/home/node/app/kingpins.json
-      - ./docker/data/credentials.json:/home/node/app/credentials.json
     entrypoint: /bin/sh /home/node/app/entrypoint.sh
     command: ["node","src/jobs/jeu-test.js"]
+    networks:
+      - geocaptcha-dev
+
+  demo:
+    image: ghcr.io/ignf/geocaptchademo:latest
+    container_name: geocaptcha_demo
+    restart: always
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /usr/share/nginx/html:mode=755,uid=101,gid=101
+    environment:
+      << : [*env-global, *env-demo ]
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - 8080:8080
     networks:
       - geocaptcha-dev
 
@@ -151,3 +168,4 @@ networks:
 volumes:
   geocaptcha-mongo:
   geocaptcha-minio:
+  geocaptcha-demo:

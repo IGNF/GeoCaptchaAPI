@@ -1,12 +1,12 @@
 import onelogs from '../../src/utils/onelogs.js';
 
 async function estimatedDocumentCountOne() {
-  onelogs.msg('debug', 'model_sessions / estimatedDocumentCountOne');
+  onelogs.msg('debug', { msg: 'model_sessions / estimatedDocumentCountOne' });
   return 1;
 }
 
 async function estimatedDocumentCountNull() {
-  onelogs.msg('debug', 'model_sessions / estimatedDocumentCountNull');
+  onelogs.msg('debug', { msg: 'model_sessions / estimatedDocumentCountNull' });
   return null;
 }
 

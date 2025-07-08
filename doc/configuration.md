@@ -18,9 +18,9 @@ MDB_DATABASE_SERVER    | Point d'accès MongoDB                                 
 MDB_DATABASE_PORT      | Port d'accès MongoDB                                                     | 27017
 MDB_DATABASE_NAME      | Nom de la base des challenges                                            | challenges
 MDB_DATABASE_USER      | Utilisateur MongoDB                                                      | geocaptcha
-MDB_DATABASE_PASSWORD  | Mat de passe MongoDB                                                     | **définition obligatoire**
+MDB_DATABASE_PASSWORD  | Mot de passe MongoDB                                                     | **définition obligatoire**
 MDB_CLUSTER_CONNECTION | utilisation du protocole **Mongo+srv://** , sinon **mongodb://**         | false
-LOG_LEVEL              | niveau des Logs : error, info, verbose, debug                            | info
+LOG_LEVEL              | niveau des Logs : silent, error, warn, info, debug                            | info
 API_ENDPOINT           | URL d'accès à l'API                                                      | http://127.0.0.1:3000
 API_STATIC_ENDPOINT    | URL d'accès aux ressources statiques en mode de dev frontend (sans API)  | http://127.0.0.1:3000/api/v1/
 NODE_PORT              | Port d'accès à l'API                                                     | 3000

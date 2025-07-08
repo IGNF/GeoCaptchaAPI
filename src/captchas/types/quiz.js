@@ -31,7 +31,7 @@ export class Quiz extends Challenge {
   }
 
   async makeChallenge() {
-    onelogs.msg('verbose', 'quiz / mkChallenge');
+    onelogs.msg('info', { function: 'quiz / mkChallenge' });
 
     let question = '';
     const response = Math.floor(Math.random() * 97) + 2;
@@ -48,7 +48,7 @@ export class Quiz extends Challenge {
         question = order.question.replace('XX', response - 1);
         break;
       default:
-        onelogs.msg('error', `Quiz error, no order detected : ${order}`);
+        onelogs.msg('error', { msg: `Quiz error, no order detected : ${order}` });
         return null;
     }
 
@@ -62,9 +62,9 @@ export class Quiz extends Challenge {
   }
 
   testChallenge(challenge, infos) {
-    onelogs.msg('verbose', 'quiz / testChallenge');
-    onelogs.msg('debug', `response received = ${infos.response}`);
-    onelogs.msg('debug', `response stored = ${challenge.response}`);
+    onelogs.msg('info', { function: 'quiz / testChallenge' });
+    onelogs.msg('debug', { msg: `response received = ${infos.response}` });
+    onelogs.msg('debug', { msg: `response stored = ${challenge.response}` });
 
     if (
       'response' in challenge &&
@@ -73,17 +73,22 @@ export class Quiz extends Challenge {
       Number.isInteger(infos.response)
     ) {
       if (challenge.response === infos.response) {
-        onelogs.msg('info', `stat: quiz,${challenge.question},reussite,${infos.response}`);
+        onelogs.msg('stat', {
+          type: 'quiz',
+          question: challenge.question,
+          resultat: 'reussite',
+          response: infos.response,
+        });
         return true;
       }
     }
-    onelogs.msg('info', `stat: quiz,${challenge.question},échec,${infos.response}`);
+    onelogs.msg('stat', { type: 'quiz', question: challenge.question, resultat: 'echec', response: infos.response });
     return false;
   }
 
   async getRessource(challenge) {
-    onelogs.msg('verbose', 'quiz / getResource');
-    onelogs.msg('debug', `type: quiz, question: ${challenge.question}`);
+    onelogs.msg('info', { function: 'quiz / getResource' });
+    onelogs.msg('debug', { msg: `type: quiz, question: ${challenge.question}` });
 
     if ('question' in challenge) {
       return { question: challenge.question };

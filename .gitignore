@@ -123,3 +123,4 @@ dist
 # Draw.IO cache files
 .$*.bkp
 
+credentials.json

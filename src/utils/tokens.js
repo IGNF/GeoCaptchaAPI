@@ -13,7 +13,7 @@ function setSecret(s) {
 }
 
 function isPayload(payload) {
-  onelogs.msg('verbose', 'tokens / isPayload');
+  onelogs.msg('info', { function: 'tokens / isPayload' });
 
   // JSON ?
   try {
@@ -23,7 +23,7 @@ function isPayload(payload) {
     }
   }
   catch (error) {
-    onelogs.msg('verbose', `no payload : ${error}`);
+    onelogs.msg('info', { msg: `no payload : ${error}` });
     return false;
   }
 
@@ -32,16 +32,16 @@ function isPayload(payload) {
 
 // Generating JWT
 async function generateToken(payload, delay) {
-  onelogs.msg('verbose', 'tokens / generateToken');
+  onelogs.msg('info', { function: 'tokens / generateToken' });
 
   if (!isPayload(payload)) {
-    onelogs.msg('error', `generateToken : payload unvailable => ${util.inspect(payload)}`);
+    onelogs.msg('error', { msg: `generateToken : payload unvailable => ${util.inspect(payload)}` });
     return null;
   }
 
   const regex = /^\d+[d|h|m]$/;
   if (!regex.test(delay)) {
-    onelogs.msg('error', `generateToken : delay unvailable => ${delay}`);
+    onelogs.msg('error', { msg: `generateToken : delay unvailable => ${delay}` });
     return null;
   }
 
@@ -62,20 +62,20 @@ async function generateToken(payload, delay) {
 
 // Verification of JWT
 async function readToken(token) {
-  onelogs.msg('verbose', 'tokens / readToken');
+  onelogs.msg('info', { function: 'tokens / readToken' });
   onelogs.msg('debug', token);
 
   try {
     const { payload, protectedHeader } = await jose.jwtDecrypt(token, encryptSecret);
-    onelogs.msg('debug', `header: ${util.inspect(protectedHeader)}`);
-    onelogs.msg('debug', `payload: ${util.inspect(payload)}`);
+    onelogs.msg('debug', { msg: `header: ${util.inspect(protectedHeader)}` });
+    onelogs.msg('debug', { msg: `payload: ${util.inspect(payload)}` });
 
     if (isPayload(payload)) {
-      onelogs.msg('debug', 'payload available');
+      onelogs.msg('debug', { msg: 'payload available' });
       return payload;
     }
 
-    onelogs.msg('error', 'payload not well formated');
+    onelogs.msg('error', { msg: 'payload not well formated' });
     return null;
   }
   catch (e) {
@@ -99,7 +99,7 @@ async function generateKeyAndHash() {
 }
 
 async function verifyKey(key, hashedKey) {
-  onelogs.msg('debug', `Verifying : ${key} with ${hashedKey}`);
+  onelogs.msg('debug', { msg: `Verifying : ${key} with ${hashedKey}` });
   return await bcrypt.compare(key, hashedKey);
 }
 

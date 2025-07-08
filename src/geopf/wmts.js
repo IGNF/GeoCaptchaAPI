@@ -63,17 +63,17 @@ const refKeyParam = {
 const basePath = 'SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM';
 
 function getCR(tileMatrix, coord) {
-  onelogs.msg('debug', 'function WMTS / getCR (coord Lon/Lat => tile Col/Row)');
+  onelogs.msg('debug', { msg: 'function WMTS / getCR (coord Lon/Lat => tile Col/Row)' });
 
   if ([15, 16, 17, 18].includes(tileMatrix) && coord instanceof Coordinates) {
-    onelogs.msg('debug', `FROM : Coord: [${coord.get()}]`);
+    onelogs.msg('debug', { msg: `FROM : Coord: [${coord.get()}]` });
     let infos = null;
     for (let i = 0; i < refTileMatrix.length; i += 1) {
       const l = refTileMatrix[i];
       onelogs.msg('debug', l);
       if (l.id === tileMatrix) {
         infos = l;
-        onelogs.msg('debug', `tileMatrix founded : ${util.inspect(infos)}`);
+        onelogs.msg('debug', { msg: `tileMatrix founded : ${util.inspect(infos)}` });
         break;
       }
     }
@@ -81,22 +81,22 @@ function getCR(tileMatrix, coord) {
       const c = coord.transformFromEPSG4326ToEPSG3857();
       const tileCol = Math.round((c.get()[0] - infos.x0) / (256 * infos.resolution));
       const tileRow = Math.round((infos.y0 - c.get()[1]) / (256 * infos.resolution));
-      onelogs.msg('debug', `TO Tile: [${tileCol}, ${tileRow}]`);
+      onelogs.msg('debug', { msg: `TO Tile: [${tileCol}, ${tileRow}]` });
       return [tileCol, tileRow];
     }
   }
 
-  onelogs.msg('error', `Coord error: tileMatrix: ${tileMatrix} / coord: ${util.inspect(coord)}]`);
+  onelogs.msg('error', { msg: `Coord error: tileMatrix: ${tileMatrix} / coord: ${util.inspect(coord)}]` });
   return null;
 }
 
 async function tile(layer, tileMatrix, tileCol, tileRow) {
-  onelogs.msg('debug', 'function: wmts / tile');
-  onelogs.msg('debug', `map params : ${layer}, ${tileMatrix} , ${tileCol} , ${tileRow}`);
+  onelogs.msg('debug', { msg: 'function: wmts / tile' });
+  onelogs.msg('debug', { msg: `map params : ${layer}, ${tileMatrix} , ${tileCol} , ${tileRow}` });
   const url = `${refBaseUrl[layer]}?${basePath}&${refKeyParam[layer]}LAYER=${layer}&FORMAT=${
     refImageFormat[layer]
   }&TILEMATRIX=${tileMatrix}&TILEROW=${tileRow}&TILECOL=${tileCol}`;
-  onelogs.msg('debug', `map url : ${url}`);
+  onelogs.msg('debug', { msg: `map url : ${url}` });
 
   try {
     let response = null;
@@ -114,11 +114,11 @@ async function tile(layer, tileMatrix, tileCol, tileRow) {
       return await sharp(data).png({ palette: true }).toBuffer();
     }
     else if (response.status === 404) {
-      onelogs.msg('debug', 'no tile available, WMTS responds HTTP code 404');
+      onelogs.msg('debug', { msg: 'no tile available, WMTS responds HTTP code 404' });
       return null;
     }
     else {
-      onelogs.msg('error', `WMTS responds : ${util.inspect(response)}`);
+      onelogs.msg('error', { msg: `WMTS responds : ${util.inspect(response)}` });
       return null;
     }
   }

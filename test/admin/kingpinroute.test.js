@@ -274,7 +274,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
       // create new kingpin
       const stubDeactivateObject = sandbox.stub(mdb, 'deactivate');
       stubDeactivateObject.withArgs(oneglobals.get('COLLECTION_KINGPINS'), doc._id).callsFake(async () => {
-        onelogs.msg('debug', 'calls fake deactivate : ok');
+        onelogs.msg('debug', { msg: 'calls fake deactivate : ok' });
         doc = {
           ...doc,
           inactive: true,
@@ -284,7 +284,7 @@ describe('ADMIN / KINGPIN TEST SUITE', function () {
       });
 
       stubDeactivateObject.withArgs(oneglobals.get('COLLECTION_KINGPINS'), 'bad-id').callsFake(async () => {
-        onelogs.msg('debug', 'calls fake deactivate : ko');
+        onelogs.msg('debug', { msg: 'calls fake deactivate : ko' });
         return false;
       });
     });

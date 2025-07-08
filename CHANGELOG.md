@@ -5,7 +5,22 @@ Tous les changement notables seront documentés dans ce fichier.
 Le format est basé sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
-## [1.9] - 2025-03-17
+
+## [0.2] - 2025-08-
+
+### Added
+
+- mise en place du framework pino pour les LOG
+  - passage au JSON pour tous les logs
+  - Offuscation des secrets dans les LOG (mode redacted de pino)
+
+### Changed
+
+### Fixed
+
+- lib: éxécute la fonction de callback (onSubmit) en async pour gérer les erreurs (fix #276)
+
+## [0.1] - 2025-03-17
 
 ### Added
 
@@ -29,7 +44,11 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 - DOC: refonte de la documentation pour une meilleure lisibilité
 
-## [1.8] - 2025-02-24
+### Changed
+
+### Fixed
+
+## [0.0.3] - 2025-02-24
 
 ### Added
 
@@ -62,20 +81,9 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 - Correction d'un bug : certaines routes ne tenaient pas compte du referer ou de l'IP source utilisée pendant un challenge
 
-## [1.7] - 2024-11-
-
-### Added
 
 
-### Changed
-
-
-### Fixed
-
-- UI: Les styles du site hôte modifient le captcha (#123)
-
-
-## [1.6] - 2024-10-04
+## [0.0.2] - 2024-10-04
 
 ### Added
 
@@ -89,7 +97,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 ### Fixed
 
 
-## [1.5] - 2024-09-
+## [0.0.1] - 2024-09-20
 
 ### Added
 

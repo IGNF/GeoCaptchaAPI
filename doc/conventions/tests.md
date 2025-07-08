@@ -55,7 +55,7 @@ le fichier root est qa/coverage/index.html
 
 - la librairie api.js doit être exécutée au moins une fois pour les tests
 - elle est responsable de :
-  - mettre le niveau de LOG à "none" pour ne faire apparaître que les messages Mocha (rappel, il est possible de lancer le test en mode debug, cf. plus haut)
+  - mettre le niveau de LOG à "silent" pour ne faire apparaître que les messages Mocha (rappel, il est possible de lancer le test en mode debug, cf. plus haut)
   - il initie et/ou vérifie les variables d'env. nécessaires (cf. tableau)
 
 

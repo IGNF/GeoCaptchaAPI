@@ -64,7 +64,7 @@ import { validationResult, checkSchema, matchedData } from 'express-validator';
 
 **Définition du schéma des informations attendues :**
 
-```js
+```js 
 const getchallengeSchema = {
   type: {
     escape: true,
@@ -84,7 +84,7 @@ challenge.get(
   '/',
   checkSchema(getchallengeSchema),
   async (req, res) => {
-    onelogs.msg('verbose', 'challenge.get');
+    onelogs.msg('info', { msg: 'challenge.get' });
     const result = {};
     let status = 500;
 
@@ -99,7 +99,7 @@ challenge.get(
     }
 
     const { type } = matchedData(req, { locations: ['query'] });
-    onelogs.msg('debug', `requesting challenge type ${type}`);
+    onelogs.msg('debug', { msg: `requesting challenge type ${type}` });
 ```
 
 - **checkSchema(getchallengeSchema)** : express-validator va appliquer le schéma aux informations introduites par l'utilisateur
