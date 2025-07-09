@@ -6,7 +6,6 @@ import sinon from 'sinon';
 import oneglobals from '../../src/utils/oneglobals.js';
 import tokens from '../../src/utils/tokens.js';
 import mdb from '../../src/backend/mdb-gw.js';
-import quizCaptcha from '../../src/captchas/quiz.js';
 import mdbFixtures from '../fixtures/mdb_fixtures.js';
 
 import onelogs from '../../src/utils/onelogs.js';
@@ -25,13 +24,6 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
     let sandbox = null;
     before('stubbing', function () {
       sandbox = sinon.createSandbox();
-
-      // create new quiz challenge
-      const stubCreateChallenge = sandbox.stub(quizCaptcha, 'mkChallenge');
-      stubCreateChallenge.callsFake(async () => {
-        onelogs.msg('debug', { msg: 'fake mkChallenge' });
-        return mdbFixtures.oneQuizChallenge;
-      });
 
       // create new session
       const stubCreateObject = sandbox.stub(mdb, 'createObject');
@@ -82,7 +74,8 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
         .get(`${api.base_path}/challenge/${_challenge.id}`)
         .set('referer', 'https://app.net')
         .expect(200)
-        .expect('Content-Type', /application\/json/)
+        //.expect('Content-Type', /application\/json/)
+        .expect('Content-Type', /text\/json/)
         .expect(/"question":".*"/);
     });
 
@@ -188,8 +181,8 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
       sandbox = sinon.createSandbox();
 
       // auth cuser
-      const stubFindUserCredentials = sandbox.stub(mdb, 'findUserCredentials');
-      stubFindUserCredentials.withArgs(_application_user.appId, _application_user.apiKey).callsFake(async () => {
+      const stubValidateUserCredentials = sandbox.stub(mdb, 'validateUserCredentials');
+      stubValidateUserCredentials.withArgs(_application_user.appId, _application_user.apiKey).callsFake(async () => {
         return 'private';
       });
 

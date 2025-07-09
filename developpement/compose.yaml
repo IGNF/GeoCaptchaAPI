@@ -145,7 +145,7 @@ services:
       - geocaptcha-dev
 
   demo:
-    image: ghcr.io/ignf/geocaptchademo:latest
+    image: ghcr.io/ignf/geocaptchademo:v0.1.1
     container_name: geocaptcha_demo
     restart: always
     read_only: true

@@ -11,7 +11,6 @@ import swaggerUi from 'swagger-ui-express';
 import swaggerJSDoc from 'swagger-jsdoc';
 import compression from 'compression';
 import { Schema } from 'mongoose';
-import util from 'util';
 
 import onelogs from './utils/onelogs.js';
 import oneglobals from './utils/oneglobals.js';
@@ -23,6 +22,8 @@ import { adminRouter, setupAdminChallengesRoutes } from './routes/adminRoute.js'
 import mdb from './backend/mdb-gw.js';
 import { Challenge } from './captchas/Challenge.js';
 import s3Gw from './backend/s3-gw.js';
+
+const app = express();
 
 async function initGlobals() {
   /* Gestion des variables globales */
@@ -114,7 +115,8 @@ function httpServerInit() {
     origin: '*',
     optionsSuccessStatus: 200,
   };
-  const app = express();
+
+  app.enable('trust proxy');
   app.use(onelogs.expressLogger);
   app.use(express.json());
   app.use(express.urlencoded({ extended: false }));
@@ -200,7 +202,7 @@ function generateSwagger() {
   };
 
   const swaggerSpec = swaggerJSDoc(options);
-  onelogs.msg('debug', { SWAGGER_SPEC: `${util.inspect(swaggerSpec, { showHidden: true, depth: null })}` });
+  //onelogs.msg('debug', { SWAGGER_SPEC: `${util.inspect(swaggerSpec, { showHidden: true, depth: null })}` });
   return swaggerSpec;
 }
 
@@ -266,3 +268,5 @@ JWTInit();
 httpServerInit();
 mongoModelInit();
 S3Init();
+
+export default app;
