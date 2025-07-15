@@ -1,0 +1,22 @@
+[
+    {
+        "appId": "app-client-01",
+        "apiKey": "Im-35AsJ0JBUhjAnKhTZDyW4QCPFW0WDHuf_Xfqdx8lh4D8wSfvWLOOB6ZDoIt8V0A9MovX3FuVsdRmaqsF4jQ",
+        "Referer": "https://application-client1.eu/"
+    },
+    {
+        "appId": "app-client-02",
+        "apiKey": "mfd7zje-BZVv0HwouJf4I-Z2LDeD7tavl04giok6iG-gJVGilGTgTbkW_YbL8j9JqPoire42CB62pr3k78Gczw",
+        "Referer": "https://application-client2.eu/"
+    },
+    {
+        "appId": "app-client-03",
+        "apiKey": "3Ak0xAhfir2Can2ZMJ0wLAFF7S98M0n3eQJOdVRkPE8p9TZNZenAitTE9PaQTju08cBOlacpzhl5AvjKmBpGsQ",
+        "Referer": "https://application-client3.eu/"
+    },
+    {
+        "appId": "app-client-04",
+        "apiKey": "0dZeCGk3TX96ZIM8K9nO-xLOdNIeOl-G346bIDC5d49wPeY8-X1J4352ZeUbjEtQPc3YBfvgEaWbL8UoK3vFgg",
+        "Referer": "https://application-client4.eu/"
+    }
+]

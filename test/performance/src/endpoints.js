@@ -9,48 +9,40 @@ export function withAuthenticationHeader(protocolBuilder) {
   );
 }
 
-// Define session retrieval endpoint with response validation and data extraction
-// Reference: https://docs.gatling.io/reference/script/core/checks/#validating
-// Reference: https://docs.gatling.io/reference/script/core/checks/#extracting
-export const healthcheck = http('Healthcheck')
+export const healthcheckRequest = http('Health check')
   .get('/health')
   .check(status().is(200))
-  .check(jmesPath('sessionId').saveAs(SESSION_ID));
+  .check(jmesPath('health').is('OK'))
+  .check(jmesPath('db').is('OK'))
+  .check(jmesPath('objects').is('OK'));
 
-// Define products endpoint with pagination through query parameters and data extraction
-export const products = http(`Product page: #{${PAGE_INDEX}}`)
-  .get('/products')
-  .queryParam('page', PAGE_INDEX) // Dynamically set page index from session using Gatling's Expression Language (EL)
+export const challenge = http('Challenge')
+  .get('/challenge')
   .check(status().is(200))
-  .check(jmesPath('products').saveAs(PRODUCTS));
+  .check(jmesPath('challengeId').exists())
+  .check(jmesPath('challengeId').saveAs('key'));
 
-// Define login request
-// Reference: https://docs.gatling.io/reference/script/protocols/http/request/#forms
-export const login = http('Login')
-  .post('/login')
-  .asFormUrlEncoded()
-  .formParam('username', '#{username}')
-  .formParam('password', '#{password}')
+export const kingpin = http('Kingpin')
+  .get('/challenge')
+  .queryParam('type', 'kingpin')
   .check(status().is(200))
-  .check(jmesPath('accessToken').saveAs(ACCESS_TOKEN));
+  .check(jmesPath('challengeId').exists())
+  .check(jmesPath('challengeId').saveAs('CHALLENGE_ID'));
 
-// Define search request
-export const search = http('Search')
-  .get('/products')
-  .queryParam('search', `#{${PRODUCT_NAME}}`)
-  .check(status().is(200));
+export const kingpinImage = http('Kingpin Image')
+  .get('/challenge/')
+  .queryParam('type', 'kingpin')
+  .check(status().is(200))
+  .check(ElFileBody('kingpinImage', 'image/webp'));
 
-// Define the "Add to Cart" request with a JSON payload
-// Reference: https://docs.gatling.io/reference/script/protocols/http/request/#elfilebody
-export const cart = http('Add to Cart')
-  .post('/cart')
-  .asJson()
-  .body(ElFileBody('bodies/cart.json')) // Load JSON request body from an external file using Gatling's Expression Language (EL) for dynamic values
-  .check(status().is(200));
+export const quiz = http('QuizChallenge')
+  .get('/challenge')
+  .queryParam('type', 'quiz')
+  .check(status().is(200))
+  .check(jmesPath('challengeId').exists());
 
-// Define checkout process
-export const checkOut = http('Checkout')
-  .post('/checkout')
-  .asJson()
-  .body(ElFileBody('bodies/cart.json'))
-  .check(status().is(200));
+export const quizQuestion = http('QuizQuestion')
+  .get('/challenge/:id')
+  .check(status().is(200))
+  .check(jmesPath('question').exists())
+  .check(jmesPath('question').saveAs('question'));
