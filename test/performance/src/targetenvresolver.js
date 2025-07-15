@@ -8,13 +8,13 @@ const targetEnvResolver = (targetEnv) => {
       };
     case 'DEV':
       return {
-        baseUrl: 'http://127.0.0.1/api/v1',
+        baseUrl: 'http://127.0.0.1:3000/api/v1',
         clientAppsFeederFile: 'data/apps_dev.json',
       };
 
     default:
       return {
-        baseUrl: 'http://127.0.0.1/api/v1',
+        baseUrl: 'http://127.0.0.1:3000/api/v1',
         clientAppsFeederFile: 'data/apps_dev.json',
       };
   }

@@ -12,7 +12,7 @@ import {
   stressPeakUsers,
 } from '@gatling.io/core';
 import { http } from '@gatling.io/http';
-import { healthcheck, kingpin, quiz } from './groups.js';
+import { healthcheckGroup, kingpinGroup, quizGroup } from './groups.js';
 import { baseUrl, testType, duration, ramp_duration, vu } from './config.js';
 
 export default simulation((setUp) => {
@@ -31,12 +31,14 @@ export default simulation((setUp) => {
     .exitBlockOnFail()
     .on(
       randomSwitch().on(
-        percent(1).then(group('healthcheck').on(healthcheck)),
-        percent(80).then(group('kingpin').on(kingpin)),
-        percent(19).then(group('quiz').on(quiz)),
+        percent(1).then(group('healthcheck').on(healthcheckGroup)),
+        percent(80).then(group('kingpin').on(kingpinGroup)),
+        percent(19).then(group('quiz').on(quizGroup)),
       ),
     )
     .exitHereIfFailed();
+
+  const scnTemp = scenario('test healthcheck API').exec(group('healthcheck').on(healthcheckGroup)).exitHereIfFailed();
 
   // Define different load injection profiles
   // Reference: https://docs.gatling.io/reference/script/core/injection/
@@ -91,4 +93,10 @@ export default simulation((setUp) => {
   setUp(injectionProfile(scn1))
     .assertions(...getAssertions())
     .protocols(httpProtocol);
+
+  //setUp(
+  //  scnTemp
+  //    .injectOpen(incrementUsersPerSec(5.0).times(5).eachLevelLasting(10).separatedByRampsLasting(10).startingFrom(10))
+  //    .protocols(httpProtocol),
+  //);
 });

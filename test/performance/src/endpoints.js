@@ -1,13 +1,6 @@
 import { ElFileBody, jmesPath } from '@gatling.io/core';
 import { http, status } from '@gatling.io/http';
-
-// Add authentication header if an access token exists in the session
-// Reference: https://docs.gatling.io/reference/script/protocols/http/protocol/#header
-export function withAuthenticationHeader(protocolBuilder) {
-  return protocolBuilder.header('Authorization', (session) =>
-    session.contains(ACCESS_TOKEN) ? session.get(ACCESS_TOKEN) : '',
-  );
-}
+import { challengeValue } from './config.js';
 
 export const healthcheckRequest = http('Health check')
   .get('/health')
@@ -16,33 +9,60 @@ export const healthcheckRequest = http('Health check')
   .check(jmesPath('db').is('OK'))
   .check(jmesPath('objects').is('OK'));
 
-export const challenge = http('Challenge')
-  .get('/challenge')
-  .check(status().is(200))
-  .check(jmesPath('challengeId').exists())
-  .check(jmesPath('challengeId').saveAs('key'));
-
-export const kingpin = http('Kingpin')
+export const challengeKingpinRequest = http('new Kingpin challenge')
   .get('/challenge')
   .queryParam('type', 'kingpin')
+  .header('Referer', '#{Referer}')
   .check(status().is(200))
   .check(jmesPath('challengeId').exists())
   .check(jmesPath('challengeId').saveAs('CHALLENGE_ID'));
 
-export const kingpinImage = http('Kingpin Image')
-  .get('/challenge/')
-  .queryParam('type', 'kingpin')
-  .check(status().is(200))
-  .check(ElFileBody('kingpinImage', 'image/webp'));
+export const challengeKingpinImageRequest = http('Kingpin Image')
+  .get('/challenge/#{CHALLENGE_ID}')
+  .header('Referer', '#{Referer}')
+  .check(status().is(200));
+//.check(ElFileBody('kingpinImage', 'image/webp'));
 
-export const quiz = http('QuizChallenge')
+export const challengeKingpinAttemptRequest = http('Kingpin Attempt')
+  .get('/challenge/#{CHALLENGE_ID}/attempt')
+  .header('Referer', '#{Referer}')
+  .queryParam('value', challengeValue)
+  .check(status().is(200))
+  .check(jmesPath('msg').is('first attempt'));
+
+export const challengeKingpinValidationRequest = http('Kingpin Validation')
+  .get('/challenge/#{CHALLENGE_ID}/validation')
+  .header('Referer', '#{Referer}')
+  .header('x-app-id', '#{appId}')
+  .header('x-api-key', '#{apiKey}')
+  .check(status().is(200))
+  .check(jmesPath('captcha').is('kingpin'));
+
+export const challengeQuizRequest = http('new Quiz challenge')
   .get('/challenge')
   .queryParam('type', 'quiz')
+  .header('Referer', '#{Referer}')
   .check(status().is(200))
-  .check(jmesPath('challengeId').exists());
+  .check(jmesPath('challengeId').exists())
+  .check(jmesPath('challengeId').saveAs('CHALLENGE_ID'));
 
-export const quizQuestion = http('QuizQuestion')
-  .get('/challenge/:id')
+export const challengeQuizQuestionRequest = http('Quiz question')
+  .get('/challenge/#{CHALLENGE_ID}')
+  .header('Referer', '#{Referer}')
   .check(status().is(200))
-  .check(jmesPath('question').exists())
-  .check(jmesPath('question').saveAs('question'));
+  .check(jmesPath('question').exists());
+
+export const challengeQuizAttemptRequest = http('Quiz Attempt')
+  .get('/challenge/#{CHALLENGE_ID}/attempt')
+  .header('Referer', '#{Referer}')
+  .queryParam('value', challengeValue)
+  .check(status().is(200))
+  .check(jmesPath('msg').is('first attempt'));
+
+export const challengeQuizValidationRequest = http('Quiz Validation')
+  .get('/challenge/#{CHALLENGE_ID}/validation')
+  .header('Referer', '#{Referer}')
+  .header('x-app-id', '#{appId}')
+  .header('x-api-key', '#{apiKey}')
+  .check(status().is(200))
+  .check(jmesPath('captcha').is('quiz'));

@@ -1,5 +1,6 @@
 import { getParameter } from '@gatling.io/core';
 import targetEnvResolver from './targetenvresolver.js';
+import { Buffer } from 'buffer';
 
 // Define the target environment (default: DEV)
 // Reference: https://docs.gatling.io/guides/passing-parameters/#javascript
@@ -14,4 +15,12 @@ export const testType = getParameter('testType', 'stress');
 // Resolve environment-specific configurations
 const targetObj = targetEnvResolver(targetEnv);
 export const baseUrl = targetObj.baseUrl;
-export const appsFeederFile = targetObj.usersFeederFile;
+export const clientAppsFeederFile = targetObj.clientAppsFeederFile;
+
+const infos = {
+  angle: 0,
+  h: '',
+};
+const stringJson = JSON.stringify(infos);
+const stringBuffer = Buffer.from(stringJson);
+export const challengeValue = stringBuffer.toString('base64');
