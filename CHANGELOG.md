@@ -17,6 +17,10 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 - remise en place des tests fonctionnels
   - utilisation de Mocha / Sinon en attendant l'intégration de Cucumber
   - routes Health et Challenge (Kingpin et Quiz)
+ 
+- revue de la documnentation d'installation via docker compose
+  - reprise de env.default avec les variables nécessaires
+  - typos dans la documentation
 
 
 ### Changed

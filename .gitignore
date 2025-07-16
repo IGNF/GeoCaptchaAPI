@@ -125,3 +125,4 @@ dist
 
 credentials.json
 /target/
+.compose.yaml
