@@ -6,6 +6,8 @@ import { Buffer } from 'buffer';
 // Reference: https://docs.gatling.io/guides/passing-parameters/#javascript
 export const targetEnv = getParameter('targetEnv', 'DEV');
 
+export const scenarioUsed = getParameter('scenario', 'scnAPILoad');
+
 // Load testing configuration
 export const vu = parseInt(getParameter('vu', '1'));
 export const duration = parseInt(getParameter('durationMinutes', 1));

@@ -1,22 +1,22 @@
 [
     {
         "appId": "app-client-01",
-        "apiKey": "Im-35AsJ0JBUhjAnKhTZDyW4QCPFW0WDHuf_Xfqdx8lh4D8wSfvWLOOB6ZDoIt8V0A9MovX3FuVsdRmaqsF4jQ",
+        "apiKey": "Ou6kTRBxYOmNaP7dQUnBbd9Lou-gEH07rRySjDmrA6Kw_F2N4JxModaNEl7AZVu_xnHUxzQ-Cl0PxZhmIjDPrg",
         "Referer": "https://application-client1.eu/"
     },
     {
         "appId": "app-client-02",
-        "apiKey": "mfd7zje-BZVv0HwouJf4I-Z2LDeD7tavl04giok6iG-gJVGilGTgTbkW_YbL8j9JqPoire42CB62pr3k78Gczw",
+        "apiKey": "3UaCykbbyvT8WyFseobsWg8NVZKX-x4e6KnMi4xwwErTnB8IbyDeuJYhZ2HOyeFk4Q6oFwscDspayhOVjyhc5",
         "Referer": "https://application-client2.eu/"
     },
     {
         "appId": "app-client-03",
-        "apiKey": "3Ak0xAhfir2Can2ZMJ0wLAFF7S98M0n3eQJOdVRkPE8p9TZNZenAitTE9PaQTju08cBOlacpzhl5AvjKmBpGsQ",
+        "apiKey": "wO5KdzST_GyXFdYQH20sSKfgvqzOj90wXNBgFXga286QIi_FlsTi5UkmufSu5GoBJg-SJFGPa6ULsTBJJeapUg",
         "Referer": "https://application-client3.eu/"
     },
     {
         "appId": "app-client-04",
-        "apiKey": "0dZeCGk3TX96ZIM8K9nO-xLOdNIeOl-G346bIDC5d49wPeY8-X1J4352ZeUbjEtQPc3YBfvgEaWbL8UoK3vFgg",
+        "apiKey": "-u1nvq3xo7QPLw5-hU2Om-xFdu0YxzeHFYuYQMJA7gfmfKtFcJ1Nj-iq2NiCzPSk_vIbcyJ_LE_Q5jPRAvOwPA",
         "Referer": "https://application-client4.eu/"
     }
 ]

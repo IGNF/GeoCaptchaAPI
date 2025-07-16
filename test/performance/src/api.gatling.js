@@ -1,9 +1,5 @@
 import {
   simulation,
-  scenario,
-  group,
-  randomSwitch,
-  percent,
   global,
   atOnceUsers,
   constantUsersPerSec,
@@ -12,8 +8,8 @@ import {
   stressPeakUsers,
 } from '@gatling.io/core';
 import { http } from '@gatling.io/http';
-import { healthcheckGroup, kingpinGroup, quizGroup } from './groups.js';
-import { baseUrl, testType, duration, ramp_duration, vu } from './config.js';
+import { baseUrl, testType, duration, ramp_duration, vu, scenarioUsed } from './config.js';
+import { scnAPILoad, scnHealthcheck, scnKingpin, scnQuiz } from './scenarios.js';
 
 export default simulation((setUp) => {
   // Define HTTP protocol configuration with authentication header
@@ -22,23 +18,9 @@ export default simulation((setUp) => {
     .baseUrl(baseUrl)
     .acceptHeader('application/json')
     .userAgentHeader(
-      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36',
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) ' +
+        'Chrome/134.0.0.0 Safari/537.36',
     );
-
-  // Define scenario 1 with a random traffic distribution
-  // Reference: https://docs.gatling.io/reference/script/core/scenario/#randomswitch
-  const scn1 = scenario('Répartion charge API')
-    .exitBlockOnFail()
-    .on(
-      randomSwitch().on(
-        percent(1).then(group('healthcheck').on(healthcheckGroup)),
-        percent(80).then(group('kingpin').on(kingpinGroup)),
-        percent(19).then(group('quiz').on(quizGroup)),
-      ),
-    )
-    .exitHereIfFailed();
-
-  const scnTemp = scenario('test healthcheck API').exec(group('healthcheck').on(healthcheckGroup)).exitHereIfFailed();
 
   // Define different load injection profiles
   // Reference: https://docs.gatling.io/reference/script/core/injection/
@@ -89,14 +71,26 @@ export default simulation((setUp) => {
     }
   };
 
+  let scn = undefined;
+  switch (scenarioUsed) {
+    case 'scnAPILoad':
+      scn = scnAPILoad;
+      break;
+    case 'scnHealthcheck':
+      scn = scnHealthcheck;
+      break;
+    case 'scnKingpin':
+      scn = scnKingpin;
+      break;
+    case 'scnQuiz':
+      scn = scnQuiz;
+      break;
+    default:
+      throw new Error(`Unknown scenario: ${scenarioUsed}`);
+  }
+
   // Set up the simulation with scenarios, load profiles, and assertions
-  setUp(injectionProfile(scn1))
+  setUp(injectionProfile(scn))
     .assertions(...getAssertions())
     .protocols(httpProtocol);
-
-  //setUp(
-  //  scnTemp
-  //    .injectOpen(incrementUsersPerSec(5.0).times(5).eachLevelLasting(10).separatedByRampsLasting(10).startingFrom(10))
-  //    .protocols(httpProtocol),
-  //);
 });

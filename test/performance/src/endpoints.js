@@ -1,5 +1,5 @@
-import { ElFileBody, jmesPath } from '@gatling.io/core';
-import { http, status } from '@gatling.io/http';
+import { jmesPath } from '@gatling.io/core';
+import { http, status, header } from '@gatling.io/http';
 import { challengeValue } from './config.js';
 
 export const healthcheckRequest = http('Health check')
@@ -20,15 +20,15 @@ export const challengeKingpinRequest = http('new Kingpin challenge')
 export const challengeKingpinImageRequest = http('Kingpin Image')
   .get('/challenge/#{CHALLENGE_ID}')
   .header('Referer', '#{Referer}')
-  .check(status().is(200));
-//.check(ElFileBody('kingpinImage', 'image/webp'));
+  .check(status().is(200))
+  .check(header('Content-Type').is('image/webp'));
 
 export const challengeKingpinAttemptRequest = http('Kingpin Attempt')
   .get('/challenge/#{CHALLENGE_ID}/attempt')
   .header('Referer', '#{Referer}')
   .queryParam('value', challengeValue)
   .check(status().is(200))
-  .check(jmesPath('msg').is('first attempt'));
+  .check(jmesPath('msg').is('not human'));
 
 export const challengeKingpinValidationRequest = http('Kingpin Validation')
   .get('/challenge/#{CHALLENGE_ID}/validation')
@@ -36,7 +36,8 @@ export const challengeKingpinValidationRequest = http('Kingpin Validation')
   .header('x-app-id', '#{appId}')
   .header('x-api-key', '#{apiKey}')
   .check(status().is(200))
-  .check(jmesPath('captcha').is('kingpin'));
+  .check(jmesPath('msg.type').is('kingpin'))
+  .check(jmesPath('msg.attempts').ofInt().is(1));
 
 export const challengeQuizRequest = http('new Quiz challenge')
   .get('/challenge')
@@ -57,7 +58,7 @@ export const challengeQuizAttemptRequest = http('Quiz Attempt')
   .header('Referer', '#{Referer}')
   .queryParam('value', challengeValue)
   .check(status().is(200))
-  .check(jmesPath('msg').is('first attempt'));
+  .check(jmesPath('msg').is('not human'));
 
 export const challengeQuizValidationRequest = http('Quiz Validation')
   .get('/challenge/#{CHALLENGE_ID}/validation')
@@ -65,4 +66,5 @@ export const challengeQuizValidationRequest = http('Quiz Validation')
   .header('x-app-id', '#{appId}')
   .header('x-api-key', '#{apiKey}')
   .check(status().is(200))
-  .check(jmesPath('captcha').is('quiz'));
+  .check(jmesPath('msg.type').is('quiz'))
+  .check(jmesPath('msg.attempts').ofInt().is(1));
