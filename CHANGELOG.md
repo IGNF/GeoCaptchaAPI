@@ -22,6 +22,10 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
   - reprise de env.default avec les variables nécessaires
   - typos dans la documentation
 
+- construction de scénario de test de charge
+  - construction d'une configuration Gatling
+  - utilisation du SDK Javascript pour s'intégrer au projet GeocaptchaAPI
+
 
 ### Changed
 
