@@ -126,3 +126,4 @@ dist
 credentials.json
 /target/
 **/.compose.yaml
+**/cusers.json
