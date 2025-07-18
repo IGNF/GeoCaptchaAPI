@@ -20,7 +20,7 @@ Répartition des requêtes :
         - T2 + alea (5 et 20 secondes) : /challenge/:id/attempt
             - pré-requis : utiliser le referer du appId
             - assertion: parse du JSON
-        - T3 + alea (1 et 5 mn) : /challenge/:id/validation
+        - T3 + alea (30 secondes) : /challenge/:id/validation
             - pré-requis : authentification avec appid / apiKey, utiliser le referer
             - assertion : parse du JSON
 - Quiz => 10 %
@@ -29,7 +29,7 @@ Répartition des requêtes :
         - T0 : /challenge
         - T1 : /challenge/:id
         - T2 + alea (5 et 20 secondes) : /challenge/:id/attempt
-        - T3 + alea (1 et 5 mn) : /challenge/:id/validation
+        - T3 + alea (30 secondes) : /challenge/:id/validation
 
 
 ## (optionnel) Exécution de tests des endpoints avant le test de charge

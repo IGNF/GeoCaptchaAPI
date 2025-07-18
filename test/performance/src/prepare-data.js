@@ -2,6 +2,7 @@ import fs from 'fs';
 import crypto from 'crypto';
 import fetch, { Headers } from 'node-fetch';
 import https from 'https';
+import { HttpsProxyAgent } from 'https-proxy-agent';
 import http from 'http';
 import util from 'util';
 
@@ -20,6 +21,7 @@ async function init() {
   oneglobals.setConfigFromEnv('ADMIN_API_ID', 'alphanumeric', 'mandatory');
   oneglobals.setConfigFromEnv('ADMIN_API_KEY', 'base64', 'mandatory');
   oneglobals.setConfigFromEnv('NB_CUSERS', 'int', 'optional', 5);
+  oneglobals.setConfigFromEnv('HTTPS_PROXY', 'url', 'optional', '');
 
   const headersInfo = {
     'Content-Type': 'application/json',
@@ -31,6 +33,10 @@ async function init() {
   if (oneglobals.get('API_ENDPOINT') == 'http://api:3000') {
     onelogs.msg('debug', { msg: 'transport HTTP direct' });
     agent = new http.Agent({ keepAlive: true });
+  }
+  else if (oneglobals.get('HTTPS_PROXY') != '') {
+    onelogs.msg('debug', { msg: 'transport proxy HTTPS' });
+    agent = new HttpsProxyAgent(oneglobals.get('HTTPS_PROXY'));
   }
   else if (oneglobals.get('API_ENDPOINT').startsWith('https')) {
     onelogs.msg('debug', { msg: 'transport HTTPS' });
