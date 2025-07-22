@@ -26,6 +26,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 ### Changed
 
 - lib: utilisation d'une classe .visually-hidden
+- lib: remplacement des aria-live=assertive par role=status|alert (fix #210)
 
 ### Fixed
 
