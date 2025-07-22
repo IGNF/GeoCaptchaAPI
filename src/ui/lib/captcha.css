@@ -2,7 +2,6 @@
 @import url("./mixins/variables.css");
 @import url("./kingpin/kingpin.css");
 @import url("./a11y/a11y.css");
-@import url("./mixins/honeypot.css");
 
 .geocaptcha {
   position: fixed;
