@@ -1,56 +1,58 @@
 # Définition du test de performance
 
-## Scénario :
+## Scénario
 
 Répartition des requêtes :
 
 - healthcheck => 1%
-    - 1 requête :
-        - T0 : /health
-            - assertion : parse du JSON
+  - 1 requête :
+    - T0 : /health
+      - assertion : parse du JSON
 - Kingpin => 89 %
-    - à chaque occurrence, un nouveau cuser est utilisé dans la liste des cusers disponible
-    - 4 requêtes successives depuis une même session d'un cuser:
-        - T0 : /challenge
-            - pré-requis : utiliser le referer du appId
-            - assertion: parse du challengeId
-        - T1 : /challenge/:id
-            - pré-requis : utiliser le referer du appId
-            - assertion: récupération d'un buffer
-        - T2 + alea (5 et 20 secondes) : /challenge/:id/attempt
-            - pré-requis : utiliser le referer du appId
-            - assertion: parse du JSON
-        - T3 + alea (30 secondes) : /challenge/:id/validation
-            - pré-requis : authentification avec appid / apiKey, utiliser le referer
-            - assertion : parse du JSON
+  - à chaque occurrence, un nouveau cuser est utilisé dans la liste des cusers disponible
+  - 4 requêtes successives depuis une même session d'un cuser:
+    - T0 : /challenge
+      - pré-requis : utiliser le referer du appId
+      - assertion: parse du challengeId
+    - T1 : /challenge/:id
+      - pré-requis : utiliser le referer du appId
+      - assertion: récupération d'un buffer
+    - T2 + alea (5 et 20 secondes) : /challenge/:id/attempt
+      - pré-requis : utiliser le referer du appId
+      - assertion: parse du JSON
+    - T3 + alea (30 secondes) : /challenge/:id/validation
+      - pré-requis : authentification avec appid / apiKey, utiliser le referer
+      - assertion : parse du JSON
 - Quiz => 10 %
-    - à chaque occurrence, un nouveau cuser est utilisé dans la liste des cusers disponible
-    - 4 requêtes successives depuis une même session d'un cuser:
-        - T0 : /challenge
-        - T1 : /challenge/:id
-        - T2 + alea (5 et 20 secondes) : /challenge/:id/attempt
-        - T3 + alea (30 secondes) : /challenge/:id/validation
-
+  - à chaque occurrence, un nouveau cuser est utilisé dans la liste des cusers disponible
+  - 4 requêtes successives depuis une même session d'un cuser:
+    - T0 : /challenge
+    - T1 : /challenge/:id
+    - T2 + alea (5 et 20 secondes) : /challenge/:id/attempt
+    - T3 + alea (30 secondes) : /challenge/:id/validation
 
 ## (optionnel) Exécution de tests des endpoints avant le test de charge
 
-$ npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnHealthcheck testType=stress
+```bash
+npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnHealthcheck testType=stress
 
-$ npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnQuiz testType=stress
+npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnQuiz testType=stress
 
-$ npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnKingpin testType=stress
+npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnKingpin testType=stress
 
-$ npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnAPILoad testType=stress
+npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnAPILoad testType=stress
 
+```
 
 ## (optionnel) Génération de cusers à la volée avant le test de charge
 
-$ ADMIN_API_ID=admin ADMIN_API_KEY=****** node test/performance/src/prepare-data.js
+```bash
+ADMIN_API_ID=admin ADMIN_API_KEY=****** node test/performance/src/prepare-data.js
+```
 
 Un fichier JSON est créé dans le répertoire test/performance/resources/cusers.json
 
 Il pourra être utilisé par Gatling pendant le test de charge
-
 
 ## Exemple de rapport
 
