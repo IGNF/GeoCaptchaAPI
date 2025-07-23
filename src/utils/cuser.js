@@ -79,9 +79,10 @@ async function updateUser(info) {
       return false;
     }
     else {
-      //TODO : vérifier qu'on ne peux pas mettre à jour l'API_KEY
       for (const key in info) {
-        user[key] = info[key];
+        if (key != 'apiKey') {
+          user[key] = info[key];
+        }
       }
     }
     return await mdb.putObject(oneglobals.get('COLLECTION_CUSERS'), user);
