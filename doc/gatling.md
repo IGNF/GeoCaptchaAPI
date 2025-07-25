@@ -47,7 +47,7 @@ npx gatling run --sources-folder test/performance/src --resources-folder test/pe
 ## (optionnel) Génération de cusers à la volée avant le test de charge
 
 ```bash
-ADMIN_API_ID=admin ADMIN_API_KEY=****** node test/performance/src/prepare-data.js
+ ADMIN_API_ID=admin ADMIN_API_KEY=****** node test/performance/src/prepare-data.js
 ```
 
 Un fichier JSON est créé dans le répertoire test/performance/resources/cusers.json
