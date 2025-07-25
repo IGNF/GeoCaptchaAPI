@@ -130,6 +130,7 @@ function httpServerInit() {
   setupAdminChallengesRoutes();
 
   const swaggerSpec = generateSwagger();
+  onelogs.msg('debug', swaggerSpec);
   app.use(`${oneglobals.get('API_BASE_URL')}/api-doc`, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
   // diffusion lib.js/captcha.js

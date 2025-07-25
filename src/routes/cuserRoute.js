@@ -42,7 +42,9 @@ import token from '../utils/tokens.js';
  *         email: support@application-client1.eu
  *         referer: https://application-client1.eu/
  *         role: private
- */
+ *     apiKey:
+ *       type: string
+ *  */
 
 const cuserRoute = express.Router();
 
@@ -175,7 +177,7 @@ const cuserIdSchema = {
  *     tags:
  *       - ADMIN API
  *     summary: get all captcha users
- *     description: "get all captcha users"
+ *     description: get all captcha users
  *     security:
  *       - apiKey: []
  *         appId: []
@@ -203,10 +205,19 @@ const cuserIdSchema = {
  *             schema:
  *               type: object
  *               properties:
- *                 captcha:
+ *                 cusers:
  *                   type: array
  *                   items:
  *                     $ref: "#/components/schemas/Cuser"
+ *                   example:
+ *                     _id:  6855886b7a576b5d4ab9fc85
+ *                     appId: ApplicationClient1
+ *                     apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
+ *                     email: support@application-client1.eu
+ *                     referer: https://application-client1.eu/
+ *                     role: private
+ *                     createdAt: "2025-06-20T16:12:27.804Z"
+ *                     updatedAt: "2025-06-20T16:12:27.804Z"
  *                 nbObjects:
  *                   type: integer
  *                   description: number of objects in listing
@@ -257,7 +268,7 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
         return plainUser;
       });
 
-      // TODO: ce n'est pas satisfaisant car il faudrait pôur voir indiquer 10 sur 40 par exemple!
+      // TODO: ce n'est pas satisfaisant car il faudrait pouvoir indiquer 10 sur 40 par exemple!
       result.nbObjects = result.cusers.length;
     }
   }
@@ -278,8 +289,8 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
  *   post:
  *     tags:
  *       - ADMIN API
- *     summary: Add / modify a captcha user
- *     description: Add / modify a captcha user
+ *     summary: Add a new captcha user
+ *     description: Add a new captcha user
  *     security:
  *       - apiKey: []
  *         appId: []
@@ -298,11 +309,14 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
  *             schema:
  *               $ref: "#/components/schemas/Cuser"
  *             example:
+ *               _id:  6855886b7a576b5d4ab9fc85
  *               appId: ApplicationClient1
  *               apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
  *               email: support@application-client1.eu
  *               referer: https://application-client1.eu/
  *               role: private
+ *               createdAt: "2025-06-20T16:12:27.804Z"
+ *               updatedAt: "2025-06-20T16:12:27.804Z"
  *       400:
  *         $ref: "#/components/responses/400"
  *       403:
@@ -338,8 +352,6 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
     res.status(status).send(result);
     return true;
   }
-
-  // store new cuser
   try {
     const { key, hashedKey } = await token.generateKeyAndHash();
     const newUser = await cuser.createUser(user, hashedKey);
@@ -388,7 +400,7 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
  *       - name: appId
  *         in: path
  *         required: true
- *         description: The captcha name
+ *         description: The captcha user application Id
  *         schema:
  *           type: string
  *     responses:
@@ -402,17 +414,20 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
  *                 cuser:
  *                   $ref: "#/components/schemas/Cuser"
  *                   example:
+ *                     _id:  6855886b7a576b5d4ab9fc85
  *                     appId: ApplicationClient1
  *                     email: support@application-client1.eu
  *                     referer: https://application-client1.eu/
  *                     role: private
+ *                     createdAt: "2025-06-20T16:12:27.804Z"
+ *                     updatedAt: "2025-06-20T16:12:27.804Z"
  *                 msg:
  *                   type: string
  *                   example: "cuser ApplicationClient1 found"
  *       400:
  *         $ref: "#/components/responses/400"
  *       404:
- *         description: np captcha user found
+ *         description: no captcha user found
  *         content:
  *           application/json:
  *             schema:
@@ -495,7 +510,7 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
  *       - name: appId
  *         in: path
  *         required: true
- *         description: The captcha name
+ *         description: The captcha user application Id
  *         schema:
  *           type: string
  *     responses:
@@ -509,11 +524,13 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
  *                 cuser:
  *                   $ref: "#/components/schemas/Cuser"
  *                   example:
+ *                     _id:  6855886b7a576b5d4ab9fc85
  *                     appId: ApplicationClient1
- *                     apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
  *                     email: support@application-client1.eu
  *                     referer: https://application-client1.eu/
  *                     role: private
+ *                     createdAt: "2025-06-20T16:12:27.804Z"
+ *                     updatedAt: "2025-06-20T16:12:27.804Z"
  *                 msg:
  *                   type: string
  *                   example: "cuser ApplicationClient1 found"
@@ -617,7 +634,7 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
 
 /**
  * @swagger
- * /admin/cuser:
+ * /admin/cuser/{appId}:
  *   delete:
  *     tags:
  *       - ADMIN API
@@ -630,7 +647,7 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
  *       - name: appId
  *         in: path
  *         required: true
- *         description: The Id of the captcha user to delete
+ *         description: The captcha user application Id
  *         schema:
  *           type: string
  *     responses:
@@ -720,6 +737,13 @@ cuserRoute.delete('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
  *     security:
  *       - apiKey: []
  *         appId: []
+ *     parameters:
+ *       - name: appId
+ *         in: path
+ *         required: true
+ *         description: The captcha user application Id
+ *         schema:
+ *           type: string
  *     responses:
  *       200:
  *         description: captcha user renewed apiKey
@@ -727,8 +751,8 @@ cuserRoute.delete('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
  *           application/json:
  *             schema:
  *               $ref: "#/components/schemas/apiKey"
- *             example:
- *               apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
+ *               example:
+ *                 apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
  *       400:
  *         $ref: "#/components/responses/400"
  *       403:
@@ -764,8 +788,9 @@ cuserRoute.post('/:appId/renew', checkSchema(cuserIdSchema), async (req, res) =>
   }
 
   const adminXappId = matchedData(req, { locations: ['headers'] })['x-app-id'];
-  // TODO : faut il réellement restreindre la modification des apiKey des admins ?
-  // ou juste empêcher qu'un admin ne change sa propre apiKey?
+  // TODO : faut il juste empêcher qu'un admin ne change sa propre apiKey?
+  // ou restreindre completemnt la modification des apiKey des admins ?
+  // ou rien du tout ?
   if (appId === adminXappId) {
     onelogs.msg('error', { msg: 'renewing own apiKey is forbidden' });
     status = 400;
