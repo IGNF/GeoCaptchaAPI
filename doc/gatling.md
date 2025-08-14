@@ -79,8 +79,14 @@ Il pourra être utilisé par Gatling pendant le test de charge
 ## lancer le test de charge
 
 ```bash
- npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnAPILoad testType=stress
+ docker run -v $PWD/test/performance/resources/cusers.json:/home/node/app/test/performance/resources/cusers.json -v $PWD/target:/home/node/app/target geocaptcha-gatling:latest vu=5 durationMinutes=1 scenario=scnAPILoad testType=capacity targetEnv=PROD
 ```
+
+- vu = 5 (5 virtual users ajoutés par palier)
+- durationMinutes=10 (durée d'un palier)
+- nombre de virtual users au démarrage : 10 (non paramétrable)
+
+Les résultats sont stockés dans le répertoire target/gatling/jssimulation...
 
 
 ## Exemple de rapport
