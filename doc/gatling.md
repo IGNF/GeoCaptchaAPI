@@ -33,31 +33,61 @@ Répartition des requêtes :
 
 ## (optionnel) Exécution de tests des endpoints avant le test de charge
 
+à partir du code source :
+
 ```bash
-npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnHealthcheck testType=stress
+ npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnHealthcheck testType=stress
 
-npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnQuiz testType=stress
+ npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnQuiz testType=stress
 
-npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnKingpin testType=stress
+ npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnKingpin testType=stress
+```
 
-npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnAPILoad testType=stress
+à partir de l'image Docker :
 
+```bash
+ docker run geocaptcha-gatling:latest vu=5 scenario=scnHealthcheck testType=stress targetEnv=PROD
+
+ docker run geocaptcha-gatling:latest vu=5 scenario=scnQuiz testType=stress targetEnv=PROD
+
+ docker run geocaptcha-gatling:latest vu=5 scenario=scnKingpin testType=stress targetEnv=PROD
 ```
 
 ## (optionnel) Génération de cusers à la volée avant le test de charge
 
+construire les variables d'environnement ad hoc en positionnant les variables suivantes dans le fichier .env à la racine du projet :
+
+variable | exemple | commentaire
+----- | ----- | -----
+API_ENDPOINT | https://geocaptcha.ign.fr | endpoint du Geocaptcha, si pas de valeur http://127.0.0.1:3000 sera utilisé
+NODE_PORT | 443 | port TCP du service Géocaptcha
+API_BASE_URL | /api/v1 | path de l'API
+ADMIN_API_ID | admin | compte administrateur pouvant créer des cusers
+ADMIN_API_KEY | ***************** | clef du compte admin
+NB_CUSERS | 10 | nombre de cusers à créer
+
+
 ```bash
- ADMIN_API_ID=admin ADMIN_API_KEY=****** node test/performance/src/prepare-data.js
+ node test/performance/src/prepare-data.js
 ```
 
 Un fichier JSON est créé dans le répertoire test/performance/resources/cusers.json
 
 Il pourra être utilisé par Gatling pendant le test de charge
 
+
+## lancer le test de charge
+
+```bash
+ npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnAPILoad testType=stress
+```
+
+
 ## Exemple de rapport
 
 résultats bruts en console et un fichier html généré dans le répertoire target
 
+```
 ---- Requests -----------------------------------------------------------------------|---Total---|-----OK----|----KO----
 > Global                                                                             |        20 |        20 |         0
 > kingpin / kingpin / new Kingpin challenge                                          |         3 |         3 |         0
@@ -100,3 +130,11 @@ Generating reports...
 Reports generated, please open the following file: file:///home/msq/sources/GeocaptchaAPI/target/gatling/jssimulation-20250717163127217/index.html
 Global: 90th percentile of response time is less than 500.0 : true (actual : 177.0)
 Global: percentage of failed events is less than 5.0 : true (actual : 0.0)
+```
+
+## (optionnel) construire une image gatling avec les scénarios
+
+$ docker build --build-arg https_proxy=http://proxy.ign.fr:3128/ -f Dockerfile.gatling -t geocaptcha-gatling:latest .
+
+adapter au contexte avec les arguments build-arg ...
+
