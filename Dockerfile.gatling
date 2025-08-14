@@ -1,0 +1,21 @@
+FROM node:lts-alpine AS builder
+
+WORKDIR /app
+COPY package.json ./
+ARG GATLING_VERSION=$(jq -r '.dependencies["@gatling.io/http"] // .devDependencies["@gatling.io/http"]' package.json)
+RUN mkdir -p gatling/gatling-js-bundle/3.14.303
+RUN wget https://github.com/gatling/gatling-js/releases/download/v3.14.303/gatling-js-bundle-3.14.303-Linux-x64.zip
+RUN unzip gatling-js-bundle-3.14.303-Linux-x64.zip -d gatling/gatling-js-bundle/3.14.303/
+
+FROM node:lts-alpine AS image
+
+USER node
+
+RUN mkdir -p /home/node/app/node_modules && mkdir -p /home/node/app/gatling/gatling-js-bundle/3.14.303
+WORKDIR /home/node/app
+COPY --chown=node:node package*.json ./
+COPY --chown=node:node src src/
+COPY --chown=node:node test test/
+RUN npm install
+
+ENTRYPOINT ["npx", "gatling", "run", "--sources-folder", "test/performance/src", "--resources-folder", "test/performance/resources", "--gatling-home", "gatling"]
