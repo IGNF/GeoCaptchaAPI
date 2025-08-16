@@ -82,9 +82,12 @@ Il pourra être utilisé par Gatling pendant le test de charge
  docker run -v $PWD/test/performance/resources/cusers.json:/home/node/app/test/performance/resources/cusers.json -v $PWD/target:/home/node/app/target geocaptcha-gatling:latest vu=5 durationMinutes=1 scenario=scnAPILoad testType=capacity targetEnv=PROD
 ```
 
-- vu = 5 (5 virtual users ajoutés par palier)
-- durationMinutes=10 (durée d'un palier)
-- nombre de virtual users au démarrage : 10 (non paramétrable)
+- targetEnv = PROD => on interroge le service en production
+- tertType = capacity => montée en charge par paliers
+- nombre de virtual users (vu) au démarrage : 10 (non paramétrable)
+- vu = 5 (5 virtual users ajoutés à chaque palier)
+- durationMinutes=10 (durée d'un palier: 10 minutes)
+
 
 Les résultats sont stockés dans le répertoire target/gatling/jssimulation...
 
@@ -143,4 +146,5 @@ Global: percentage of failed events is less than 5.0 : true (actual : 0.0)
 $ docker build --build-arg https_proxy=http://proxy.ign.fr:3128/ -f Dockerfile.gatling -t geocaptcha-gatling:latest .
 
 adapter au contexte avec les arguments build-arg ...
+
 
