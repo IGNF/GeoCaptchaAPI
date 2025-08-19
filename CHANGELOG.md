@@ -18,9 +18,12 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
   - utilisation de Mocha / Sinon en attendant l'intégration de Cucumber
   - routes Health et Challenge (Kingpin et Quiz)
  
-- revue de la documnentation d'installation via docker compose
+- revue de la documentation d'installation via docker compose
   - reprise de env.default avec les variables nécessaires
   - typos dans la documentation
+
+- correction bugs :
+  - champ available a maintenant la valeur qui passe à false dès qu'une tentatibe (attempt) a été réalisée
 
 
 ### Changed
