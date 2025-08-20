@@ -110,6 +110,7 @@ async function add_challenge(sessionId, challengeId) {
 // ip => origin ip
 // referer => referer of client application
 // infos => parameters of request
+// available passe à false : une seule réponse est acceptée pour un challenge / session
 // returns :
 //   0 => attempt failure
 //   1 => attempt success
@@ -136,10 +137,10 @@ async function update(id, ip, referer, infos, result) {
   // first attempt ?
   if (doc.attempts > 1) {
     result = doc.attempts;
-    doc.available = false;
     onelogs.msg('debug', { msg: 'too much attempts' });
   }
   else if (doc.attempts === 1) {
+    doc.available = false;
     doc.ip = ip;
     doc.referer = referer;
     if (honeypot_activated(infos) === true) {
