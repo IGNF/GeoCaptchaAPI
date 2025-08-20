@@ -23,7 +23,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
   - typos dans la documentation
 
 - construction de scénario de test de charge
-  - construction d'une configuration Gatling
+  - construction d'une configuration Gatling (cf. [documentation Gatling](./doc/gatling.md))
   - utilisation du SDK Javascript pour s'intégrer au projet GeocaptchaAPI
 
 
