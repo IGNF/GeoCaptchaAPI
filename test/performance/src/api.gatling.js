@@ -25,7 +25,7 @@ export default simulation((setUp) => {
   // Define different load injection profiles
   // Reference: https://docs.gatling.io/reference/script/core/injection/
   const injectionProfile = (scn) => {
-    switch (testType2) {
+    switch (testType) {
       case 'capacity':
         return scn.injectOpen(
           incrementUsersPerSec(vu)
