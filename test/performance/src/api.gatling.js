@@ -19,7 +19,7 @@ export default simulation((setUp) => {
     .acceptHeader('application/json')
     .userAgentHeader(
       'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) ' +
-        'Chrome/134.0.0.0 Safari/537.36',
+      'Chrome/134.0.0.0 Safari/537.36',
     );
 
   // Define different load injection profiles
@@ -29,10 +29,10 @@ export default simulation((setUp) => {
       case 'capacity':
         return scn.injectOpen(
           incrementUsersPerSec(vu)
-            .times(4)
+            .times(nblevels)
             .eachLevelLasting({ amount: duration, unit: 'minutes' })
             .separatedByRampsLasting(4)
-            .startingFrom(10),
+            .startingFrom(vu0),
         );
       case 'soak':
         return scn.injectOpen(constantUsersPerSec(vu).during({ amount: duration, unit: 'minutes' }));
