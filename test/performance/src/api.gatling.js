@@ -8,7 +8,7 @@ import {
   stressPeakUsers,
 } from '@gatling.io/core';
 import { http } from '@gatling.io/http';
-import { baseUrl, testType, duration, ramp_duration, vu, scenarioUsed } from './config.js';
+import { baseUrl, testType, duration, ramp_duration, vu, scenarioUsed, vu0, nbRamps } from './config.js';
 import { scnAPILoad, scnHealthcheck, scnKingpin, scnQuiz } from './scenarios.js';
 
 export default simulation((setUp) => {
@@ -25,11 +25,11 @@ export default simulation((setUp) => {
   // Define different load injection profiles
   // Reference: https://docs.gatling.io/reference/script/core/injection/
   const injectionProfile = (scn) => {
-    switch (testType) {
+    switch (testType2) {
       case 'capacity':
         return scn.injectOpen(
           incrementUsersPerSec(vu)
-            .times(nblevels)
+            .times(nbRamps)
             .eachLevelLasting({ amount: duration, unit: 'minutes' })
             .separatedByRampsLasting(4)
             .startingFrom(vu0),
