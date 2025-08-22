@@ -27,11 +27,15 @@ export default simulation((setUp) => {
   const injectionProfile = (scn) => {
     switch (testType) {
       case 'capacity':
+        // generate an open workload injection profile
+        // with nbRamps levels beginning from vu0 to vu0 + vu * nbRamps arriving users per second
+        // each level lasting duration minutes
+        // separated by linear ramps lasting 60 seconds
         return scn.injectOpen(
           incrementUsersPerSec(vu)
             .times(nbRamps)
             .eachLevelLasting({ amount: duration, unit: 'minutes' })
-            .separatedByRampsLasting(4)
+            .separatedByRampsLasting(60)
             .startingFrom(vu0),
         );
       case 'soak':
