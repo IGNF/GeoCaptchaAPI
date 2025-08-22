@@ -20,7 +20,7 @@ Répartition des requêtes :
     - T2 + alea (5 et 20 secondes) : /challenge/:id/attempt
       - pré-requis : utiliser le referer du appId
       - assertion: parse du JSON
-    - T3 + alea (30 secondes) : /challenge/:id/validation
+    - T3 + alea (2 secondes) : /challenge/:id/validation
       - pré-requis : authentification avec appid / apiKey, utiliser le referer
       - assertion : parse du JSON
 - Quiz => 10 %
@@ -29,28 +29,28 @@ Répartition des requêtes :
     - T0 : /challenge
     - T1 : /challenge/:id
     - T2 + alea (5 et 20 secondes) : /challenge/:id/attempt
-    - T3 + alea (30 secondes) : /challenge/:id/validation
+    - T3 + alea (2 secondes) : /challenge/:id/validation
 
 ## (optionnel) Exécution de tests des endpoints avant le test de charge
 
 à partir du code source :
 
 ```bash
- npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnHealthcheck testType=stress
+ vu=5 vu0=2 nbRamps=1 duration=2 scenario=scnHealthcheck testType=capacity targetEnv=PROD npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources
 
- npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnQuiz testType=stress
+ vu=5 vu0=2 nbRamps=1 duration=2 scenario=scnQuiz testType=capacity targetEnv=PROD npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources
 
- npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources vu=5 scenario=scnKingpin testType=stress
+ vu=5 vu0=2 nbRamps=1 duration=2 scenario=scnKingpin testType=capacity targetEnv=PROD npx gatling run --sources-folder test/performance/src --resources-folder test/performance/resources
 ```
 
 à partir de l'image Docker :
 
 ```bash
- docker run geocaptcha-gatling:latest vu=5 scenario=scnHealthcheck testType=stress targetEnv=PROD
+$ docker run --env vu=5 --env vu0=2 --env nbRamps=1 --env duration=2 --env scenario=scnHealthcheck --env testType=capacity --env targetEnv=PROD -v $PWD/test/performance/resources/cusers.json:/home/node/app/test/performance/resources/cusers.json -v $PWD/target:/home/node/app/target geocaptcha-gatling:latest geocaptcha-gatling
 
- docker run geocaptcha-gatling:latest vu=5 scenario=scnQuiz testType=stress targetEnv=PROD
+$ docker run --env vu=5 --env vu0=2 --env nbRamps=1 --env duration=2 --env scenario=scnQuiz --env testType=capacity --env targetEnv=PROD -v $PWD/test/performance/resources/cusers.json:/home/node/app/test/performance/resources/cusers.json -v $PWD/target:/home/node/app/target geocaptcha-gatling:latest geocaptcha-gatling
 
- docker run geocaptcha-gatling:latest vu=5 scenario=scnKingpin testType=stress targetEnv=PROD
+$ docker run --env vu=5 --env vu0=2 --env nbRamps=1 --env duration=2 --env scenario=scnKingpin --env testType=capacity --env targetEnv=PROD -v $PWD/test/performance/resources/cusers.json:/home/node/app/test/performance/resources/cusers.json -v $PWD/target:/home/node/app/target geocaptcha-gatling:latest geocaptcha-gatling
 ```
 
 ## (optionnel) Génération de cusers à la volée avant le test de charge
@@ -76,17 +76,21 @@ Un fichier JSON est créé dans le répertoire test/performance/resources/cusers
 Il pourra être utilisé par Gatling pendant le test de charge
 
 
-## lancer le test de charge
+## lancer le test de charge depuis une VM
 
 ```bash
- docker run -v $PWD/test/performance/resources/cusers.json:/home/node/app/test/performance/resources/cusers.json -v $PWD/target:/home/node/app/target geocaptcha-gatling:latest vu=5 durationMinutes=1 scenario=scnAPILoad testType=capacity targetEnv=PROD
+ docker run --env vu=5 --env vu0=2 --env nbRamps=1 --env duration=2 --env scenario=scnHealthcheck --env testType=capacity --env targetEnv=PROD -v $PWD/test/performance/resources/cusers.json:/home/node/app/test/performance/resources/cusers.json -v $PWD/target:/home/node/app/target geocaptcha-gatling:latest
 ```
 
-- targetEnv = PROD => on interroge le service en production
-- tertType = capacity => montée en charge par paliers
-- nombre de virtual users (vu) au démarrage : 10 (non paramétrable)
-- vu = 5 (5 virtual users ajoutés à chaque palier)
-- durationMinutes=10 (durée d'un palier: 10 minutes)
+variable | valeur par défaut (si non positionnée) | commentaire
+----- | ----- | ----------
+targetEnv | DEV | endpoint ciblé
+testType | stress |  type de test Gatling
+vu0 | 1 | nombre de virtual users au démarrage
+vu |  1  | nombre de virtual users ajoutés à chaque palier
+durationMinutes | 1 | durée d'un palier: 3 minutes
+nbRamps | 1 | nombre de paliers
+scenario | scnAPILoad | scénario exécuté
 
 
 Les résultats sont stockés dans le répertoire target/gatling/jssimulation...
@@ -147,4 +151,43 @@ $ docker build --build-arg https_proxy=http://proxy.ign.fr:3128/ -f Dockerfile.g
 
 adapter au contexte avec les arguments build-arg ...
 
+
+## (optionnel) exécuter depuis un cluster K8s
+
+construire un namespace gatling :
+
+```ns-gatling.yaml
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gatling
+```
+
+$ kubectl apply -f ns-gatling.yaml
+
+peupler les variables du scénario capacity :
+
+```cm-capacity.yaml
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: capacity
+  namespace: gatling
+data:
+  testType: "capacityr"
+  targetEnv: "PROD"
+  #scenario: "scnAPILoad"
+  vu0: "1"
+  vu: "3"
+  durationMinutes: "3"
+  nbRamps: "4"
+```
+
+$ kubectl apply -f cm-capacity.yaml
+
+récupérer un fichier cusers.json et l'injecter en ConfigMap :
+
+$ kubectl create cm --from-file cusers.json -n gatling
 

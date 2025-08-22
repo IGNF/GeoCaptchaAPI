@@ -18,6 +18,7 @@ RUN export GATLING_VERSION=$(jq -r '.dependencies["@gatling.io/http"] // .devDep
     wget https://github.com/gatling/gatling-js/releases/download/v$GATLING_VERSION/gatling-js-bundle-$GATLING_VERSION-Linux-x64.zip && \
     unzip gatling-js-bundle-$GATLING_VERSION-Linux-x64.zip -d gatling/gatling-js-bundle/$GATLING_VERSION/
 
+
 FROM node:lts-slim AS image
 
 USER node
@@ -29,4 +30,4 @@ COPY --chown=node:node test test/
 COPY --chown=node:node --from=builder /app/node_modules node_modules/
 COPY --chown=node:node --from=builder /app/gatling gatling/
 
-ENTRYPOINT ["npx", "gatling", "run", "--sources-folder", "test/performance/src", "--resources-folder", "test/performance/resources", "--gatling-home", "gatling", "vu=$vu", "vu0=$vu0", "durationMinutes=$durationMinutes", "testType=$testType", "targetEnv=$targetEnv", "rampDurationMinutes=$rampDurationMinutes", "nbRamps=$nbRamps", "scenario=$scenario"]
+ENTRYPOINT ["npx", "gatling", "run", "--sources-folder", "test/performance/src", "--resources-folder", "test/performance/resources", "--gatling-home", "gatling"]
