@@ -14,7 +14,7 @@ export default [
       sourceType: 'module',
     },
     linterOptions: {
-      noInlineConfig: true,
+      //noInlineConfig: true,
       reportUnusedDisableDirectives: 'error',
     },
   },

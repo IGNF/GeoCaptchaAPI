@@ -42,6 +42,12 @@ async function create(type, ip, referer, challenge) {
     challengeId: '',
   };
 
+  if (oneglobals.getFakeMode()) {
+    data.challengeId = 'fake';
+    data._id = '63f89ef6d806216d1e672628';
+    onelogs.msg('debug', { msg: `FAKE session  : ${util.inspect(data)}` });
+    return data;
+  }
   let doc = null;
   try {
     onelogs.msg('debug', { msg: `preparing new session : ${util.inspect(data)}` });

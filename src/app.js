@@ -241,22 +241,51 @@ function mongoModelInit() {
 
   // et des types de challenges
 
-  Challenge.getChallenges()
-    .then((challenges) => {
-      onelogs.msg('debug', { msg: `challenges chargés : ${challenges.length}` });
-      // Crée un tableau de promesses à partir de loadModel
-      const loadModelPromises = challenges.map((challenge) =>
-        mdb.loadModel(challenge.getChallengeType(), challenge.getMongoModel(), challenge.getMongoOption()),
-      );
+  return Challenge.getChallenges().then((challenges) => {
+    onelogs.msg('debug', { msg: `challenges chargés : ${challenges.length}` });
+    // Crée un tableau de promesses à partir de loadModel
+    const loadModelPromises = challenges.map((challenge) =>
+      mdb.loadModel(challenge.getChallengeType(), challenge.getMongoModel(), challenge.getMongoOption()),
+    );
 
-      // Attend que toutes les promesses soient résolues
-      return Promise.all(loadModelPromises);
-    })
-    .then(mdb.start());
+    // Attend que toutes les promesses soient résolues
+    return Promise.all(loadModelPromises);
+  });
+  //.then(mdb.start());
 }
 
 function S3Init() {
   s3Gw.init();
+}
+
+async function FakeModeInit() {
+  onelogs.msg('debug', { msg: `FakeModeInit` });
+  try {
+    const fakeModeData = await s3Gw.getObject('fakeModeConfig.json');
+    const jsonData = JSON.parse(fakeModeData);
+    oneglobals.setFakeModeConfig(jsonData);
+  }
+  catch (err) {
+    onelogs.msg('error', { msg: `Erreur lors de la récupération de fakeMode.conf ` });
+    onelogs.msg('debug', { msg: `${err.message}` });
+  }
+}
+
+async function checkDatabase() {
+  const status = await mdb.start();
+
+  if (status) {
+    if (oneglobals.getFakeMode()) {
+      oneglobals.setFakeModeOff();
+      onelogs.msg('info', { msg: 'DB available, Back to normal mode ' });
+    }
+  }
+  else {
+    if (!oneglobals.getFakeMode()) {
+      onelogs.msg('info', { msg: 'DB unavailable, switch to fake mode' });
+      oneglobals.setFakeModeOn();
+    }
+  }
 }
 
 /* Main application */
@@ -266,7 +295,12 @@ JWTInit();
 
 // Les appels asynchrones peuvent être lancés en parallèle
 httpServerInit();
-mongoModelInit();
+mongoModelInit().then(checkDatabase());
 S3Init();
+await FakeModeInit();
+
+// Lancer le check à intervalle régulier (toutes les 35 secondes)
+// eslint-disable-next-line no-undef
+setInterval(checkDatabase, 10000);
 
 export default app;

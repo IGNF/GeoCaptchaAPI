@@ -171,6 +171,15 @@ export class Kingpin extends Challenge {
     onelogs.msg('info', { function: 'kingpin / mkChallenge' });
     let challenge = null;
 
+    if (oneglobals.getFakeMode()) {
+      challenge = {
+        name: 'fake',
+        backendId: 'fakeBackendId',
+        frontendId: 'fakeFrontendId',
+        angle: oneglobals.getFakeModeConfig().angle,
+      };
+      return challenge;
+    }
     try {
       const objs = await mdb.getRandomObjects('kingpin', 1);
       if (!Array.isArray(objs) || objs.length !== 1) {

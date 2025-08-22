@@ -74,6 +74,11 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
 
   const routeAdmin = oneglobals.get('ADMIN_ROUTES').find((elem) => route.search(elem) >= 0);
   if (routeAdmin != null) {
+    if (oneglobals.getFakeMode()) {
+      return res.status(503).json({
+        message: 'Service en mode dégradé. Accès authentifié temporairement indisponible.',
+      });
+    }
     onelogs.msg('debug', { msg: `admin route: ${route} match ${routeAdmin}` });
     role = await getUserRole(appId, apiKey);
     onelogs.msg('debug', { msg: `user role: ${role}` });
@@ -89,6 +94,8 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
   else {
     const routePrivate = oneglobals.get('PRIVATE_ROUTES').find((elem) => route.search(elem) >= 0);
     if (routePrivate != null) {
+      //TODO: gérer le fakeMode sur les private routes
+
       onelogs.msg('debug', { msg: `private route: ${route} match ${routePrivate}` });
       role = await getUserRole(appId, apiKey);
       onelogs.msg('debug', { msg: `user role: ${role}` });

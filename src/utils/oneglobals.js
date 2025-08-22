@@ -6,6 +6,8 @@ import onelogs from './onelogs.js';
 dotenv.config();
 
 const _config = {};
+let _fakeMode = false;
+let _fakeConfig = {};
 
 function parse_env_var(param, type, state, default_value) {
   onelogs.msg('info', { function: 'parse_env_var', param, type, state });
@@ -192,4 +194,32 @@ function freezeConfig() {
   Object.freeze(_config);
 }
 
-export default { get, setConfigFromEnv, setConfigGlobals, freezeConfig };
+function getFakeMode() {
+  return _fakeMode;
+}
+
+function setFakeModeOn() {
+  _fakeMode = true;
+}
+function setFakeModeOff() {
+  _fakeMode = false;
+}
+
+function getFakeModeConfig() {
+  return _fakeConfig;
+}
+function setFakeModeConfig(conf) {
+  _fakeConfig = conf;
+}
+
+export default {
+  get,
+  setConfigFromEnv,
+  setConfigGlobals,
+  freezeConfig,
+  getFakeMode,
+  setFakeModeOn,
+  setFakeModeOff,
+  getFakeModeConfig,
+  setFakeModeConfig,
+};

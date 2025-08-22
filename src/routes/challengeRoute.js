@@ -217,14 +217,20 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
       onelogs.msg('error', { msg: 'tokens.generateToken error' });
     }
 
-    const doc = await sessions.add_challenge(currSession._id.toString(), challengeId);
-    if (doc === null) {
-      status = 500;
-      result.msg = 'internal server error';
+    if (oneglobals.getFakeMode()) {
+      status = 200;
+      result.challengeId = challengeId;
     }
     else {
-      status = 200;
-      result.challengeId = doc.challengeId;
+      const doc = await sessions.add_challenge(currSession._id.toString(), challengeId);
+      if (doc === null) {
+        status = 500;
+        result.msg = 'internal server error';
+      }
+      else {
+        status = 200;
+        result.challengeId = doc.challengeId;
+      }
     }
   }
   catch (err) {
