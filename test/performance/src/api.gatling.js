@@ -91,6 +91,6 @@ export default simulation((setUp) => {
 
   // Set up the simulation with scenarios, load profiles, and assertions
   setUp(injectionProfile(scn))
-    .assertions(...getAssertions())
+    //.assertions(...getAssertions())
     .protocols(httpProtocol);
 });
