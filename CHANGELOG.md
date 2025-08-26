@@ -28,6 +28,9 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
+- lib: utilisation d'une classe .visually-hidden
+- lib: remplacement des aria-live=assertive par role=status|alert (fix #210)
+
 ### Fixed
 
 - lib: éxécute la fonction de callback (onSubmit) en async pour gérer les erreurs (fix #276)
