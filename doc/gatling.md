@@ -31,6 +31,7 @@ Répartition des requêtes :
     - T2 + alea (5 et 20 secondes) : /challenge/:id/attempt
     - T3 + alea (2 secondes) : /challenge/:id/validation
 
+
 ## (optionnel) Exécution de tests des endpoints avant le test de charge
 
 à partir du code source :
@@ -55,7 +56,7 @@ $ docker run --env vu=5 --env vu0=2 --env nbRamps=1 --env duration=2 --env scena
 
 ## (optionnel) Génération de cusers à la volée avant le test de charge
 
-construire les variables d'environnement ad hoc en positionnant les variables suivantes dans le fichier .env à la racine du projet :
+construire le fichier .env à la racine du projet avec les variables suivantes :
 
 variable | exemple | commentaire
 ----- | ----- | -----
@@ -93,7 +94,7 @@ nbRamps | 1 | nombre de paliers
 scenario | scnAPILoad | scénario exécuté
 
 
-Les résultats sont stockés dans le répertoire target/gatling/jssimulation...
+Les résultats sont stockés dans le répertoire target/gatling/jssimulation... date du test
 
 
 ## Exemple de rapport
@@ -152,9 +153,19 @@ $ docker build --build-arg https_proxy=http://proxy.ign.fr:3128/ -f Dockerfile.g
 adapter au contexte avec les arguments build-arg ...
 
 
-## (optionnel) exécuter depuis un cluster K8s
+## (optionnel) exécuter depuis un cluster GKE
 
-construire un namespace gatling :
+sur la machine "cloud shell" mise à disposition :
+
+### construire l'image de l'injecteur et la publier sur Artifact (paramètres GKE à adapter au projet)
+
+```bash
+ build -f Dockerfile.gatling -t geocaptcha-gatling:latest .
+ docker tag geocaptcha-gatling:latest europe-west9-docker.pkg.dev/mars-poc-415815/geocaptcha-images/geocaptcha-gatling:v0.11
+ docker push europe-west9-docker.pkg.dev/mars-poc-415815/geocaptcha-images/geocaptcha-gatling:v0.11
+```
+
+### construire un namespace gatling :
 
 ```ns-gatling.yaml
 ---
@@ -166,7 +177,8 @@ metadata:
 
 $ kubectl apply -f ns-gatling.yaml
 
-peupler les variables du scénario capacity :
+
+### peupler les variables du scénario capacity (injection d'utilisateurs par paliers successifs) :
 
 ```cm-capacity.yaml
 ---
@@ -176,18 +188,196 @@ metadata:
   name: capacity
   namespace: gatling
 data:
-  testType: "capacityr"
+  testType: "capacity"
   targetEnv: "PROD"
-  #scenario: "scnAPILoad"
+  scenario: "scnAPILoad"
   vu0: "1"
   vu: "3"
-  durationMinutes: "3"
-  nbRamps: "4"
+  durationMinutes: "5"
+  nbRamps: "4
 ```
 
 $ kubectl apply -f cm-capacity.yaml
 
-récupérer un fichier cusers.json et l'injecter en ConfigMap :
+
+### récupérer un fichier cusers.json et l'injecter en ConfigMap :
 
 $ kubectl create cm --from-file cusers.json -n gatling
 
+
+### construire un PVC pour stocker les données et lancer l'injecteur
+
+```job-geocaptcha-gatling.yaml
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gatling-target-pvc-01
+  namespace: gatling
+spec:
+  accessModes:
+    - ReadWriteOnce # Ce volume ne peut être monté en lecture/écriture que par un seul Pod à la fois.
+  resources:
+    requests:
+      storage: 1Gi # Demande 1 Go d'espace de stockage
+  # storageClassName: standard # Optionnel: Utilisez la StorageClass par défaut si non spécifié, ou une spécifique si vous en avez une.
+
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: geocaptcha-gatling-job-01
+  namespace: gatling
+  labels:
+    app: geocaptcha-gatling
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+      - name: gatling-container
+        image: europe-west9-docker.pkg.dev/mars-poc-415815/geocaptcha-images/geocaptcha-gatling:v0.10
+        envFrom:
+        - configMapRef:
+            name: capacity
+        volumeMounts:
+        - name: target-volume
+          mountPath: /home/node/app/target # Chemin où les résultats de Gatling seront stockés
+        - name: cusers-file-volume
+          mountPath: /home/node/app/test/performance/resources/cusers.json # Chemin complet incluant le nom du fichier
+          subPath: cusers.json # Spécifie de monter seulement le fichier cusers.json de la ConfigMap
+          readOnly: true # Monte le volume en lecture seule
+      volumes:
+      - name: target-volume
+        persistentVolumeClaim:
+          claimName: gatling-target-pvc-01 # Référence au PVC créé précédemment
+      - name: cusers-file-volume
+        configMap:
+          name: cusers
+      restartPolicy: Never
+  backoffLimit: 0
+```
+
+### construire l'image de reporting :
+
+```default.conf
+server {
+    listen       80;
+    server_name  localhost;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location / {
+        autoindex on;                # Active le listing
+        autoindex_exact_size off;    # Tailles lisibles
+        autoindex_localtime on;      # Dates locales
+
+        # Empêcher l’exécution de tout JavaScript
+        #add_header Content-Security-Policy "script-src 'none';" always;
+
+        # (Optionnel) autres headers de sécurité
+        #add_header X-Content-Type-Options "nosniff" always;
+        #add_header X-Frame-Options "DENY" always;
+        #add_header X-XSS-Protection "1; mode=block" always;
+    }
+}
+```
+
+```Dockerfile
+FROM nginx:alpine
+
+# Supprimer la config par défaut
+RUN rm /etc/nginx/conf.d/default.conf
+
+# Ajouter notre config personnalisée
+COPY default.conf /etc/nginx/conf.d/
+```
+
+```bash
+  docker build -t europe-west9-docker.pkg.dev/mars-poc-415815/geocaptcha-images/geocaptcha-report:v0.2 .
+  docker push europe-west9-docker.pkg.dev/mars-poc-415815/geocaptcha-images/geocaptcha-report:v0.2
+```
+
+### construire le service reporting
+
+```geocaptcha-report.yaml 
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: geocaptcha-report
+  namespace: gatling
+spec:
+  selector:
+    matchLabels:
+      app: geocaptcha-report
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: geocaptcha-report
+    spec:
+      containers:
+      - name: geocaptcha-report
+        image: europe-west9-docker.pkg.dev/mars-poc-415815/geocaptcha-images/geocaptcha-report:v0.2
+        ports:
+        - containerPort: 80
+        # jssimulation-20250822155745069  jssimulation-20250825070116731 ...
+        volumeMounts:
+        - name: target-volume-01
+          mountPath: /usr/share/nginx/html
+          subPath: gatling
+          readOnly: true
+      volumes:
+      - name: target-volume-01
+        persistentVolumeClaim:
+          claimName: gatling-target-pvc-01 # Référence au PVC créé précédemment
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: geocaptcha-report
+  namespace: gatling
+spec:
+  selector:
+    app: geocaptcha-report 
+  ports:
+    - protocol: TCP
+      port: 80       # port exposé par le service
+      targetPort: 80 # port du conteneur nginx
+  type: LoadBalancer 
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: geocaptcha-report
+  namespace: gatling
+  annotations:
+    # Annotation spécifique à GKE pour l'équilibrage de charge GCE
+    kubernetes.io/ingress.class: "gce"
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /* # Chemin par défaut, achemine tout le trafic
+        pathType: ImplementationSpecific # Ou Prefix, Exact
+        backend:
+          service:
+            name: geocaptcha-report
+            port:
+              number: 80 # Le port du service que l'Ingress doit cibler
+```
+
+```bash
+ kubectl apply -f geocaptcha-report.yaml
+```
+
+Pour trouver l'IP publique où le reporting est disponible : consulter le dashboard / Exposing services / Load balancer ...
+
+![Dashboard GKE / service reportinf](./gke-dashboard-geocaptcha-report.png)
