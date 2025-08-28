@@ -17,7 +17,8 @@
     "cy:run": "cypress run",
     "cy:run:headed": "cypress run --headed",
     "ui-build": "node src/ui/build.js",
-    "ui-dev": "node src/ui/build.js --watch"
+    "ui-dev": "node src/ui/build.js --watch",
+    "oneSimulation": "npx gatling run"
   },
   "author": "mars@ign.fr",
   "license": "MIT",
@@ -76,6 +77,9 @@
     "stylelint-config-standard": "^39.0.0",
     "stylelint-prettier": "^5.0.0",
     "supertest": "^7.0.0",
-    "svgo": "^3.3.2"
+    "svgo": "^3.3.2",
+    "@gatling.io/cli": "3.14.306",
+    "@gatling.io/core": "3.14.306",
+    "@gatling.io/http": "3.14.306"
   }
 }

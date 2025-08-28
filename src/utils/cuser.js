@@ -7,8 +7,13 @@ async function createUser(info, hashedKey) {
   onelogs.msg('info', { function: 'cuser / createUser' });
   onelogs.msg('debug', info);
 
-  if (info.appId === undefined || !validator.isLength(info.appId, { min: 5 })) {
+  if (info.appId === undefined) {
     onelogs.msg('error', { msg: 'no appId avalaible' });
+    return false;
+  }
+
+  if (!validator.isLength(info.appId, { min: 5 })) {
+    onelogs.msg('error', { msg: 'appId length too short, minimum is 5' });
     return false;
   }
 

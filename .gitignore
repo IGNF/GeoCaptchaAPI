@@ -124,4 +124,6 @@ dist
 .$*.bkp
 
 credentials.json
-.compose.yaml
+/target/
+**/.compose.yaml
+**/cusers.json
