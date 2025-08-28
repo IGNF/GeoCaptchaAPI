@@ -1,5 +1,12 @@
 # Définition du test de performance
 
+Cette notice décrit le lancement d'un tir de performance pour évaluer la capacité de l'API en termes de charge
+
+- Un scénario est défini et implémenté pour Gatling
+- les commandes sont prévues pour être lancées depuis une VM avec Node.JS, une VM avec Docker ou dans cluster Kubernetes sous la forme d'un Job
+- les scripts ont été joués depuis Goole cloud dans une instance GKE
+
+
 ## Scénario
 
 Répartition des requêtes :

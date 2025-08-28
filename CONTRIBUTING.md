@@ -98,6 +98,8 @@ Avant de soumettre une PR, 3 vérifications doivent être réalisées sans erreu
 
 Vous pouvez ajouter des tests pour toute nouvelle fonctionnalité ou correction de bug.
 
+Enfin, un guide pour évaluer les performances de la solution est proposé afin d'évaluer les capacités de votre propre installation de l'API : [guide performance](./doc/performance.md)
+
 
 # Communiquer avec nous
 
