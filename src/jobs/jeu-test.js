@@ -12,10 +12,7 @@ async function init() {
   onelogs.msg('info', { function: 'jeu-test / init' });
   oneglobals.setConfigFromEnv('LOG_LEVEL', 'log_level', 'optional', 'debug');
   onelogs.setLogLevel(oneglobals.get('LOG_LEVEL'));
-  oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000');
-  oneglobals.setConfigFromEnv('API_STATIC_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1');
-  oneglobals.setConfigFromEnv('NODE_PORT', 'port', 'optional', 3000);
-  oneglobals.setConfigFromEnv('API_BASE_URL', 'path', 'optional', '/api/v1');
+  oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1');
   oneglobals.setConfigFromEnv('ADMIN_API_ID', 'alphanumeric', 'mandatory');
   oneglobals.setConfigFromEnv('ADMIN_API_KEY', 'base64', 'mandatory');
   oneglobals.setConfigFromEnv('ADMIN_API_MAIL', 'email', 'mandatory');
@@ -54,7 +51,7 @@ async function init() {
 
   for (const elem of cusersData.users) {
     onelogs.msg('debug', { msg: `importing ${util.inspect(elem)}` });
-    const url = `${oneglobals.get('API_ENDPOINT')}${oneglobals.get('API_BASE_URL')}/admin/cuser`;
+    const url = `${oneglobals.get('API_ENDPOINT')}/admin/cuser`;
     onelogs.msg('debug', { msg: `importing ${util.inspect(url)}` });
     const response = await fetch(url, {
       method: 'post',
@@ -87,7 +84,7 @@ async function init() {
 
   for (const elem of kingpinsData.captchas) {
     onelogs.msg('debug', { msg: `importing ${util.inspect(elem)}` });
-    const url = `${oneglobals.get('API_ENDPOINT')}${oneglobals.get('API_BASE_URL')}/admin/kingpin`;
+    const url = `${oneglobals.get('API_ENDPOINT')}/admin/kingpin`;
     onelogs.msg('debug', { msg: `importing ${util.inspect(url)}` });
     const response = await fetch(url, {
       method: 'post',

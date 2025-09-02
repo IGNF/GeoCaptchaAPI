@@ -34,8 +34,7 @@ x-env-api: &env-api
     MDB_DATABASE_USER: ${MDB_DATABASE_USER:-geocaptcha}
     MDB_DATABASE_PASSWORD: ${MDB_DATABASE_PASSWORD:-pAssw0rd}
     NODE_PORT: ${NODE_PORT:-3000}
-    API_ENDPOINT: ${API_ENDPOINT:-http://127.0.0.1:3000}
-    API_STATIC_ENDPOINT: ${API_STATIC_ENDPOINT:-http://127.0.0.1:3000/api/v1}
+    API_ENDPOINT: ${API_ENDPOINT:-http://127.0.0.1:3000/api/v1}
     TOKEN_LIFETIME: ${TOKEN_LIFETIME:-5m}
     HONEYPOT: ${HONEYPOT:-h}
     JWT_SECRET_KEY: ${JWT_SECRET_KEY:-CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES}
@@ -57,9 +56,9 @@ services:
     restart: always 
     environment:
       << : [*env-global, *env-minio]
-    # ports:
-    #   - 9000:9000
-    #   - 9001:9001
+    ports:
+      - 9000:9000
+      - 9001:9001
     volumes:
       - geocaptcha-minio:/bitnami/minio/data
     networks:
@@ -131,7 +130,7 @@ services:
     restart: "no"
     environment:
       << : [*env-global, *env-mongo, *env-api, *env-init]
-      API_ENDPOINT: http://api:3000
+      API_ENDPOINT: http://api:3000/api/v1
     depends_on:
       api:
         condition: service_healthy

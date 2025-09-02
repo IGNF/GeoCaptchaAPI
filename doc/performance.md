@@ -67,13 +67,10 @@ construire le fichier .env à la racine du projet avec les variables suivantes :
 
 variable | exemple | commentaire
 ----- | ----- | -----
-API_ENDPOINT | https://geocaptcha.ign.fr | endpoint du Geocaptcha, si pas de valeur http://127.0.0.1:3000 sera utilisé
-NODE_PORT | 443 | port TCP du service Géocaptcha
-API_BASE_URL | /api/v1 | path de l'API
+API_ENDPOINT | https://geocaptcha.ign.fr/api/v1 | endpoint du Geocaptcha, si pas de valeur http://127.0.0.1:3000/api/v1 sera utilisé
 ADMIN_API_ID | admin | compte administrateur pouvant créer des cusers
 ADMIN_API_KEY | ***************** | clef du compte admin
 NB_CUSERS | 10 | nombre de cusers à créer
-
 
 ```bash
  node test/performance/src/prepare-data.js
