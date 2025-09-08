@@ -356,7 +356,7 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
     const { key, hashedKey } = await token.generateKeyAndHash();
     const newUser = await cuser.createUser(user, hashedKey);
 
-    onelogs.msg('debug', { msg: `API KEY versions :  ${key} | ${hashedKey}` });
+    onelogs.msg('debug', { msg: 'API KEY generated', apiKey: key, hashedKey });
 
     if (newUser === null || newUser === false) {
       status = 500;

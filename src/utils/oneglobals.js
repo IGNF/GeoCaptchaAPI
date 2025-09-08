@@ -138,6 +138,15 @@ function parse_env_var(param, type, state, default_value) {
         }
         break;
 
+      case 'int':
+        if (validator.isInt(paramValue)) {
+          b = true;
+        }
+        else {
+          onelogs.msg('error', { msg: `pb Integer!` });
+        }
+        break;
+
       default:
         onelogs.msg('error', { msg: `error parsing environment variable ${param} of type ${type}` });
     }
