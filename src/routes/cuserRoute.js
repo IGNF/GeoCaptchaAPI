@@ -811,7 +811,7 @@ cuserRoute.post('/:appId/renew', checkSchema(cuserIdSchema), async (req, res) =>
       return true;
     }
     else {
-      const renewedUser = await cuser.renewApiKey(hashedKey);
+      const renewedUser = await cuser.renewApiKey(user, hashedKey);
 
       if (renewedUser === null) {
         status = 500;
