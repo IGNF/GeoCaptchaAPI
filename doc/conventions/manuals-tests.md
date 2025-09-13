@@ -32,7 +32,7 @@ curl -X 'POST' \
   -d '{
   "appId": "AppNet",
   "email": "support@app.net",
-  "referer": "https://app.net/",
+  "referer": ["https://app.net/", "https://app.com"],
   "role": "private"
 }'
 ```

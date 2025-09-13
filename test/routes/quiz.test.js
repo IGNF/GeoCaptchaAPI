@@ -16,7 +16,7 @@ const _application_user = {
   appId: 'app-test-captcha',
   apiKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
   role: 'private',
-  referer: 'https://app.net/',
+  referer: ['app.net', 'app.com'],
 };
 
 describe('QUIZ CHALLENGE TEST SUITE', function () {

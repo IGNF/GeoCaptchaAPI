@@ -2,6 +2,7 @@ import validator from 'validator';
 import mdb from '../backend/mdb-gw.js';
 import onelogs from './onelogs.js';
 import oneglobals from './oneglobals.js';
+import cleanReferer from './cleanreferer.js';
 
 async function createUser(info, hashedKey) {
   onelogs.msg('info', { function: 'cuser / createUser' });
@@ -22,9 +23,18 @@ async function createUser(info, hashedKey) {
     return false;
   }
 
-  if (info.referer === undefined || !validator.isURL(info.referer)) {
-    onelogs.msg('error', { msg: 'no referer available' });
+  if (info.referer === undefined || !Array.isArray(info.referer)) {
+    onelogs.msg('error', { msg: 'referer not an array', referer: info.referer });
     return false;
+  }
+  else {
+    for (const currentReferer of info.referer) {
+      if (!validator.isURL(currentReferer)) {
+        onelogs.msg('error', { msg: 'referer not an URL', referer: info.referer });
+        return false;
+      }
+    }
+    info.referer = info.referer.map((referer) => cleanReferer(referer));
   }
 
   if (
@@ -67,9 +77,17 @@ async function updateUser(info) {
     return false;
   }
 
-  if (!validator.isURL(info.referer)) {
-    onelogs.msg('error', { msg: 'referer inconsistant' });
+  if (info.referer === undefined || !validator.isArray(info.referer)) {
+    onelogs.msg('error', { msg: 'referer not an array', referer: info.referer });
     return false;
+  }
+  else {
+    for (const currentReferer of info.referer) {
+      if (!validator.isURL(currentReferer)) {
+        onelogs.msg('error', { msg: 'referer not an URL', referer: info.referer });
+        return false;
+      }
+    }
   }
 
   if (!validator.isIn(info.role, [oneglobals.get('PRIVATE_ROLE'), oneglobals.get('ADMIN_ROLE')])) {

@@ -30,8 +30,10 @@ import token from '../utils/tokens.js';
  *           type: string
  *           format: email
  *         referer:
- *           type: string
- *           format: uri
+ *           type: array
+ *           items:
+ *             type: string
+ *             format: uri
  *         role:
  *           type: string
  *           enum:
@@ -40,7 +42,7 @@ import token from '../utils/tokens.js';
  *       example:
  *         appId: ApplicationClient1
  *         email: support@application-client1.eu
- *         referer: https://application-client1.eu/
+ *         referer: [ https://application-client1.eu/, https://autreapplication.fr ]
  *         role: private
  */
 
@@ -87,7 +89,10 @@ const cuserPostSchema = {
     errorMessage: 'error parsing id parameter',
   },
   referer: {
-    escape: false,
+    isArray: true,
+    errorMessage: 'referer is not an array',
+  },
+  'referer.*': {
     isLength: { options: { max: 256 } },
     notEmpty: {
       errorMessage: 'no referer parameter',
@@ -130,6 +135,10 @@ const cuserPutSchema = {
     errorMessage: 'error parsing id parameter',
   },
   referer: {
+    isArray: true,
+    errorMessage: 'referer is not an array',
+  },
+  'referer.*': {
     escape: false,
     isLength: { options: { max: 256 } },
     isURL: true,
@@ -245,6 +254,9 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
       result.cusers = result.cusers.map((user) => {
         const plainUser = { ...user }['_doc']; // Pour pouvoir retirer un attribut mongoose
         delete plainUser.apiKey;
+        if (!Array.isArray(plainUser.referer)) {
+          result.cusers.referer = [plainUser.referer];
+        }
         return plainUser;
       });
 
@@ -395,7 +407,7 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
  *                     appId: ApplicationClient1
  *                     apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
  *                     email: support@application-client1.eu
- *                     referer: https://application-client1.eu/
+ *                     referer: [ https://application-client1.eu/ ]
  *                     role: private
  *                 msg:
  *                   type: string
@@ -502,7 +514,7 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
  *                     appId: ApplicationClient1
  *                     apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
  *                     email: support@application-client1.eu
- *                     referer: https://application-client1.eu/
+ *                     referer: [ https://application-client1.eu/ ]
  *                     role: private
  *                 msg:
  *                   type: string

@@ -24,7 +24,7 @@ const _application_user = {
   appId: 'app-test-kingpin',
   apiKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
   role: 'private',
-  referer: 'app.net',
+  referer: ['app.net', 'app.com'],
 };
 
 describe('CHALLENGE / KINGPIN TEST SUITE', function () {

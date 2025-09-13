@@ -299,19 +299,19 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
 
     let session = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session);
     if (session === null) {
-      status = 404;
+      status = 400;
       result.msg = 'no data available';
       onelogs.msg('error', { msg: `no session id ${payload.session} available` });
       return res.status(status).send(result);
     }
     if (session.referer !== referer) {
-      status = 404;
+      status = 400;
       result.msg = 'no data available';
       onelogs.msg('error', { msg: `no matching for referer: ${session.referer} != ${referer}` });
       return res.status(status).send(result);
     }
     if (session.ip !== req.ip) {
-      status = 404;
+      status = 400;
       result.msg = 'no data available';
       onelogs.msg('error', { msg: `no matching for IP: ${session.ip} != ${req.ip}` });
       return res.status(status).send(result);
@@ -326,7 +326,7 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
     onelogs.msg('debug', { msg: `RessourceType : ${util.inspect(ressourcetype)}` });
 
     if (resource === null) {
-      status = 404;
+      status = 400;
       result.msg = 'no data available';
       onelogs.msg('error', { msg: result.msg });
     }
@@ -629,12 +629,12 @@ challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema)
 
     const appReferer = await mdb.findUser(appId).then((user) => {
       onelogs.msg('debug', { msg: `user for referer: ${util.inspect(user)}` });
-      return cleanReferer(user.referer);
+      return user.referer;
     });
 
     const session = await sessions.read(payload.session);
 
-    if (session.referer !== appReferer) {
+    if (!appReferer.includes(session.referer)) {
       onelogs.msg('error', { msg: `different referers : ${session.referer} <> ${appReferer}` });
       result.result = false;
       result.msg = 'Application unknown';
