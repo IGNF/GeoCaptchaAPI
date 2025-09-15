@@ -40,7 +40,7 @@ async function create(type, ip, referer, challenge) {
     referer,
     visited: false,
     challengeId: '',
-    response: null
+    response: null,
   };
 
   let doc = null;
@@ -133,9 +133,10 @@ async function update(id, ip, referer, infos, isHuman) {
     return null;
   }
 
-  if ( infos && infos != '') {
+  if (infos && infos != '') {
     doc.response = infos;
-  }else{
+  }
+  else {
     doc.response = {};
   }
 

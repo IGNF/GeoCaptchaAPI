@@ -222,7 +222,7 @@ function mongoModelInit() {
       referer: { type: String },
       visited: { type: Boolean, default: false },
       challengeId: { type: String, default: '' },
-      response: { type: Object }
+      response: { type: Object },
     },
     { typeKey: 'type', timestamps: true },
   );
