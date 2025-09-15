@@ -299,20 +299,20 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
 
     let session = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session);
     if (session === null) {
-      status = 404;
-      result.msg = 'no data available';
+      status = 400;
+      result.msg = 'Bad Request';
       onelogs.msg('error', { msg: `no session id ${payload.session} available` });
       return res.status(status).send(result);
     }
     if (session.referer !== referer) {
-      status = 404;
-      result.msg = 'no data available';
+      status = 400;
+      result.msg = 'Bad Request';
       onelogs.msg('error', { msg: `no matching for referer: ${session.referer} != ${referer}` });
       return res.status(status).send(result);
     }
     if (session.ip !== req.ip) {
-      status = 404;
-      result.msg = 'no data available';
+      status = 400;
+      result.msg = 'Bad Request';
       onelogs.msg('error', { msg: `no matching for IP: ${session.ip} != ${req.ip}` });
       return res.status(status).send(result);
     }
