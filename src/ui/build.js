@@ -38,13 +38,6 @@ const cssAsStringPlugin = {
 // API URLs
 
 const API_ENDPOINT = process.env.API_ENDPOINT == undefined ? '$API_ENDPOINT' : process.env.API_ENDPOINT;
-const API_BASE_URL = '/api/v1';
-
-const API_URL = `${API_ENDPOINT}${API_BASE_URL}`;
-let API_STATIC_URL = API_URL;
-if ('API_STATIC_ENDPOINT' in process.env) {
-  API_STATIC_URL = `${process.env.API_STATIC_ENDPOINT}`;
-}
 
 // build options
 let opts = {
@@ -53,8 +46,7 @@ let opts = {
   target: ['chrome58', 'firefox57', 'safari11', 'edge16'],
   outdir: './static',
   define: {
-    API_ENDPOINT: JSON.stringify(API_URL),
-    API_STATIC_ENDPOINT: JSON.stringify(API_STATIC_URL),
+    API_ENDPOINT: JSON.stringify(API_ENDPOINT),
   },
 };
 
