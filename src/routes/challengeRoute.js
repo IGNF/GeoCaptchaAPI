@@ -463,13 +463,13 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
     }
 
     // vérification du challenge
-    const reponse = await Challenge.testChallenge(session.captcha.type, session.captcha.challenge, infos);
+    const isHuman = await Challenge.testChallenge(session.captcha.type, session.captcha.challenge, infos);
 
-    onelogs.msg('debug', { msg: `Ressource : ${util.inspect(reponse)}` });
+    onelogs.msg('debug', { msg: `Ressource : ${util.inspect(isHuman)}` });
 
     // Mise à jour session
 
-    const test = await sessions.update(payload.session, req.ip, referer, infos, reponse);
+    const test = await sessions.update(payload.session, req.ip, referer, infos, isHuman);
 
     onelogs.msg('debug', { msg: `challenge test : ${test}` });
 
