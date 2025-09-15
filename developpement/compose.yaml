@@ -56,9 +56,9 @@ services:
     restart: always 
     environment:
       << : [*env-global, *env-minio]
-    ports:
-      - 9000:9000
-      - 9001:9001
+    # ports:
+    #   - 9000:9000
+    #   - 9001:9001
     volumes:
       - geocaptcha-minio:/bitnami/minio/data
     networks:
