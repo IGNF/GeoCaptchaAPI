@@ -27,8 +27,9 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
   - utilisation du SDK Javascript pour s'intégrer au projet GeocaptchaAPI
 
 - correction bugs :
-  - champ available a maintenant la valeur qui passe à false dès qu'une tentatibe (attempt) a été réalisée
-
+  - champ available a maintenant la valeur qui passe à false dès qu'une tentative (attempt) a été réalisée
+  - intégration de la réponse utilisateur dans la session
+  - uniformisation et simplification de la gestion du API_ENDPOINT
 
 ### Changed
 
