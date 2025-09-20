@@ -7,6 +7,7 @@ import oneglobals from '../utils/oneglobals.js';
 import cleanReferer from '../utils/cleanreferer.js';
 import { Buffer } from 'buffer';
 import mdb from '../backend/mdb-gw.js';
+import cusers from '../backend/cusers.js';
 import { Challenge } from '../captchas/Challenge.js';
 import sessions from '../captchas/sessions.js';
 
@@ -627,7 +628,7 @@ challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema)
 
     onelogs.msg('debug', { msg: `payload: ${util.inspect(payload)}` });
 
-    const appReferer = await mdb.findUser(appId).then((user) => {
+    const appReferer = await cusers.find(appId).then((user) => {
       onelogs.msg('debug', { msg: `user for referer: ${util.inspect(user)}` });
       return user.referer;
     });

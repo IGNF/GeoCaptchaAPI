@@ -3,9 +3,7 @@ import { validationResult, checkSchema, matchedData } from 'express-validator';
 import util from 'util';
 
 import onelogs from '../utils/onelogs.js';
-import oneglobals from '../utils/oneglobals.js';
-import mdb from '../backend/mdb-gw.js';
-import cuser from '../utils/cuser.js';
+import cusers from '../backend/cusers.js';
 import token from '../utils/tokens.js';
 
 /**
@@ -244,22 +242,12 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
   onelogs.msg('debug', { msg: `requesting cusers from # ${firstObject} to ${nbObjects}` });
 
   try {
-    result.cusers = await mdb.findAll(oneglobals.get('COLLECTION_CUSERS'), firstObject, nbObjects);
+    result.cusers = await cusers.findAll(firstObject, nbObjects);
     status = 200;
     if (result.cusers === null) {
       result.msg = 'no object';
     }
     else {
-      //remove apiKey from results
-      result.cusers = result.cusers.map((user) => {
-        const plainUser = { ...user }['_doc']; // Pour pouvoir retirer un attribut mongoose
-        delete plainUser.apiKey;
-        if (!Array.isArray(plainUser.referer)) {
-          result.cusers.referer = [plainUser.referer];
-        }
-        return plainUser;
-      });
-
       // TODO: ce n'est pas satisfaisant car il faudrait pôur voir indiquer 10 su 40 par exemple!
       result.nbObjects = result.cusers.length;
     }
@@ -270,7 +258,7 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
     result.msg = 'internal server error';
   }
 
-  onelogs.msg('debug', { msg: `result cusers.get: ${util.inspect(result)}` });
+  onelogs.msg('debug', { msg: 'result cusers.get', result });
   res.status(status).send(result);
   return true;
 });
@@ -304,7 +292,7 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
  *               appId: ApplicationClient1
  *               apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
  *               email: support@application-client1.eu
- *               referer: https://application-client1.eu/
+ *               referer: [ https://application-client1.eu/ ]
  *               role: private
  *       400:
  *         $ref: "#/components/responses/400"
@@ -334,9 +322,9 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
 
   const user = { appId, email, referer, role };
 
-  const dbUser = await mdb.findUser(appId);
+  const dbUser = await cusers.find(appId);
   if (dbUser != null) {
-    status = 409;
+    status = 400;
     result.msg = `user ${appId} allready Exists`;
     res.status(status).send(result);
     return true;
@@ -345,7 +333,8 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
   // store new cuser
   try {
     const { key, hashedKey } = await token.generateKeyAndHash();
-    const doc = await cuser.createUser(user, hashedKey);
+    user['apiKey'] = hashedKey;
+    const doc = await cusers.createOrUpdate(user);
 
     onelogs.msg('debug', { msg: 'API KEY generated', apiKey: key, hashedKey });
 
@@ -449,7 +438,7 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
   });
 
   try {
-    const user = await mdb.findUser(appId);
+    const user = await cusers.find(appId);
     if (user === null) {
       status = 404;
       result.msg = `user ${appId} not found`;
@@ -458,8 +447,6 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
     }
     else {
       status = 200;
-      //remove apiKey
-      delete user.apiKey;
       result.cuser = user;
       result.msg = `user ${appId} found`;
       res.status(status).send(result);
@@ -562,7 +549,7 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
   const newUserData = { email, referer };
 
   try {
-    const user = await mdb.findUser(appId);
+    const user = await cusers.find(appId);
     if (user === null) {
       status = 404;
       result.msg = `user ${appId} not found`;
@@ -575,7 +562,7 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
           user[key] = newUserData[key];
         }
       }
-      const doc = await cuser.updateUser(user);
+      const doc = await cusers.createOrUpdate(user);
 
       if (doc === null) {
         status = 500;
@@ -584,8 +571,6 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
         return true;
       }
       else {
-        const plainDoc = { ...doc }['_doc']; // Pour pouvoir retirer un attribut mongoose
-        delete plainDoc.apiKey;
         status = 204;
         result.cuser = user;
         result.msg = `user ${appId} updated`;
@@ -676,7 +661,7 @@ cuserRoute.delete('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
     return true;
   }
   try {
-    const deleted = await mdb.deleteUser(appId);
+    const deleted = await cusers.remove(appId);
     if (deleted) {
       status = 204;
       result.msg = `${appId} deleted`;

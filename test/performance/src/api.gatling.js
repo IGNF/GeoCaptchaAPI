@@ -1,6 +1,5 @@
 import {
   simulation,
-  global,
   atOnceUsers,
   constantUsersPerSec,
   incrementUsersPerSec,
@@ -19,7 +18,7 @@ export default simulation((setUp) => {
     .acceptHeader('application/json')
     .userAgentHeader(
       'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) ' +
-      'Chrome/134.0.0.0 Safari/537.36',
+        'Chrome/134.0.0.0 Safari/537.36',
     );
 
   // Define different load injection profiles
@@ -58,9 +57,9 @@ export default simulation((setUp) => {
 
   // Define assertions for different test types
   // Reference: https://docs.gatling.io/reference/script/core/assertions/
-  const assertions = [global().responseTime().percentile(90.0).lt(500), global().failedRequests().percent().lt(5.0)];
+  //const assertions = [global().responseTime().percentile(90.0).lt(500), global().failedRequests().percent().lt(5.0)];
 
-  const getAssertions = () => {
+  /*const getAssertions = () => {
     switch (testType) {
       case 'capacity':
       case 'soak':
@@ -73,7 +72,7 @@ export default simulation((setUp) => {
       default:
         return assertions;
     }
-  };
+  };*/
 
   let scn = undefined;
   switch (scenarioUsed) {

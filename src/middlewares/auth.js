@@ -3,7 +3,7 @@ import { validationResult, checkSchema, matchedData } from 'express-validator';
 
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
-import mdb from '../backend/mdb-gw.js';
+import cusers from '../backend/cusers.js';
 
 const authRoute = express.Router();
 
@@ -33,7 +33,7 @@ async function getUserRole(appId, apiKey) {
     return oneglobals.get('PUBLIC_ROLE');
   }
 
-  return await mdb.validateUserCredentials(appId, apiKey);
+  return await cusers.validateCredentials(appId, apiKey);
 }
 
 authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
