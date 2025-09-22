@@ -6,7 +6,7 @@ import eslintPluginPrettier from 'eslint-plugin-prettier';
 
 export default [
   js.configs.recommended,
-  mochaPlugin.configs.flat.recommended,
+  //mochaPlugin.configs.flat.recommended,
   {
     files: ['**/*.js'],
     languageOptions: {

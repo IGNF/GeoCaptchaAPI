@@ -40,6 +40,7 @@ async function create(type, ip, referer, challenge) {
     referer,
     visited: false,
     challengeId: '',
+    response: null,
   };
 
   let doc = null;
@@ -116,7 +117,7 @@ async function add_challenge(sessionId, challengeId) {
 //   1 => attempt success
 //   N => number of attempts (N) > 1
 //   null => error in attempt control
-async function update(id, ip, referer, infos, result) {
+async function update(id, ip, referer, infos, isHuman) {
   onelogs.msg('info', { function: 'session / update' });
 
   let doc = null;
@@ -132,11 +133,18 @@ async function update(id, ip, referer, infos, result) {
     return null;
   }
 
+  if (infos && infos != '') {
+    doc.response = infos;
+  }
+  else {
+    doc.response = {};
+  }
+
   doc.attempts += 1;
 
   // first attempt ?
   if (doc.attempts > 1) {
-    result = doc.attempts;
+    isHuman = doc.attempts;
     onelogs.msg('debug', { msg: 'too much attempts' });
   }
   else if (doc.attempts === 1) {
@@ -144,20 +152,22 @@ async function update(id, ip, referer, infos, result) {
     doc.ip = ip;
     doc.referer = referer;
     if (honeypot_activated(infos) === true) {
-      result = false;
+      isHuman = false;
     }
 
-    if (result == true) {
-      result = 1;
+    if (isHuman == true) {
+      isHuman = 1;
       doc.success = true;
       doc.end = Date.now();
     }
     else {
-      result = 0;
+      isHuman = 0;
     }
   }
 
   try {
+    onelogs.msg('debug', { function: 'Mise à jour de la session' });
+    onelogs.msg('debug', { msg: `description du module :  ${util.inspect(doc)}` });
     await mdb.putObject(oneglobals.get('COLLECTION_SESSIONS'), doc);
   }
   catch (err) {
@@ -166,7 +176,7 @@ async function update(id, ip, referer, infos, result) {
   }
 
   onelogs.msg('debug', doc);
-  return result;
+  return isHuman;
 }
 
 // return public fields to client

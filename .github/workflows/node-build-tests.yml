@@ -62,8 +62,7 @@ jobs:
     - name: build statics
       run: npm run ui-build
       env:
-        API_ENDPOINT: http://127.0.0.1:3000
-        API_BASE_URL: /api/v1
+        API_ENDPOINT: http://127.0.0.1:3000/api/v1
 
     # tests fonctionnels : nécessitent un backend (S3 / MongoDB) fonctionnel
     - name: run tests & code coverage
@@ -85,17 +84,14 @@ jobs:
         MDB_CLUSTER_CONNECTION: false
         # Application :
         LOG_LEVEL: debug
-        API_ENDPOINT: http://127.0.0.1:3000
-        API_STATIC_ENDPOINT: http://127.0.0.1:3000/api/v1
+        API_ENDPOINT: http://127.0.0.1:3000/api/v1
         NODE_PORT: 3000
-        API_BASE_URL: /api/v1
         TOKEN_LIFETIME: 1h
         JWT_SECRET_KEY: jshdgbfsjhdbgfxjhdvgxfzhjgvxzhjgvzhjgzjhcgxdxzjhgxzjhdexgzjhxdfgzvjhfzgj543543543543543543543hfgzx
         NODE_ENV: production
         # Tests :
         TEST_API: expressjs
-        TEST_ENDPOINT: http://127.0.0.1:3000
-        TEST_BASE_URL: /api/v1
+        TEST_ENDPOINT: http://127.0.0.1:3000/api/v1
         TEST_PROXY: false
 
     - name: lint reporting
