@@ -27,12 +27,14 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
   - utilisation du SDK Javascript pour s'intégrer au projet GeocaptchaAPI
 
 - correction bugs :
-  - champ available a maintenant la valeur qui passe à false dès qu'une tentatibe (attempt) a été réalisée
+  - champ available a maintenant la valeur qui passe à false dès qu'une tentative (attempt) a été réalisée
 
 - modification cusers :
   - le champ referer est maintenant de type Array pour autoriser le même cuser à gérer plusieurs applications différentes
-  - exemple : referer = ["https://app.net/", "https://app.com", "lapp.net:8000"]
+  - exemple : referer = ["https://app.net/", "https://app.com", "app.net:8000"]
   - le(s) referer(s) sont nettoyés avant d'être enregistrés dans Mongo via la fonction cleanReferer
+  - intégration de la réponse utilisateur dans la session
+  - uniformisation et simplification de la gestion du API_ENDPOINT
 
 ### Changed
 

@@ -1,4 +1,4 @@
-/* global API_STATIC_ENDPOINT */
+/* global API_ENDPOINT */
 
 window.geoCaptcha = {
   captchas: [],
@@ -12,6 +12,6 @@ window.geoCaptcha = {
 
 // load JS
 let script = document.createElement('script');
-script.src = `${API_STATIC_ENDPOINT}/captcha.js`;
+script.src = `${API_ENDPOINT}/captcha.js`;
 script.async = true;
 document.head.appendChild(script);

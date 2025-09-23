@@ -126,11 +126,9 @@ LOG_LEVEL=debug
 NODE_ENV=development
 JWT_SECRET_KEY=CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES
 # STATICS
-API_ENDPOINT=http://127.0.0.1:3000
-API_BASE_URL=/api/v1
+API_ENDPOINT=http://127.0.0.1:3000/api/v1
 ```
-NB : vous pouvez copier / coller le contenut du fichier env.default puis peupler les variables avec les bons secrets.
-
+NB : vous pouvez copier / coller le contenu du fichier env.default puis peupler les variables avec les bons secrets.
 
 Pour lancer l'API **Geocaptcha** en mode développement, il faut :
 
