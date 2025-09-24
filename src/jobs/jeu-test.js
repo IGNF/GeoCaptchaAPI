@@ -15,8 +15,8 @@ async function init() {
   oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1');
   oneglobals.setConfigFromEnv('ADMIN_API_ID', 'alphanumeric', 'mandatory');
   oneglobals.setConfigFromEnv('ADMIN_API_KEY', 'base64', 'mandatory');
-  oneglobals.setConfigFromEnv('ADMIN_API_MAIL', 'email', 'mandatory');
   oneglobals.setConfigFromEnv('HTTPS_PROXY', 'url', 'optional', '');
+  oneglobals.setConfigFromEnv('NO_PROXY', 'stringList', 'optional', 'api:3000');
   oneglobals.setConfigFromEnv('CUSERS_PATH', 'path', 'optional', '/home/node/app/cusers.json');
   oneglobals.setConfigFromEnv('KINGPINS_PATH', 'path', 'optional', '/home/node/app/kingpins.json');
 
@@ -27,8 +27,8 @@ async function init() {
   };
   const headers = new Headers(headersInfo);
   let agent = null;
-  if (oneglobals.get('API_ENDPOINT') == 'http://api:3000') {
-    onelogs.msg('debug', { msg: 'transport HTTP direct' });
+  if (oneglobals.get('API_ENDPOINT') == 'http://api:3000/api/v1') {
+    onelogs.msg('debug', { msg: 'transport HTTP internal' });
     agent = new http.Agent({ keepAlive: true });
   }
   else if (oneglobals.get('HTTPS_PROXY') != '') {
