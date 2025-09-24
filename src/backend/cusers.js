@@ -4,7 +4,6 @@ import mdb from './mdb-gw.js';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import token from '../utils/tokens.js';
-import cleanReferer from '../utils/cleanreferer.js';
 
 async function renewApiKey(appId, apiKey) {
   onelogs.msg('info', { function: 'cusers / renewApiKey' });
@@ -216,6 +215,40 @@ async function findAll(firstObject, nbObjects) {
   return objs;
 }
 
+function cleanReferer(referer) {
+  onelogs.msg('info', { function: 'referer / cleanReferer' });
+
+  onelogs.msg('debug', { msg: `type of referer : ${typeof referer}, value : ${referer}` });
+  // Si l'URL ne commence pas par "http://" ou "https://", on y ajoute "http://"
+  if (referer) {
+    if (!/^https?:\/\//i.test(referer)) {
+      referer = 'http://' + referer;
+    }
+  }
+  else {
+    return '';
+  }
+
+  // Expression régulière pour extraire le FQDN et le port (si présent)
+  const regex = /^(?:https?:\/\/)+(?:[^@]+@)?([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)(?::(\d+))?(?:[/%#?]+[^ ]*)?$/i;
+
+  const match = referer.match(regex);
+
+  onelogs.msg('debug', { msg: `${match}` });
+
+  if (match) {
+    const fqdn = match[1]; // Le FQDN
+    const port = match[2]; // Le port (si présent)
+
+    onelogs.msg('debug', { msg: `referer return : ${fqdn} : ${port}` });
+
+    return fqdn + '' + (port ? ':' + port : '');
+  }
+  else {
+    return '';
+  }
+}
+
 export default {
   renewApiKey,
   createOrUpdate,
@@ -223,4 +256,5 @@ export default {
   find,
   findAll,
   remove,
+  cleanReferer,
 };

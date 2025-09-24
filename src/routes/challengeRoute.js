@@ -4,7 +4,6 @@ import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import tokens from '../utils/tokens.js';
 import oneglobals from '../utils/oneglobals.js';
-import cleanReferer from '../utils/cleanreferer.js';
 import { Buffer } from 'buffer';
 import mdb from '../backend/mdb-gw.js';
 import cusers from '../backend/cusers.js';
@@ -188,7 +187,7 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
   try {
     const { type } = matchedData(req, { locations: ['query'] });
     let { referer } = matchedData(req, { locations: ['headers'] });
-    referer = cleanReferer(referer);
+    referer = cusers.cleanReferer(referer);
 
     onelogs.msg('debug', { msg: `requesting challenge type ${type} from ${referer}` });
 
@@ -288,7 +287,7 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
   try {
     const { challengeId } = matchedData(req, { locations: ['params'] });
     let { referer } = matchedData(req, { locations: ['headers'] });
-    referer = cleanReferer(referer);
+    referer = cusers.cleanReferer(referer);
 
     const payload = await tokens.readToken(challengeId);
     if (!payload) {
@@ -419,7 +418,7 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
     const { challengeId } = matchedData(req, { locations: ['params'] });
     const { value } = matchedData(req, { locations: ['query'] });
     let { referer } = matchedData(req, { locations: ['headers'] });
-    referer = cleanReferer(referer);
+    referer = cusers.cleanReferer(referer);
 
     const base64Buffer = Buffer.from(value, 'base64');
     const stringBase64Decoded = base64Buffer.toString();

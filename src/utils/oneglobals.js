@@ -50,6 +50,12 @@ function parse_env_var(param, type, state, default_value) {
         }
         break;
 
+      case 'stringList':
+        if (validator.isAscii(paramValue)) {
+          b = true;
+        }
+        break;
+
       case 'log_level':
         if (validator.isIn(process.env[param], ['silent', 'stat', 'error', 'warn', 'info', 'debug'])) {
           b = true;
