@@ -54,17 +54,18 @@ services:
     image: minio/minio:RELEASE.2025-07-23T15-54-02Z
     container_name: geocaptcha_minio
     restart: always 
+    command: ["server","/minio","--console-address",":9001"]
     environment:
       << : [*env-global, *env-minio]
     # ports:
     #   - 9000:9000
     #   - 9001:9001
     volumes:
-      - geocaptcha-minio:/bitnami/minio/data
+      - geocaptcha-minio:/minio
     networks:
       - geocaptcha-dev
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://minio:9001"]
+      test: ["CMD", "curl", "-f", "http://minio:9000/minio/health/cluster"]
 
 
   minio-init:
@@ -80,7 +81,7 @@ services:
         condition: service_healthy
     volumes:
       - ./docker/minio-init/:/minio-init/:rw
-    entrypoint: /bin/sh /minio-init/entrypoint.sh
+    entrypoint: /minio-init/entrypoint.sh
 
   mongo:
     image: mongodb/mongodb-community-server:7.0.3-ubi9

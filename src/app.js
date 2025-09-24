@@ -233,7 +233,7 @@ function mongoModelInit() {
       appId: { type: String, index: true, unique: true, required: true },
       apiKey: { type: String },
       role: { type: String, required: true },
-      referer: { type: String },
+      referer: { type: Schema.Types.Mixed },
       email: { type: String, index: true, unique: true, required: true },
     },
     { typeKey: 'type', timestamps: true },

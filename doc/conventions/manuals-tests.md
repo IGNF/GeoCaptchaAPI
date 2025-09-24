@@ -32,7 +32,7 @@ curl -X 'POST' \
   -d '{
   "appId": "AppNet",
   "email": "support@app.net",
-  "referer": "https://app.net/",
+  "referer": ["https://app.net/", "https://app.com", "lapp.net:8000"],
   "role": "private"
 }'
 ```
@@ -78,7 +78,6 @@ curl -X 'GET' \
   -H 'referer: https://app.net/'
 ```
 
-CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES
 
 ```JSON
 {

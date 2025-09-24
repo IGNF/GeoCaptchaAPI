@@ -4,9 +4,9 @@ import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import tokens from '../utils/tokens.js';
 import oneglobals from '../utils/oneglobals.js';
-import cleanReferer from '../utils/cleanreferer.js';
 import { Buffer } from 'buffer';
 import mdb from '../backend/mdb-gw.js';
+import cusers from '../backend/cusers.js';
 import { Challenge } from '../captchas/Challenge.js';
 import sessions from '../captchas/sessions.js';
 
@@ -187,7 +187,7 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
   try {
     const { type } = matchedData(req, { locations: ['query'] });
     let { referer } = matchedData(req, { locations: ['headers'] });
-    referer = cleanReferer(referer);
+    referer = cusers.cleanReferer(referer);
 
     onelogs.msg('debug', { msg: `requesting challenge type ${type} from ${referer}` });
 
@@ -287,7 +287,7 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
   try {
     const { challengeId } = matchedData(req, { locations: ['params'] });
     let { referer } = matchedData(req, { locations: ['headers'] });
-    referer = cleanReferer(referer);
+    referer = cusers.cleanReferer(referer);
 
     const payload = await tokens.readToken(challengeId);
     if (!payload) {
@@ -326,7 +326,7 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
     onelogs.msg('debug', { msg: `RessourceType : ${util.inspect(ressourcetype)}` });
 
     if (resource === null) {
-      status = 404;
+      status = 400;
       result.msg = 'no data available';
       onelogs.msg('error', { msg: result.msg });
     }
@@ -418,7 +418,7 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
     const { challengeId } = matchedData(req, { locations: ['params'] });
     const { value } = matchedData(req, { locations: ['query'] });
     let { referer } = matchedData(req, { locations: ['headers'] });
-    referer = cleanReferer(referer);
+    referer = cusers.cleanReferer(referer);
 
     const base64Buffer = Buffer.from(value, 'base64');
     const stringBase64Decoded = base64Buffer.toString();
@@ -627,14 +627,14 @@ challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema)
 
     onelogs.msg('debug', { msg: `payload: ${util.inspect(payload)}` });
 
-    const appReferer = await mdb.findUser(appId).then((user) => {
+    const appReferer = await cusers.find(appId).then((user) => {
       onelogs.msg('debug', { msg: `user for referer: ${util.inspect(user)}` });
-      return cleanReferer(user.referer);
+      return user.referer;
     });
 
     const session = await sessions.read(payload.session);
 
-    if (session.referer !== appReferer) {
+    if (!appReferer.includes(session.referer)) {
       onelogs.msg('error', { msg: `different referers : ${session.referer} <> ${appReferer}` });
       result.result = false;
       result.msg = 'Application unknown';

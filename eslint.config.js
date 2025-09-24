@@ -59,7 +59,7 @@ export default [
     },
     rules: {
       ...eslintConfigPrettier.rules, // suppression des règles de style proposées par ESLint
-      'max-len': ['warn', { code: 120 }],
+      'max-len': ['warn', { code: 300 }],
       'prettier/prettier': [
         'error',
         {

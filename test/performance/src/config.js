@@ -1,4 +1,4 @@
-import { getParameter, getEnvironmentVariable } from '@gatling.io/core';
+import { getEnvironmentVariable } from '@gatling.io/core';
 import targetEnvResolver from './targetenvresolver.js';
 import { Buffer } from 'buffer';
 
