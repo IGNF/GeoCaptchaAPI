@@ -31,6 +31,7 @@ const _application_user = {
 describe('CHALLENGE / KINGPIN TEST SUITE', function () {
   context('GET one challenge', function () {
     let sandbox = null;
+
     before('stubbing', function () {
       sandbox = sinon.createSandbox();
 
@@ -78,6 +79,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         return readFileSync(`./test/fixtures/${mdbFixtures.listOfDocuments[0].backendId}`);
       });
     });
+
     it('with type kingpin, responds with challenge ID', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge`)
@@ -194,6 +196,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
   context('GET one challenge attempt', function () {
     let sandbox = null;
+
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
 
@@ -268,6 +271,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
   context('TEST IP source on /challenge/{id}/attempt', function () {
     let sandbox = null;
+
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
 
@@ -312,6 +316,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
   context('GET one challenge validation', function () {
     let sandbox = null;
+
     before('init stubs', function () {
       sandbox = sinon.createSandbox();
 

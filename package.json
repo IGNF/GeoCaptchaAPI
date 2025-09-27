@@ -50,6 +50,9 @@
     "@chialab/esbuild-plugin-css-import": "^0.18.0",
     "@chialab/esbuild-plugin-html": "^0.18.2",
     "@eslint/js": "^9.1.1",
+    "@gatling.io/cli": "3.14.306",
+    "@gatling.io/core": "3.14.306",
+    "@gatling.io/http": "3.14.306",
     "@seriousme/openapi-schema-validator": "^2.2.1",
     "bootstrap": "^5.3.3",
     "bootstrap-icons": "^1.11.3",
@@ -77,9 +80,6 @@
     "stylelint-config-standard": "^39.0.0",
     "stylelint-prettier": "^5.0.0",
     "supertest": "^7.0.0",
-    "svgo": "^3.3.2",
-    "@gatling.io/cli": "3.14.306",
-    "@gatling.io/core": "3.14.306",
-    "@gatling.io/http": "3.14.306"
+    "svgo": "^3.3.2"
   }
 }
