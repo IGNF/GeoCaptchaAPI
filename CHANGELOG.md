@@ -47,6 +47,10 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 - correction bugs :
   - champ available a maintenant la valeur qui passe à false dès qu'une tentative (attempt) a été réalisée
 
+- problèmes de configuration ESLint
+  - reprise avec les plugins Prettier et Mocha et application de la configuration recommandée par ESLint
+  - retour de la limite des lignes à 120 caractères
+
 ## [0.1] - 2025-03-17
 
 ### Added
