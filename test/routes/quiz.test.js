@@ -23,6 +23,7 @@ const _application_user = {
 describe('QUIZ CHALLENGE TEST SUITE', function () {
   context('GET one challenge', function () {
     let sandbox = null;
+
     before('stubbing', function () {
       sandbox = sinon.createSandbox();
 
@@ -104,6 +105,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
 
   context('GET one challenge attempt', function () {
     let sandbox = null;
+
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
 
@@ -178,6 +180,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
 
   context('GET one challenge validation', function () {
     let sandbox = null;
+
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
 
