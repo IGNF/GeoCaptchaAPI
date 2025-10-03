@@ -52,7 +52,7 @@ let opts = {
 
 let libOpts = {
   ...opts,
-  entryPoints: ['./src/ui/lib/lib.js', './src/ui/lib/captcha.js'],
+  entryPoints: ['./src/ui/lib/lib.js', './src/ui/lib/captcha.js', './src/ui/lib/captcha-polyfill.js'],
   plugins: [cssAsStringPlugin],
   logLevel: 'info',
 };

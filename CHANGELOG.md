@@ -14,6 +14,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+- lib: création de 2 fichiers lib différents (avec et sans polyfill) (fix #275)
 - mise en place du framework pino pour les LOG
   - passage au JSON pour tous les logs
   - Offuscation des secrets dans les LOG (mode redacted de pino)
