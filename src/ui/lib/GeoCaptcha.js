@@ -10,6 +10,7 @@ const ERRORS = {
   network: 'Erreur de réseau',
   network400: 'Requête incorrecte',
   network500: 'Erreur serveur',
+  networkImage: 'Image non disponible',
   libNotLoaded: 'Ce fichier ne doit pas être chargé directement',
 };
 
@@ -436,6 +437,7 @@ class GeoCaptcha {
         image.crossOrigin = 'anonymous';
         image.src = `${API_CHALLENGE}/${this.captchaToken}`;
         image.onload = () => this.onResponse(image, forceFocus);
+        image.onerror = (err) => this.onError(err);
       }
     });
   }
@@ -518,6 +520,61 @@ class GeoCaptcha {
     }
   }
 
+  onError(err) {
+    // err:
+    // instanceof Error (Network error with fetch)
+    // instanceof Response (Network OK, but status >= 400)
+    // instanceof Event (image error)
+
+    // error
+    let error = document.createElement('div');
+    error.classList.add('error');
+    error.setAttribute('role', 'alert');
+
+    // error title
+    let errorTitle = document.createElement('p');
+    errorTitle.classList.add('error-title');
+    error.appendChild(errorTitle);
+
+    // error context
+    let errorContext = document.createElement('p');
+    errorContext.classList.add('error-context');
+    error.appendChild(errorContext);
+
+    // build error text/context (based on actual error)
+    let errorTitleText = ERRORS.network;
+    let errorContextText = err;
+
+    if (err instanceof Response) {
+      if (err.status >= 400) {
+        errorTitleText = ERRORS.network400;
+      }
+      if (err.status >= 500) {
+        errorTitleText = ERRORS.network500;
+      }
+    }
+
+    // image error
+    if (err instanceof Event) {
+      errorTitleText = ERRORS.networkImage;
+      errorContextText = '';
+    }
+
+    errorTitle.innerText = errorTitleText;
+    errorContext.innerText = errorContextText;
+
+    // get specific message
+    if (err instanceof Response) {
+      err.json().then((json) => {
+        errorContext.innerText = `Error ${err.status}: ${json.msg}`;
+      });
+    }
+
+    let captcha = this.dialog.querySelector('.captcha');
+    captcha.innerText = '';
+    captcha.appendChild(error);
+  }
+
   fetchAPI(url) {
     return fetch(url)
       .then((response) => {
@@ -532,52 +589,7 @@ class GeoCaptcha {
         return response.json();
       })
       .catch((err) => {
-        // err:
-        // instanceof Error (Network error with fetch)
-        // instanceof Response (Network OK, but status >= 400)
-
-        // error
-        let error = document.createElement('div');
-        error.classList.add('error');
-        error.setAttribute('role', 'alert');
-
-        // error title
-        let errorTitle = document.createElement('p');
-        errorTitle.classList.add('error-title');
-        error.appendChild(errorTitle);
-
-        // error context
-        let errorContext = document.createElement('p');
-        errorContext.classList.add('error-context');
-        error.appendChild(errorContext);
-
-        // build error text/context (based on actual error)
-        let errorTitleText = ERRORS.network;
-        let errorContextText = err;
-
-        if (err instanceof Response) {
-          if (err.status >= 400) {
-            errorTitleText = ERRORS.network400;
-          }
-          if (err.status >= 500) {
-            errorTitleText = ERRORS.network500;
-          }
-        }
-
-        errorTitle.innerText = errorTitleText;
-        errorContext.innerText = errorContextText;
-
-        // get specific message
-        if (err instanceof Response) {
-          err.json().then((json) => {
-            errorContext.innerText = `Error ${err.status}: ${json.msg}`;
-          });
-        }
-
-        let captcha = this.dialog.querySelector('.captcha');
-        captcha.innerText = '';
-        captcha.appendChild(error);
-
+        this.onError(err);
         return Promise.reject(err);
       });
   }
