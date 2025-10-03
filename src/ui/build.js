@@ -54,6 +54,7 @@ let libOpts = {
   ...opts,
   entryPoints: ['./src/ui/lib/lib.js', './src/ui/lib/captcha.js'],
   plugins: [cssAsStringPlugin],
+  logLevel: 'info',
 };
 
 // first, clean static
