@@ -35,9 +35,8 @@ jobs:
 
       # tests fonctionnels
       - name: run tests
-        run: npm run test
-        env:
-          LOG_LEVEL: silent
+        #run: npm run test
+        run: LOG_LEVEL='debug' npx mocha ./test/tests.js
 
       - name: lint reporting
         if: ${{ always() }}
