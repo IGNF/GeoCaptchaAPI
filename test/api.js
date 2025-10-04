@@ -8,7 +8,7 @@ const currentLogLevel = onelogs.getLogLevel();
 onelogs.setLogLevel('debug');
 onelogs.msg('debug', { msg: 'TEST SUITE : initialization' });
 const endpoint = request(app);
-const base_path = oneglobals.get('API_BASE_URL');
+const base_path = oneglobals.get('API_ENDPOINT');
 onelogs.setLogLevel(currentLogLevel);
 
 export default { endpoint, base_path };
