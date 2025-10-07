@@ -52,7 +52,7 @@ async function init() {
   for (const elem of cusersData.users) {
     onelogs.msg('debug', { msg: `importing ${util.inspect(elem)}` });
     const url = `${oneglobals.get('API_ENDPOINT')}/admin/cuser`;
-    onelogs.msg('debug', { msg: `importing ${util.inspect(url)}` });
+    onelogs.msg('debug', { msg: 'cusers endpoint', url: url });
     const response = await fetch(url, {
       method: 'post',
       body: JSON.stringify(elem),
@@ -66,9 +66,9 @@ async function init() {
     else {
       //write credential in a file
       const responseData = await response.json();
-      onelogs.msg('info', { msg: util.inspect(responseData.cuser) });
+      onelogs.msg('info', { msg: 'response import cuser', ...responseData.cuser });
       try {
-        await fs.appendFileSync('/tmp/credentials.json', JSON.stringify(responseData.cuser) + '\n');
+        fs.appendFileSync('/tmp/credentials.json', JSON.stringify(responseData.cuser) + '\n');
       }
       catch (e) {
         onelogs.msg('debug', util.inspect(e));
