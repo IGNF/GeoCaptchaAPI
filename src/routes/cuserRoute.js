@@ -518,7 +518,7 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
  *         schema:
  *           type: string
  *     responses:
- *       200:
+ *       204:
  *         description: captcha user
  *         content:
  *           application/json:
@@ -579,7 +579,7 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
   });
 
   let hasAtLeastOne = false;
-  let unattendedField = false;
+  let unexpectedField = false;
   const userData = {};
 
   for (const [key, value] of Object.entries(fields)) {
@@ -589,13 +589,13 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
       userData[key] = value;
     }
     else {
-      unattendedField = true;
+      unexpectedField = true;
     }
   }
 
   onelogs.msg('debug', { msg: 'updating', ...userData });
 
-  if (unattendedField) {
+  if (unexpectedField) {
     onelogs.msg('error', { msg: 'unattended field in body', ...fields });
     status = 400;
     result.msg = 'unattended field in body';
@@ -636,7 +636,7 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
         return true;
       }
       else {
-        status = 200;
+        status = 204;
         result.cuser = user;
         result.msg = `user ${appId} updated`;
         res.status(status).send(result);
