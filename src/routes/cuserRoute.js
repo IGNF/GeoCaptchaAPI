@@ -48,6 +48,7 @@ const cuserRoute = express.Router();
 
 const cuserGetLimitsSchema = {
   firstObject: {
+    in: ['query'],
     optional: true,
     default: 1,
     escape: true,
@@ -59,6 +60,7 @@ const cuserGetLimitsSchema = {
     },
   },
   nbObjects: {
+    in: ['query'],
     optional: true,
     default: 10,
     escape: true,
@@ -74,6 +76,7 @@ const cuserGetLimitsSchema = {
 
 const cuserPostSchema = {
   appId: {
+    in: ['body'],
     escape: true,
     isString: true,
     isLength: { options: { max: 100 } },
@@ -87,18 +90,21 @@ const cuserPostSchema = {
     errorMessage: 'error parsing id parameter',
   },
   referer: {
+    in: ['body'],
     isArray: true,
     errorMessage: 'referer is not an array',
   },
   'referer.*': {
+    in: ['body'],
     isLength: { options: { max: 256 } },
     notEmpty: {
       errorMessage: 'no referer parameter',
     },
     isURL: true,
-    errorMessage: 'error parsing id parameter',
+    errorMessage: 'error parsing referer parameter',
   },
   role: {
+    in: ['body'],
     escape: true,
     notEmpty: {
       errorMessage: 'no role provided',
@@ -107,19 +113,21 @@ const cuserPostSchema = {
     errorMessage: 'error parsing role parameter',
   },
   email: {
+    in: ['body'],
     escape: false,
     isString: true,
     isLength: { options: { max: 100 } },
     notEmpty: {
-      errorMessage: 'no id parameter',
+      errorMessage: 'no email parameter',
     },
     isEmail: true,
-    errorMessage: 'error parsing id parameter',
+    errorMessage: 'error parsing email parameter',
   },
 };
 
 const cuserPutSchema = {
   appId: {
+    in: ['params'],
     escape: true,
     isString: true,
     isLength: { options: { max: 100 } },
@@ -133,26 +141,48 @@ const cuserPutSchema = {
     errorMessage: 'error parsing id parameter',
   },
   referer: {
+    optional: true,
+    in: ['body'],
     isArray: true,
     errorMessage: 'referer is not an array',
   },
   'referer.*': {
-    escape: false,
+    optional: true,
+    in: ['body'],
     isLength: { options: { max: 256 } },
+    notEmpty: {
+      errorMessage: 'no referer parameter',
+    },
     isURL: true,
-    errorMessage: 'error parsing id parameter',
+    errorMessage: 'error parsing referer parameter',
+  },
+  role: {
+    optional: true,
+    in: ['body'],
+    escape: true,
+    notEmpty: {
+      errorMessage: 'no role provided',
+    },
+    isIn: { options: [['admin', 'private']] },
+    errorMessage: 'error parsing role parameter',
   },
   email: {
+    optional: true,
+    in: ['body'],
     escape: false,
     isString: true,
     isLength: { options: { max: 100 } },
+    notEmpty: {
+      errorMessage: 'no email parameter',
+    },
     isEmail: true,
-    errorMessage: 'error parsing id parameter',
+    errorMessage: 'error parsing email parameter',
   },
 };
 
 const cuserIdSchema = {
   appId: {
+    in: ['params'],
     escape: true,
     isString: true,
     isLength: { options: { max: 100 } },
@@ -488,7 +518,7 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
  *         schema:
  *           type: string
  *     responses:
- *       200:
+ *       204:
  *         description: captcha user
  *         content:
  *           application/json:
@@ -542,24 +572,58 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
     return true;
   }
 
-  const { email, referer } = matchedData(req, {
+  // check fields
+  const allowedFields = ['email', 'referer', 'role'];
+  const fields = matchedData(req, {
     locations: ['body'],
   });
 
-  const newUserData = { email, referer };
+  let hasAtLeastOne = false;
+  let unexpectedField = false;
+  const userData = {};
+
+  for (const [key, value] of Object.entries(fields)) {
+    onelogs.msg('debug', { msg: 'parsing fields', key, value });
+    if (allowedFields.includes(key)) {
+      hasAtLeastOne = true;
+      userData[key] = value;
+    }
+    else {
+      unexpectedField = true;
+    }
+  }
+
+  onelogs.msg('debug', { msg: 'updating', ...userData });
+
+  if (unexpectedField) {
+    onelogs.msg('error', { msg: 'unattended field in body', ...fields });
+    status = 400;
+    result.msg = 'unattended field in body';
+    res.status(status).json(result);
+    return true;
+  }
+
+  if (!hasAtLeastOne) {
+    onelogs.msg('error', { msg: 'no update field in body', ...fields });
+    status = 400;
+    result.msg = 'no update field in body';
+    res.status(status).json(result);
+    return true;
+  }
 
   try {
     const user = await cusers.find(appId);
     if (user === null) {
-      status = 404;
+      status = 400;
       result.msg = `user ${appId} not found`;
+      onelogs.msg('error', { msg: 'user not found', appId });
       res.status(status).send(result);
       return true;
     }
     else {
       for (const key in user) {
-        if (newUserData[key]) {
-          user[key] = newUserData[key];
+        if (userData[key]) {
+          user[key] = userData[key];
         }
       }
       const doc = await cusers.createOrUpdate(user);
@@ -567,6 +631,7 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
       if (doc === null) {
         status = 500;
         result.msg = 'error updating user';
+        onelogs.msg('error', { msg: 'error updating user', ...userData, appId });
         res.status(status).json(result);
         return true;
       }
@@ -590,7 +655,7 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
 
 /**
  * @swagger
- * /admin/cuser:
+ * /admin/cuser/{appId}:
  *   delete:
  *     tags:
  *       - ADMIN API
