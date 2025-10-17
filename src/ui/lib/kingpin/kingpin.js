@@ -94,6 +94,9 @@ function create(image, dialog) {
     dialog.removeEventListener('pointerup', stopEvents);
 
     dialog.classList.remove('start-events');
+
+    layer2.style.cursor = 'grab';
+    grab.style.cursor = 'grab';
   }
 
   function applyAngle(angle, fromGrab) {
@@ -101,6 +104,8 @@ function create(image, dialog) {
     kingpin.angle = angle;
     // transform layer
     layer2.style.transform = `rotate(-${angle}deg)`;
+    layer2.style.cursor = 'grabbing';
+    grab.style.cursor = 'grabbing';
 
     // sync angle if using grab
     if (fromGrab) {
