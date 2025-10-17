@@ -392,7 +392,7 @@
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='-30 -30 572 572' %3E%3Cpath d='M143 143c-18 17-30 38-38 60a32 32 0 1 1-60-22 224 224 0 0 1 369-85l41-41a24 24 0 0 1 41 17v128c0 13-11 24-24 24H344a24 24 0 0 1-17-41l41-41c-62-62-163-61-225 1zM16 312c0-13 11-24 24-24h128a24 24 0 0 1 17 41l-41 41a160 160 0 0 0 263-61 32 32 0 1 1 60 22 223 223 0 0 1-368 84l-42 42a24 24 0 0 1-41-17V312z'%3E%3C/path%3E%3C/svg%3E");
 }
 
-.button-a11y {
+.button-variant {
   color: var(--color-primary);
   background: none;
   font-size: revert;

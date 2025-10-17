@@ -186,7 +186,7 @@ class GeoCaptcha {
 
     let linkA11y = document.createElement('button');
     linkA11y.type = 'button';
-    linkA11y.classList.add('button', 'button-a11y');
+    linkA11y.classList.add('button', 'button-variant', 'button-a11y');
     linkA11y.innerText = TXTS.a11yLink;
 
     // switch texts
