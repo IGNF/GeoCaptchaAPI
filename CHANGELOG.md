@@ -14,6 +14,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+- lib: gestion des erreurs images + incite user à utiliser a11y (fix #236)
 - lib: création de 2 fichiers lib différents (avec et sans polyfill) (fix #275)
 - mise en place du framework pino pour les LOG
   - passage au JSON pour tous les logs

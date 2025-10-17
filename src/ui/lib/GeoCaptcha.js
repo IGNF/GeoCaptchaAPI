@@ -26,6 +26,7 @@ const TXTS = {
   retryButton: 'Réessayez',
   a11yLink: 'J’ai besoin d’un captcha accessible',
   a11yGoBackLink: 'Retour au captcha visuel',
+  a11ySwitchWhenError: 'Utiliser le captcha accessible',
 };
 
 const API_CHALLENGE = `${API_ENDPOINT}/challenge`;
@@ -422,24 +423,33 @@ class GeoCaptcha {
     // set title
     title.innerText = captchaType.title;
 
-    // fetch data
-    this.fetchAPI(`${API_CHALLENGE}?type=${challengeType}`).then((data) => {
-      // get token
-      this.captchaToken = data.challengeId;
-      // fetch resource based on captcha type (text for quiz, images for kingpin)
-      if (challengeType === 'quiz') {
-        this.fetchAPI(`${API_CHALLENGE}/${this.captchaToken}`).then((response) =>
-          this.onResponse(response, forceFocus),
-        );
-      }
-      else if (challengeType === 'kingpin') {
-        let image = new Image();
-        image.crossOrigin = 'anonymous';
-        image.src = `${API_CHALLENGE}/${this.captchaToken}`;
-        image.onload = () => this.onResponse(image, forceFocus);
-        image.onerror = (err) => this.onError(err);
-      }
-    });
+    // if type is not quiz and webp not supported = do not load image, but fail right now
+    if (
+      challengeType !== 'quiz' &&
+      document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === -1
+    ) {
+      this.onImageError(new Event('fake-error'));
+    }
+    else {
+      // fetch data
+      this.fetchAPI(`${API_CHALLENGE}?type=${challengeType}`).then((data) => {
+        // get token
+        this.captchaToken = data.challengeId;
+        // fetch resource based on captcha type (text for quiz, images for kingpin)
+        if (challengeType === 'quiz') {
+          this.fetchAPI(`${API_CHALLENGE}/${this.captchaToken}`).then((response) =>
+            this.onResponse(response, forceFocus),
+          );
+        }
+        else if (challengeType === 'kingpin') {
+          let image = new Image();
+          image.crossOrigin = 'anonymous';
+          image.src = `${API_CHALLENGE}/${this.captchaToken}`;
+          image.onload = () => this.onResponse(image, forceFocus);
+          image.onerror = (err) => this.onImageError(err);
+        }
+      });
+    }
   }
 
   onResponse(response, forceFocus) {
@@ -573,6 +583,28 @@ class GeoCaptcha {
     let captcha = this.dialog.querySelector('.captcha');
     captcha.innerText = '';
     captcha.appendChild(error);
+  }
+
+  onImageError(err) {
+    // deal error first
+    this.onError(err);
+
+    // then suggest user to use quiz
+    let linkA11y = document.createElement('button');
+    linkA11y.type = 'button';
+    linkA11y.classList.add('button', 'button-variant');
+    linkA11y.innerText = TXTS.a11ySwitchWhenError;
+    linkA11y.addEventListener('click', () => {
+      // remove focus
+      linkA11y.blur();
+      // then, create new captcha type
+      this.askForA11y = true;
+      this.createCaptchaByType(true);
+
+      // switch texts
+      this.switchA11yTexts(this.dialog.querySelector('.button-a11y'));
+    });
+    this.dialog.querySelector('.error').appendChild(linkA11y);
   }
 
   fetchAPI(url) {
