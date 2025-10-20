@@ -3,6 +3,7 @@
 import { kingpin } from './kingpin/kingpin';
 import { a11y } from './a11y/a11y';
 import honeypot from './mixins/honeypot';
+import html from './mixins/html';
 import inert from './mixins/inert';
 import trapFocus from './mixins/trap-focus';
 
@@ -115,21 +116,21 @@ class GeoCaptcha {
 
   createGeoCaptcha() {
     // add shadow dom
-    let dialogShadowElement = document.createElement('div');
+    let dialogShadowElement = html('div');
     document.body.appendChild(dialogShadowElement);
 
     let shadowRootMode = this.polyfill ? 'open' : 'closed';
     let dialogShadow = dialogShadowElement.attachShadow({ mode: shadowRootMode });
 
     // add styles
-    let style = document.createElement('style');
+    let style = html('style');
     style.textContent = this.css;
     dialogShadow.appendChild(style);
 
     // the dialog
-    this.dialog = document.createElement('dialog');
-    this.dialog.classList.add('geocaptcha');
-    this.dialog.setAttribute('aria-label', TXTS.dialogLabel);
+    this.dialog = html('dialog', ['geocaptcha'], {
+      'aria-label': TXTS.dialogLabel,
+    });
     dialogShadow.appendChild(this.dialog);
 
     // add events
@@ -141,36 +142,29 @@ class GeoCaptcha {
     });
 
     // add wrapper
-    let dialogWrapper = document.createElement('div');
-    dialogWrapper.classList.add('geocaptcha-wrapper');
-    this.dialog.append(dialogWrapper);
+    let dialogWrapper = html('div', ['geocaptcha-wrapper']);
+    this.dialog.appendChild(dialogWrapper);
 
     // add header (brand + close button)
-    let dialogHeader = document.createElement('div');
-    dialogHeader.classList.add('header');
+    let dialogHeader = html('div', ['header']);
     dialogWrapper.appendChild(dialogHeader);
 
     // add brand
-    let brand = document.createElement('p');
-    brand.classList.add('brand');
-    brand.innerText = TXTS.brandText;
+    let brand = html('p', ['brand'], {}, TXTS.brandText);
     dialogHeader.appendChild(brand);
 
     // add close button
-    let buttonClose = document.createElement('button');
-    buttonClose.type = 'button';
-    buttonClose.classList.add('button', 'button-close');
-    buttonClose.setAttribute('autofocus', true);
-    buttonClose.setAttribute('aria-label', 'Fermer');
+    let buttonClose = html('button', ['button', 'button-close'], {
+      type: 'button',
+      autofocus: true,
+      'aria-label': TXTS.closeButton,
+    });
     buttonClose.addEventListener('click', (evt) => this.onCloseDialog(evt));
 
-    let escText = document.createElement('span');
-    escText.classList.add('button-close-esc');
-    escText.innerText = TXTS.closeButton;
+    let escText = html('span', ['button-close-esc'], {}, TXTS.closeButton);
     buttonClose.appendChild(escText);
 
-    let closeIcon = document.createElement('span');
-    closeIcon.classList.add('button-close-icon');
+    let closeIcon = html('span', ['button-close-icon']);
     buttonClose.appendChild(closeIcon);
 
     dialogHeader.appendChild(buttonClose);
@@ -179,18 +173,20 @@ class GeoCaptcha {
     trapFocus.setFirstFocusableElement(buttonClose);
 
     // add card
-    let card = document.createElement('div');
-    card.classList.add('card');
+    let card = html('div', ['card']);
     dialogWrapper.appendChild(card);
 
     // add a11y switcher
-    let a11ySwitcher = document.createElement('p');
-    a11ySwitcher.classList.add('a11y-switcher');
+    let a11ySwitcher = html('p', ['a11y-switcher']);
 
-    let linkA11y = document.createElement('button');
-    linkA11y.type = 'button';
-    linkA11y.classList.add('button', 'button-variant', 'button-a11y');
-    linkA11y.innerText = TXTS.a11yLink;
+    let linkA11y = html(
+      'button',
+      ['button', 'button-variant', 'button-a11y'],
+      {
+        type: 'button',
+      },
+      TXTS.a11yLink,
+    );
 
     // switch texts
     this.switchA11yTexts(linkA11y);
@@ -211,39 +207,40 @@ class GeoCaptcha {
     card.appendChild(a11ySwitcher);
 
     // add card inner
-    let cardInner = document.createElement('div');
-    cardInner.classList.add('card-inner');
+    let cardInner = html('div', ['card-inner']);
     card.appendChild(cardInner);
 
     // add form
-    let form = document.createElement('form');
+    let form = html('form');
     cardInner.appendChild(form);
 
     // add a title
-    let title = document.createElement('p');
-    title.classList.add('title');
-    title.id = 'title-label';
+    let title = html('p', ['title'], {
+      id: 'title-label',
+    });
     form.appendChild(title);
 
     // add captcha box
-    let captcha = document.createElement('div');
-    captcha.classList.add('captcha');
+    let captcha = html('div', ['captcha']);
     form.appendChild(captcha);
 
     // add buttons container
-    let buttonContainer = document.createElement('div');
-    buttonContainer.classList.add('button-container');
+    let buttonContainer = html('div', ['button-container']);
 
     // left container
-    let buttonLeftContainer = document.createElement('div');
+    let buttonLeftContainer = html('div');
     buttonContainer.appendChild(buttonLeftContainer);
 
     // add reload button
-    let buttonReload = document.createElement('button');
-    buttonReload.type = 'button';
-    buttonReload.classList.add('button', 'button-icon', 'button-reload');
-    buttonReload.innerText = TXTS.reloadButton;
-    buttonReload.title = TXTS.reloadButton;
+    let buttonReload = html(
+      'button',
+      ['button', 'button-icon', 'button-reload'],
+      {
+        type: 'button',
+        title: TXTS.reloadButton,
+      },
+      TXTS.reloadButton,
+    );
     buttonReload.addEventListener('click', () => {
       // when user click
       this.createCaptchaByType(true);
@@ -252,12 +249,16 @@ class GeoCaptcha {
 
     // add verify button
     // this is a submit button
-    let buttonVerify = document.createElement('button');
-    buttonVerify.classList.add('button', 'button-verify');
-    buttonVerify.innerText = TXTS.validationButton;
-    buttonVerify.setAttribute('role', 'button');
+    let buttonVerify = html(
+      'button',
+      ['button', 'button-verify'],
+      {
+        role: 'button',
+        'aria-disabled': true,
+      },
+      TXTS.validationButton,
+    );
     // disabled by default
-    buttonVerify.setAttribute('aria-disabled', true);
     buttonVerify.onclick = (evt) => {
       if (buttonVerify.hasAttribute('aria-disabled')) {
         evt.preventDefault();
@@ -271,11 +272,9 @@ class GeoCaptcha {
     form.appendChild(buttonContainer);
 
     // add verification
-    let verification = document.createElement('div');
-    verification.classList.add('verification');
+    let verification = html('div', ['verification']);
 
-    let verificationText = document.createElement('div');
-    verificationText.classList.add('verification-text');
+    let verificationText = html('div', ['verification-text']);
     verification.appendChild(verificationText);
     card.appendChild(verification);
 
@@ -371,14 +370,17 @@ class GeoCaptcha {
       verification.classList.remove('verification-valid');
 
       // create button to retry captcha
-      let buttonContainer = document.createElement('div');
-      buttonContainer.classList.add('button-container');
+      let buttonContainer = html('div', ['button-container']);
 
-      let buttonRetry = document.createElement('button');
-      buttonRetry.type = 'button';
-      buttonRetry.classList.add('button', 'button-invalid');
-      buttonRetry.innerText = TXTS.retryButton;
-      buttonRetry.title = TXTS.retryButton;
+      let buttonRetry = html(
+        'button',
+        ['button', 'button-invalid'],
+        {
+          type: 'button',
+          title: TXTS.retryButton,
+        },
+        TXTS.retryButton,
+      );
       buttonRetry.addEventListener('click', () => {
         // when user click
         // close verification
@@ -425,8 +427,7 @@ class GeoCaptcha {
     captcha.innerText = '';
 
     // loader
-    let loader = document.createElement('div');
-    loader.classList.add('loader');
+    let loader = html('div', ['loader']);
     captcha.appendChild(loader);
 
     // get challenge/captcha type
@@ -520,10 +521,10 @@ class GeoCaptcha {
       // add responses to form (only once for each input)
       let tokenResponse = form.querySelector('[name=geocaptchaToken]');
       if (!tokenResponse) {
-        tokenResponse = document.createElement('input');
-        tokenResponse.type = 'text';
-        tokenResponse.name = 'geocaptchaToken';
-        tokenResponse.hidden = true;
+        tokenResponse = html('input', [], {
+          type: 'hidden',
+          name: 'geocaptchaToken',
+        });
         form.appendChild(tokenResponse);
       }
       tokenResponse.value = this.captchaToken;
@@ -550,18 +551,14 @@ class GeoCaptcha {
     // instanceof Event (image error)
 
     // error
-    let error = document.createElement('div');
-    error.classList.add('error');
-    error.setAttribute('role', 'alert');
+    let error = html('div', ['error'], { role: 'alert' });
 
     // error title
-    let errorTitle = document.createElement('p');
-    errorTitle.classList.add('error-title');
+    let errorTitle = html('p', ['error-title']);
     error.appendChild(errorTitle);
 
     // error context
-    let errorContext = document.createElement('p');
-    errorContext.classList.add('error-context');
+    let errorContext = html('p', ['error-context']);
     error.appendChild(errorContext);
 
     // build error text/context (based on actual error)
@@ -603,10 +600,14 @@ class GeoCaptcha {
     this.onError(err);
 
     // then suggest user to use quiz
-    let linkA11y = document.createElement('button');
-    linkA11y.type = 'button';
-    linkA11y.classList.add('button', 'button-variant');
-    linkA11y.innerText = TXTS.a11ySwitchWhenError;
+    let linkA11y = html(
+      'button',
+      ['button', 'button-variant'],
+      {
+        type: 'button',
+      },
+      TXTS.a11ySwitchWhenError,
+    );
     linkA11y.addEventListener('click', () => {
       // remove focus
       linkA11y.blur();
