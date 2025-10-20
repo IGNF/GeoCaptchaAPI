@@ -45,6 +45,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+- lib: empêche la fermeture du dialog pendant un attempt (fix #300)
 - lib: éxécute la fonction de callback (onSubmit) en async pour gérer les erreurs (fix #276)
 - correction bugs :
   - champ available a maintenant la valeur qui passe à false dès qu'une tentative (attempt) a été réalisée

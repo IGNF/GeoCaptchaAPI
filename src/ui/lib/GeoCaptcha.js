@@ -41,6 +41,7 @@ class GeoCaptcha {
     this.polyfill = polyfill;
 
     this.askForA11y = false;
+    this.preventCloseDialog = false;
 
     this.captchaToken = null;
 
@@ -100,6 +101,18 @@ class GeoCaptcha {
     this.launch(opts);
   }
 
+  onCloseDialog(evt) {
+    evt.preventDefault();
+
+    // prevent close dialog
+    if (!this.preventCloseDialog) {
+      this.dialog.classList.remove('open');
+      this.dialog.ontransitionend = () => {
+        this.dialog.close();
+      };
+    }
+  }
+
   createGeoCaptcha() {
     // add shadow dom
     let dialogShadowElement = document.createElement('div');
@@ -121,13 +134,7 @@ class GeoCaptcha {
 
     // add events
     // when cancel (esc key)
-    this.dialog.addEventListener('cancel', (evt) => {
-      evt.preventDefault();
-      this.dialog.classList.remove('open');
-      this.dialog.ontransitionend = () => {
-        this.dialog.close();
-      };
-    });
+    this.dialog.addEventListener('cancel', (evt) => this.onCloseDialog(evt));
     // when closed
     this.dialog.addEventListener('close', () => {
       document.body.removeChild(dialogShadowElement);
@@ -155,12 +162,7 @@ class GeoCaptcha {
     buttonClose.classList.add('button', 'button-close');
     buttonClose.setAttribute('autofocus', true);
     buttonClose.setAttribute('aria-label', 'Fermer');
-    buttonClose.addEventListener('click', () => {
-      this.dialog.classList.remove('open');
-      this.dialog.ontransitionend = () => {
-        this.dialog.close();
-      };
-    });
+    buttonClose.addEventListener('click', (evt) => this.onCloseDialog(evt));
 
     let escText = document.createElement('span');
     escText.classList.add('button-close-esc');
@@ -281,6 +283,9 @@ class GeoCaptcha {
     form.addEventListener('submit', (evt) => {
       evt.preventDefault();
 
+      // prevent dialog to be closed
+      this.preventCloseDialog = true;
+
       // show verification screen
       verification.classList.add('verification-open');
       verification.setAttribute('role', 'status');
@@ -336,9 +341,14 @@ class GeoCaptcha {
       verificationText.innerText = TXTS.validationSuccess;
       verification.classList.add('verification-valid');
       verification.classList.remove('verification-invalid');
+
       this.dialog.ontransitionend = (evt) => {
         if (this.dialog === evt.target) {
           this.validateCaptcha();
+
+          // dialog can be closed
+          this.preventCloseDialog = false;
+
           this.dialog.close();
         }
       };
@@ -352,6 +362,9 @@ class GeoCaptcha {
       }, 1500);
     }
     else {
+      // dialog can be closed
+      this.preventCloseDialog = false;
+
       verification.setAttribute('role', 'alert');
       verificationText.innerText = TXTS.validationFail;
       verification.classList.add('verification-invalid');
