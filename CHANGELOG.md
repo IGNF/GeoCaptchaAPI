@@ -14,6 +14,8 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+- lib: gestion des erreurs images + incite user à utiliser a11y (fix #236)
+- lib: création de 2 fichiers lib différents (avec et sans polyfill) (fix #275)
 - mise en place du framework pino pour les LOG
   - passage au JSON pour tous les logs
   - Offuscation des secrets dans les LOG (mode redacted de pino)
@@ -43,6 +45,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+- lib: empêche la fermeture du dialog pendant un attempt (fix #300)
 - lib: éxécute la fonction de callback (onSubmit) en async pour gérer les erreurs (fix #276)
 - correction bugs :
   - champ available a maintenant la valeur qui passe à false dès qu'une tentative (attempt) a été réalisée

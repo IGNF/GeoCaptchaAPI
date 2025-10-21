@@ -52,8 +52,9 @@ let opts = {
 
 let libOpts = {
   ...opts,
-  entryPoints: ['./src/ui/lib/lib.js', './src/ui/lib/captcha.js'],
+  entryPoints: ['./src/ui/lib/lib.js', './src/ui/lib/captcha.js', './src/ui/lib/captcha-polyfill.js'],
   plugins: [cssAsStringPlugin],
+  logLevel: 'info',
 };
 
 // first, clean static
@@ -67,9 +68,13 @@ if (process.argv[2] && process.argv[2] === '--watch') {
   await ctxLib.watch();
 
   // specific for css files for lib
-  chokidar.watch('./src/ui/lib/**/*.css').on('change', () => {
-    esbuild.build(libOpts);
-  });
+  chokidar
+    .watch('./src/ui/lib', {
+      ignored: (path, stats) => stats?.isFile() && !path.endsWith('.css'),
+    })
+    .on('change', () => {
+      esbuild.build(libOpts);
+    });
 }
 else {
   await esbuild.build(libOpts);

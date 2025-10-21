@@ -19,7 +19,7 @@ RUN npm install --omit=dev
 COPY src src/
 
 COPY --from=builder  /app/static static-tpl/
-RUN mv static-tpl/lib.js static-tpl/lib.js.tpl && mv static-tpl/captcha.js static-tpl/captcha.js.tpl && chown -R node:node static*
+RUN mv static-tpl/lib.js static-tpl/lib.js.tpl && mv static-tpl/captcha.js static-tpl/captcha.js.tpl && mv static-tpl/captcha-polyfill.js static-tpl/captcha-polyfill.js.tpl && chown -R node:node static*
 RUN npm ci --omit=dev
 COPY docker-entrypoint.sh ./
 RUN chmod +x docker-entrypoint.sh

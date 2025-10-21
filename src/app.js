@@ -61,6 +61,7 @@ async function initGlobals() {
   oneglobals.setConfigGlobals('PUBLIC_ROUTES', [
     '^/lib.js',
     '^/captcha.js',
+    '^/captcha-polyfill.js',
     '^/challenge',
     '^/api-doc',
     '^/health',
@@ -131,9 +132,10 @@ function httpServerInit() {
   const swaggerSpec = generateSwagger();
   app.use(`${oneglobals.get('API_BASE_URL')}/api-doc`, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-  // diffusion lib.js/captcha.js
+  // diffusion lib.js/captcha.js/captcha-polyfill.js
   app.use(`${oneglobals.get('API_BASE_URL')}/lib.js`, express.static('static/lib.js'));
   app.use(`${oneglobals.get('API_BASE_URL')}/captcha.js`, express.static('static/captcha.js'));
+  app.use(`${oneglobals.get('API_BASE_URL')}/captcha-polyfill.js`, express.static('static/captcha-polyfill.js'));
 
   // redirection de la racine vers l'api
   app.all('/', (req, res) => {
