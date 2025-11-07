@@ -142,7 +142,7 @@ function httpServerInit() {
     res.status(301).send();
   });
   app.use(`${oneglobals.get('API_BASE_URL')}`, (req, res) => {
-    res.json({ message: 'no root access to API. Doc at https://github.com/IGNF/GeocaptchaAPI' }).send();
+    res.json({ message: 'no root access to API. Doc at https://github.com/IGNF/GeocaptchaAPI' });
   });
 
   // interception des erreurs 404
