@@ -90,16 +90,14 @@ Pour garantir une qualité de code cohérente suivre les conventions définies d
 
 # Tests et vérifications
 
-Avant de soumettre une PR, 3 vérifications doivent être réalisées sans erreur :
+Avant de soumettre une PR:
 
-- [tests automatiques](./doc/conventions/automatic-tests.md), basés sur Mocha / Chai 
-- [tests manuels complémentaires](./doc/conventions/manuals-tests.md) aux tests automatiques
-- analyse syntaxique (ESLint avec la configuration spécifique esling.cinfig.js du dépôt)
-
-Vous pouvez ajouter des tests pour toute nouvelle fonctionnalité ou correction de bug.
-
-Enfin, un guide pour évaluer les performances de la solution est proposé afin d'évaluer les capacités de votre propre installation de l'API : [guide performance](./doc/performance.md)
-
+- Vérifiez que tous les tests passent localement avec la commande :
+```bash
+npm run test
+```
+- Ajouter des tests pour toute nouvelle fonctionnalité ou correction de bug.
+- Si vous ne savez pas comment écrire un test, n'hésitez pas à demander de l'aide dans votre PR ou issue. Vous pouvez également vous référez à [la documentation de tests](./doc/conventions/tests.md)
 
 # Communiquer avec nous
 

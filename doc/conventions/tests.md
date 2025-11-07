@@ -1,13 +1,5 @@
 # Tests fonctionnels de l'application
 
-## l'essentiel 
-
-- Vérifiez que tous les tests passent localement avec la commande :
-
-```bash
-npm run test
-```
-
 ## Tests côté Backend
 
 Le framework de tests utilisé est Mocha.

@@ -3,16 +3,16 @@ paths:
     get:
       tags:
         - GEO CAPTCHA
-      summary: No access to ROOT of API
-      description: No access to ROOT of API
+      summary: User guide
+      description: User guide to integrate GEO CAPTCHA in your forms
       responses:
         200:
           description: successful operation
           content:
-            application/json:
+            text/html:
               examples:
-                geocaptcha root:
-                  message: "no root access to API. Doc at https://github.com/IGNF/GeocaptchaAPI"
+                geocaptcha user guide:
+                  value: "<html><body><title>GéoCaptcha - Démo</title>..."
         404:
           description: not found
           content:
@@ -30,15 +30,35 @@ paths:
     get:
       tags:
         - GEO CAPTCHA
-      summary: get geocaptcha librairie
-      description: Get all geocaptcha resources (JS client libs, CSS, HTML...)
+      summary: Get kingpin captcha
+      description: Get kingpin geocaptcha resources (JS client libs, CSS, HTML...)
       responses:
         200:
           description: successful operation
           content:
             text/javascript:
-              examples: |
-                (()=>{window.geoCaptcha={captchas:[],launch(a){this.captchas.push({opts:a})}};var c=document.createElement("script");c.src="http://127.0.0.1:3000/api/v1/captcha.js";c.async=!0;document.head.appendChild(c);})();
+              examples:
+                lib.js:
+                  value: |
+                    /* global API_ENDPOINT, API_BASE_URL */
+
+                    window.geoCaptcha = {
+                      captchas: [],
+                      launch(opts) {
+                        // TODO: lib is not loaded yet
+                        // warn if lib not ready yet ?
+                        // for now: store captchas ?
+                        this.captchas.push({ opts });
+                      },
+                    };
+
+                    const API_URL = `${API_ENDPOINT}${API_BASE_URL}`;
+
+                    // load JS
+                    let script = document.createElement('script');
+                    script.src = `${API_URL}/captcha.js`;
+                    script.async = true;
+                    document.head.appendChild(script);'
         404:
           description: not found
           content:
@@ -49,29 +69,5 @@ paths:
                 not found:
                   value:
                     msg: javascript client lib not found
-        500:
-          $ref: "#/components/responses/500"
-
-  /captcha.js:
-    get:
-      tags:
-        - GEO CAPTCHA
-      summary: Get captcha librairie
-      description: Get kingpin geocaptcha resources (JS client libs, CSS, HTML...)
-      responses:
-        200:
-          description: successful operation
-          content:
-            text/javascript:
-        404:
-          description: not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/responses/ResponseError"
-              examples:
-                not found:
-                  value:
-                    msg: javascript client captcha lib  not found
         500:
           $ref: "#/components/responses/500"

@@ -353,7 +353,7 @@ export class Kingpin extends Challenge {
      *   get:
      *     tags:
      *       - ADMIN API
-     *     summary: get all kingpin captchas
+     *     summary: get all kingpin captchas pre-calculated
      *     description: "get all pre-calculated challenges from captcha type : Kingpin"
      *     security:
      *       - apiKey: []
@@ -444,17 +444,17 @@ export class Kingpin extends Challenge {
      *     tags:
      *       - ADMIN API
      *     summary: Add a new kingpin captcha
-     *     description: Add a new pre-calculated captcha of type Kingpin
+     *     description: Add a new pre-calculated captcha of type Kingpin from TinderGeocaptcha
      *     security:
      *       - apiKey: []
      *         appId: []
      *     requestBody:
-     *       description: data to initiate a new kingpin captcha
+     *       description: exported tinder Geocaptcha
      *       required: true
      *       content:
      *         application/json:
      *           schema:
-     *             $ref: "#/components/schemas/KingpinCaptchaDescription"
+     *             $ref: "#/components/schemas/TinderKingpin"
      *     responses:
      *       201:
      *         description: Successful added
@@ -650,7 +650,6 @@ export class Kingpin extends Challenge {
       onelogs.msg('debug', { msg: `id : ${kingpinId}` });
       result.kingpinId = kingpinId;
 
-      //TODO : on doit attendre l'état "désactivé" + quelques minutes avant de pouvoir supprimer un kingpin
       try {
         const delStatus = await mdb.deleteObjectByName(oneglobals.get('COLLECTION_KINGPINS'), kingpinId);
         if (delStatus) {
@@ -686,7 +685,7 @@ export class Kingpin extends Challenge {
      *       - name: kingpinId
      *         in: path
      *         required: true
-     *         description: The captcha id
+     *         description: The captcha name
      *         schema:
      *           type: string
      *     responses:
@@ -756,6 +755,7 @@ export class Kingpin extends Challenge {
     oneglobals.setConfigGlobals('LAYER_PLAN', 'GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2');
     oneglobals.setConfigGlobals('LAYER_SCAN', 'GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR');
     oneglobals.setConfigGlobals('TILE_PIXEL_SIZE', 256);
+    // width/height of the generated sprite
     oneglobals.setConfigGlobals('KINGPIN_WIDTH', 300);
     oneglobals.setConfigGlobals('KINGPIN_HEIGHT', 200);
   }

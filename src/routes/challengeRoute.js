@@ -10,8 +10,7 @@ import mdb from '../backend/mdb-gw.js';
 import { Challenge } from '../captchas/Challenge.js';
 import sessions from '../captchas/sessions.js';
 
-//TODO : réaliser un enum interactif pour les ChallengeTypes
-
+// TODO : swagger, ajouter dynamiquement les types dans l'enum de challenge
 /**
  * @swagger
  * components:
@@ -143,7 +142,7 @@ const challengeResourceSchema = {
  *    tags:
  *      - CHALLENGE API
  *    summary: Get a new challenge
- *    description: Get a new challenge
+ *    description: Get a new challenge from [ Kingpin, Quiz ]
  *    parameters:
  *      - in: query
  *        name: type
@@ -245,7 +244,6 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
  *     tags:
  *       - CHALLENGE API
  *     summary: Get resource challenge (WebP or JSON)
- *     description: Get resource challenge (WebP or JSON)
  *     parameters:
  *       - name: challengeId
  *         in: path
@@ -465,13 +463,13 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
     }
 
     // vérification du challenge
-    const response = await Challenge.testChallenge(session.captcha.type, session.captcha.challenge, infos);
+    const reponse = await Challenge.testChallenge(session.captcha.type, session.captcha.challenge, infos);
 
-    onelogs.msg('debug', { msg: `Ressource : ${util.inspect(response)}` });
+    onelogs.msg('debug', { msg: `Ressource : ${util.inspect(reponse)}` });
 
     // Mise à jour session
 
-    const test = await sessions.update(payload.session, req.ip, referer, infos, response);
+    const test = await sessions.update(payload.session, req.ip, referer, infos, reponse);
 
     onelogs.msg('debug', { msg: `challenge test : ${test}` });
 
@@ -511,8 +509,8 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
  *   get:
  *     tags:
  *       - CHALLENGE API
- *     summary: get validation status of a challenge
- *     description: get validation status of a challenge
+ *     summary: Validate a challenge attempt
+ *     description: Validate a challenge attempt
  *     security:
  *       - apiKey: []
  *         appId: []

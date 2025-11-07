@@ -270,6 +270,7 @@ function createGeoCaptcha(opts) {
   // add verification
   let verification = document.createElement('div');
   verification.classList.add('verification');
+  verification.setAttribute('aria-live', 'assertive');
 
   let verificationText = document.createElement('div');
   verificationText.classList.add('verification-text');
@@ -282,7 +283,6 @@ function createGeoCaptcha(opts) {
 
     // show verification screen
     verification.classList.add('verification-open');
-    verification.setAttribute('role', 'status');
     verificationText.innerText = TXTS.validationSubmit;
 
     // min delay (to let user know what happen)
@@ -317,7 +317,6 @@ function createGeoCaptcha(opts) {
 
   function handleResult(result) {
     if (result) {
-      verification.setAttribute('role', 'status');
       verificationText.innerText = TXTS.validationSuccess;
       verification.classList.add('verification-valid');
       verification.classList.remove('verification-invalid');
@@ -337,7 +336,6 @@ function createGeoCaptcha(opts) {
       }, 1500);
     }
     else {
-      verification.setAttribute('role', 'alert');
       verificationText.innerText = TXTS.validationFail;
       verification.classList.add('verification-invalid');
       verification.classList.remove('verification-valid');
@@ -513,11 +511,11 @@ function fetchAPI(url) {
       // error
       let error = document.createElement('div');
       error.classList.add('error');
-      error.setAttribute('role', 'alert');
 
       // error title
       let errorTitle = document.createElement('p');
       errorTitle.classList.add('error-title');
+      errorTitle.setAttribute('aria-live', 'assertive');
       error.appendChild(errorTitle);
 
       // error context

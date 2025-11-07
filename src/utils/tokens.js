@@ -98,9 +98,9 @@ async function generateKeyAndHash() {
   return { key, hashedKey };
 }
 
-async function verifyKey(apiKey, hashedKey) {
-  onelogs.msg('debug', { msg: 'Verifying key', apiKey, hashedKey });
-  return await bcrypt.compare(apiKey, hashedKey);
+async function verifyKey(key, hashedKey) {
+  onelogs.msg('debug', { msg: `Verifying : ${key} with ${hashedKey}` });
+  return await bcrypt.compare(key, hashedKey);
 }
 
 export default {

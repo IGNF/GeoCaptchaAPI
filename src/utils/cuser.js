@@ -7,13 +7,8 @@ async function createUser(info, hashedKey) {
   onelogs.msg('info', { function: 'cuser / createUser' });
   onelogs.msg('debug', info);
 
-  if (info.appId === undefined) {
+  if (info.appId === undefined || !validator.isLength(info.appId, { min: 5 })) {
     onelogs.msg('error', { msg: 'no appId avalaible' });
-    return false;
-  }
-
-  if (!validator.isLength(info.appId, { min: 5 })) {
-    onelogs.msg('error', { msg: 'appId length too short, minimum is 5' });
     return false;
   }
 
@@ -84,10 +79,9 @@ async function updateUser(info) {
       return false;
     }
     else {
+      //TODO : vérifier qu'on ne peux pas mettre à jour l'API_KEY
       for (const key in info) {
-        if (key != 'apiKey') {
-          user[key] = info[key];
-        }
+        user[key] = info[key];
       }
     }
     return await mdb.putObject(oneglobals.get('COLLECTION_CUSERS'), user);
@@ -98,23 +92,24 @@ async function updateUser(info) {
   }
 }
 
-async function renewApiKey(user, apiKey) {
+async function renewApiKey(info, apiKey) {
   onelogs.msg('info', { function: 'cuser / renewApiKey' });
+  onelogs.msg('debug', info);
 
-  if ('appId' in user && 'apiKey' in user) {
-    onelogs.msg('debug', { appId: user.appId, oldApiKey: user.apiKey, newApiKey: apiKey });
-    user['apiKey'] = apiKey;
-    try {
+  try {
+    let user = await mdb.findUser(info.appId);
+    if (user === null) {
+      onelogs.msg('error', { msg: 'User do not exist' });
+      return false;
+    }
+    else {
+      user['apiKey'] = apiKey;
       return await mdb.putObject(oneglobals.get('COLLECTION_CUSERS'), user);
     }
-    catch (err) {
-      onelogs.msg('error', err);
-      return null;
-    }
   }
-  else {
-    onelogs.msg('error', { msg: 'User do not exist', ...user });
-    return false;
+  catch (err) {
+    onelogs.msg('error', err);
+    return null;
   }
 }
 
