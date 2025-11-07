@@ -154,9 +154,6 @@ services:
       - /usr/share/nginx/html:mode=755,uid=101,gid=101
     environment:
       << : [*env-global, *env-demo ]
-    depends_on:
-      api:
-        condition: service_healthy
     ports:
       - 8080:8080
     networks:

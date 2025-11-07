@@ -17,7 +17,8 @@ function create(image, dialog) {
 
   // add "hidden" input range
   let inputGrab = document.createElement('input');
-  inputGrab.classList.add('input-hidden');
+  inputGrab.classList.add('input-hidden', 'visually-hidden');
+
   inputGrab.type = 'range';
   // from -360 to 360 (allow user to turn full circle in both directions)
   inputGrab.min = -360;

@@ -2,7 +2,6 @@
 @import url("./mixins/variables.css");
 @import url("./kingpin/kingpin.css");
 @import url("./a11y/a11y.css");
-@import url("./mixins/honeypot.css");
 
 .geocaptcha {
   position: fixed;
@@ -67,7 +66,8 @@
     line-height: inherit;
   }
 
-  font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif,
+  font-family:
+    system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   display: flex;
   flex-direction: column;
