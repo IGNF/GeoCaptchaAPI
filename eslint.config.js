@@ -21,29 +21,6 @@ export default defineConfig([
     },
   },
   {
-    files: ['**/*.cjs'],
-    languageOptions: {
-      sourceType: 'commonjs',
-      globals: {
-        console: 'true',
-      },
-    },
-    linterOptions: {
-      noInlineConfig: true,
-      reportUnusedDisableDirectives: 'error',
-      reportUnusedInlineConfigs: 'error',
-    },
-  },
-  {
-    files: ['dev/images/mongo-init/**/*.js', 'dev/utils/**/*.js'],
-    languageOptions: {
-      sourceType: 'commonjs',
-      globals: {
-        console: 'true',
-      },
-    },
-  },
-  {
     files: ['src/ui/**/*.js'],
     languageOptions: {
       sourceType: 'module',
