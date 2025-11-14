@@ -1,4 +1,4 @@
-/* global API_ENDPOINT */
+/* global API_ENDPOINT CYPRESS_SHADOW_DOM */
 
 import { kingpin } from './kingpin/kingpin';
 import { a11y } from './a11y/a11y';
@@ -119,7 +119,7 @@ class GeoCaptcha {
     let dialogShadowElement = html('div');
     document.body.appendChild(dialogShadowElement);
 
-    let shadowRootMode = this.polyfill ? 'open' : 'closed';
+    let shadowRootMode = this.polyfill || (CYPRESS_SHADOW_DOM && CYPRESS_SHADOW_DOM === 'true') ? 'open' : 'closed';
     let dialogShadow = dialogShadowElement.attachShadow({ mode: shadowRootMode });
 
     // add styles

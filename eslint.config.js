@@ -58,6 +58,20 @@ export default defineConfig([
     },
   },
   {
+    files: ['cypress/**/*.js'],
+    languageOptions: {
+      sourceType: 'module',
+      globals: {
+        cy: true,
+      },
+    },
+    linterOptions: {
+      noInlineConfig: false,
+      reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error',
+    },
+  },
+  {
     ignores: ['node_modules/**', 'qa/**', 'static/**'],
   },
   {
