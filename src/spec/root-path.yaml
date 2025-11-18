@@ -3,16 +3,16 @@ paths:
     get:
       tags:
         - GEO CAPTCHA
-      summary: User guide
-      description: User guide to integrate GEO CAPTCHA in your forms
+      summary: No access to ROOT of API
+      description: No access to ROOT of API
       responses:
         200:
           description: successful operation
           content:
-            text/html:
+           application/json:
               examples:
-                geocaptcha user guide:
-                  value: "<html><body><title>GéoCaptcha - Démo</title>..."
+                geocaptcha root:
+                  message: "no root access to API. Doc at https://github.com/IGNF/GeocaptchaAPI"
         404:
           description: not found
           content:
@@ -30,33 +30,13 @@ paths:
     get:
       tags:
         - GEO CAPTCHA
-      summary: Get kingpin captcha
-      description: Get kingpin geocaptcha resources (JS client libs, CSS, HTML...)
+      summary: Get GeoCaptcha integration library
+      description: Get geocaptcha resources (JS client libs, CSS, HTML...)
       responses:
         200:
           description: successful operation
           content:
             text/javascript:
-              examples:
-                lib.js:
-                  value: |
-                    /* global API_ENDPOINT */
-
-                    window.geoCaptcha = {
-                      captchas: [],
-                      launch(opts) {
-                        // TODO: lib is not loaded yet
-                        // warn if lib not ready yet ?
-                        // for now: store captchas ?
-                        this.captchas.push({ opts });
-                      },
-                    };
-
-                    // load JS
-                    let script = document.createElement('script');
-                    script.src = `${API_ENDPOINT}/captcha.js`;
-                    script.async = true;
-                    document.head.appendChild(script);'
         404:
           description: not found
           content:
@@ -67,5 +47,28 @@ paths:
                 not found:
                   value:
                     msg: javascript client lib not found
+        500:
+          $ref: "#/components/responses/500"
+  /captcha.js:
+    get:
+      tags:
+        - GEO CAPTCHA
+      summary: Get kingpin captcha library
+      description: Get kingpin captcha resources
+      responses:
+        200:
+          description: successful operation
+          content:
+            text/javascript:
+        404:
+          description: not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/responses/ResponseError"
+              examples:
+                not found:
+                  value:
+                    msg: javascript captcha lib not found
         500:
           $ref: "#/components/responses/500"
