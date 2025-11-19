@@ -509,8 +509,8 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
  *   get:
  *     tags:
  *       - CHALLENGE API
- *     summary: Validate a challenge attempt
- *     description: Validate a challenge attempt
+ *     summary: Get validation status of a challenge
+ *     description: Get validation status of a challenge
  *     security:
  *       - apiKey: []
  *         appId: []

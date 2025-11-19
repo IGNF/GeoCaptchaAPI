@@ -106,21 +106,6 @@ const sessionGetSchema = {
   },
 };
 
-/*const challengeIdSchema = {
-  challengeId: {
-    escape: true,
-    notEmpty: {
-      errorMessage: 'no challenge token',
-    },
-    isString: true,
-    matches: {
-      options: /^eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0\.\./,
-    },
-    isLength: { options: { min: 266, max: 266 } },
-    errorMessage: 'error parsing token parameter',
-  },
-};*/
-
 const sessionIdSchema = {
   sessionId: {
     escape: true,
@@ -139,7 +124,7 @@ const sessionIdSchema = {
  *     tags:
  *       - ADMIN API
  *     summary: get all sessions
- *     description: "get all sessions"
+ *     description: get all sessions
  *     security:
  *       - apiKey: []
  *         appId: []
@@ -229,8 +214,8 @@ sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
  *   get:
  *     tags:
  *       - ADMIN API
- *     summary: get the session document
- *     description: get the session document
+ *     summary: get the session informations
+ *     description: get the session informations
  *     security:
  *       - apiKey: []
  *         appId: []
@@ -252,19 +237,21 @@ sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
  *               captcha:
  *                 type: kingpin
  *                 challenge:
- *                   name: 28350-97424
- *                   backendId: 28350-97424-backend.png
- *                   frontendId: 28350-97424-frontend.png
- *                   angle: 74
- *               ip: 192.133.134.28
- *               success: false
- *               attempts: 0
+ *                   name: 570-02000
+ *                   backendId: 570-02000-backend.png
+ *                   frontendId: 570-02000-frontend.png
+ *                   angle: 31
+ *               ip: "192.168.200.1"
+ *               success: true
+ *               attempts: 1
  *               available: true
  *               begin: 2024-11-11T18:20:20.244Z
  *               end: 2020-05-12T23:53:12.543Z
  *               visited: false
- *               referer: https://aplication-client1.ign.fr
+ *               referer: 127.0.0.1:3000
  *               challengeId: eyJhbGciOiJkaXIiLCJlb....
+ *               createdAt: 2025-06-20T16:18:52.909Z
+ *               updatedAt: 2025-06-20T16:18:56.919Z
  *       400:
  *         $ref: "#/components/responses/400"
  *       403:
@@ -327,7 +314,7 @@ sessionRoute.get('/:sessionId', checkSchema(sessionIdSchema), async (req, res) =
  *       - name: sessionId
  *         in: path
  *         required: true
- *         description: MongoDB session ID
+ *         description: the session ID
  *         schema:
  *           type: string
  *     responses:

@@ -42,7 +42,9 @@ import token from '../utils/tokens.js';
  *         email: support@application-client1.eu
  *         referer: [ https://application-client1.eu/, https://autreapplication.fr ]
  *         role: private
- */
+ *     apiKey:
+ *       type: string
+ *  */
 
 const cuserRoute = express.Router();
 
@@ -232,7 +234,7 @@ const cuserIdSchema = {
  *             schema:
  *               type: object
  *               properties:
- *                 captcha:
+ *                 cusers:
  *                   type: array
  *                   items:
  *                     $ref: "#/components/schemas/Cuser"
@@ -278,7 +280,13 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
       result.msg = 'no object';
     }
     else {
-      // TODO: ce n'est pas satisfaisant car il faudrait pôur voir indiquer 10 su 40 par exemple!
+      result.cusers = result.cusers.map((user) => {
+        const plainUser = { ...user }['_doc'];
+        delete plainUser.apiKey;
+        delete plainUser.__v;
+        return plainUser;
+      });
+      // TODO: ce n'est pas satisfaisant car il faudrait pouvoir indiquer 10 sur 40 par exemple!
       result.nbObjects = result.cusers.length;
     }
   }
@@ -299,8 +307,8 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
  *   post:
  *     tags:
  *       - ADMIN API
- *     summary: Add / modify a captcha user
- *     description: Add / modify a captcha user
+ *     summary: Add a captcha user
+ *     description: Add a captcha user
  *     security:
  *       - apiKey: []
  *         appId: []
@@ -319,11 +327,14 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
  *             schema:
  *               $ref: "#/components/schemas/Cuser"
  *             example:
+ *               _id:  6855886b7a576b5d4ab9fc85
  *               appId: ApplicationClient1
  *               apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
  *               email: support@application-client1.eu
  *               referer: [ https://application-client1.eu/ ]
  *               role: private
+ *               createdAt: "2025-06-20T16:12:27.804Z"
+ *               updatedAt: "2025-06-20T16:12:27.804Z"
  *       400:
  *         $ref: "#/components/responses/400"
  *       403:
@@ -352,8 +363,8 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
 
   const user = { appId, email, referer, role };
 
-  const dbUser = await cusers.find(appId);
-  if (dbUser != null) {
+  const existingUser = await cusers.find(appId);
+  if (existingUser != null) {
     status = 400;
     result.msg = `user ${appId} allready Exists`;
     res.status(status).send(result);
@@ -364,23 +375,24 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
   try {
     const { key, hashedKey } = await token.generateKeyAndHash();
     user['apiKey'] = hashedKey;
-    const doc = await cusers.createOrUpdate(user);
+    const newUser = await cusers.create(user, hashedKey);
 
     onelogs.msg('debug', { msg: 'API KEY generated', apiKey: key, hashedKey });
 
-    if (doc === null || doc === false) {
+    if (newUser === null || newUser === false) {
       status = 500;
       result.msg = 'error creating user (see log for more info)';
       res.status(status).json(result);
       return true;
     }
     else {
-      onelogs.msg('debug', { msg: `created User info :  ${util.inspect(doc)}` });
-      const plainDoc = { ...doc }['_doc'];
-      plainDoc.apiKey = key; // return the real apiKey
+      onelogs.msg('debug', { msg: `created User info :  ${util.inspect(newUser)}` });
+      const plainUser = { ...newUser }['_doc'];
+      plainUser.apiKey = key; // return the real apiKey
+      delete plainUser.__v; // unnecessary key
       status = 201;
       result.msg = 'creating user';
-      result.cuser = doc;
+      result.cuser = plainUser;
       res.status(status).json(result);
       return true;
     }
@@ -409,7 +421,7 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
  *       - name: appId
  *         in: path
  *         required: true
- *         description: The captcha name
+ *         description: The captcha use application ID (name)
  *         schema:
  *           type: string
  *     responses:
@@ -423,18 +435,20 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
  *                 cuser:
  *                   $ref: "#/components/schemas/Cuser"
  *                   example:
+ *                     _id:  6855886b7a576b5d4ab9fc85
  *                     appId: ApplicationClient1
- *                     apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
  *                     email: support@application-client1.eu
  *                     referer: [ https://application-client1.eu/ ]
  *                     role: private
+ *                     createdAt: "2025-06-20T16:12:27.804Z"
+ *                     updatedAt: "2025-06-20T16:12:27.804Z"
  *                 msg:
  *                   type: string
  *                   example: "cuser ApplicationClient1 found"
  *       400:
  *         $ref: "#/components/responses/400"
  *       404:
- *         description: np captcha user found
+ *         description: no captcha user found
  *         content:
  *           application/json:
  *             schema:
@@ -478,6 +492,10 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
     else {
       status = 200;
       result.cuser = user;
+      const newUser = { ...user }['_doc']; // Pour pouvoir retirer un attribut mongoose
+      delete newUser.apiKey;
+      delete newUser.__v;
+      result.cuser = newUser;
       result.msg = `user ${appId} found`;
       res.status(status).send(result);
       return true;
@@ -514,7 +532,7 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
  *       - name: appId
  *         in: path
  *         required: true
- *         description: The captcha name
+ *         description: The captcha user application Id (name)
  *         schema:
  *           type: string
  *     responses:
@@ -528,11 +546,13 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
  *                 cuser:
  *                   $ref: "#/components/schemas/Cuser"
  *                   example:
+ *                     _id:  6855886b7a576b5d4ab9fc85
  *                     appId: ApplicationClient1
- *                     apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
  *                     email: support@application-client1.eu
  *                     referer: [ https://application-client1.eu/ ]
  *                     role: private
+ *                     createdAt: "2025-06-20T16:12:27.804Z"
+ *                     updatedAt: "2025-06-20T16:12:27.804Z"
  *                 msg:
  *                   type: string
  *                   example: "cuser ApplicationClient1 found"
@@ -596,17 +616,17 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
   onelogs.msg('debug', { msg: 'updating', ...userData });
 
   if (unexpectedField) {
-    onelogs.msg('error', { msg: 'unattended field in body', ...fields });
+    onelogs.msg('error', { msg: 'unexpected field in body', ...fields });
     status = 400;
-    result.msg = 'unattended field in body';
+    result.msg = 'unexpected field in body';
     res.status(status).json(result);
     return true;
   }
 
   if (!hasAtLeastOne) {
-    onelogs.msg('error', { msg: 'no update field in body', ...fields });
+    onelogs.msg('error', { msg: 'no updated field in body', ...fields });
     status = 400;
-    result.msg = 'no update field in body';
+    result.msg = 'no updated field in body';
     res.status(status).json(result);
     return true;
   }
@@ -614,7 +634,7 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
   try {
     const user = await cusers.find(appId);
     if (user === null) {
-      status = 400;
+      status = 404;
       result.msg = `user ${appId} not found`;
       onelogs.msg('error', { msg: 'user not found', appId });
       res.status(status).send(result);
@@ -626,9 +646,9 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
           user[key] = userData[key];
         }
       }
-      const doc = await cusers.createOrUpdate(user);
+      const updatedUser = await cusers.update(user);
 
-      if (doc === null) {
+      if (updatedUser === null) {
         status = 500;
         result.msg = 'error updating user';
         onelogs.msg('error', { msg: 'error updating user', ...userData, appId });
@@ -636,8 +656,11 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
         return true;
       }
       else {
+        const plainUser = { ...updatedUser }['_doc']; // Pour pouvoir retirer un attribut mongoose
+        delete plainUser.apiKey;
+        delete plainUser.__v;
         status = 204;
-        result.cuser = user;
+        result.cuser = plainUser;
         result.msg = `user ${appId} updated`;
         res.status(status).send(result);
         return true;
@@ -668,7 +691,7 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
  *       - name: appId
  *         in: path
  *         required: true
- *         description: The Id of the captcha user to delete
+ *         description: The captcha user application Id (name)
  *         schema:
  *           type: string
  *     responses:
@@ -745,6 +768,117 @@ cuserRoute.delete('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
   }
 
   return res.status(status).send(result);
+});
+
+/**
+ * @swagger
+ * /admin/cuser/{appId}/renew:
+ *   post:
+ *     tags:
+ *       - ADMIN API
+ *     summary: Renew the user access (apiKey)
+ *     description: Renew the user access (apiKey)
+ *     security:
+ *       - apiKey: []
+ *         appId: []
+ *     parameters:
+ *       - name: appId
+ *         in: path
+ *         required: true
+ *         description: The captcha user application Id (name)
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: captcha user renewed apiKey
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/apiKey"
+ *               example:
+ *                 apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
+ *       400:
+ *         $ref: "#/components/responses/400"
+ *       403:
+ *         $ref: "#/components/responses/403"
+ *       500:
+ *         $ref: "#/components/responses/500"
+ */
+cuserRoute.post('/:appId/renew', checkSchema(cuserIdSchema), async (req, res) => {
+  onelogs.msg('info', { function: 'cuserRoute.post.renew' });
+  let status = 500;
+  const result = {};
+
+  const validate = validationResult(req);
+
+  if (!validate.isEmpty()) {
+    onelogs.msg('error', { msg: validate.array() });
+    status = 400;
+    result.msg = validate.array()[0].msg;
+    res.status(status).send(result);
+    return true;
+  }
+
+  const { appId } = matchedData(req, {
+    locations: ['params'],
+  });
+
+  if (appId === undefined || appId === '' || appId === null) {
+    onelogs.msg('error', { msg: 'no appId parameter available' });
+    status = 400;
+    result.msg = 'no appId parameter available';
+    res.status(status).send(result);
+    return true;
+  }
+
+  const adminXappId = matchedData(req, { locations: ['headers'] })['x-app-id'];
+  // TODO : faut-il juste empêcher qu'un admin ne change sa propre apiKey?
+  // ou restreindre complètement la modification des apiKey des admins ?
+  // ou rien du tout ?
+  if (appId === adminXappId) {
+    onelogs.msg('error', { msg: 'renewing own apiKey is forbidden' });
+    status = 400;
+    result.msg = 'renewing own apiKey is forbidden';
+    res.status(status).send(result);
+    return true;
+  }
+
+  try {
+    //create new key
+    const { key, hashedKey } = await token.generateKeyAndHash();
+
+    const user = await cusers.find(appId);
+    if (user === null) {
+      status = 404;
+      result.msg = `user ${appId} not found`;
+      res.status(status).send(result);
+      return true;
+    }
+    else {
+      const renewedUser = await cusers.renewApiKey(user, hashedKey);
+
+      if (renewedUser === null) {
+        status = 500;
+        result.msg = 'error renewing apiKey of user';
+        res.status(status).json(result);
+        return true;
+      }
+      else {
+        status = 200;
+        result.apiKey = key;
+        result.msg = `user ${appId} apiKey renewed`;
+        res.status(status).send(result);
+        return true;
+      }
+    }
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    status = 500;
+    result.msg = 'error searching user';
+    res.status(status).json(result);
+    return true;
+  }
 });
 
 export default cuserRoute;

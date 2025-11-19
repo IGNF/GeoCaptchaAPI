@@ -5,6 +5,137 @@ import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import token from '../utils/tokens.js';
 
+async function create(infos, hashedKey) {
+  onelogs.msg('info', { function: 'cusers / create' });
+  onelogs.msg('debug', infos);
+
+  if (infos.appId === undefined) {
+    onelogs.msg('error', { msg: 'no appId avalaible' });
+    throw new Error('cusers / create /  no appId avalaible');
+  }
+
+  if (!validator.isLength(infos.appId, { min: 5 })) {
+    onelogs.msg('error', { msg: 'appId length too short, minimum is 5' });
+    throw new Error('cusers / create / appId length too short, minimum is 5');
+  }
+
+  if (infos.email === undefined || !validator.isEmail(infos.email)) {
+    onelogs.msg('error', { msg: 'no email available' });
+    throw new Error('cusers / create / no email available');
+  }
+
+  if (infos.referer === undefined || !Array.isArray(infos.referer)) {
+    onelogs.msg('error', { msg: 'referer not an array', referer: infos.referer });
+    throw new Error('cusers / create / referer not an array');
+  }
+  else {
+    for (const currentReferer of infos.referer) {
+      if (!validator.isURL(currentReferer)) {
+        onelogs.msg('error', { msg: 'referer not URL compliant', referer: infos.referer });
+        throw new Error('cusers / create / referer not URL compliant');
+      }
+      const CleanedReferer = cleanReferer(currentReferer);
+      if (CleanedReferer === '') {
+        onelogs.msg('error', { msg: 'referer error', referer: infos.referer });
+        throw new Error('cusers / create / referer error');
+      }
+    }
+    infos.referer = infos.referer.map((referer) => cleanReferer(referer));
+  }
+
+  if (
+    infos.role === undefined ||
+    !validator.isIn(infos.role, [oneglobals.get('PRIVATE_ROLE'), oneglobals.get('ADMIN_ROLE')])
+  ) {
+    onelogs.msg('error', { msg: 'no role available' });
+    throw new Error('cusers / create / no role available');
+  }
+
+  const Model = await mdb.getModel(oneglobals.get('COLLECTION_CUSERS'));
+  if (Model === null) {
+    throw new Error('cusers / create / no cusers model available');
+  }
+
+  let newUser = null;
+  try {
+    let currentUser = await find(infos.appId);
+    if (currentUser === null) {
+      onelogs.msg('debug', { msg: 'creating new object' });
+      currentUser = { ...infos, apiKey: hashedKey };
+      const newUserModel = new Model(infos);
+      newUser = await newUserModel.save();
+    }
+    else {
+      onelogs.msg('error', { msg: 'User already exists' });
+      return false;
+    }
+    return newUser;
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+    return null;
+  }
+}
+
+async function update(infos) {
+  onelogs.msg('info', { function: 'cusers / update' });
+  onelogs.msg('debug', infos);
+
+  if (infos.appId === undefined) {
+    onelogs.msg('error', { msg: 'no appId avalaible' });
+    throw new Error('cusers / update /  no appId avalaible');
+  }
+
+  if (infos.email === undefined || !validator.isEmail(infos.email)) {
+    onelogs.msg('error', { msg: 'no email available' });
+    throw new Error('cusers / update / no email available');
+  }
+
+  if (infos.referer === undefined || !Array.isArray(infos.referer)) {
+    onelogs.msg('error', { msg: 'referer not an array', referer: infos.referer });
+    throw new Error('cusers / update / referer not an array');
+  }
+  else {
+    for (const currentReferer of infos.referer) {
+      if (!validator.isURL(currentReferer)) {
+        onelogs.msg('error', { msg: 'referer not URL compliant', referer: infos.referer });
+        throw new Error('cusers / update / referer not URL compliant');
+      }
+      const CleanedReferer = cleanReferer(currentReferer);
+      if (CleanedReferer === '') {
+        onelogs.msg('error', { msg: 'referer error', referer: infos.referer });
+        throw new Error('cusers / update / referer error');
+      }
+    }
+    infos.referer = infos.referer.map((referer) => cleanReferer(referer));
+  }
+
+  if (
+    infos.role === undefined ||
+    !validator.isIn(infos.role, [oneglobals.get('PRIVATE_ROLE'), oneglobals.get('ADMIN_ROLE')])
+  ) {
+    onelogs.msg('error', { msg: 'no role available' });
+    throw new Error('cusers / update / no role available');
+  }
+
+  let newUser = null;
+  try {
+    const currentUser = await find(infos.appId);
+    if (currentUser != null) {
+      onelogs.msg('debug', { msg: 'updating object' });
+      for (const [key, value] of Object.entries(infos)) {
+        currentUser[key] = value;
+      }
+      newUser = await currentUser.save();
+    }
+    return newUser;
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+    return null;
+  }
+}
+
 async function renewApiKey(appId, apiKey) {
   onelogs.msg('info', { function: 'cusers / renewApiKey' });
   onelogs.msg('debug', appId, apiKey);
@@ -28,85 +159,6 @@ async function renewApiKey(appId, apiKey) {
     onelogs.msg('error', err);
     return null;
   }
-}
-
-async function createOrUpdate(infos) {
-  onelogs.msg('info', { function: 'cusers / createOrUpdate' });
-  let result = null;
-
-  if (infos.appId === undefined) {
-    onelogs.msg('error', { msg: 'no appId avalaible' });
-    throw new Error('cusers / createOrUpdate / no appId avalaible');
-  }
-
-  if (!validator.isLength(infos.appId, { min: 5 })) {
-    onelogs.msg('error', { msg: 'appId length too short, minimum is 5' });
-    throw new Error('cusers / createOrUpdate / appId length too short, minimum is 5');
-  }
-
-  if (infos.email === undefined || !validator.isEmail(infos.email)) {
-    onelogs.msg('error', { msg: 'no email available' });
-    throw new Error('cusers / createOrUpdate / no email available');
-  }
-
-  if (infos.referer === undefined || !Array.isArray(infos.referer)) {
-    onelogs.msg('error', { msg: 'referer not an array', referer: infos.referer });
-    throw new Error('cusers / createOrUpdate / referer not an array');
-  }
-  else {
-    for (const currentReferer of infos.referer) {
-      if (!validator.isURL(currentReferer)) {
-        onelogs.msg('error', { msg: 'referer not URL compliant', referer: infos.referer });
-        throw new Error('cusers / createOrUpdate / referer not URL compliant');
-      }
-      const cur = cleanReferer(currentReferer);
-      if (cur === '') {
-        onelogs.msg('error', { msg: 'referer error', referer: infos.referer });
-        throw new Error('cusers / createOrUpdate / referer error');
-      }
-    }
-
-    infos.referer = infos.referer.map((referer) => cleanReferer(referer));
-  }
-
-  if (
-    infos.role === undefined ||
-    !validator.isIn(infos.role, [oneglobals.get('PRIVATE_ROLE'), oneglobals.get('ADMIN_ROLE')])
-  ) {
-    onelogs.msg('error', { msg: 'no role available' });
-    throw new Error('cusers / createOrUpdate / no role available');
-  }
-
-  const Model = await mdb.getModel(oneglobals.get('COLLECTION_CUSERS'));
-  if (Model === null) {
-    return null;
-  }
-
-  let obj = null;
-
-  try {
-    const currentObj = await find(infos.appId);
-    if (currentObj === null) {
-      onelogs.msg('debug', { msg: 'creating new object' });
-      const newobj = new Model(infos);
-      obj = await newobj.save();
-    }
-    else {
-      onelogs.msg('debug', { msg: 'updating object' });
-      for (const [key, value] of Object.entries(infos)) {
-        currentObj[key] = value;
-      }
-      obj = await currentObj.save();
-    }
-    result = obj;
-  }
-  catch (e) {
-    onelogs.msg('error', e);
-    result = null;
-  }
-
-  onelogs.msg('debug', { ...obj });
-  return result;
 }
 
 async function validateCredentials(appId, apiKey) {
@@ -250,8 +302,9 @@ function cleanReferer(referer) {
 }
 
 export default {
+  create,
+  update,
   renewApiKey,
-  createOrUpdate,
   validateCredentials,
   find,
   findAll,
