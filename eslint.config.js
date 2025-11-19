@@ -1,12 +1,13 @@
 import js from '@eslint/js';
 import globals from 'globals';
 import mochaPlugin from 'eslint-plugin-mocha';
-import eslintConfigPrettier from 'eslint-config-prettier';
-import eslintPluginPrettier from 'eslint-plugin-prettier';
+import { defineConfig } from 'eslint/config';
+import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 
-export default [
+export default defineConfig([
   js.configs.recommended,
-  mochaPlugin.configs.flat.recommended,
+  mochaPlugin.configs.recommended,
+  eslintPluginPrettierRecommended,
   {
     files: ['**/*.js'],
     languageOptions: {
@@ -16,6 +17,7 @@ export default [
     linterOptions: {
       noInlineConfig: true,
       reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error',
     },
   },
   {
@@ -25,6 +27,11 @@ export default [
       globals: {
         console: 'true',
       },
+    },
+    linterOptions: {
+      noInlineConfig: true,
+      reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error',
     },
   },
   {
@@ -46,20 +53,18 @@ export default [
     },
     linterOptions: {
       noInlineConfig: false,
+      reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error',
     },
   },
   {
     ignores: ['node_modules/**', 'qa/**', 'static/**'],
   },
   {
-    ...eslintConfigPrettier,
     plugins: {
-      ...eslintConfigPrettier.plugins, // nécessaire avant intégration plugin Prettier
-      prettier: eslintPluginPrettier,
+      js,
     },
     rules: {
-      ...eslintConfigPrettier.rules, // suppression des règles de style proposées par ESLint
-      'max-len': ['warn', { code: 120 }],
       'prettier/prettier': [
         'error',
         {
@@ -69,8 +74,6 @@ export default [
           printWidth: 120,
         },
       ],
-      'arrow-body-style': 'off',
-      'prefer-arrow-callback': 'off',
     },
   },
-];
+]);

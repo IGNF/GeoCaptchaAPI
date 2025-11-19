@@ -12,14 +12,11 @@ async function init() {
   onelogs.msg('info', { function: 'jeu-test / init' });
   oneglobals.setConfigFromEnv('LOG_LEVEL', 'log_level', 'optional', 'debug');
   onelogs.setLogLevel(oneglobals.get('LOG_LEVEL'));
-  oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000');
-  oneglobals.setConfigFromEnv('API_STATIC_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1');
-  oneglobals.setConfigFromEnv('NODE_PORT', 'port', 'optional', 3000);
-  oneglobals.setConfigFromEnv('API_BASE_URL', 'path', 'optional', '/api/v1');
+  oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1');
   oneglobals.setConfigFromEnv('ADMIN_API_ID', 'alphanumeric', 'mandatory');
   oneglobals.setConfigFromEnv('ADMIN_API_KEY', 'base64', 'mandatory');
-  oneglobals.setConfigFromEnv('ADMIN_API_MAIL', 'email', 'mandatory');
   oneglobals.setConfigFromEnv('HTTPS_PROXY', 'url', 'optional', '');
+  oneglobals.setConfigFromEnv('NO_PROXY', 'stringList', 'optional', 'api:3000');
   oneglobals.setConfigFromEnv('CUSERS_PATH', 'path', 'optional', '/home/node/app/cusers.json');
   oneglobals.setConfigFromEnv('KINGPINS_PATH', 'path', 'optional', '/home/node/app/kingpins.json');
 
@@ -30,8 +27,8 @@ async function init() {
   };
   const headers = new Headers(headersInfo);
   let agent = null;
-  if (oneglobals.get('API_ENDPOINT') == 'http://api:3000') {
-    onelogs.msg('debug', { msg: 'transport HTTP direct' });
+  if (oneglobals.get('API_ENDPOINT') == 'http://api:3000/api/v1') {
+    onelogs.msg('debug', { msg: 'transport HTTP internal' });
     agent = new http.Agent({ keepAlive: true });
   }
   else if (oneglobals.get('HTTPS_PROXY') != '') {
@@ -54,8 +51,8 @@ async function init() {
 
   for (const elem of cusersData.users) {
     onelogs.msg('debug', { msg: `importing ${util.inspect(elem)}` });
-    const url = `${oneglobals.get('API_ENDPOINT')}${oneglobals.get('API_BASE_URL')}/admin/cuser`;
-    onelogs.msg('debug', { msg: `importing ${util.inspect(url)}` });
+    const url = `${oneglobals.get('API_ENDPOINT')}/admin/cuser`;
+    onelogs.msg('debug', { msg: 'cusers endpoint', url: url });
     const response = await fetch(url, {
       method: 'post',
       body: JSON.stringify(elem),
@@ -69,9 +66,9 @@ async function init() {
     else {
       //write credential in a file
       const responseData = await response.json();
-      onelogs.msg('info', { msg: util.inspect(responseData.cuser) });
+      onelogs.msg('info', { msg: 'response import cuser', ...responseData.cuser });
       try {
-        await fs.appendFileSync('/tmp/credentials.json', JSON.stringify(responseData.cuser) + '\n');
+        fs.appendFileSync('/tmp/credentials.json', JSON.stringify(responseData.cuser) + '\n');
       }
       catch (e) {
         onelogs.msg('debug', util.inspect(e));
@@ -87,7 +84,7 @@ async function init() {
 
   for (const elem of kingpinsData.captchas) {
     onelogs.msg('debug', { msg: `importing ${util.inspect(elem)}` });
-    const url = `${oneglobals.get('API_ENDPOINT')}${oneglobals.get('API_BASE_URL')}/admin/kingpin`;
+    const url = `${oneglobals.get('API_ENDPOINT')}/admin/kingpin`;
     onelogs.msg('debug', { msg: `importing ${util.inspect(url)}` });
     const response = await fetch(url, {
       method: 'post',

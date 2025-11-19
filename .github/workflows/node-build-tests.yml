@@ -1,115 +1,59 @@
 # This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
 # For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs
 
-name: Node.js CI
+name: Tests workflow
 
 on:
   push:
-    branches: [ "dev" ]
+    branches: ["dev"]
   pull_request:
-    branches: [ "dev" ]
+    branches: ["dev"]
+  workflow_dispatch:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     strategy:
       matrix:
         # node-version: [14.x, 16.x, 18.x]
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
-        node-version: [20.x]
-        mongodb-version: [7.0]
+        node-version: [22.x]
 
     steps:
-    - name: Git checkout
-      uses: actions/checkout@v4
+      - name: Git checkout
+        uses: actions/checkout@v4
 
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v4
-      with:
-        node-version: ${{ matrix.node-version }}
-        cache: 'npm'
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: "npm"
 
-    - name: Setup MongoDB
-      run: >
-        docker run -d -p 27017:27017 --name mongo-srv
-        -e "MONGO_INITDB_ROOT_USERNAME=luser_mdb"
-        -e "MONGO_INITDB_ROOT_PASSWORD=secret"
-        -e "MDB_DATABASE_NAME=challenges"
-        -e "MDB_DATABASE_USER=luser_mdb"
-        -e"MDB_DATABASE_PASSWORD=secret"
-        -v ./dev/images/mongo-init:/docker-entrypoint-initdb.d
-        mongo
+      - name: install dependencies
+        run: npm install
 
-    - name: Setup MinIO
-      run: >
-        docker run -d -p 9000:9000 --name minio
-        -e "MINIO_ACCESS_KEY=luser_minio"
-        -e "MINIO_SECRET_KEY=secret_minio"
-        minio/minio server /data
+      # tests fonctionnels
+      - name: run tests
+        #run: npm run test
+        run: LOG_LEVEL='debug' npx mocha ./test/tests.js
+        env:
+          S3_TILES_KEY_SECRET: pAssw0rd
+          MDB_DATABASE_PASSWORD: pAssw0rd
+          JWT_SECRET_KEY: CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES
 
-    - name: init MinIO Bucket 
-      run: |
-        wget https://dl.min.io/client/mc/release/linux-amd64/mc
-        chmod +x ./mc
-        ./mc alias set minio http://127.0.0.1:9000 luser_minio secret_minio
-        ./mc mb --ignore-existing minio/tiles
-                   
-    - name: install dependencies
-      run: npm install
+      - name: lint reporting
+        if: ${{ always() }}
+        run: npm run lint
 
-    - name: build statics
-      run: npm run ui-build
-      env:
-        API_ENDPOINT: http://127.0.0.1:3000
-        API_BASE_URL: /api/v1
+      - name: stylelint reporting
+        id: stylelint_reporting
+        if: ${{ always() }}
+        run: npm run stylelint
 
-    # tests fonctionnels : nécessitent un backend (S3 / MongoDB) fonctionnel
-    - name: run tests & code coverage
-      run: npm run coverage
-      env:
-        # S3 :
-        S3_ENDPOINT: 127.0.0.1
-        S3_PORT: 9000
-        S3_USESSL: false
-        S3_TILES_KEY_ID: luser_minio
-        S3_TILES_KEY_SECRET: secret_minio
-        S3_TILES_BUCKET: tiles
-        # MONGODB :
-        MDB_DATABASE_SERVER: 127.0.0.1
-        MDB_DATABASE_PORT: 27017
-        MDB_DATABASE_NAME: challenges
-        MDB_DATABASE_USER: luser_mdb
-        MDB_DATABASE_PASSWORD: secret
-        MDB_CLUSTER_CONNECTION: false
-        # Application :
-        LOG_LEVEL: debug
-        API_ENDPOINT: http://127.0.0.1:3000
-        API_STATIC_ENDPOINT: http://127.0.0.1:3000/api/v1
-        NODE_PORT: 3000
-        API_BASE_URL: /api/v1
-        TOKEN_LIFETIME: 1h
-        JWT_SECRET_KEY: jshdgbfsjhdbgfxjhdvgxfzhjgvxzhjgvzhjgzjhcgxdxzjhgxzjhdexgzjhxdfgzvjhfzgj543543543543543543543hfgzx
-        NODE_ENV: production
-        # Tests :
-        TEST_API: expressjs
-        TEST_ENDPOINT: http://127.0.0.1:3000
-        TEST_BASE_URL: /api/v1
-        TEST_PROXY: false
-
-    - name: lint reporting
-      if: ${{ always() }}
-      run: npm run lint
-
-    - name: stylelint reporting
-      id: stylelint_reporting
-      if: ${{ always() }}
-      run: npm run stylelint
-
-    - name: store tests & code coverage & lint & stylelint reports
-      if: ${{ always() }}
-      uses: actions/upload-artifact@v4
-      with:
-        name: qa-reports
-        path: qa
+      - name: store tests & lint & stylelint reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-reports
+          path: qa

@@ -113,18 +113,22 @@ Dans ce fichier `.env` il faut maintenant indiquer que les services dépendances
 ```bash
 # Mongodb
 MDB_DATABASE_SERVER=127.0.0.1
+MDB_DATABASE_NAME=geocaptcha
 MDB_DATABASE_PASSWORD=pAssw0rd
+MDB_CLUSTER_CONNECTION=false
 # S3
 S3_ENDPOINT=127.0.0.1
+S3_PORT=9000
+S3_USESSL=false
 S3_TILES_KEY_SECRET=pAssw0rd
 # API
 LOG_LEVEL=debug
-NODE_ENV=dev
+NODE_ENV=development
 JWT_SECRET_KEY=CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES
 # STATICS
-API_ENDPOINT=http://127.0.0.1:3000
-API_BASE_URL=/api/v1
+API_ENDPOINT=http://127.0.0.1:3000/api/v1
 ```
+NB : vous pouvez copier / coller le contenu du fichier env.default puis peupler les variables avec les bons secrets.
 
 Pour lancer l'API **Geocaptcha** en mode développement, il faut :
 

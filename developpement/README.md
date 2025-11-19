@@ -6,4 +6,4 @@ Pour construire une stack Geocaptcha complète, en générant un jeu de donnée 
  INITIAL_DATA=true docker compose up -d
  ```
 
-La suite de la documentation est disponible ici : <../doc/deploy-docker.yaml>
+La suite de la documentation est disponible ici : [configuration déploiement docker compose](../doc/deploy-docker.md).

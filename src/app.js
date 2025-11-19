@@ -43,8 +43,7 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('MDB_DATABASE_USER', 'alphanumeric', 'optional', 'geocaptcha');
   oneglobals.setConfigFromEnv('MDB_DATABASE_PASSWORD', 'alphanumeric', 'mandatory');
   oneglobals.setConfigFromEnv('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', false);
-  oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000');
-  oneglobals.setConfigFromEnv('API_STATIC_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1/');
+  oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1');
   oneglobals.setConfigFromEnv('NODE_PORT', 'port', 'optional', 3000);
   oneglobals.setConfigFromEnv('TOKEN_LIFETIME', 'duration', 'optional', '1h');
   oneglobals.setConfigFromEnv('JWT_SECRET_KEY', 'encrypt', 'mandatory');
@@ -62,6 +61,7 @@ async function initGlobals() {
   oneglobals.setConfigGlobals('PUBLIC_ROUTES', [
     '^/lib.js',
     '^/captcha.js',
+    '^/captcha-polyfill.js',
     '^/challenge',
     '^/api-doc',
     '^/health',
@@ -132,9 +132,10 @@ function httpServerInit() {
   const swaggerSpec = generateSwagger();
   app.use(`${oneglobals.get('API_BASE_URL')}/api-doc`, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-  // diffusion lib.js/captcha.js
+  // diffusion lib.js/captcha.js/captcha-polyfill.js
   app.use(`${oneglobals.get('API_BASE_URL')}/lib.js`, express.static('static/lib.js'));
   app.use(`${oneglobals.get('API_BASE_URL')}/captcha.js`, express.static('static/captcha.js'));
+  app.use(`${oneglobals.get('API_BASE_URL')}/captcha-polyfill.js`, express.static('static/captcha-polyfill.js'));
 
   // redirection de la racine vers l'api
   app.all('/', (req, res) => {
@@ -223,6 +224,7 @@ function mongoModelInit() {
       referer: { type: String },
       visited: { type: Boolean, default: false },
       challengeId: { type: String, default: '' },
+      response: { type: Object },
     },
     { typeKey: 'type', timestamps: true },
   );
@@ -233,7 +235,7 @@ function mongoModelInit() {
       appId: { type: String, index: true, unique: true, required: true },
       apiKey: { type: String },
       role: { type: String, required: true },
-      referer: { type: String },
+      referer: { type: Schema.Types.Mixed },
       email: { type: String, index: true, unique: true, required: true },
     },
     { typeKey: 'type', timestamps: true },

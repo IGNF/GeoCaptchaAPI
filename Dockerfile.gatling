@@ -1,0 +1,33 @@
+FROM node:lts-slim AS builder
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+WORKDIR /app
+
+# install node modules
+COPY package*.json ./
+RUN npm install
+
+# Install jq for JSON parsing
+RUN apt-get update && apt-get -y install jq wget unzip
+
+# download the gatling-js bundle
+RUN export GATLING_VERSION=$(jq -r '.dependencies["@gatling.io/http"] // .devDependencies["@gatling.io/http"]' package.json) && \
+    echo "GATLING_VERSION=$GATLING_VERSION" && \
+    mkdir -p gatling/gatling-js-bundle/$GATLING_VERSION && \
+    wget https://github.com/gatling/gatling-js/releases/download/v$GATLING_VERSION/gatling-js-bundle-$GATLING_VERSION-Linux-x64.zip && \
+    unzip gatling-js-bundle-$GATLING_VERSION-Linux-x64.zip -d gatling/gatling-js-bundle/$GATLING_VERSION/
+
+
+FROM node:lts-slim AS image
+
+USER node
+
+RUN mkdir -p /home/node/app/node_modules
+WORKDIR /home/node/app
+COPY --chown=node:node src src/
+COPY --chown=node:node test test/
+COPY --chown=node:node --from=builder /app/node_modules node_modules/
+COPY --chown=node:node --from=builder /app/gatling gatling/
+
+ENTRYPOINT ["npx", "gatling", "run", "--sources-folder", "test/performance/src", "--resources-folder", "test/performance/resources", "--gatling-home", "gatling"]

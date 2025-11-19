@@ -21,6 +21,7 @@ const _pinoOptions = {
     'JWT_SECRET_KEY',
     'apiKey',
     'req.headers["x-api-key"]',
+    'ADMIN_API_KEY',
   ], // redaction of sensitive information
   base: undefined, // no hostame nor pid
   timestamp: () => `,"time":"${new Date(Date.now()).toISOString()}"`,

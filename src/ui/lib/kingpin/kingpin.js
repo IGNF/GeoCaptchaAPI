@@ -17,7 +17,8 @@ function create(image, dialog) {
 
   // add "hidden" input range
   let inputGrab = document.createElement('input');
-  inputGrab.classList.add('input-hidden');
+  inputGrab.classList.add('input-hidden', 'visually-hidden');
+
   inputGrab.type = 'range';
   // from -360 to 360 (allow user to turn full circle in both directions)
   inputGrab.min = -360;
@@ -93,6 +94,9 @@ function create(image, dialog) {
     dialog.removeEventListener('pointerup', stopEvents);
 
     dialog.classList.remove('start-events');
+
+    layer2.style.cursor = 'grab';
+    grab.style.cursor = 'grab';
   }
 
   function applyAngle(angle, fromGrab) {
@@ -100,6 +104,8 @@ function create(image, dialog) {
     kingpin.angle = angle;
     // transform layer
     layer2.style.transform = `rotate(-${angle}deg)`;
+    layer2.style.cursor = 'grabbing';
+    grab.style.cursor = 'grabbing';
 
     // sync angle if using grab
     if (fromGrab) {

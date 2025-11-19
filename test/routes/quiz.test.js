@@ -6,6 +6,7 @@ import sinon from 'sinon';
 import oneglobals from '../../src/utils/oneglobals.js';
 import tokens from '../../src/utils/tokens.js';
 import mdb from '../../src/backend/mdb-gw.js';
+import cusers from '../../src/backend/cusers.js';
 import mdbFixtures from '../fixtures/mdb_fixtures.js';
 
 import onelogs from '../../src/utils/onelogs.js';
@@ -16,12 +17,13 @@ const _application_user = {
   appId: 'app-test-captcha',
   apiKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
   role: 'private',
-  referer: 'https://app.net/',
+  referer: ['app.net', 'app.com'],
 };
 
 describe('QUIZ CHALLENGE TEST SUITE', function () {
   context('GET one challenge', function () {
     let sandbox = null;
+
     before('stubbing', function () {
       sandbox = sinon.createSandbox();
 
@@ -103,6 +105,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
 
   context('GET one challenge attempt', function () {
     let sandbox = null;
+
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
 
@@ -177,19 +180,20 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
 
   context('GET one challenge validation', function () {
     let sandbox = null;
+
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
 
       // auth cuser
-      const stubValidateUserCredentials = sandbox.stub(mdb, 'validateUserCredentials');
+      const stubValidateUserCredentials = sandbox.stub(cusers, 'validateCredentials');
       stubValidateUserCredentials.withArgs(_application_user.appId, _application_user.apiKey).callsFake(async () => {
         return 'private';
       });
 
       // get cuser profil
-      const stubFindUser = sandbox.stub(mdb, 'findUser');
+      const stubFindUser = sandbox.stub(cusers, 'find');
       stubFindUser.withArgs(_application_user.appId).callsFake(async () => {
-        onelogs.msg('debug', { msg: 'calls fake mdb / findUser' });
+        onelogs.msg('debug', { msg: 'calls fake cusers / find' });
         return _application_user;
       });
 

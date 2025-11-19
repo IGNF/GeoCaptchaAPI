@@ -3,7 +3,7 @@ let hInput = null;
 
 function create(captchaBox) {
   let h = document.createElement('div');
-  h.classList.add('h');
+  h.classList.add('visually-hidden');
 
   // add label
   let hLabel = document.createElement('label');
