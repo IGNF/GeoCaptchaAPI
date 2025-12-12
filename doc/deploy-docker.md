@@ -171,3 +171,12 @@ docker build --tag geocaptcha:local .
 Vous pouvez ensuite adapter le `compose.yaml` pour utiliser cette image dans les sections *api* et *data-injection*.
 
 **NB :** Toutes les variables d'environnement sont listées dans le fichier [configuration](./configuration.md).
+
+## Mode de production
+
+L'api est prévue pour être séparée par rôle en mode de production. Pour cela, préciser le rôle de chaque conteneur/pod grâce à la variable d'environnement **CONTENEUR_MODE** qui permet de n'activer que les routes nécessaires dans chaque mode :
+
+- **admin** : les routes `/admin/*` sont activée , mais pas les routes `/challenge/*` ni les routes `/api-doc/`
+- **api**   : seules les routes `/challenge/*` ainsi que les librairies  sont activées
+- **doc**   : seule la route de documentation swagger est activé
+- **both**  : par défaut, toutes les routes sont activées
