@@ -2,8 +2,8 @@ FROM node:lts-alpine AS builder
 
 WORKDIR /app
 RUN mkdir /static
-COPY package.json .
-RUN npm install
+COPY package.json package-lock.json .
+RUN npm ci --ignore-scripts
 COPY src/ui src/ui
 RUN npm run ui-build
 
@@ -14,13 +14,12 @@ ENV NODE_PORT=${NODE_PORT:-3000}
 RUN apk add envsubst 
 RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
 WORKDIR /home/node/app
-COPY package.json ./
-RUN npm install --omit=dev
+COPY package.json package-lock.json ./
 COPY src src/
-
 COPY --from=builder  /app/static static-tpl/
 RUN mv static-tpl/lib.js static-tpl/lib.js.tpl && mv static-tpl/captcha.js static-tpl/captcha.js.tpl && mv static-tpl/captcha-polyfill.js static-tpl/captcha-polyfill.js.tpl && chown -R node:node static*
-RUN npm ci --omit=dev
+RUN npm ci --omit=dev --ignore-scripts
+
 COPY docker-entrypoint.sh ./
 RUN chmod +x docker-entrypoint.sh
 
