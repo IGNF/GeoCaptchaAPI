@@ -13,7 +13,7 @@ function parse_env_var(param, type, state, default_value) {
     let paramValue = process.env[param];
     let b = false; // boolean to check if the param is valid
     switch (type) {
-      case 'admin_mode':
+      case 'container_mode':
         if (validator.isIn(paramValue, ['admin','api','doc','both'])) {
           b = true;
         }

@@ -30,7 +30,7 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('LOG_LEVEL', 'log_level', 'optional', 'info');
   onelogs.setLogLevel(oneglobals.get('LOG_LEVEL'));
   
-  oneglobals.setConfigFromEnv('CONTAINER_MODE', 'admin_mode', 'optional', 'both');
+  oneglobals.setConfigFromEnv('CONTAINER_MODE', 'container_mode', 'optional', 'both');
   oneglobals.setConfigFromEnv('S3_ENDPOINT', 'endpoint', 'optional', '127.0.0.1');
   oneglobals.setConfigFromEnv('S3_PORT', 'port', 'optional', 443);
   oneglobals.setConfigFromEnv('S3_USESSL', 'boolean', 'optional', true);
