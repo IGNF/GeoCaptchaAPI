@@ -29,7 +29,6 @@ async function initGlobals() {
   /* Gestion des variables globales */
   oneglobals.setConfigFromEnv('LOG_LEVEL', 'log_level', 'optional', 'info');
   onelogs.setLogLevel(oneglobals.get('LOG_LEVEL'));
-  
   oneglobals.setConfigFromEnv('CONTAINER_MODE', 'container_mode', 'optional', 'both');
   oneglobals.setConfigFromEnv('S3_ENDPOINT', 'endpoint', 'optional', '127.0.0.1');
   oneglobals.setConfigFromEnv('S3_PORT', 'port', 'optional', 443);
@@ -125,7 +124,7 @@ function httpServerInit() {
   app.use(compression());
   app.use(authMiddleware);
 
-  if(oneglobals.get('CONTAINER_MODE')=='api' || oneglobals.get('CONTAINER_MODE')=='both'){
+  if (oneglobals.get('CONTAINER_MODE') == 'api' || oneglobals.get('CONTAINER_MODE') == 'both') {
     app.use(`${oneglobals.get('API_BASE_URL')}/health`, healthRoute);
     app.use(`${oneglobals.get('API_BASE_URL')}/challenge`, challengeRoute);
     // diffusion lib.js/captcha.js/captcha-polyfill.js
@@ -133,14 +132,14 @@ function httpServerInit() {
     app.use(`${oneglobals.get('API_BASE_URL')}/captcha.js`, express.static('static/captcha.js'));
     app.use(`${oneglobals.get('API_BASE_URL')}/captcha-polyfill.js`, express.static('static/captcha-polyfill.js'));
   }
-  
-  if(oneglobals.get('CONTAINER_MODE')=='admin' || oneglobals.get('CONTAINER_MODE')=='both'){ 
+
+  if (oneglobals.get('CONTAINER_MODE') == 'admin' || oneglobals.get('CONTAINER_MODE') == 'both') {
     // ADMIN API
     app.use(`${oneglobals.get('API_BASE_URL')}/admin`, adminRouter);
     setupAdminChallengesRoutes();
   }
 
-  if(oneglobals.get('CONTAINER_MODE')=='doc' || oneglobals.get('CONTAINER_MODE')=='both'){ 
+  if (oneglobals.get('CONTAINER_MODE') == 'doc' || oneglobals.get('CONTAINER_MODE') == 'both') {
     const swaggerSpec = generateSwagger();
     app.use(`${oneglobals.get('API_BASE_URL')}/api-doc`, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
   }

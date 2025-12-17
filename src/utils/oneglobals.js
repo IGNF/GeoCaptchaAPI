@@ -14,7 +14,7 @@ function parse_env_var(param, type, state, default_value) {
     let b = false; // boolean to check if the param is valid
     switch (type) {
       case 'container_mode':
-        if (validator.isIn(paramValue, ['admin','api','doc','both'])) {
+        if (validator.isIn(paramValue, ['admin', 'api', 'doc', 'both'])) {
           b = true;
         }
         break;
