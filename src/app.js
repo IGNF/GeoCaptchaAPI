@@ -124,8 +124,9 @@ function httpServerInit() {
   app.use(compression());
   app.use(authMiddleware);
 
+  app.use(`${oneglobals.get('API_BASE_URL')}/health`, healthRoute);
+
   if (oneglobals.get('CONTAINER_MODE') == 'api' || oneglobals.get('CONTAINER_MODE') == 'both') {
-    app.use(`${oneglobals.get('API_BASE_URL')}/health`, healthRoute);
     app.use(`${oneglobals.get('API_BASE_URL')}/challenge`, challengeRoute);
     // diffusion lib.js/captcha.js/captcha-polyfill.js
     app.use(`${oneglobals.get('API_BASE_URL')}/lib.js`, express.static('static/lib.js'));
