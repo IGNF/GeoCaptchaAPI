@@ -41,7 +41,7 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('MDB_DATABASE_PORT', 'port', 'optional', 27017);
   oneglobals.setConfigFromEnv('MDB_DATABASE_NAME', 'alphanumeric', 'optional', 'challenges');
   oneglobals.setConfigFromEnv('MDB_DATABASE_USER', 'alphanumeric', 'optional', 'geocaptcha');
-  oneglobals.setConfigFromEnv('MDB_DATABASE_PASSWORD', 'alphanumeric', 'mandatory');
+  oneglobals.setConfigFromEnv('MDB_DATABASE_PASSWORD', 'password', 'mandatory');
   oneglobals.setConfigFromEnv('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', false);
   oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1');
   oneglobals.setConfigFromEnv('NODE_PORT', 'port', 'optional', 3000);
