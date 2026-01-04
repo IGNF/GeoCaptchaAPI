@@ -1,0 +1,111 @@
+# Environnement global
+x-env-global: &env-global
+  NO_PROXY: "garage,mongo,api,${NO_PROXY:-}"
+  no_proxy: "garage,mongo,api,${no_proxy:-}"
+x-env-garage: &env-garage
+  GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:-pAssw0rd}
+  GARAGE_ADMIN_PORT: ${GARAGE_ADMIN_PORT:-3903}
+  GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:-c5b459167756ef0b2e9b027d704e13b31c95aa60ad68c2851c79465b01c9980a} # $(openssl rand -base64 32)
+  GARAGE_TILES_PORT: ${GARAGE_TILES_PORT:-3900}
+  GARAGE_TILES_BUCKET: ${GARAGE_TILES_BUCKET:-geocaptcha}
+  GARAGE_TILES_ENDPOINT: ${GARAGE_TILES_ENDPOINT:-garage}
+  GARAGE_TILES_USER: ${GARAGE_TILES_USER:-geocaptcha}
+x-env-mongo: &env-mongo
+  MONGODB_INITDB_ROOT_USERNAME: ${MONGODB_INITDB_ROOT_USERNAME:-root}
+  MONGODB_INITDB_ROOT_PASSWORD: ${MONGODB_INITDB_ROOT_PASSWORD:-pAssw0rd}
+  MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE:-admin}
+  MDB_DATABASE_NAME: ${MDB_DATABASE_NAME:-geocaptcha}
+  MDB_DATABASE_USER: ${MDB_DATABASE_USER:-geocaptcha}
+  MDB_DATABASE_PASSWORD: ${MDB_DATABASE_PASSWORD:-pAssw0rd}
+x-env-api: &env-api
+  NODE_ENV: ${NODE_ENV:-production}
+  ADMIN_MODE: ${ADMIN_MODE:-both}
+  LOG_LEVEL: ${LOG_LEVEL:-debug}
+  S3_ENDPOINT: ${S3_ENDPOINT:-garage}
+  #S3_TILES_KEY_ID: ${S3_TILES_KEY_ID:-geocaptcha}
+  #S3_TILES_KEY_SECRET: ${S3_TILES_KEY_SECRET:-pAssw0rd}
+  S3_TILES_BUCKET: ${S3_TILES_BUCKET:-geocaptcha}
+  S3_PORT: ${S3_PORT:-3900}
+  S3_USESSL: ${S3_USESSL:-false}
+  S3_REGION: ${S3_REGION:-garage}
+  MDB_DATABASE_SERVER: ${MDB_DATABASE_SERVER:-mongo}
+  MDB_DATABASE_PORT: ${MDB_DATABASE_PORT:-27017}
+  MDB_CLUSTER_CONNECTION: ${MDB_CLUSTER_CONNECTION:-false}
+  MDB_DATABASE_NAME: ${MDB_DATABASE_NAME:-geocaptcha}
+  MDB_DATABASE_USER: ${MDB_DATABASE_USER:-geocaptcha}
+  MDB_DATABASE_PASSWORD: ${MDB_DATABASE_PASSWORD:-pAssw0rd}
+  NODE_PORT: ${NODE_PORT:-3000}
+  API_ENDPOINT: ${API_ENDPOINT:-http://127.0.0.1:3000/api/v1}
+  TOKEN_LIFETIME: ${TOKEN_LIFETIME:-5m}
+  HONEYPOT: ${HONEYPOT:-h}
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:-CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES}
+x-env-init: &env-init
+  INITIAL_DATA: ${INITIAL_DATA:-false}
+  ADMIN_API_ID: ${ADMIN_API_ID:-admin}
+  ADMIN_API_KEY: ${ADMIN_API_KEY:-YW16ZWFsdXZhenVvdmhhbXZoYW11dmhhZXBydXZoYWVwdmhhb211aAo=}
+  ADMIN_API_MAIL: ${ADMIN_API_MAIL:-admin@geocaptcha.local}
+  KINGPINS_PATH: ${KINGPINS_PATH:-/home/node/app/kingpins.json}
+  CUSERS_PATH: ${CUSERS_PATH:-/home/node/app/cusers.json}
+x-env-demo: &env-demo
+  API_ENDPOINT: ${API_ENDPOINT:-http://127.0.0.1:3000/api/v1}
+
+services:
+  garage:
+    image: dxflrs/garage:v2.1.0
+    container_name: geocaptcha_garage
+    restart: always
+    environment:
+      <<: [*env-global, *env-garage]
+    ports:
+      - 3900:3900 # S3 API
+      - 3901:3901 # Nodes inter connections
+      - 3902:3902 # WEB SITE / PutBucketWebsite
+      - 3903:3903 # ADMIN API
+    volumes:
+      - ./docker/garage/garage.toml:/etc/garage.toml
+      - geocaptcha-garage-metadata:/var/lib/garage/meta
+      - geocaptcha-garage-data:/var/lib/garage/data
+    networks:
+      - geocaptcha-dev
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+
+  garage-init:
+    image: alpine/curl
+    container_name: geocaptcha_garage-init
+    restart: "no"
+    environment:
+      <<: [*env-global, *env-garage]
+    networks:
+      - geocaptcha-dev
+    depends_on:
+      garage:
+        condition: service_healthy
+    volumes:
+      - ./docker/garage/init.sh:/init.sh
+      - ./:/out
+    entrypoint: /bin/sh /init.sh
+
+  mongo:
+    image: mongodb/mongodb-community-server:7.0.28-ubi9
+    container_name: geocaptcha_mongo
+    restart: always
+    environment:
+      <<: [*env-global, *env-mongo]
+    # ports:
+    #   - 27017:27017
+    volumes:
+      - geocaptcha-mongo:/data/db
+      - ./docker/mongo-init/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
+    networks:
+      - geocaptcha-dev
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://mongo:27017"]
+
+networks:
+  geocaptcha-dev:
+
+volumes:
+  geocaptcha-mongo:
+  geocaptcha-garage-data:
+  geocaptcha-garage-metadata:
