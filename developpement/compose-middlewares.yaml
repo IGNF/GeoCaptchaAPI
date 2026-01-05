@@ -2,14 +2,6 @@
 x-env-global: &env-global
   NO_PROXY: "garage,mongo,api,${NO_PROXY:-}"
   no_proxy: "garage,mongo,api,${no_proxy:-}"
-x-env-garage: &env-garage
-  GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:-pAssw0rd}
-  GARAGE_ADMIN_PORT: ${GARAGE_ADMIN_PORT:-3903}
-  GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:-c5b459167756ef0b2e9b027d704e13b31c95aa60ad68c2851c79465b01c9980a} # $(openssl rand -base64 32)
-  GARAGE_TILES_PORT: ${GARAGE_TILES_PORT:-3900}
-  GARAGE_TILES_BUCKET: ${GARAGE_TILES_BUCKET:-geocaptcha}
-  GARAGE_TILES_ENDPOINT: ${GARAGE_TILES_ENDPOINT:-garage}
-  GARAGE_TILES_USER: ${GARAGE_TILES_USER:-geocaptcha}
 x-env-mongo: &env-mongo
   MONGODB_INITDB_ROOT_USERNAME: ${MONGODB_INITDB_ROOT_USERNAME:-root}
   MONGODB_INITDB_ROOT_PASSWORD: ${MONGODB_INITDB_ROOT_PASSWORD:-pAssw0rd}
@@ -104,7 +96,7 @@ services:
       - geocaptcha-dev
 
   demo:
-    image: ghcr.io/ignf/geocaptchademo:v0.1.2
+    image: ghcr.io/ignf/geocaptchademo:latest
     container_name: geocaptcha_demo
     restart: always
     read_only: true
