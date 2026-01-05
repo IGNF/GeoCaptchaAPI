@@ -88,6 +88,7 @@ fi
 
 echo "GARAGE / Layout created"
 
+#############################################################################
 # Bucket
 echo "GARAGE / BUCKET creation process..."
 http_code=$(curl -s -o /dev/null -w "%{http_code}" -X GET -H "Authorization: Bearer $GARAGE_ADMIN_TOKEN" \
@@ -106,7 +107,6 @@ if [ "$http_code" != "200" ]; then
     echo "Bucket $GARAGE_TILES_BUCKET creation failed: $http_code"
     exit 1
   fi
-
 fi
 
 response_json=$(curl -s -X GET -w "HTTP_CODE=%{http_code};" -H "Authorization: Bearer $GARAGE_ADMIN_TOKEN" \
@@ -121,6 +121,17 @@ if [ "$http_code" != "200" ]; then
   exit 1
 fi
 
+# Website Access (AWS / PutBucketWebsite)
+echo "Bucket $GARAGE_TILES_BUCKET / Website Access creation process..."
+http_code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Authorization: Bearer $GARAGE_ADMIN_TOKEN" \
+  -d "{ \"websiteAccess\": { \"enabled\": true, \"indexDocument\": \"index.html\" } }" \
+  $ENDPOINT/v2/UpdateBucket?id=$bucketId) 
+sleep 2
+
+if [ "$http_code" != "200" ]; then
+  echo "Bucket $GARAGE_TILES_BUCKET creation failed: $http_code"
+  exit 1
+fi
 
 echo "GARAGE / BUCKET $GARAGE_TILES_BUCKET created with id $bucketId"
 
