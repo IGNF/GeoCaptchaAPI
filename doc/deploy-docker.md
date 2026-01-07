@@ -120,7 +120,8 @@ MDB_CLUSTER_CONNECTION=false
 S3_ENDPOINT=127.0.0.1
 S3_PORT=9000
 S3_USESSL=false
-S3_TILES_KEY_SECRET=pAssw0rd
+S3_TILES_KEY_ID=***** # à récupérer dans development/.env.garage
+S3_TILES_KEY_SECRET=***** # à récupérer dans development/.env.garage
 # API
 LOG_LEVEL=debug
 NODE_ENV=development

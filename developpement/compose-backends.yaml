@@ -65,8 +65,8 @@ services:
     restart: always
     environment:
       <<: [*env-global, *env-mongo]
-    # ports:
-    #   - 27017:27017
+    ports:
+      - 27017:27017
     volumes:
       - geocaptcha-mongo:/data/db
       - ./docker/mongo-init/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
