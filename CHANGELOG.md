@@ -5,6 +5,22 @@ Tous les changement notables seront documentés dans ce fichier.
 Le format est basé sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
+
+## [0.3] - 2026-02
+
+### Breaking change
+
+### Added
+
+### Changed
+
+- remplace de Minio conmuunity edition par Garage HQ suite à l'arrêt de l'éditeur : https://cto-externe.fr/actualites-infrastructure/minio-migration-garage/
+
+
+### Fixed
+
+- upgrade Minio 7.0.28 pour correction vulnérabilité critique
+
 ## [0.2] - 2025-08-
 
 ### Breaking change
