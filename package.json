@@ -10,7 +10,7 @@
     "test": "LOG_LEVEL='silent' npx mocha ./test/tests.js",
     "populates": "node src/jobs/populates.js",
     "coverage": "npx c8 --check-coverage true npm run test",
-    "openapi": "npx validate-api ./src/spec/openapi.yaml",
+    "openapi": "npx validate-api ./src/spec/geocaptcha-openapi.yaml",
     "api-start": "node src/app.js",
     "api-dev": "nodemon src/app.js | npx pino-pretty --single-line",
     "cy:open": "cypress open",
