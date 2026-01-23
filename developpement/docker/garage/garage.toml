@@ -7,14 +7,13 @@ consistency_mode = "consistent"
 
 rpc_bind_addr = "[::]:3901"
 
+[node]
+id = "node-1"
+tags = ["store"]
+
 [s3_api]
 s3_region = "garage"
 api_bind_addr = "[::]:3900"
-
-[s3_web]
-bind_addr = "[::]:3902"
-root_domain = "garage.local"
-index = "index.html"
 
 [admin]
 api_bind_addr = "[::]:3903"

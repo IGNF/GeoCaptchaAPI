@@ -5,7 +5,6 @@ Tous les changement notables seront documentés dans ce fichier.
 Le format est basé sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
-
 ## [0.3] - 2026-02
 
 ### Breaking change
@@ -15,7 +14,6 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 ### Changed
 
 - remplace de Minio conmuunity edition par Garage HQ suite à l'arrêt de l'éditeur : https://cto-externe.fr/actualites-infrastructure/minio-migration-garage/
-
 
 ### Fixed
 
