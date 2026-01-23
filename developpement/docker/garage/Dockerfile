@@ -9,6 +9,5 @@ RUN go mod init github.com/IGN/garage-wrapper && \
 
 FROM dxflrs/garage:v2.1.0
 COPY --from=builder /garage-init /garage-init
-#COPY ./garage.toml /etc/garage.toml
 
 ENTRYPOINT ["/garage-init"]
