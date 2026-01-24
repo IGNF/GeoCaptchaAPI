@@ -136,7 +136,7 @@ function httpServerInit() {
   }
 
   if (oneglobals.get('CONTAINER_MODE') == 'doc' || oneglobals.get('CONTAINER_MODE') == 'both') {
-    app.use(`${oneglobals.get('API_BASE_URL')}/api-doc/`, express.static('./api-doc'));
+    app.use(`${oneglobals.get('API_BASE_URL')}/api-doc`, express.static('api-doc'));
   }
 
   // redirection de la racine vers l'api
