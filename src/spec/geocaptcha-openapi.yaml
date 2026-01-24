@@ -19,79 +19,16 @@ servers:
     description: Qualification service
   - url: https://geocaptcha.ign.fr/api/v1
     description: Production service
+tags:
+  - name: GEO CAPTCHA
+    description: JS Client library
+  - name: CHALLENGE API
+    description: Client API for GEO CAPTCHA
+  - name: STATUS API
+    description: health status for API, DB and Object storage services
+  - name: ADMIN API
+    description: GEO CAPTCHA Management API
 paths:
-  /:
-    get:
-      tags:
-        - GEO CAPTCHA
-      summary: No access to ROOT of API
-      description: No access to ROOT of API
-      responses:
-        "200":
-          description: successful operation
-          content:
-            application/json:
-              examples:
-                geocaptcha root:
-                  message: no root access to API. Doc at https://github.com/IGNF/GeocaptchaAPI
-        "404":
-          description: not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/responses/ResponseError"
-              examples:
-                not found:
-                  value:
-                    msg: user guide not found
-        "500":
-          $ref: "#/components/responses/500"
-  /lib.js:
-    get:
-      tags:
-        - GEO CAPTCHA
-      summary: Get GeoCaptcha integration library
-      description: Get geocaptcha resources (JS client libs, CSS, HTML...)
-      responses:
-        "200":
-          description: successful operation
-          content:
-            text/javascript: null
-        "404":
-          description: not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/responses/ResponseError"
-              examples:
-                not found:
-                  value:
-                    msg: javascript client lib not found
-        "500":
-          $ref: "#/components/responses/500"
-  /captcha.js:
-    get:
-      tags:
-        - GEO CAPTCHA
-      summary: Get kingpin captcha library
-      description: Get kingpin captcha resources
-      responses:
-        "200":
-          description: successful operation
-          content:
-            text/javascript: null
-        "404":
-          description: not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/responses/ResponseError"
-              examples:
-                not found:
-                  value:
-                    msg: javascript captcha lib not found
-        "500":
-          $ref: "#/components/responses/500"
   /challenge:
     get:
       tags:
@@ -255,7 +192,8 @@ paths:
                     minimum: 0
                   available:
                     type: boolean
-                    description: avaibility of current session, if false, something wrong has
+                    description:
+                      avaibility of current session, if false, something wrong has
                       happened
                   begin:
                     type: string
@@ -1045,12 +983,112 @@ components:
         challengeId:
           type: string
           description: encrypted challenge token (A256CBC-HS512 algorithm)
-tags:
-  - name: GEO CAPTCHA
-    description: JS Client library
-  - name: CHALLENGE API
-    description: Client API for GEO CAPTCHA
-  - name: STATUS API
-    description: health status for API, DB and Object storage services
-  - name: ADMIN API
-    description: GEO CAPTCHA Management API
+    KingpinCaptcha:
+      type: object
+      description: KIngpin capcha structure
+      required:
+        - name
+        - tileCoord
+        - tileMatrix
+        - mode
+        - backendId
+        - frontendId
+      properties:
+        name:
+          type: string
+          description: captcha Id
+        tileCoord:
+          type: object
+          required:
+            - x
+            - y
+          properties:
+            x:
+              type: number
+              format: integer
+              description: tile col in tile matrix set
+            y:
+              type: number
+              format: integer
+              description: tile row in tile matrix set
+        tileMatrix:
+          type: number
+          description: Tile matrix (1..21)
+          format: int64
+          minimum: 0
+          maximum: 21
+        mode:
+          type: string
+          enum:
+            - ortho
+            - scan
+          description: layers stack of the sprite
+        backendId:
+          type: string
+          description: image of backend layer
+        frontendId:
+          type: string
+          description: image of frontend layer
+      example:
+        tileCoord:
+          x: 66857
+          y: 44689
+        name: 570-02000
+        tileMatrix: 17
+        backendI: 570-02000-backend.png
+        frontendId: 570-02000-frontend.png
+        mode: scan
+    TinderKingpin:
+      type: object
+      description: Object exported from TinderGeoCaptcha
+      required:
+        - id
+        - zipcode
+        - x
+        - y
+        - z
+        - mode
+        - ok
+      properties:
+        id:
+          type: string
+          description: captcha Id
+          pattern: '^\d+$'
+        x:
+          type: number
+          description: Tile column
+          format: int64
+          minimum: 0
+        y:
+          type: number
+          description: Tile row
+          format: int64
+          minimum: 0
+        z:
+          type: number
+          description: Tile matrix (1..21)
+          format: int64
+          minimum: 0
+          maximum: 21
+        zipcode:
+          type: string
+          description: Zip code
+          pattern: '^\d{5}$'
+        mode:
+          type: string
+          enum: [ortho, scan]
+          description: layers stack of the sprite
+        ok:
+          type: string
+          enum:
+            - "0"
+            - "1"
+          description: "availability of the captcha (1: ok, 0: ko)"
+      example:
+        id: 570
+        x: 66857
+        y: 44689
+        z: 17
+        zipcode: 02000
+        mode: ortho
+        ok: 1
