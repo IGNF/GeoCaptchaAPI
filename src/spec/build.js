@@ -3,7 +3,6 @@ import process from 'process';
 import { readFileSync, writeFileSync, rmSync, cpSync, copyFileSync, mkdirSync } from 'node:fs';
 import yaml from 'yaml';
 import { absolutePath } from 'swagger-ui-dist';
-import onelogs from '../utils/onelogs.js';
 import 'dotenv/config';
 
 // out PATH with statics
@@ -19,11 +18,9 @@ function generateSwagger() {
     swaggerDefinition = yaml.parse(data);
     writeFileSync(path.join(STATIC_PATH, 'geocaptcha-openapi.json'), JSON.stringify(swaggerDefinition, null, 2));
   }
-  catch (err) {
-    onelogs.msg('error', err);
+  catch {
     process.exit(1);
   }
-  onelogs.msg('info', { msg: 'Open API initialized' });
 }
 
 try {
@@ -37,7 +34,6 @@ try {
   // generate swagger file
   generateSwagger();
 }
-catch (err) {
-  onelogs.msg('error', err);
+catch {
   process.exit(1);
 }
