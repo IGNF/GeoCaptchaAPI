@@ -11,21 +11,6 @@ import { Challenge } from '../captchas/Challenge.js';
 import sessions from '../captchas/sessions.js';
 
 // TODO : swagger, ajouter dynamiquement les types dans l'enum de challenge
-/**
- * @swagger
- * components:
- *   schemas:
- *     ChallengeProposal:
- *       type: string
- *       format: byte
- *       description: base64 encoded proposal for challenge resolution
- *     ChallengeType:
- *       type: string
- *       enum:
- *         - kingpin
- *         - quiz
- */
-
 const challenge = express.Router();
 
 // middleware de debug
@@ -135,41 +120,6 @@ const challengeResourceSchema = {
   },
 };
 
-/**
- * @swagger
- * /challenge:
- *  get:
- *    tags:
- *      - CHALLENGE API
- *    summary: Get a new challenge
- *    description: Get a new challenge from [ Kingpin, Quiz ]
- *    parameters:
- *      - in: query
- *        name: type
- *        description: Type of challenge to return
- *        schema:
- *          $ref: "#/components/schemas/ChallengeType"
- *        required: true
- *    responses:
- *      200:
- *        description: challenge created
- *        content:
- *          application/json:
- *            schema:
- *              type: object
- *              properties:
- *                challengeId:
- *                  type: string
- *                  description: encrypted challenge token (A256CBC-HS512 algorithm)
- *            examples:
- *              challenge token:
- *                value:
- *                  challengeId: eyJhbGciOiJkaXIiLCJ.....
- *      400:
- *        $ref: "#/components/responses/400"
- *      500:
- *        $ref: "#/components/responses/500"
- */
 challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
   onelogs.msg('info', { function: 'challenge.get' });
   const result = {};
@@ -237,40 +187,6 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
   return true;
 });
 
-/**
- * @swagger
- * /challenge/{challengeId}:
- *   get:
- *     tags:
- *       - CHALLENGE API
- *     summary: Get resource challenge (WebP or JSON)
- *     parameters:
- *       - name: challengeId
- *         in: path
- *         description: The challenge ID
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: challenge resources
- *         content:
- *           image/webp:
- *             schema:
- *               type: string
- *               format: binary
- *               example: buffer of WebP sprite
- *           application/json:
- *             schema:
- *               properties:
- *                 question:
- *                   type: string
- *                   example: quel nombre est avant 458 ?
- *       400:
- *         $ref: "#/components/responses/400"
- *       500:
- *         $ref: "#/components/responses/500"
- */
 challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req, res) => {
   onelogs.msg('info', { function: 'challenge.get image' });
   const result = {};
@@ -345,61 +261,6 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
   return res.status(status).send(result);
 });
 
-/**
- * @swagger
- * /challenge/{challengeId}/attempt:
- *   get:
- *     tags:
- *       - CHALLENGE API
- *     summary: Attempt to resolve a challenge
- *     description: Attempt to resolve a challenge
- *     parameters:
- *       - name: challengeId
- *         in: path
- *         description: The challenge ID
- *         required: true
- *         schema:
- *           type: string
- *       - name: value
- *         in: query
- *         description: the challenge response
- *         required: true
- *         schema:
- *           $ref: "#/components/schemas/ChallengeProposal"
- *     responses:
- *       200:
- *         description: Challenge result
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               required:
- *                 - result
- *               properties:
- *                 result:
- *                   type: boolean
- *             examples:
- *               sucessfull_attempt:
- *                 value:
- *                   result: true
- *                   msg: first attempt
- *               failed_attempt:
- *                 value:
- *                   result: false
- *                   msg: first attempt
- *               too_much_time:
- *                 value:
- *                   result: false
- *                   msg: deadline exceeded
- *               too_much_attempt:
- *                 value:
- *                   result: false
- *                   msg: too much attempts
- *       400:
- *         $ref: "#/components/responses/400"
- *       500:
- *         $ref: "#/components/responses/500"
- */
 challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), async (req, res) => {
   onelogs.msg('info', { function: 'challenge.attempt' });
   const result = {};
@@ -503,100 +364,6 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
   return res.status(status).json(result);
 });
 
-/**
- * @swagger
- * /challenge/{challengeId}/validation:
- *   get:
- *     tags:
- *       - CHALLENGE API
- *     summary: Get validation status of a challenge
- *     description: Get validation status of a challenge
- *     security:
- *       - apiKey: []
- *         appId: []
- *     parameters:
- *       - name: challengeId
- *         in: path
- *         description: The challenge ID
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Challenge result
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               required:
- *                 - success
- *                 - captcha
- *                 - ip
- *                 - attempts
- *                 - available
- *                 - begin
- *                 - end
- *               properties:
- *                 success:
- *                   type: boolean
- *                   description: result of first session attempt (another ones are not saved)
- *                 captcha:
- *                   $ref: "#/components/schemas/ChallengeType"
- *                 ip:
- *                   type: string
- *                   format: ipv4
- *                   description: ip source of the last attempt
- *                 attempts:
- *                   type: number
- *                   description: number of attempts
- *                   format: int64
- *                   minimum: 0
- *                 available:
- *                   type: boolean
- *                   description: avaibility of current session, if false, something wrong has happened
- *                 begin:
- *                   type: string
- *                   description: beginning session timestamp
- *                   format: date-time
- *                 end:
- *                   type: string
- *                   description: end session timestamp
- *                   format: date-time
- *             examples:
- *               successfull challenge:
- *                 value:
- *                   success: true
- *                   captcha: kinpin
- *                   ip: 123.123.123.123
- *                   attempts: 1
- *                   available: false
- *                   begin: 2020-05-12T23:50:21.817Z
- *                   end: 2020-05-12T23:53:12.543Z
- *               challenge failed (bad response):
- *                 value:
- *                   success: false
- *                   captcha: kinpin
- *                   ip: 123.123.123.123
- *                   attempts: 1
- *                   available: false
- *                   begin: 2020-05-12T23:50:21.817Z
- *                   end: null
- *               challenge failed (attempts > 1):
- *                 value:
- *                   success: false
- *                   captcha: kinpin
- *                   ip: 123.123.123.123
- *                   attempts: 50
- *                   available: false
- *                   begin: 2020-05-12T23:50:21.817Z
- *                   end: null
- *       400:
- *         $ref: "#/components/responses/400"
- *       403:
- *         $ref: "#/components/responses/403"
- *       500:
- *         $ref: "#/components/responses/500"
- */
 challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema), async (req, res) => {
   onelogs.msg('info', { function: 'challenge.validation' });
   const result = {};

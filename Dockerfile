@@ -6,6 +6,8 @@ COPY package.json package-lock.json .
 RUN npm ci --ignore-scripts
 COPY src/ui src/ui
 RUN npm run ui-build
+COPY src/spec src/spec
+RUN npm run api-doc
 
 FROM node:lts-alpine AS image
 

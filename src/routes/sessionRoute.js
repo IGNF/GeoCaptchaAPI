@@ -7,69 +7,6 @@ import mdb from '../backend/mdb-gw.js';
 import oneglobals from '../utils/oneglobals.js';
 //import rs from '../jobs/sessions.js';
 
-/**
- * @swagger
- * components:
- *   schemas:
- *     Session:
- *       type: object
- *       required:
- *         - captcha
- *         - ip
- *         - success
- *         - attempts
- *         - available
- *         - begin
- *         - end
- *         - visited
- *         - referer
- *         - challengeId
- *       properties:
- *         captcha:
- *           type: object
- *           required:
- *             - type
- *             - challenge
- *           properties:
- *             type:
- *               type: string
- *               $ref: "#/components/schemas/ChallengeType"
- *             challenge:
- *               type: string
- *         ip:
- *           type: string
- *           format: ipv4
- *           description: ip source
- *         success:
- *           type: boolean
- *           description: result of first session attempt (another ones are not saved)
- *         attempts:
- *           type: number
- *           description: number of attempts
- *           format: int64
- *           minimum: 0
- *         available:
- *           type: boolean
- *           description: avaibility of current session, if false, something wrong has happened
- *         begin:
- *           type: string
- *           description: session beginning timestamp
- *           format: date-time
- *         end:
- *           type: string
- *           description: session end timestamp
- *           format: date-time
- *         visited:
- *           type: boolean
- *           description: the session has been visited by application
- *         referer:
- *           type: string
- *           format: uri
- *         challengeId:
- *           type: string
- *           description: encrypted challenge token (A256CBC-HS512 algorithm)
- */
-
 const sessionRoute = express.Router();
 
 sessionRoute.use((req, res, next) => {
@@ -117,56 +54,6 @@ const sessionIdSchema = {
   },
 };
 
-/**
- * @swagger
- * /admin/session:
- *   get:
- *     tags:
- *       - ADMIN API
- *     summary: get all sessions
- *     description: get all sessions
- *     security:
- *       - apiKey: []
- *         appId: []
- *     parameters:
- *       - in: query
- *         name: firstObject
- *         description: index of first object (1 indexed array)
- *         required: true
- *         schema:
- *           type: integer
- *           minimum: 0
- *       - in: query
- *         name: nbObjects
- *         description: number of objects to retrieve
- *         required: true
- *         schema:
- *           type: integer
- *           minimum: 1
- *           maximum: 20
- *     responses:
- *       200:
- *         description: sessions listing
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 captcha:
- *                   type: array
- *                   items:
- *                     $ref: "#/components/schemas/Session"
- *                 nbObjects:
- *                   type: integer
- *                   description: number of objects in listing
- *                   example: 1
- *       400:
- *         $ref: "#/components/responses/400"
- *       403:
- *         $ref: "#/components/responses/403"
- *       500:
- *         $ref: "#/components/responses/500"
- */
 sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
   onelogs.msg('info', { function: 'session.get' });
   let status = 500;
@@ -208,57 +95,6 @@ sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
   return true;
 });
 
-/**
- * @swagger
- * /admin/session/{sessionId}:
- *   get:
- *     tags:
- *       - ADMIN API
- *     summary: get the session informations
- *     description: get the session informations
- *     security:
- *       - apiKey: []
- *         appId: []
- *     parameters:
- *       - name: sessionId
- *         in: path
- *         required: true
- *         description: The session ID
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: session
- *         content:
- *           application/json:
- *             schema:
- *               $ref: "#/components/schemas/Session"
- *             example:
- *               captcha:
- *                 type: kingpin
- *                 challenge:
- *                   name: 570-02000
- *                   backendId: 570-02000-backend.png
- *                   frontendId: 570-02000-frontend.png
- *                   angle: 31
- *               ip: "192.168.200.1"
- *               success: true
- *               attempts: 1
- *               available: true
- *               begin: 2024-11-11T18:20:20.244Z
- *               end: 2020-05-12T23:53:12.543Z
- *               visited: false
- *               referer: 127.0.0.1:3000
- *               challengeId: eyJhbGciOiJkaXIiLCJlb....
- *               createdAt: 2025-06-20T16:18:52.909Z
- *               updatedAt: 2025-06-20T16:18:56.919Z
- *       400:
- *         $ref: "#/components/responses/400"
- *       403:
- *         $ref: "#/components/responses/403"
- *       500:
- *         $ref: "#/components/responses/500"
- */
 sessionRoute.get('/:sessionId', checkSchema(sessionIdSchema), async (req, res) => {
   onelogs.msg('info', { function: 'session.get sessionId' });
   let status = 500;
@@ -299,44 +135,6 @@ sessionRoute.get('/:sessionId', checkSchema(sessionIdSchema), async (req, res) =
   return res.status(status).send(result);
 });
 
-/**
- * @swagger
- * /admin/session/{sessionId}:
- *   delete:
- *     tags:
- *       - ADMIN API
- *     summary: Delete a session
- *     description: Delete a session
- *     security:
- *       - apiKey: []
- *         appId: []
- *     parameters:
- *       - name: sessionId
- *         in: path
- *         required: true
- *         description: the session ID
- *         schema:
- *           type: string
- *     responses:
- *       204:
- *         description: session deleted
- *       404:
- *         description: no session found
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 msg:
- *                   type: string
- *                   example: "session < session ID > not found"
- *       400:
- *         $ref: "#/components/responses/400"
- *       403:
- *         $ref: "#/components/responses/403"
- *       500:
- *         $ref: "#/components/responses/500"
- */
 sessionRoute.delete('/:sessionId', checkSchema(sessionIdSchema), async (req, res) => {
   onelogs.msg('info', { function: 'sessionRoute.delete sessionId' });
   let status = 500;

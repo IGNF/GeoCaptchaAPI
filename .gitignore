@@ -118,6 +118,9 @@ dist
 # statics for ui
 /static/
 
+# statics for api-doc
+/api-doc/
+
 .temp/
 /jobs/
 
