@@ -5,12 +5,18 @@ Tous les changement notables seront documentés dans ce fichier.
 Le format est basé sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
-## [0.3] - 2026-XX-
+## [0.3] - 2026-02
 
 ### Changed
 
 - abandon de swagger-jsdoc et swagger-ui-express qui semblent abandonnés
 - création de la documentation /api-doc avec swagger-ui-dist et une fonction build dédiée (npm build api-doc)
+
+### Added
+
+### Changed
+
+- remplace de Minio conmuunity edition par Garage HQ suite à l'arrêt de l'éditeur : https://cto-externe.fr/actualites-infrastructure/minio-migration-garage/
 
 ## [0.2] - 2025-08-
 
