@@ -35,6 +35,7 @@ paths:
         - CHALLENGE API
       summary: Get a new challenge
       description: Get a new challenge from [ Kingpin, Quiz ]
+      operationId: getNewChallenge
       parameters:
         - in: query
           name: type
@@ -66,6 +67,7 @@ paths:
       tags:
         - CHALLENGE API
       summary: Get resource challenge (WebP or JSON)
+      operationId: getChallengeResources
       parameters:
         - name: challengeId
           in: path
@@ -98,6 +100,7 @@ paths:
         - CHALLENGE API
       summary: Attempt to resolve a challenge
       description: Attempt to resolve a challenge
+      operationId: attemptChallenge
       parameters:
         - name: challengeId
           in: path
@@ -150,6 +153,7 @@ paths:
         - CHALLENGE API
       summary: Get validation status of a challenge
       description: Get validation status of a challenge
+      operationId: validateChallenge
       security:
         - apiKey: []
           appId: []
@@ -243,6 +247,7 @@ paths:
         - STATUS API
       summary: application status
       description: "application status: Endpoint, database and objects storage"
+      operationId: getHealthStatus
       responses:
         "200":
           description: Endpoint availability
@@ -258,6 +263,7 @@ paths:
         - ADMIN API
       summary: get all captcha users
       description: get all captcha users
+      operationId: getCusers
       security:
         - apiKey: []
           appId: []
@@ -304,6 +310,7 @@ paths:
         - ADMIN API
       summary: Add a captcha user
       description: Add a captcha user
+      operationId: createCuser
       security:
         - apiKey: []
           appId: []
@@ -343,6 +350,7 @@ paths:
         - ADMIN API
       summary: get a captcha user
       description: get a captcha user
+      operationId: getCuser
       security:
         - apiKey: []
           appId: []
@@ -396,6 +404,7 @@ paths:
         - ADMIN API
       summary: update a captcha user
       description: update a captcha user
+      operationId: updateCuser
       security:
         - apiKey: []
           appId: []
@@ -456,6 +465,7 @@ paths:
         - ADMIN API
       summary: Delete a captcha user
       description: Delete a captcha user
+      operationId: deleteCuser
       security:
         - apiKey: []
           appId: []
@@ -491,6 +501,7 @@ paths:
         - ADMIN API
       summary: Renew the user access (apiKey)
       description: Renew the user access (apiKey)
+      operationId: renewCuserApiKey
       security:
         - apiKey: []
           appId: []
@@ -522,6 +533,7 @@ paths:
         - ADMIN API
       summary: get all sessions
       description: get all sessions
+      operationId: getSessions
       security:
         - apiKey: []
           appId: []
@@ -569,6 +581,7 @@ paths:
         - ADMIN API
       summary: get the session informations
       description: get the session informations
+      operationId: getSession
       security:
         - apiKey: []
           appId: []
@@ -616,6 +629,7 @@ paths:
         - ADMIN API
       summary: Delete a session
       description: Delete a session
+      operationId: deleteSession
       security:
         - apiKey: []
           appId: []
@@ -651,6 +665,7 @@ paths:
         - ADMIN API
       summary: get all kingpin captchas pre-calculated
       description: "get all pre-calculated challenges from captcha type : Kingpin"
+      operationId: getKingpinCaptchas
       security:
         - apiKey: []
           appId: []
@@ -697,6 +712,7 @@ paths:
         - ADMIN API
       summary: Add a new kingpin captcha
       description: Add a new pre-calculated captcha of type Kingpin from TinderGeocaptcha
+      operationId: addKingpinCaptcha
       security:
         - apiKey: []
           appId: []
@@ -722,6 +738,7 @@ paths:
         - ADMIN API
       summary: get a pre-calculated kingpin captcha
       description: get a pre-calculated kingpin captcha
+      operationId: getKingpinCaptcha
       security:
         - apiKey: []
           appId: []
@@ -746,6 +763,7 @@ paths:
         - ADMIN API
       summary: Delete a pre-calculated captcha
       description: Delete a pre-calculated captcha
+      operationId: deleteKingpinCaptcha
       security:
         - apiKey: []
           appId: []
@@ -771,6 +789,7 @@ paths:
         - ADMIN API
       summary: deactivate a kingpin captcha
       description: deactivate a kingpin captcha
+      operationId: deactivateKingpinCaptcha
       security:
         - apiKey: []
           appId: []
