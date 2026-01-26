@@ -374,9 +374,9 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
   }
 
   if (!hasAtLeastOne) {
-    onelogs.msg('error', { msg: 'no updated field in body', ...fields });
+    onelogs.msg('error', { msg: 'no update field in body', ...fields });
     status = 400;
-    result.msg = 'no updated field in body';
+    result.msg = 'missing of malformed parameter';
     res.status(status).json(result);
     return true;
   }
@@ -412,6 +412,7 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
         status = 204;
         result.cuser = plainUser;
         result.msg = `user ${appId} updated`;
+        onelogs.msg('debug', { msg: 'user updated', ...result });
         res.status(status).send(result);
         return true;
       }

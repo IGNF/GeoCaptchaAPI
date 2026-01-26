@@ -424,26 +424,7 @@ paths:
             type: string
       responses:
         "204":
-          description: captcha user
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  cuser:
-                    $ref: "#/components/schemas/Cuser"
-                    example:
-                      _id: 6855886b7a576b5d4ab9fc85
-                      appId: ApplicationClient1
-                      email: support@application-client1.eu
-                      referer:
-                        - https://application-client1.eu/
-                      role: private
-                      createdAt: 2025-06-20T16:12:27.804Z
-                      updatedAt: 2025-06-20T16:12:27.804Z
-                  msg:
-                    type: string
-                    example: cuser ApplicationClient1 found
+          description: captcha user updated
         "400":
           $ref: "#/components/responses/400"
         "403":

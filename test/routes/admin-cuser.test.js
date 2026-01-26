@@ -3,7 +3,6 @@ import sinon from 'sinon';
 
 import cusers from '../../src/backend/cusers.js';
 import tokens from '../../src/utils/tokens.js';
-import onelogs from '../../src/utils/onelogs.js';
 
 const adminUser = {
   appId: 'admin',
@@ -159,9 +158,7 @@ describe('CUSER ADMIN API TEST SUITE', function () {
         .set('x-app-id', adminUser.appId)
         .set('x-api-key', adminUser.apiKey)
         .send(updates)
-        .expect(204)
-        .expect('Content-Type', /application\/json/)
-        .expect(/"email":"new.support@app.net"/);
+        .expect(204);
 
       sinon.assert.calledOnce(findStub);
       sinon.assert.calledOnce(updateStub);
@@ -176,6 +173,19 @@ describe('CUSER ADMIN API TEST SUITE', function () {
         .set('x-api-key', adminUser.apiKey)
         .send({ email: 'some@email.com' })
         .expect(404);
+    });
+
+    it('should return 400 if unknwon field is sent', async function () {
+      const updates = { emails: 'support@app.net' };
+
+      await api.endpoint
+        .put(`${api.base_path}/admin/cuser/AppNet`)
+        .set('x-app-id', adminUser.appId)
+        .set('x-api-key', adminUser.apiKey)
+        .send(updates)
+        .expect(400)
+        .expect('content-type', /application\/json/)
+        .expect(/"msg":"missing of malformed parameter"/);
     });
   });
 
@@ -218,13 +228,13 @@ describe('CUSER ADMIN API TEST SUITE', function () {
       sandbox.stub(tokens, 'generateKeyAndHash').resolves({ key: newKey, hashedKey: newHash });
       sandbox.stub(cusers, 'renewApiKey').resolves({ ...testUser, apiKey: newHash });
 
-      const response = await api.endpoint
+      await api.endpoint
         .post(`${api.base_path}/admin/cuser/AppNet/renew`)
         .set('x-app-id', adminUser.appId)
         .set('x-api-key', adminUser.apiKey)
-        .expect(200);
-
-      response.body.should.have.property('apiKey', newKey);
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"apiKey":"new-renewed-key"/);
     });
   });
 });
