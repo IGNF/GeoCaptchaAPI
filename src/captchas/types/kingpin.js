@@ -566,7 +566,7 @@ export class Kingpin extends Challenge {
         }
         else if (b === false) {
           status = 400;
-          result.msg = 'no doc available';
+          result.msg = 'no kingpin available';
         }
         else {
           status = 200;

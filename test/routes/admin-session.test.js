@@ -15,7 +15,7 @@ const adminUser = {
 const testSession = mdbFixtures.oneKingpinSession;
 
 describe('SESSION ADMIN API TEST SUITE', function () {
-  let sandbox;
+  let sandbox = null;
 
   beforeEach(function () {
     sandbox = sinon.createSandbox();
@@ -32,18 +32,22 @@ describe('SESSION ADMIN API TEST SUITE', function () {
   context('GET /admin/session', function () {
     it('should return a list of sessions', async function () {
       const sessionList = [testSession];
-      sandbox.stub(mdb, 'findAll').withArgs(oneglobals.get('COLLECTION_SESSIONS'), 1, 10).resolves(sessionList);
+      const findAllStub = sandbox.stub(mdb, 'findAll');
+      findAllStub.withArgs(oneglobals.get('COLLECTION_SESSIONS'), '1', '10').resolves(sessionList);
 
       const response = await api.endpoint
         .get(`${api.base_path}/admin/session`)
         .query({ firstObject: 1, nbObjects: 10 })
         .set('x-app-id', adminUser.appId)
         .set('x-api-key', adminUser.apiKey)
-        .expect(200);
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"nbObjects":1/)
+        .expect(/"_id":"5e1a0651741b255ddda996c4"/);
 
-      response.body.should.have.property('captcha').with.lengthOf(1);
-      response.body.captcha[0].should.have.property('_id', testSession._id);
-      response.body.should.have.property('nbObjects', 1);
+      if (!Array.isArray(response.body.sessions) || response.body.sessions.length !== 1) {
+        throw new Error('response body session is not an array of length 1');
+      }
     });
 
     it('should return 400 for invalid pagination', async function () {
@@ -63,14 +67,14 @@ describe('SESSION ADMIN API TEST SUITE', function () {
         .withArgs(oneglobals.get('COLLECTION_SESSIONS'), testSession._id)
         .resolves(testSession);
 
-      const response = await api.endpoint
+      await api.endpoint
         .get(`${api.base_path}/admin/session/${testSession._id}`)
         .set('x-app-id', adminUser.appId)
         .set('x-api-key', adminUser.apiKey)
-        .expect(200);
-
-      response.body.should.have.property('_id', testSession._id);
-      response.body.captcha.should.have.property('type', 'kingpin');
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"type":"kingpin"/)
+        .expect(/"_id":"5e1a0651741b255ddda996c4"/);
     });
 
     it('should return 404 if session not found', async function () {
@@ -87,7 +91,10 @@ describe('SESSION ADMIN API TEST SUITE', function () {
 
   context('DELETE /admin/session/:sessionId', function () {
     it('should delete a session and return 204', async function () {
-      sandbox.stub(mdb, 'removeObject').withArgs(oneglobals.get('COLLECTION_SESSIONS'), testSession._id).resolves(true);
+      sandbox
+        .stub(mdb, 'deleteObjectById')
+        .withArgs(oneglobals.get('COLLECTION_SESSIONS'), testSession._id)
+        .resolves(true);
 
       await api.endpoint
         .delete(`${api.base_path}/admin/session/${testSession._id}`)
@@ -98,7 +105,7 @@ describe('SESSION ADMIN API TEST SUITE', function () {
 
     it('should return 404 if session to delete is not found', async function () {
       const unknownId = '000000000000000000000000';
-      sandbox.stub(mdb, 'removeObject').withArgs(oneglobals.get('COLLECTION_SESSIONS'), unknownId).resolves(false);
+      sandbox.stub(mdb, 'deleteObjectById').withArgs(oneglobals.get('COLLECTION_SESSIONS'), unknownId).resolves(false);
 
       await api.endpoint
         .delete(`${api.base_path}/admin/session/${unknownId}`)

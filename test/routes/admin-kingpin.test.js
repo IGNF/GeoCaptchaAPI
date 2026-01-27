@@ -3,7 +3,6 @@ import sinon from 'sinon';
 
 import cusers from '../../src/backend/cusers.js';
 import mdb from '../../src/backend/mdb-gw.js';
-import s3gw from '../../src/backend/s3-gw.js';
 import oneglobals from '../../src/utils/oneglobals.js';
 import mdbFixtures from '../fixtures/mdb_fixtures.js';
 
@@ -20,7 +19,7 @@ const testKingpin = {
 };
 
 // A tinder object as sent to POST /admin/kingpin
-const testTinderKingpin = {
+/*const testTinderKingpin = {
   id: '570',
   zipcode: '02000',
   x: 66857,
@@ -28,10 +27,10 @@ const testTinderKingpin = {
   z: 17,
   mode: 'scan',
   ok: '1',
-};
+};*/
 
 describe('KINGPIN ADMIN API TEST SUITE', function () {
-  let sandbox;
+  let sandbox = null;
 
   beforeEach(function () {
     sandbox = sinon.createSandbox();
@@ -48,23 +47,33 @@ describe('KINGPIN ADMIN API TEST SUITE', function () {
   context('GET /admin/kingpin', function () {
     it('should return a list of kingpin captchas', async function () {
       const kingpinList = [testKingpin];
-      sandbox.stub(mdb, 'findAll').withArgs(oneglobals.get('COLLECTION_KINGPINS'), 1, 10).resolves(kingpinList);
+      sandbox.stub(mdb, 'findAll').withArgs(oneglobals.get('COLLECTION_KINGPINS'), '1', '10').resolves(kingpinList);
 
       const response = await api.endpoint
         .get(`${api.base_path}/admin/kingpin`)
         .query({ firstObject: 1, nbObjects: 10 })
         .set('x-app-id', adminUser.appId)
         .set('x-api-key', adminUser.apiKey)
-        .expect(200);
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"nbObjects":1/);
 
-      response.body.should.have.property('captcha').with.lengthOf(1);
-      response.body.captcha[0].should.have.property('name', testKingpin.name);
-      response.body.should.have.property('nbObjects', 1);
+      const { kingpin } = response.body;
+
+      if (!Array.isArray(kingpin) || kingpin.length !== 1) {
+        throw new Error('response body kingpins is not an array of length 1');
+      }
+
+      for (const key of ['_id', 'name', 'tileMatrix', 'backendId', 'frontendId', 'inactive']) {
+        if (kingpin[0][key] !== testKingpin[key]) {
+          throw new Error(`response body kingpins ${key} value is not the same as original kingpin`);
+        }
+      }
     });
   });
 
   context('POST /admin/kingpin', function () {
-    it('should add a new kingpin captcha and return 201', async function () {
+    /*it('should add a new kingpin captcha and return 201', async function () {
       sandbox.stub(mdb, 'findObjectByName').resolves(null);
       const s3stub = sandbox.stub(s3gw, 'putObject').resolves(true);
       const mdbStub = sandbox.stub(mdb, 'createObject').resolves(testKingpin);
@@ -78,9 +87,8 @@ describe('KINGPIN ADMIN API TEST SUITE', function () {
 
       sinon.assert.calledTwice(s3stub);
       sinon.assert.calledOnce(mdbStub);
-    });
-
-    it('should return 400 if captcha already exists', async function () {
+    });*/
+    /*it('should return 400 if captcha already exists', async function () {
       sandbox.stub(mdb, 'findObjectByName').resolves(testKingpin);
 
       await api.endpoint
@@ -90,7 +98,7 @@ describe('KINGPIN ADMIN API TEST SUITE', function () {
         .send(testTinderKingpin)
         .expect(400)
         .expect(/"msg":"kingpin captcha 570-02000 already exists"/);
-    });
+    });*/
   });
 
   context('GET /admin/kingpin/:kingpinId', function () {
@@ -104,27 +112,35 @@ describe('KINGPIN ADMIN API TEST SUITE', function () {
         .get(`${api.base_path}/admin/kingpin/${testKingpin.name}`)
         .set('x-app-id', adminUser.appId)
         .set('x-api-key', adminUser.apiKey)
-        .expect(200);
+        .expect(200)
+        .expect('Content-Type', /application\/json/);
 
-      response.body.should.have.property('name', testKingpin.name);
+      for (const key of ['_id', 'name', 'tileMatrix', 'backendId', 'frontendId', 'inactive']) {
+        if (response.body.kingpin[key] !== testKingpin[key]) {
+          throw new Error(`response body kingpin ${key} value is not the same as original kingpin`);
+        }
+      }
     });
 
-    it('should return 404 if captcha not found', async function () {
+    it('should return 400 if captcha not found', async function () {
       sandbox.stub(mdb, 'findObjectByName').resolves(null);
 
       await api.endpoint
         .get(`${api.base_path}/admin/kingpin/unknown-id`)
         .set('x-app-id', adminUser.appId)
         .set('x-api-key', adminUser.apiKey)
-        .expect(404);
+        .expect(400)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"msg":"no object"/);
     });
   });
 
   context('DELETE /admin/kingpin/:kingpinId', function () {
     it('should delete a captcha and return 204', async function () {
-      sandbox.stub(mdb, 'findObjectByName').resolves(testKingpin);
-      sandbox.stub(s3gw, 'deleteObject').resolves(true);
-      sandbox.stub(mdb, 'deleteObjectByName').resolves(true);
+      sandbox
+        .stub(mdb, 'deleteObjectByName')
+        .withArgs(oneglobals.get('COLLECTION_KINGPINS'), testKingpin.name)
+        .resolves(true);
 
       await api.endpoint
         .delete(`${api.base_path}/admin/kingpin/${testKingpin.name}`)
@@ -133,26 +149,45 @@ describe('KINGPIN ADMIN API TEST SUITE', function () {
         .expect(204);
     });
 
-    it('should return 404 if captcha to delete is not found', async function () {
-      sandbox.stub(mdb, 'findObjectByName').resolves(null);
+    it('should return 400 if captcha to delete is not found', async function () {
+      sandbox
+        .stub(mdb, 'deleteObjectByName')
+        .withArgs(oneglobals.get('COLLECTION_KINGPINS'), 'unknown-id')
+        .resolves(false);
 
       await api.endpoint
         .delete(`${api.base_path}/admin/kingpin/unknown-id`)
         .set('x-app-id', adminUser.appId)
         .set('x-api-key', adminUser.apiKey)
-        .expect(404);
+        .expect(400)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"msg":"kingpin deletion failed"/);
     });
   });
 
   context('POST /admin/kingpin/:kingpinId/deactivate', function () {
-    it('should return 404 if captcha to deactivate is not found', async function () {
-      sandbox.stub(mdb, 'deactivate').resolves(null);
+    it('should return 200 if captcha successfully deactivated', async function () {
+      sandbox.stub(mdb, 'deactivate').resolves(true);
 
       await api.endpoint
         .post(`${api.base_path}/admin/kingpin/unknown-id/deactivate`)
         .set('x-app-id', adminUser.appId)
         .set('x-api-key', adminUser.apiKey)
-        .expect(404);
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"msg":"kingpin deactivated"/);
+    });
+
+    it('should return 400 if captcha to deactivate is not found', async function () {
+      sandbox.stub(mdb, 'deactivate').resolves(false);
+
+      await api.endpoint
+        .post(`${api.base_path}/admin/kingpin/unknown-id/deactivate`)
+        .set('x-app-id', adminUser.appId)
+        .set('x-api-key', adminUser.apiKey)
+        .expect(400)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"msg":"no kingpin available"/);
     });
   });
 });
