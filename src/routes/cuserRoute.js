@@ -9,29 +9,47 @@ import token from '../utils/tokens.js';
 const cuserRoute = express.Router();
 
 const cuserGetLimitsSchema = {
-  firstObject: {
+  paginated: {
     in: ['query'],
     optional: true,
-    default: 1,
+    isBoolean: true,
+    errorMessage: 'parameter paginated error',
     escape: true,
-    isInt: {
-      options: {
-        min: 1,
-      },
-      errorMessage: 'parameter firstObject error',
-    },
+  },
+  cursor: {
+    in: ['query'],
+    optional: true,
+    escape: true,
+    isRFC3339: true,
+    errorMessage: 'parameter cursor error',
+  },
+  order: {
+    in: ['query'],
+    optional: true,
+    escape: true,
+    isIn: { options: [['olderFirst', 'newerFirst']] },
+    errorMessage: 'parameter order error',
+  },
+  fields: {
+    in: ['query'],
+    optional: true,
+    escape: true,
+    default: null,
+    isArray: { min: 1 },
+    isIn: { options: [['appId', 'email', 'referer', 'role']] },
+    errorMessage: 'parameter fields error',
   },
   nbObjects: {
     in: ['query'],
     optional: true,
-    default: 10,
+    default: 10000,
     escape: true,
     isInt: {
       options: {
         min: 1,
-        max: 20,
+        max: 10000,
       },
-      errorMessage: 'parameter nbObjects not in 1..20',
+      errorMessage: 'parameter nbObjects not in 1..10000',
     },
   },
 };
@@ -174,36 +192,82 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
     return true;
   }
 
-  let { firstObject, nbObjects } = matchedData(req, {
+  let { paginated, cursor, order, fields, nbObjects } = matchedData(req, {
     locations: ['query'],
   });
 
-  if (!firstObject || firstObject == '') firstObject = 1;
-  if (!nbObjects || nbObjects == '') nbObjects = 10;
+  if (paginated === 'true') {
+    paginated = true;
+  }
+  else {
+    paginated = false;
+  }
 
-  onelogs.msg('debug', { msg: `requesting cusers from # ${firstObject} to ${nbObjects}` });
+  if (order === undefined) {
+    order = 'olderFirst';
+    onelogs.msg('debug', `order undefined forcing to ${order}`);
+  }
 
-  try {
-    result.cusers = await cusers.findAll(firstObject, nbObjects);
-    status = 200;
-    if (result.cusers === null) {
-      result.msg = 'no object';
+  if (cursor === undefined) {
+    if (order === 'recentFirst') {
+      const now = new Date(Date.now());
+      cursor = now.toISOString();
     }
     else {
-      result.cusers = result.cusers.map((user) => {
-        const plainUser = { ...user }['_doc'];
-        delete plainUser.apiKey;
-        delete plainUser.__v;
-        return plainUser;
-      });
-      // TODO: ce n'est pas satisfaisant car il faudrait pouvoir indiquer 10 sur 40 par exemple!
-      result.nbObjects = result.cusers.length;
+      const epoch = new Date(null);
+      cursor = epoch.toISOString();
+    }
+    onelogs.msg('debug', `cursor undefined forcing to ${cursor}`);
+  }
+
+  if (fields === undefined) {
+    fields = ['appId', 'role', 'referer', 'email', 'createdAt', 'updatedAt'];
+    onelogs.msg('debug', `fields undefined forcing to ${fields}`);
+  }
+
+  if (nbObjects === undefined || nbObjects === null || nbObjects < 1 || nbObjects > 10000) {
+    nbObjects = 10000;
+  }
+
+  onelogs.msg('debug', {
+    msg: `requesting cusers paginated: ${paginated}, cursor: ${cursor}, order: ${order}, fields: ${fields}, nbObjects: ${nbObjects}`,
+  });
+
+  if (!paginated) {
+    try {
+      result.cusers = await cusers.findAll(1, nbObjects);
+      status = 200;
+    }
+    catch (err) {
+      status = 500;
+      onelogs.msg('info', err);
+      result.msg = 'internal server error';
     }
   }
-  catch (err) {
-    status = 500;
-    onelogs.msg('info', err);
-    result.msg = 'internal server error';
+  else {
+    try {
+      result.cusers = await cusers.findPage(cursor, order, fields, nbObjects);
+      status = 200;
+    }
+    catch (err) {
+      status = 500;
+      onelogs.msg('info', err);
+      result.msg = 'internal server error';
+    }
+  }
+
+  if (result.cusers === null) {
+    result.msg = 'no object';
+  }
+  else {
+    result.cusers = result.cusers.map((user) => {
+      const plainUser = { ...user }['_doc'];
+      delete plainUser.apiKey;
+      delete plainUser.__v;
+      return plainUser;
+    });
+    // TODO: ce n'est pas satisfaisant car il faudrait pouvoir indiquer 10 sur 40 par exemple!
+    result.nbObjects = result.cusers.length;
   }
 
   onelogs.msg('debug', { msg: 'result cusers.get', result });

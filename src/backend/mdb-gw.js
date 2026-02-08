@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
+import validator from 'validator';
 
 let modeles = [];
 
@@ -124,6 +125,55 @@ async function findAllNoRestriction(collection) {
   catch (e) {
     onelogs.msg('error', e);
     throw new Error(e);
+  }
+
+  return objs;
+}
+
+// List page documents
+async function findPage(collection, cursor, order, fields, nbObjects) {
+  onelogs.msg('info', { function: 'mdb-gw / findPage' });
+  let objs = [];
+
+  const model = await getModel(collection);
+  if (model === null) {
+    return null;
+  }
+
+  if (validator.isRFC3339(cursor)) {
+    if (order === 'olderFirst') {
+      try {
+        objs = await model
+          .find({ updatedAt: { $gte: cursor } }, fields, {
+            limit: nbObjects,
+            hint: { $natural: 1 },
+          })
+          .sort({ updatedAt: 1 }); // -1 for descending, 1 for ascending;
+      }
+      catch (e) {
+        onelogs.msg('error', e);
+        throw new Error(e);
+      }
+    }
+    else {
+      // order === newerFirst
+      try {
+        objs = await model
+          .find({ updatedAt: { $lte: cursor } }, fields, {
+            limit: nbObjects,
+            hint: { $natural: -1 },
+          })
+          .sort({ updatedAt: -1 }); // -1 for descending, 1 for ascending;
+      }
+      catch (e) {
+        onelogs.msg('error', e);
+        throw new Error(e);
+      }
+    }
+  }
+  else {
+    onelogs.msg('error', 'cursor is not a valid date (RFC3339)');
+    throw new Error('cursor is not a valid date (RFC3339)');
   }
 
   return objs;
@@ -452,6 +502,7 @@ export default {
   loadModel,
   findAll,
   findAllNoRestriction,
+  findPage,
   getObject,
   findObjectByName,
   createObject,

@@ -267,6 +267,26 @@ async function findAll(firstObject, nbObjects) {
   return objs;
 }
 
+async function findPage(cursor, order, fields, nbObjects) {
+  onelogs.msg('info', { function: 'cusers / findPage' });
+  let objs = [];
+
+  try {
+    if (!Array.isArray(fields)) {
+      fields = ['appId', 'role', 'referer', 'email', 'createdAt', 'updatedAt'];
+    }
+    if ('apiKey' in fields) {
+      delete fields.apiKey;
+    }
+    return await mdb.findPage(oneglobals.get('COLLECTION_CUSERS'), cursor, order, fields, nbObjects);
+  }
+  catch (e) {
+    onelogs.msg('error', e);
+  }
+
+  return objs;
+}
+
 function cleanReferer(referer) {
   onelogs.msg('info', { function: 'referer / cleanReferer' });
 
@@ -308,6 +328,7 @@ export default {
   validateCredentials,
   find,
   findAll,
+  findPage,
   remove,
   cleanReferer,
 };
