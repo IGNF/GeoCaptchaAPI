@@ -5,6 +5,7 @@ import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import cusers from '../backend/cusers.js';
 import token from '../utils/tokens.js';
+import oneglobals from '../utils/oneglobals.js';
 
 const cuserRoute = express.Router();
 
@@ -36,7 +37,7 @@ const cuserGetLimitsSchema = {
     escape: true,
     default: null,
     isArray: { min: 1 },
-    isIn: { options: [['appId', 'email', 'referer', 'role']] },
+    isIn: { options: [['appId', 'email', 'referer', 'role', 'createdAt', 'updatedAt']] },
     errorMessage: 'parameter fields error',
   },
   nbObjects: {
@@ -209,7 +210,7 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
   }
 
   if (cursor === undefined) {
-    if (order === 'recentFirst') {
+    if (order === 'newerFirst') {
       const now = new Date(Date.now());
       cursor = now.toISOString();
     }
@@ -233,41 +234,51 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
     msg: `requesting cusers paginated: ${paginated}, cursor: ${cursor}, order: ${order}, fields: ${fields}, nbObjects: ${nbObjects}`,
   });
 
-  if (!paginated) {
-    try {
-      result.cusers = await cusers.findAll(1, nbObjects);
-      status = 200;
-    }
-    catch (err) {
-      status = 500;
-      onelogs.msg('info', err);
-      result.msg = 'internal server error';
-    }
+  try {
+    result.cusers = await cusers.findPage(cursor, order, fields, nbObjects);
+    status = 200;
   }
-  else {
-    try {
-      result.cusers = await cusers.findPage(cursor, order, fields, nbObjects);
-      status = 200;
-    }
-    catch (err) {
-      status = 500;
-      onelogs.msg('info', err);
-      result.msg = 'internal server error';
-    }
+  catch (err) {
+    status = 500;
+    onelogs.msg('info', err);
+    result.msg = 'internal server error';
+    res.status(status).send(result);
+    return true;
   }
 
   if (result.cusers === null) {
     result.msg = 'no object';
   }
   else {
-    result.cusers = result.cusers.map((user) => {
-      const plainUser = { ...user }['_doc'];
-      delete plainUser.apiKey;
-      delete plainUser.__v;
-      return plainUser;
-    });
     // TODO: ce n'est pas satisfaisant car il faudrait pouvoir indiquer 10 sur 40 par exemple!
     result.nbObjects = result.cusers.length;
+  }
+
+  if (paginated) {
+    if (result.cusers.length === 0) {
+      result.next = null;
+    }
+    else {
+      let d = Date.parse(result.cusers[result.cusers.length - 1].updatedAt);
+      if (d === 'newerFirst') {
+        cursor -= 1;
+      }
+      else {
+        d += 1;
+      }
+      const dd = new Date(d);
+      const newCursor = dd.toISOString();
+
+      let nextRequestString = `${oneglobals.get('API_ENDPOINT')}admin/cuser?paginated=true&`;
+      nextRequestString += `cursor=${encodeURIComponent(newCursor)}&`;
+      nextRequestString += `order=${encodeURIComponent(order)}&`;
+      nextRequestString += `nbObjects=${encodeURIComponent(nbObjects)}`;
+      for (const field of fields) {
+        nextRequestString += `&fields=${encodeURIComponent(field)}`;
+      }
+
+      result.next = nextRequestString;
+    }
   }
 
   onelogs.msg('debug', { msg: 'result cusers.get', result });

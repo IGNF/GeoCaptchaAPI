@@ -242,31 +242,6 @@ async function remove(appId) {
   return result;
 }
 
-// List first objects
-async function findAll(firstObject, nbObjects) {
-  onelogs.msg('info', { function: 'cusers / findAll' });
-  let objs = [];
-
-  try {
-    objs = await mdb.findAll(oneglobals.get('COLLECTION_CUSERS'), firstObject, nbObjects);
-    objs.map((user) => {
-      const plainUser = { ...user }['_doc']; // Pour pouvoir retirer un attribut mongoose
-      //remove apiKey from results
-      delete plainUser.apiKey;
-      // breaking change : referer passe de string à array
-      if (!Array.isArray(plainUser.referer)) {
-        plainUser.referer = [plainUser.referer];
-      }
-      return plainUser;
-    });
-  }
-  catch (e) {
-    onelogs.msg('error', e);
-  }
-
-  return objs;
-}
-
 async function findPage(cursor, order, fields, nbObjects) {
   onelogs.msg('info', { function: 'cusers / findPage' });
   let objs = [];
@@ -327,7 +302,6 @@ export default {
   renewApiKey,
   validateCredentials,
   find,
-  findAll,
   findPage,
   remove,
   cleanReferer,
