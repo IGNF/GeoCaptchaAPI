@@ -28,9 +28,19 @@ const sessionIdSchema = {
 sessionRoute.get('/', checkSchema(sessionPagingSchema), async (req, res) => {
   onelogs.msg('info', { function: 'session.get' });
   let status;
-  let result = null;
+  let result = {};
 
   onelogs.msg('debug', req);
+
+  const validate = validationResult(req);
+
+  if (!validate.isEmpty()) {
+    onelogs.msg('error', { msg: validate.array() });
+    status = 400;
+    result.msg = validate.array()[0].msg;
+    res.status(status).send(result);
+    return true;
+  }
 
   let collection = oneglobals.get('COLLECTION_SESSIONS');
 
