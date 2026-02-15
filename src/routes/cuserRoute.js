@@ -5,55 +5,10 @@ import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import cusers from '../backend/cusers.js';
 import token from '../utils/tokens.js';
+import { findPage, cuserPagingSchema } from '../middlewares/paging.js';
 import oneglobals from '../utils/oneglobals.js';
 
 const cuserRoute = express.Router();
-
-const cuserGetLimitsSchema = {
-  paginated: {
-    in: ['query'],
-    optional: true,
-    isBoolean: true,
-    errorMessage: 'parameter paginated error',
-    escape: true,
-  },
-  cursor: {
-    in: ['query'],
-    optional: true,
-    escape: true,
-    isRFC3339: true,
-    errorMessage: 'parameter cursor error',
-  },
-  order: {
-    in: ['query'],
-    optional: true,
-    escape: true,
-    isIn: { options: [['olderFirst', 'newerFirst']] },
-    errorMessage: 'parameter order error',
-  },
-  fields: {
-    in: ['query'],
-    optional: true,
-    escape: true,
-    default: null,
-    isArray: { min: 1 },
-    isIn: { options: [['appId', 'email', 'referer', 'role', 'createdAt', 'updatedAt']] },
-    errorMessage: 'parameter fields error',
-  },
-  nbObjects: {
-    in: ['query'],
-    optional: true,
-    default: 10000,
-    escape: true,
-    isInt: {
-      options: {
-        min: 1,
-        max: 10000,
-      },
-      errorMessage: 'parameter nbObjects not in 1..10000',
-    },
-  },
-};
 
 const cuserPostSchema = {
   appId: {
@@ -178,107 +133,34 @@ const cuserIdSchema = {
   },
 };
 
-cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
-  onelogs.msg('info', { function: 'cuserRoute.get' });
-  let status = 500;
-  const result = {};
+cuserRoute.get('/', checkSchema(cuserPagingSchema), async (req, res) => {
+  onelogs.msg('info', { function: 'cuser.get' });
+  let status;
+  let result = null;
 
-  const validate = validationResult(req);
+  onelogs.msg('debug', req);
 
-  if (!validate.isEmpty()) {
-    onelogs.msg('error', { msg: validate.array() });
-    status = 400;
-    result.msg = validate.array()[0].msg;
-    res.status(status).send(result);
-    return true;
-  }
+  let collection = oneglobals.get('COLLECTION_CUSERS');
 
   let { paginated, cursor, order, fields, nbObjects } = matchedData(req, {
     locations: ['query'],
   });
 
-  if (paginated === 'true') {
-    paginated = true;
-  }
-  else {
-    paginated = false;
-  }
-
-  if (order === undefined) {
-    order = 'olderFirst';
-    onelogs.msg('debug', `order undefined forcing to ${order}`);
-  }
-
-  if (cursor === undefined) {
-    if (order === 'newerFirst') {
-      const now = new Date(Date.now());
-      cursor = now.toISOString();
-    }
-    else {
-      const epoch = new Date(null);
-      cursor = epoch.toISOString();
-    }
-    onelogs.msg('debug', `cursor undefined forcing to ${cursor}`);
-  }
-
   if (fields === undefined) {
     fields = ['appId', 'role', 'referer', 'email', 'createdAt', 'updatedAt'];
-    onelogs.msg('debug', `fields undefined forcing to ${fields}`);
+    onelogs.msg('debug', `fields undefined forcing to cuser / ${fields}`);
   }
-
-  if (nbObjects === undefined || nbObjects === null || nbObjects < 1 || nbObjects > 10000) {
-    nbObjects = 10000;
-  }
-
-  onelogs.msg('debug', {
-    msg: `requesting cusers paginated: ${paginated}, cursor: ${cursor}, order: ${order}, fields: ${fields}, nbObjects: ${nbObjects}`,
-  });
 
   try {
-    result.cusers = await cusers.findPage(cursor, order, fields, nbObjects);
+    result = await findPage(collection, paginated, cursor, order, fields, nbObjects);
     status = 200;
   }
   catch (err) {
     status = 500;
-    onelogs.msg('info', err);
+    onelogs.msg('error', err);
     result.msg = 'internal server error';
     res.status(status).send(result);
     return true;
-  }
-
-  if (result.cusers === null) {
-    result.msg = 'no object';
-  }
-  else {
-    // TODO: ce n'est pas satisfaisant car il faudrait pouvoir indiquer 10 sur 40 par exemple!
-    result.nbObjects = result.cusers.length;
-  }
-
-  if (paginated) {
-    if (result.cusers.length === 0) {
-      result.next = null;
-    }
-    else {
-      let d = Date.parse(result.cusers[result.cusers.length - 1].updatedAt);
-      if (d === 'newerFirst') {
-        cursor -= 1;
-      }
-      else {
-        d += 1;
-      }
-      const dd = new Date(d);
-      const newCursor = dd.toISOString();
-
-      let nextRequestString = `${oneglobals.get('API_ENDPOINT')}admin/cuser?paginated=true&`;
-      nextRequestString += `cursor=${encodeURIComponent(newCursor)}&`;
-      nextRequestString += `order=${encodeURIComponent(order)}&`;
-      nextRequestString += `nbObjects=${encodeURIComponent(nbObjects)}`;
-      for (const field of fields) {
-        nextRequestString += `&fields=${encodeURIComponent(field)}`;
-      }
-
-      result.next = nextRequestString;
-    }
   }
 
   onelogs.msg('debug', { msg: 'result cusers.get', result });

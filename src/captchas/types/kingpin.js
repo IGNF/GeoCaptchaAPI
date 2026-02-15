@@ -8,36 +8,9 @@ import wmts from '../../geopf/wmts.js';
 import onelogs from '../../utils/onelogs.js';
 import mdb from '../../backend/mdb-gw.js';
 import s3GW from '../../backend/s3-gw.js';
+import { findPage, kingpinPagingSchema } from '../../middlewares/paging.js';
 
 import { Challenge } from '../Challenge.js';
-
-const kingpinGetSchema = {
-  firstObject: {
-    notEmpty: {
-      errorMessage: 'no parameter firstObject',
-    },
-    escape: true,
-    isInt: {
-      options: {
-        min: 1,
-      },
-      errorMessage: 'parameter firstObject error',
-    },
-  },
-  nbObjects: {
-    notEmpty: {
-      errorMessage: 'no parameter nbObjects',
-    },
-    escape: true,
-    isInt: {
-      options: {
-        min: 1,
-        max: 20,
-      },
-      errorMessage: 'parameter nbObjects not in 1..20',
-    },
-  },
-};
 
 const kingpinSchemaName = {
   kingpinId: {
@@ -347,42 +320,47 @@ export class Kingpin extends Challenge {
       next();
     });
 
-    kingpinRoute.get('/', checkSchema(kingpinGetSchema), async (req, res) => {
+    kingpinRoute.get('/', checkSchema(kingpinPagingSchema), async (req, res) => {
       onelogs.msg('info', { function: 'kingpin.get' });
       let status;
-      const result = {};
+      let result = null;
 
-      const validate = validationResult(req);
+      onelogs.msg('debug', req);
 
-      if (!validate.isEmpty()) {
-        onelogs.msg('error', validate.array());
-        status = 400;
-        result.msg = validate.array()[0].msg;
-        res.status(status).send(result);
-        return true;
-      }
-      const { firstObject, nbObjects } = matchedData(req, {
+      let collection = oneglobals.get('COLLECTION_KINGPINS');
+
+      let { paginated, cursor, order, fields, nbObjects } = matchedData(req, {
         locations: ['query'],
       });
-      onelogs.msg('debug', { msg: `requesting kingpins from # ${firstObject} to ${nbObjects}` });
+
+      if (fields === undefined) {
+        fields = [
+          'name',
+          'tileCoord',
+          'tileMatrix',
+          'mode',
+          'backendId',
+          'frontendId',
+          'inactive',
+          'createdAt',
+          'updatedAt',
+        ];
+        onelogs.msg('debug', `fields undefined forcing to kingpin / ${fields}`);
+      }
 
       try {
-        result.kingpin = await mdb.findAll(oneglobals.get('COLLECTION_KINGPINS'), firstObject, nbObjects);
+        result = await findPage(collection, paginated, cursor, order, fields, nbObjects);
         status = 200;
-        if (result.kingpin === null) {
-          result.msg = 'no object';
-        }
-        else {
-          result.nbObjects = result.kingpin.length;
-        }
       }
       catch (err) {
         status = 500;
-        onelogs.msg('info', err);
+        onelogs.msg('error', err);
         result.msg = 'internal server error';
+        res.status(status).send(result);
+        return true;
       }
 
-      onelogs.msg('debug', { msg: `result kingpin.get: ${util.inspect(result)}` });
+      onelogs.msg('debug', { msg: 'result kingpin.get', result });
       res.status(status).send(result);
       return true;
     });

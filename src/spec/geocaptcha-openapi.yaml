@@ -546,20 +546,45 @@ paths:
           appId: []
       parameters:
         - in: query
-          name: firstObject
-          description: index of first object (1 indexed array)
-          required: true
+          name: paginated
+          description: pagination activated
+          required: false
           schema:
-            type: integer
-            minimum: 0
+            type: boolean
+        - in: query
+          name: cursor
+          description: timestamp based cursor in date-time format (eg 2025-06-20T16:12:27.804Z)
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: order
+          description: pagination ordering rule
+          required: false
+          schema:
+            type: string
+            enum:
+              - olderFirst
+              - newerFirst
         - in: query
           name: nbObjects
           description: number of objects to retrieve
-          required: true
+          required: false
           schema:
             type: integer
             minimum: 1
-            maximum: 20
+            maximum: 10000
+        - in: query
+          name: fields
+          required: false
+          explode: true
+          style: form
+          schema:
+            type: array
+            items:
+              type: string
+
       responses:
         "200":
           description: sessions listing
@@ -678,20 +703,44 @@ paths:
           appId: []
       parameters:
         - in: query
-          name: firstObject
-          description: index of first object (1 indexed array)
-          required: true
+          name: paginated
+          description: pagination activated
+          required: false
           schema:
-            type: integer
-            minimum: 0
+            type: boolean
+        - in: query
+          name: cursor
+          description: timestamp based cursor in date-time format (eg 2025-06-20T16:12:27.804Z)
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: order
+          description: pagination ordering rule
+          required: false
+          schema:
+            type: string
+            enum:
+              - olderFirst
+              - newerFirst
         - in: query
           name: nbObjects
           description: number of objects to retrieve
-          required: true
+          required: false
           schema:
             type: integer
             minimum: 1
-            maximum: 20
+            maximum: 10000
+        - in: query
+          name: fields
+          required: false
+          explode: true
+          style: form
+          schema:
+            type: array
+            items:
+              type: string
       responses:
         "200":
           description: kingpins listing

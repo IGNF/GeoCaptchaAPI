@@ -1,11 +1,10 @@
 import express from 'express';
-import util from 'util';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
 
 import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
 import oneglobals from '../utils/oneglobals.js';
-//import rs from '../jobs/sessions.js';
+import { findPage, sessionPagingSchema } from '../middlewares/paging.js';
 
 const sessionRoute = express.Router();
 
@@ -14,34 +13,6 @@ sessionRoute.use((req, res, next) => {
 
   next();
 });
-
-const sessionGetSchema = {
-  firstObject: {
-    notEmpty: {
-      errorMessage: 'no parameter firstObject',
-    },
-    escape: true,
-    isInt: {
-      options: {
-        min: 1,
-      },
-      errorMessage: 'parameter firstObject error',
-    },
-  },
-  nbObjects: {
-    notEmpty: {
-      errorMessage: 'no parameter nbObjects',
-    },
-    escape: true,
-    isInt: {
-      options: {
-        min: 1,
-        max: 20,
-      },
-      errorMessage: 'parameter nbObjects not in 1..20',
-    },
-  },
-};
 
 const sessionIdSchema = {
   sessionId: {
@@ -54,43 +25,51 @@ const sessionIdSchema = {
   },
 };
 
-sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
+sessionRoute.get('/', checkSchema(sessionPagingSchema), async (req, res) => {
   onelogs.msg('info', { function: 'session.get' });
-  let status = 500;
-  const result = {};
+  let status;
+  let result = null;
 
-  const validate = validationResult(req);
+  onelogs.msg('debug', req);
 
-  if (!validate.isEmpty()) {
-    onelogs.msg('error', { msg: validate.array() });
-    status = 400;
-    result.msg = validate.array()[0].msg;
-    res.status(status).send(result);
-    return true;
-  }
+  let collection = oneglobals.get('COLLECTION_SESSIONS');
 
-  const { firstObject, nbObjects } = matchedData(req, {
+  let { paginated, cursor, order, fields, nbObjects } = matchedData(req, {
     locations: ['query'],
   });
-  onelogs.msg('debug', { msg: `requesting sessions from # ${firstObject} of ${nbObjects} objects` });
+
+  if (fields === undefined) {
+    fields = [
+      'captcha',
+      'ip',
+      'success',
+      'attempts',
+      'available',
+      'begin',
+      'end',
+      'referer',
+      'visited',
+      'challengeId',
+      'response',
+      'createdAt',
+      'updatedAt',
+    ];
+    onelogs.msg('debug', `fields undefined forcing to session / ${fields}`);
+  }
 
   try {
-    result.sessions = await mdb.findAll(oneglobals.get('COLLECTION_SESSIONS'), firstObject, nbObjects);
+    result = await findPage(collection, paginated, cursor, order, fields, nbObjects);
     status = 200;
-    if (result.sessions === null || result.sessions === undefined) {
-      result.msg = 'no object';
-    }
-    else {
-      result.nbObjects = result.sessions.length;
-    }
   }
   catch (err) {
     status = 500;
     onelogs.msg('error', err);
     result.msg = 'internal server error';
+    res.status(status).send(result);
+    return true;
   }
 
-  onelogs.msg('debug', { msg: `result sessions.get: ${util.inspect(result)}` });
+  onelogs.msg('debug', { msg: 'result cusers.get', result });
   res.status(status).send(result);
   return true;
 });
