@@ -32,18 +32,19 @@ describe('SESSION ADMIN API TEST SUITE', function () {
   context('GET /admin/session', function () {
     it('should return a list of sessions', async function () {
       const sessionList = [testSession];
-      const findAllStub = sandbox.stub(mdb, 'findAll');
-      findAllStub.withArgs(oneglobals.get('COLLECTION_SESSIONS'), '1', '10').resolves(sessionList);
+      const findAllStub = sandbox.stub(mdb, 'findPage');
+      findAllStub.resolves(sessionList);
 
       const response = await api.endpoint
         .get(`${api.base_path}/admin/session`)
-        .query({ firstObject: 1, nbObjects: 10 })
+        .query({ paginated: true, order: 'newerFirst', nbObjects: 10 })
         .set('x-app-id', adminUser.appId)
         .set('x-api-key', adminUser.apiKey)
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"nbObjects":1/)
-        .expect(/"_id":"5e1a0651741b255ddda996c4"/);
+        .expect(/"_id":"5e1a0651741b255ddda996c4"/)
+        .expect(/cursor=2024-12-01T10%3A59%3A47.950Z/);
 
       if (!Array.isArray(response.body.sessions) || response.body.sessions.length !== 1) {
         throw new Error('response body session is not an array of length 1');
@@ -53,7 +54,7 @@ describe('SESSION ADMIN API TEST SUITE', function () {
     it('should return 400 for invalid pagination', async function () {
       await api.endpoint
         .get(`${api.base_path}/admin/session`)
-        .query({ firstObject: 'a', nbObjects: 'b' })
+        .query({ paginated: 123, nbObjects: 'b' })
         .set('x-app-id', adminUser.appId)
         .set('x-api-key', adminUser.apiKey)
         .expect(400);

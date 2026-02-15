@@ -3,6 +3,7 @@ import sinon from 'sinon';
 
 import cusers from '../../src/backend/cusers.js';
 import tokens from '../../src/utils/tokens.js';
+import mdb from '../../src/backend/mdb-gw.js';
 
 const adminUser = {
   appId: 'admin',
@@ -103,18 +104,18 @@ describe('CUSER ADMIN API TEST SUITE', function () {
 
   context('GET /admin/cuser', function () {
     it('should return a list of users', async function () {
-      const userList = [{ _doc: { ...testUser } }];
-      sandbox.stub(cusers, 'findAll').resolves(userList);
+      const userList = [testUser];
+      sandbox.stub(mdb, 'findPage').resolves(userList);
 
       const response = await api.endpoint
         .get(`${api.base_path}/admin/cuser`)
-        .query({ firstObject: 1, nbObjects: 10 })
+        .query({ paginated: true, order: 'newerFirst', nbObjects: 10 })
         .set('x-app-id', adminUser.appId)
         .set('x-api-key', adminUser.apiKey)
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"nbObjects":1/)
-        .expect(/"appId":"AppNet"/);
+        .expect(/cursor=2025-08-17T15%3A07%3A28.060Z/);
 
       if (!Array.isArray(response.body.cusers) || response.body.cusers.length !== 1) {
         throw new Error('response body cuser is not an array of length 1');

@@ -47,16 +47,17 @@ describe('KINGPIN ADMIN API TEST SUITE', function () {
   context('GET /admin/kingpin', function () {
     it('should return a list of kingpin captchas', async function () {
       const kingpinList = [testKingpin];
-      sandbox.stub(mdb, 'findAll').withArgs(oneglobals.get('COLLECTION_KINGPINS'), '1', '10').resolves(kingpinList);
+      sandbox.stub(mdb, 'findPage').resolves(kingpinList);
 
       const response = await api.endpoint
         .get(`${api.base_path}/admin/kingpin`)
-        .query({ firstObject: 1, nbObjects: 10 })
+        .query({ paginated: true, order: 'newerFirst', nbObjects: 10 })
         .set('x-app-id', adminUser.appId)
         .set('x-api-key', adminUser.apiKey)
         .expect(200)
         .expect('Content-Type', /application\/json/)
-        .expect(/"nbObjects":1/);
+        .expect(/"nbObjects":1/)
+        .expect(/cursor=2024-12-01T10%3A59%3A47.950Z/);
 
       const { kingpin } = response.body;
 

@@ -66,6 +66,8 @@ const oneKingpinSession = {
   referer: 'app.net',
   challengeId:
     'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..bPpIgZOdVEBCfAOzYByI4g.3ptAlCr9aRwUbTRgXljqXkQk4nFQZa_zDV68MVe1XnPgBTszk0JMrl8z18iORdIKur683M6Vn2fPe_jgOWk2ng.8mDVgphTL-945HU4--RqKfR_-UMni65U3FnZ5q7Khgo',
+  createdAt: '2024-12-01T10:59:47.951Z',
+  updatedAt: '2024-12-01T10:59:47.951Z',
 };
 
 const oneKingpinSessionWithBadIP = {
