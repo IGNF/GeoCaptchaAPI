@@ -14,6 +14,8 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+- fonction de pagination sur les routes admin / cuser, session et kingin. La pagintation est basée sur le champ updatedAt présent sur toutes les collections MongoDB
+
 ### Changed
 
 - remplace de Minio conmuunity edition par Garage HQ suite à l'arrêt de l'éditeur : https://cto-externe.fr/actualites-infrastructure/minio-migration-garage/
