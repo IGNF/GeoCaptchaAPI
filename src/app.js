@@ -7,6 +7,7 @@ import { exit } from 'process';
 import cors from 'cors';
 import compression from 'compression';
 import { Schema } from 'mongoose';
+import { writeHeapSnapshot } from 'node:v8';
 
 import onelogs from './utils/onelogs.js';
 import oneglobals from './utils/oneglobals.js';
@@ -64,7 +65,7 @@ async function initGlobals() {
     '^/',
   ]);
   oneglobals.setConfigGlobals('PRIVATE_ROUTES', ['^/challenge/.*/validation']);
-  oneglobals.setConfigGlobals('ADMIN_ROUTES', ['^/admin']);
+  oneglobals.setConfigGlobals('ADMIN_ROUTES', ['^/admin', '^/heapsnapshot']);
 
   await Challenge.initGlobals();
 
@@ -119,6 +120,13 @@ function httpServerInit() {
   app.use(cors(corsOptions));
   app.use(compression());
   app.use(authMiddleware);
+
+  if (oneglobals.get('NODE_ENV') === 'development') {
+    app.get(`${oneglobals.get('API_BASE_URL')}/heapsnapshot`, (req, res) => {
+      writeHeapSnapshot();
+      res.send('Heap snapshot generated successfully');
+    });
+  }
 
   if (oneglobals.get('CONTAINER_MODE') == 'api' || oneglobals.get('CONTAINER_MODE') == 'both') {
     app.use(`${oneglobals.get('API_BASE_URL')}/health`, healthRoute);
