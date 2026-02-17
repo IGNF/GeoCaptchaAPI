@@ -16,6 +16,11 @@ const targetEnvResolver = (targetEnv) => {
         baseUrl: 'https://qlf-geocaptcha.ign.fr/api/v1',
         clientAppsFeederFile: 'cusers.json',
       };
+    case 'LOCAL':
+      return {
+        baseUrl: 'http://127.0.0.1:3000/api/v1',
+        clientAppsFeederFile: 'cusers.json',
+      };
     default:
       return {
         baseUrl: 'http://127.0.0.1:3000/api/v1',
