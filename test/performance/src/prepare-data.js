@@ -51,7 +51,7 @@ async function init() {
     const hash = crypto.randomBytes(20).toString('hex');
     const cuser = {
       appId: `app-client-${hash}`,
-      referer: `https://application-client-${hash}.eu/`,
+      referer: [`https://application-client-${hash}.eu/`],
       email: `support@application-client-${hash}.eu`,
       role: 'private',
     };
