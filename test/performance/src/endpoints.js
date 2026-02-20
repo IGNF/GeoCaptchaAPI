@@ -19,27 +19,27 @@ export const healthcheckRequest = http('Health check')
 export const challengeKingpinRequest = http('new Kingpin challenge')
   .get('/challenge')
   .queryParam('type', 'kingpin')
-  .header('referer', '#{referer}')
+  .header('referer', '#{referer(0)}')
   .check(status().is(200))
   .check(jmesPath('challengeId').exists())
   .check(jmesPath('challengeId').saveAs('CHALLENGE_ID'));
 
 export const challengeKingpinImageRequest = http('Kingpin Image')
   .get('/challenge/#{CHALLENGE_ID}')
-  .header('referer', '#{referer}')
+  .header('referer', '#{referer(0)}')
   .check(status().is(200))
   .check(header('Content-Type').is('image/webp'));
 
 export const challengeKingpinAttemptRequest = http('Kingpin Attempt')
   .get('/challenge/#{CHALLENGE_ID}/attempt')
-  .header('referer', '#{referer}')
+  .header('referer', '#{referer(0)}')
   .queryParam('value', challengeValue)
   .check(status().is(200))
   .check(jmesPath('msg').is('not human'));
 
 export const challengeKingpinValidationRequest = http('Kingpin Validation')
   .get('/challenge/#{CHALLENGE_ID}/validation')
-  .header('referer', '#{referer}')
+  .header('referer', '#{referer(0)}')
   .header('x-app-id', '#{appId}')
   .header('x-api-key', '#{apiKey}')
   .check(status().is(200))
