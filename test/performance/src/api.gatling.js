@@ -8,7 +8,7 @@ import {
 } from '@gatling.io/core';
 import { http } from '@gatling.io/http';
 import { baseUrl, testType, duration, ramp_duration, vu, scenarioUsed, vu0, nbRamps } from './config.js';
-import { scnAPILoad, scnHealthcheck, scnKingpin, scnQuiz } from './scenarios.js';
+import { scnAPILoad, scnHealthcheck, scnKingpin, scnQuiz, scnLongRoad } from './scenarios.js';
 
 export default simulation((setUp) => {
   // Define HTTP protocol configuration with authentication header
@@ -87,6 +87,9 @@ export default simulation((setUp) => {
       break;
     case 'scnQuiz':
       scn = scnQuiz;
+      break;
+    case 'scnLongRoad':
+      scn = scnLongRoad;
       break;
     default:
       throw new Error(`Unknown scenario: ${scenarioUsed}`);
