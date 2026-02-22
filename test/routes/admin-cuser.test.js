@@ -115,7 +115,7 @@ describe('CUSER ADMIN API TEST SUITE', function () {
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"nbObjects":1/)
-        .expect(/cursor=2025-08-17T15%3A07%3A28.060Z/);
+        .expect(/cursor=1755443248060/);
 
       if (!Array.isArray(response.body.cusers) || response.body.cusers.length !== 1) {
         throw new Error('response body cuser is not an array of length 1');

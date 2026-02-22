@@ -18,17 +18,6 @@ const testKingpin = {
   ...mdbFixtures.listOfDocuments[0],
 };
 
-// A tinder object as sent to POST /admin/kingpin
-/*const testTinderKingpin = {
-  id: '570',
-  zipcode: '02000',
-  x: 66857,
-  y: 44689,
-  z: 17,
-  mode: 'scan',
-  ok: '1',
-};*/
-
 describe('KINGPIN ADMIN API TEST SUITE', function () {
   let sandbox = null;
 
@@ -57,7 +46,7 @@ describe('KINGPIN ADMIN API TEST SUITE', function () {
         .expect(200)
         .expect('Content-Type', /application\/json/)
         .expect(/"nbObjects":1/)
-        .expect(/cursor=2024-12-01T10%3A59%3A47.950Z/);
+        .expect(/cursor=1733050787950/);
 
       const { kingpin } = response.body;
 

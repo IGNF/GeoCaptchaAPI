@@ -75,13 +75,11 @@ sessionRoute.get('/', checkSchema(sessionPagingSchema), async (req, res) => {
     status = 500;
     onelogs.msg('error', err);
     result.msg = 'internal server error';
-    res.status(status).send(result);
-    return true;
+    return res.status(status).send(result);
   }
 
   onelogs.msg('debug', { msg: 'result cusers.get', result });
-  res.status(status).send(result);
-  return true;
+  return res.status(status).send(result);
 });
 
 sessionRoute.get('/:sessionId', checkSchema(sessionIdSchema), async (req, res) => {

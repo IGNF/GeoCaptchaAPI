@@ -31,23 +31,41 @@ describe('SESSION ADMIN API TEST SUITE', function () {
 
   context('GET /admin/session', function () {
     it('should return a list of sessions', async function () {
-      const sessionList = [testSession];
-      const findAllStub = sandbox.stub(mdb, 'findPage');
-      findAllStub.resolves(sessionList);
+      const sessionList = mdbFixtures.orderedKingpinSessions;
+      const findPageStub = sandbox.stub(mdb, 'findPage');
+      findPageStub.resolves(sessionList);
 
       const response = await api.endpoint
         .get(`${api.base_path}/admin/session`)
-        .query({ paginated: true, order: 'newerFirst', nbObjects: 10 })
+        .query({ paginated: true, order: 'olderFirst', nbObjects: 10 })
         .set('x-app-id', adminUser.appId)
         .set('x-api-key', adminUser.apiKey)
         .expect(200)
         .expect('Content-Type', /application\/json/)
-        .expect(/"nbObjects":1/)
-        .expect(/"_id":"5e1a0651741b255ddda996c4"/)
-        .expect(/cursor=2024-12-01T10%3A59%3A47.950Z/);
+        .expect(/"nbObjects":6/)
+        .expect(/"next":".*paginated=true/)
+        .expect(/"next":".*order=olderFirst/)
+        .expect(/"next":".*nbObjects=10/)
+        .expect(/"next":".*fields=captcha/)
+        .expect(/"next":".*fields=ip/)
+        .expect(/"next":".*fields=success/)
+        .expect(/"next":".*fields=attempts/)
+        .expect(/"next":".*fields=available/)
+        .expect(/"next":".*fields=begin/)
+        .expect(/"next":".*fields=end/)
+        .expect(/"next":".*fields=referer/)
+        .expect(/"next":".*fields=visited/)
+        .expect(/"next":".*fields=response/)
+        .expect(/"next":".*fields=createdAt/)
+        .expect(/"next":".*fields=updatedAt/)
+        .expect(/"next":".*cursor=1733227195001/);
 
-      if (!Array.isArray(response.body.sessions) || response.body.sessions.length !== 1) {
-        throw new Error('response body session is not an array of length 1');
+      if (!Array.isArray(response.body.sessions) || response.body.sessions.length !== 6) {
+        throw new Error('response body session is not an array of length 6');
+      }
+
+      if (!response.body.next.includes('paginated=true')) {
+        throw new Error('response body session is not an array of length 6');
       }
     });
 

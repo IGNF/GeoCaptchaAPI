@@ -274,11 +274,13 @@ paths:
             type: boolean
         - in: query
           name: cursor
-          description: timestamp based cursor in date-time format (eg 2025-06-20T16:12:27.804Z)
+          description: timestamp based cursor
           required: false
           schema:
-            type: string
-            format: date-time
+            type: integer
+            format: int64
+            minimum: 1735689600000
+            maximum: 2524608000000
         - in: query
           name: order
           description: pagination ordering rule
@@ -556,8 +558,10 @@ paths:
           description: timestamp based cursor in date-time format (eg 2025-06-20T16:12:27.804Z)
           required: false
           schema:
-            type: string
-            format: date-time
+            type: integer
+            format: int64
+            minimum: 1735689600000
+            maximum: 2524608000000
         - in: query
           name: order
           description: pagination ordering rule
@@ -713,8 +717,10 @@ paths:
           description: timestamp based cursor in date-time format (eg 2025-06-20T16:12:27.804Z)
           required: false
           schema:
-            type: string
-            format: date-time
+            type: integer
+            format: int64
+            minimum: 1735689600000
+            maximum: 2524608000000
         - in: query
           name: order
           description: pagination ordering rule

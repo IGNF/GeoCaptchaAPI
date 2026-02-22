@@ -14,7 +14,13 @@ const pagingSchema = {
     in: ['query'],
     optional: true,
     escape: true,
-    isRFC3339: true,
+    isInt: {
+      options: {
+        min: 1735689600000,
+        max: 12524608000000,
+      },
+      errorMessage: 'parameter cursor not in 1..10000',
+    },
     errorMessage: 'parameter cursor error',
   },
   order: {
@@ -100,12 +106,10 @@ async function findPage(collection, paginated, cursor, order, fields, nbObjects)
 
   if (cursor === undefined) {
     if (order === 'newerFirst') {
-      const now = new Date(Date.now());
-      cursor = now.toISOString();
+      cursor = Date.now();
     }
     else {
-      const epoch = new Date(null);
-      cursor = epoch.toISOString();
+      cursor = Date.parse('2025-01-01T00:00:00.000Z');
     }
     onelogs.msg('debug', `cursor undefined forcing to ${cursor}`);
   }
@@ -120,6 +124,10 @@ async function findPage(collection, paginated, cursor, order, fields, nbObjects)
 
   try {
     result[collection] = await mdb.findPage(collection, cursor, order, fields, nbObjects);
+    if (!Array.isArray(result[collection])) {
+      onelogs.msg('error', { msg: 'mdb.findPage result is not an array' });
+      return null;
+    }
     result.nbObjects = result[collection].length;
   }
   catch (err) {
@@ -139,17 +147,16 @@ async function findPage(collection, paginated, cursor, order, fields, nbObjects)
         result.next = null;
       }
       else {
-        const d = new Date(lastElement.updatedAt);
+        let newCursor = Date.parse(lastElement.updatedAt);
         if (order === 'newerFirst') {
-          d.setMilliseconds(d.getMilliseconds() - 1);
+          newCursor -= 1;
         }
         else {
-          d.setMilliseconds(d.getMilliseconds() + 1);
+          newCursor += 1;
         }
-        const newCursor = d.toISOString();
         onelogs.msg('debug', { order, cursor, updatedAt: lastElement.updatedAt, newCursor });
 
-        let nextRequestString = `${oneglobals.get('API_ENDPOINT')}admin/${collection}?paginated=true&`;
+        let nextRequestString = `${oneglobals.get('API_ENDPOINT')}/admin/${collection}?paginated=true&`;
         nextRequestString += `cursor=${encodeURIComponent(newCursor)}&`;
         nextRequestString += `order=${encodeURIComponent(order)}&`;
         nextRequestString += `nbObjects=${encodeURIComponent(nbObjects)}`;

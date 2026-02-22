@@ -2,7 +2,6 @@ import mongoose from 'mongoose';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
-import validator from 'validator';
 
 let modeles = [];
 
@@ -140,7 +139,7 @@ async function findPage(collection, cursor, order, fields, nbObjects) {
     return null;
   }
 
-  if (validator.isRFC3339(cursor)) {
+  if (Number.isInteger(cursor) && cursor >= 1735689600000 && cursor <= 2524608000000) {
     if (order === 'olderFirst') {
       try {
         objs = await model
@@ -172,8 +171,8 @@ async function findPage(collection, cursor, order, fields, nbObjects) {
     }
   }
   else {
-    onelogs.msg('error', 'cursor is not a valid date (RFC3339)');
-    throw new Error('cursor is not a valid date (RFC3339)');
+    onelogs.msg('error', 'cursor is not a valid timestamp');
+    throw new Error('cursor is not a valid timestamp');
   }
 
   return objs;
