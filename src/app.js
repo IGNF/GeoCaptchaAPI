@@ -18,6 +18,7 @@ import { adminRouter, setupAdminChallengesRoutes } from './routes/adminRoute.js'
 import mdb from './backend/mdb-gw.js';
 import { Challenge } from './captchas/Challenge.js';
 import s3Gw from './backend/s3-gw.js';
+import { readFile } from 'fs/promises';
 
 const app = express();
 
@@ -47,7 +48,12 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('NODE_ENV', 'node_env', 'optional', 'production');
   oneglobals.setConfigFromEnv('HTTPS_PROXY', 'url', 'optional', '');
   oneglobals.setConfigFromEnv('HONEYPOT', 'alphanumeric', 'optional', 'h');
-
+  oneglobals.setConfigFromEnv(
+    'FAKEMODECONFIG_PATH',
+    'file_path_json',
+    'optional',
+    '/home/node/app/fakeModeConfig.json',
+  );
   oneglobals.setConfigGlobals('API_BASE_URL', '/api/v1');
   oneglobals.setConfigGlobals('COLLECTION_SESSIONS', 'sessions');
   oneglobals.setConfigGlobals('COLLECTION_CUSERS', 'cusers');
@@ -230,12 +236,12 @@ function S3Init() {
 async function FakeModeInit() {
   onelogs.msg('debug', { msg: `FakeModeInit` });
   try {
-    const fakeModeData = await s3Gw.getObject('fakeModeConfig.json');
+    const fakeModeData = await readFile(oneglobals.get('FAKEMODECONFIG_PATH'), 'utf-8');
     const jsonData = JSON.parse(fakeModeData);
     oneglobals.setFakeModeConfig(jsonData);
   }
   catch (err) {
-    onelogs.msg('error', { msg: `Erreur lors de la récupération de fakeMode.conf ` });
+    onelogs.msg('error', { msg: `Erreur lors de la récupération de ${oneglobals.get('FAKEMODECONFIG_PATH')}` });
     onelogs.msg('debug', { msg: `${err.message}` });
   }
 }
