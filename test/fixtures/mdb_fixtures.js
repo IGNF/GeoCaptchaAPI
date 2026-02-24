@@ -119,6 +119,7 @@ const oneKingpinSessionSuccessfull = {
   begin: '1723627240488',
   // end of the challenge (on success or failure)
   end: null,
+  referer: 'app.net',
 };
 
 const oneQuizSession = {

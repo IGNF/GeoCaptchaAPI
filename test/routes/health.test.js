@@ -11,6 +11,7 @@ import oneglobals from '../../src/utils/oneglobals.js';
 describe('HEALTH TEST SUITE', function () {
   context('Backends available', function () {
     let sandbox = null;
+
     before('stubbing backends', function init_ok_backends() {
       sandbox = sinon.createSandbox();
 
@@ -32,6 +33,7 @@ describe('HEALTH TEST SUITE', function () {
         return true;
       });
     });
+
     it('responds backends OK', async function () {
       await api.endpoint
         .get(`${api.base_path}/health`)
@@ -41,6 +43,7 @@ describe('HEALTH TEST SUITE', function () {
         .expect(/"db":"OK"/)
         .expect(/"objects":"OK"/);
     });
+
     after('reset ok backends', function reset_ok_backends() {
       sandbox.restore();
     });
@@ -48,6 +51,7 @@ describe('HEALTH TEST SUITE', function () {
 
   context('with unavailable db service', function () {
     let sandbox = null;
+
     before('init no db backends', function init_nodb_backends() {
       sandbox = sinon.createSandbox();
 
@@ -69,6 +73,7 @@ describe('HEALTH TEST SUITE', function () {
         return true;
       });
     });
+
     it('responds objects service OK, db service KO', async function () {
       await api.endpoint
         .get(`${api.base_path}/health`)
@@ -78,6 +83,7 @@ describe('HEALTH TEST SUITE', function () {
         .expect(/"db":"KO"/)
         .expect(/"objects":"OK"/);
     });
+
     after('reset nodb backends', function reset_nodb_backends() {
       sandbox.restore();
     });
@@ -85,6 +91,7 @@ describe('HEALTH TEST SUITE', function () {
 
   context('with unavailable objects service', function () {
     let sandbox = null;
+
     before('init no s3 backend', function init_nos3_backend() {
       sandbox = sinon.createSandbox();
 
@@ -103,6 +110,7 @@ describe('HEALTH TEST SUITE', function () {
         return false;
       });
     });
+
     it('responds objects service KO', async function () {
       await api.endpoint
         .get(`${api.base_path}/health`)
@@ -112,6 +120,7 @@ describe('HEALTH TEST SUITE', function () {
         .expect(/"db":"OK"/)
         .expect(/"objects":"KO"/);
     });
+
     after('reset mock backends', function reset_mock_backends() {
       sandbox.restore();
     });

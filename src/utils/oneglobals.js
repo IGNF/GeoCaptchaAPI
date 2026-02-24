@@ -15,6 +15,11 @@ function parse_env_var(param, type, state, default_value) {
     let paramValue = process.env[param];
     let b = false; // boolean to check if the param is valid
     switch (type) {
+      case 'container_mode':
+        if (validator.isIn(paramValue, ['admin', 'api', 'doc', 'both'])) {
+          b = true;
+        }
+        break;
       case 'endpoint':
         if (validator.isIP(paramValue) || validator.isFQDN(paramValue, { require_tld: false })) {
           b = true;
@@ -48,6 +53,12 @@ function parse_env_var(param, type, state, default_value) {
             ignore: '-_',
           })
         ) {
+          b = true;
+        }
+        break;
+
+      case 'stringList':
+        if (validator.isAscii(paramValue)) {
           b = true;
         }
         break;

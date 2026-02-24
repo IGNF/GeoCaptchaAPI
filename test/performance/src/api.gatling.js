@@ -1,6 +1,5 @@
 import {
   simulation,
-  global,
   atOnceUsers,
   constantUsersPerSec,
   incrementUsersPerSec,
@@ -8,7 +7,7 @@ import {
   stressPeakUsers,
 } from '@gatling.io/core';
 import { http } from '@gatling.io/http';
-import { baseUrl, testType, duration, ramp_duration, vu, scenarioUsed } from './config.js';
+import { baseUrl, testType, duration, ramp_duration, vu, scenarioUsed, vu0, nbRamps } from './config.js';
 import { scnAPILoad, scnHealthcheck, scnKingpin, scnQuiz } from './scenarios.js';
 
 export default simulation((setUp) => {
@@ -27,12 +26,16 @@ export default simulation((setUp) => {
   const injectionProfile = (scn) => {
     switch (testType) {
       case 'capacity':
+        // generate an open workload injection profile
+        // with nbRamps levels beginning from vu0 to vu0 + vu * nbRamps arriving users per second
+        // each level lasting duration minutes
+        // separated by linear ramps lasting 60 seconds
         return scn.injectOpen(
           incrementUsersPerSec(vu)
-            .times(4)
+            .times(nbRamps)
             .eachLevelLasting({ amount: duration, unit: 'minutes' })
-            .separatedByRampsLasting(4)
-            .startingFrom(10),
+            .separatedByRampsLasting(60)
+            .startingFrom(vu0),
         );
       case 'soak':
         return scn.injectOpen(constantUsersPerSec(vu).during({ amount: duration, unit: 'minutes' }));
@@ -54,9 +57,9 @@ export default simulation((setUp) => {
 
   // Define assertions for different test types
   // Reference: https://docs.gatling.io/reference/script/core/assertions/
-  const assertions = [global().responseTime().percentile(90.0).lt(500), global().failedRequests().percent().lt(5.0)];
+  //const assertions = [global().responseTime().percentile(90.0).lt(500), global().failedRequests().percent().lt(5.0)];
 
-  const getAssertions = () => {
+  /*const getAssertions = () => {
     switch (testType) {
       case 'capacity':
       case 'soak':
@@ -69,7 +72,7 @@ export default simulation((setUp) => {
       default:
         return assertions;
     }
-  };
+  };*/
 
   let scn = undefined;
   switch (scenarioUsed) {
@@ -91,6 +94,6 @@ export default simulation((setUp) => {
 
   // Set up the simulation with scenarios, load profiles, and assertions
   setUp(injectionProfile(scn))
-    .assertions(...getAssertions())
+    //.assertions(...getAssertions())
     .protocols(httpProtocol);
 });

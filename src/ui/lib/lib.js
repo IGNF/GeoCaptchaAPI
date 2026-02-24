@@ -1,4 +1,4 @@
-/* global API_STATIC_ENDPOINT */
+/* global API_ENDPOINT */
 
 window.geoCaptcha = {
   captchas: [],
@@ -10,8 +10,10 @@ window.geoCaptcha = {
   },
 };
 
+let filename = `captcha${window.HTMLDialogElement === undefined ? '-polyfill' : ''}.js`;
+
 // load JS
 let script = document.createElement('script');
-script.src = `${API_STATIC_ENDPOINT}/captcha.js`;
+script.src = `${API_ENDPOINT}/${filename}`;
 script.async = true;
 document.head.appendChild(script);

@@ -4,11 +4,11 @@ const targetEnvResolver = (targetEnv) => {
     case 'PROD':
       return {
         baseUrl: 'https://geocaptcha.ign.fr/api/v1',
-        clientAppsFeederFile: 'cusers-prod.json',
+        clientAppsFeederFile: 'cusers.json',
       };
     case 'DEV':
       return {
-        baseUrl: 'http://127.0.0.1:3000/api/v1',
+        baseUrl: 'https://geocaptcha-api.mut-dev.ign.fr/api/v1/api-doc/',
         clientAppsFeederFile: 'cusers.json',
       };
     case 'QUA':

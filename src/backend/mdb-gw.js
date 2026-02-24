@@ -2,7 +2,6 @@ import mongoose from 'mongoose';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
-import token from '../utils/tokens.js';
 
 let modeles = [];
 
@@ -421,86 +420,6 @@ async function count(collection) {
   return nb;
 }
 
-async function validateUserCredentials(appId, apiKey) {
-  onelogs.msg('info', { function: 'mdb-gw / findUserCredentials' });
-  let obj = null;
-
-  const model = await getModel(oneglobals.get('COLLECTION_CUSERS'));
-  if (model === null) {
-    return null;
-  }
-  let validation = false;
-  try {
-    obj = await model.findOne({ appId });
-    onelogs.msg('debug', { msg: `findOne valid user : ${util.inspect(obj)}` });
-    validation = await token.verifyKey(apiKey, obj.apiKey);
-  }
-  catch (e) {
-    onelogs.msg('debug', e);
-    obj = null;
-  }
-  if (validation) {
-    onelogs.msg('debug', { msg: `findUserCredentials: ${util.inspect(obj)}` });
-    return obj.role;
-  }
-  else {
-    return null;
-  }
-}
-
-async function findUser(appId) {
-  onelogs.msg('info', { function: 'mdb-gw / findUser' });
-  let obj = null;
-
-  const model = await getModel(oneglobals.get('COLLECTION_CUSERS'));
-  if (model === null) {
-    return null;
-  }
-
-  try {
-    obj = await model.findOne({ appId });
-    onelogs.msg('debug', { msg: `findOne result: ${util.inspect(obj)}` });
-  }
-  catch (e) {
-    onelogs.msg('debug', e);
-    obj = null;
-  }
-
-  onelogs.msg('debug', { msg: `findUser: ${util.inspect(obj)}` });
-  if (!obj) {
-    return null;
-  }
-  return obj;
-}
-
-async function deleteUser(appId) {
-  onelogs.msg('info', { function: 'mdb-gw / deleteUser' });
-  let result = false;
-
-  const Model = await getModel(oneglobals.get('COLLECTION_CUSERS'));
-  if (Model === null) {
-    return null;
-  }
-
-  try {
-    const elem = await Model.findOneAndDelete({ appId });
-
-    if (elem !== undefined && elem !== null) {
-      onelogs.msg('debug', { msg: `delete cuser ${appId}` });
-      result = true;
-    }
-    else {
-      onelogs.msg('debug', { msg: `no cuser ${appId}` });
-      result = false;
-    }
-  }
-  catch (e) {
-    onelogs.msg('error', e);
-    result = false;
-  }
-
-  return result;
-}
 // put inactive at true
 async function deactivate(collection, id) {
   onelogs.msg('info', { function: 'mdb-gw / deactivate' });
@@ -545,8 +464,5 @@ export default {
   deleteObjectsInInterval,
   getRandomObjects,
   count,
-  validateUserCredentials,
-  findUser,
-  deleteUser,
   deactivate,
 };

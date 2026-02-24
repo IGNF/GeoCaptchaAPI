@@ -14,10 +14,7 @@ async function init() {
   onelogs.msg('info', { function: 'jeu-test / init' });
   oneglobals.setConfigFromEnv('LOG_LEVEL', 'log_level', 'optional', 'debug');
   onelogs.setLogLevel(oneglobals.get('LOG_LEVEL'));
-  oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000');
-  oneglobals.setConfigFromEnv('API_STATIC_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1');
-  oneglobals.setConfigFromEnv('NODE_PORT', 'port', 'optional', 3000);
-  oneglobals.setConfigFromEnv('API_BASE_URL', 'path', 'optional', '/api/v1');
+  oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1');
   oneglobals.setConfigFromEnv('ADMIN_API_ID', 'alphanumeric', 'mandatory');
   oneglobals.setConfigFromEnv('ADMIN_API_KEY', 'base64', 'mandatory');
   oneglobals.setConfigFromEnv('NB_CUSERS', 'int', 'optional', 5);
@@ -48,9 +45,9 @@ async function init() {
   }
 
   const cusers = [];
-  for (let c = 1; c < oneglobals.get('NB_CUSERS'); c++) {
+  for (let c = 1; c <= oneglobals.get('NB_CUSERS'); c++) {
     onelogs.msg('debug', { msg: `generate cuser #${c}` });
-    const url = `${oneglobals.get('API_ENDPOINT')}${oneglobals.get('API_BASE_URL')}/admin/cuser`;
+    const url = `${oneglobals.get('API_ENDPOINT')}/admin/cuser`;
     const hash = crypto.randomBytes(20).toString('hex');
     const cuser = {
       appId: `app-client-${hash}`,

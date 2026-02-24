@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import sinon from 'sinon';
 
 import mdb from '../../src/backend/mdb-gw.js';
+import cusers from '../../src/backend/cusers.js';
 import s3gw from '../../src/backend/s3-gw.js';
 import oneglobals from '../../src/utils/oneglobals.js';
 import onelogs from '../../src/utils/onelogs.js';
@@ -24,12 +25,13 @@ const _application_user = {
   appId: 'app-test-kingpin',
   apiKey: 'aiuryaeoiruyaerioayzroiuazyeriouazye',
   role: 'private',
-  referer: 'app.net',
+  referer: ['app.net', 'app.com'],
 };
 
 describe('CHALLENGE / KINGPIN TEST SUITE', function () {
   context('GET one challenge', function () {
     let sandbox = null;
+
     before('stubbing', function () {
       sandbox = sinon.createSandbox();
 
@@ -77,6 +79,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         return readFileSync(`./test/fixtures/${mdbFixtures.listOfDocuments[0].backendId}`);
       });
     });
+
     it('with type kingpin, responds with challenge ID', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge`)
@@ -193,6 +196,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
   context('GET one challenge attempt', function () {
     let sandbox = null;
+
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
 
@@ -267,6 +271,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
   context('TEST IP source on /challenge/{id}/attempt', function () {
     let sandbox = null;
+
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
 
@@ -311,20 +316,21 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
   context('GET one challenge validation', function () {
     let sandbox = null;
+
     before('init stubs', function () {
       sandbox = sinon.createSandbox();
 
       // auth cuser
-      const stubValidateUserCredentials = sandbox.stub(mdb, 'validateUserCredentials');
+      const stubValidateUserCredentials = sandbox.stub(cusers, 'validateCredentials');
       stubValidateUserCredentials.withArgs(_application_user.appId, _application_user.apiKey).callsFake(async () => {
         onelogs.msg('debug', { msg: 'calls fake mdb / validateUserCredentials' });
         return 'private';
       });
 
       // get cuser profile
-      const stubFindUser = sandbox.stub(mdb, 'findUser');
+      const stubFindUser = sandbox.stub(cusers, 'find');
       stubFindUser.withArgs(_application_user.appId).callsFake(async () => {
-        onelogs.msg('debug', { msg: 'calls fake mdb / findUser' });
+        onelogs.msg('debug', { msg: 'calls fake cusers / find' });
         return _application_user;
       });
 

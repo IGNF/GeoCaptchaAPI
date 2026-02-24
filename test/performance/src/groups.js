@@ -24,7 +24,7 @@ export const kingpinGroup = group('kingpin').on(
   challengeKingpinImageRequest,
   pause(5, 25),
   challengeKingpinAttemptRequest,
-  pause(60, 240),
+  pause(1, 2),
   challengeKingpinValidationRequest,
 );
 
@@ -34,6 +34,6 @@ export const quizGroup = group('quiz').on(
   challengeQuizQuestionRequest,
   pause(5, 25),
   challengeQuizAttemptRequest,
-  pause(60, 240),
+  pause(1, 2),
   challengeQuizValidationRequest,
 );

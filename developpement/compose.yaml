@@ -1,96 +1,87 @@
 # Environnement global
 x-env-global: &env-global
-    NO_PROXY: "minio,mongo,api,${NO_PROXY:-}"
-    no_proxy: "minio,mongo,api,${no_proxy:-}"
-x-env-minio: &env-minio 
-    MINIO_ROOT_USER: ${MINIO_ROOT_USER:-root}
-    MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-pAssw0rd}
-    MINIO_TILES_PORT: ${MINIO_TILES_PORT:-9000}
-    MINIO_TILES_BUCKET: ${MINIO_TILES_BUCKET:-geocaptcha}
-    MINIO_TILES_ENDPOINT: ${MINIO_TILES_ENDPOINT:-minio}
-    MINIO_TILES_USER: ${MINIO_TILES_USER:-geocaptcha}
-    MINIO_TILES_PASSWORD: ${MINIO_TILES_PASSWORD:-pAssw0rd}
-x-env-mongo: &env-mongo
-    MONGODB_INITDB_ROOT_USERNAME: ${MONGODB_INITDB_ROOT_USERNAME:-root}
-    MONGODB_INITDB_ROOT_PASSWORD: ${MONGODB_INITDB_ROOT_PASSWORD:-pAssw0rd}
-    MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE:-admin}
-    MDB_DATABASE_NAME: ${MDB_DATABASE_NAME:-geocaptcha}
-    MDB_DATABASE_USER: ${MDB_DATABASE_USER:-geocaptcha}
-    MDB_DATABASE_PASSWORD: ${MDB_DATABASE_PASSWORD:-pAssw0rd}
-x-env-api: &env-api
-    NODE_ENV: ${NODE_ENV:-production}
-    LOG_LEVEL: ${LOG_LEVEL:-debug}
-    S3_ENDPOINT: ${S3_ENDPOINT:-minio}
-    S3_TILES_KEY_ID: ${S3_TILES_KEY_ID:-geocaptcha}
-    S3_TILES_KEY_SECRET: ${S3_TILES_KEY_SECRET:-pAssw0rd}
-    S3_TILES_BUCKET: ${S3_TILES_BUCKET:-geocaptcha}
-    S3_PORT: ${S3_PORT:-9000}
-    S3_USESSL: ${S3_USESSL:-false}
-    S3_REGION: ${S3_REGION:-us-east-1}
-    MDB_DATABASE_SERVER: ${MDB_DATABASE_SERVER:-mongo}
-    MDB_DATABASE_PORT: ${MDB_DATABASE_PORT:-27017}
-    MDB_CLUSTER_CONNECTION: ${MDB_CLUSTER_CONNECTION:-false}
-    MDB_DATABASE_NAME: ${MDB_DATABASE_NAME:-geocaptcha}
-    MDB_DATABASE_USER: ${MDB_DATABASE_USER:-geocaptcha}
-    MDB_DATABASE_PASSWORD: ${MDB_DATABASE_PASSWORD:-pAssw0rd}
-    NODE_PORT: ${NODE_PORT:-3000}
-    API_ENDPOINT: ${API_ENDPOINT:-http://127.0.0.1:3000}
-    API_STATIC_ENDPOINT: ${API_STATIC_ENDPOINT:-http://127.0.0.1:3000/api/v1}
-    TOKEN_LIFETIME: ${TOKEN_LIFETIME:-5m}
-    HONEYPOT: ${HONEYPOT:-h}
-    JWT_SECRET_KEY: ${JWT_SECRET_KEY:-CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES}
-x-env-init: &env-init
-    INITIAL_DATA: ${INITIAL_DATA:-false}
-    ADMIN_API_ID: ${ADMIN_API_ID:-admin}
-    ADMIN_API_KEY: ${ADMIN_API_KEY:-YW16ZWFsdXZhenVvdmhhbXZoYW11dmhhZXBydXZoYWVwdmhhb211aAo=}
-    ADMIN_API_MAIL: ${ADMIN_API_MAIL:-admin@geocaptcha.local} 
-    KINGPINS_PATH: ${KINGPINS_PATH:-/home/node/app/kingpins.json}
-    CUSERS_PATH: ${CUSERS_PATH:-/home/node/app/cusers.json}
-x-env-demo: &env-demo
-    API_ENDPOINT: ${API_ENDPOINT:-http://127.0.0.1:3000/api/v1}
+  NO_PROXY: "garage,mongo,api,${NO_PROXY:-}"
+  no_proxy: "garage,mongo,api,${no_proxy:-}"
 
+x-env-garage: &env-garage
+  GARAGE_ADMIN_PORT: ${GARAGE_ADMIN_PORT:-3903}
+  GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:-c5b459167756ef0b2e9b027d704e13b31c95aa60ad68c2851c79465b01c9980a} # $(openssl rand -base64 32)
+  GARAGE_TILES_PORT: ${GARAGE_TILES_PORT:-3900}
+  GARAGE_TILES_BUCKET: ${GARAGE_TILES_BUCKET:-geocaptcha}
+  GARAGE_TILES_ENDPOINT: ${GARAGE_TILES_ENDPOINT:-garage}
+  GARAGE_TILES_USER: ${S3_TILES_KEY_ID:-GK3515373e4c851ebaad366558}
+  GARAGE_TILES_SECRET: ${S3_TILES_KEY_SECRET:-7d37d093435a41f2aab8f13c19ba067d9776c90215f56614adad6ece597dbb34}
+  USERID: ${USERID:-1000}
+
+x-env-mongo: &env-mongo
+  MONGODB_INITDB_ROOT_USERNAME: ${MONGODB_INITDB_ROOT_USERNAME:-root}
+  MONGODB_INITDB_ROOT_PASSWORD: ${MONGODB_INITDB_ROOT_PASSWORD:-pAssw0rd}
+  MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE:-admin}
+  MDB_DATABASE_NAME: ${MDB_DATABASE_NAME:-geocaptcha}
+  MDB_DATABASE_USER: ${MDB_DATABASE_USER:-geocaptcha}
+  MDB_DATABASE_PASSWORD: ${MDB_DATABASE_PASSWORD:-pAssw0rd}
+
+x-env-api: &env-api
+  NODE_ENV: ${NODE_ENV:-production}
+  ADMIN_MODE: ${ADMIN_MODE:-both}
+  LOG_LEVEL: ${LOG_LEVEL:-debug}
+  S3_ENDPOINT: ${S3_ENDPOINT:-garage}
+  S3_TILES_KEY_ID: ${S3_TILES_KEY_ID:-GK3515373e4c851ebaad366558}
+  S3_TILES_KEY_SECRET: ${S3_TILES_KEY_SECRET:-7d37d093435a41f2aab8f13c19ba067d9776c90215f56614adad6ece597dbb34}
+  S3_TILES_BUCKET: ${S3_TILES_BUCKET:-geocaptcha}
+  S3_PORT: ${S3_PORT:-3900}
+  S3_USESSL: ${S3_USESSL:-false}
+  S3_REGION: ${S3_REGION:-garage}
+  MDB_DATABASE_SERVER: ${MDB_DATABASE_SERVER:-mongo}
+  MDB_DATABASE_PORT: ${MDB_DATABASE_PORT:-27017}
+  MDB_CLUSTER_CONNECTION: ${MDB_CLUSTER_CONNECTION:-false}
+  MDB_DATABASE_NAME: ${MDB_DATABASE_NAME:-geocaptcha}
+  MDB_DATABASE_USER: ${MDB_DATABASE_USER:-geocaptcha}
+  MDB_DATABASE_PASSWORD: ${MDB_DATABASE_PASSWORD:-pAssw0rd}
+  NODE_PORT: ${NODE_PORT:-3000}
+  API_ENDPOINT: ${API_ENDPOINT:-http://127.0.0.1:3000/api/v1}
+  TOKEN_LIFETIME: ${TOKEN_LIFETIME:-5m}
+  HONEYPOT: ${HONEYPOT:-h}
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:-CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES}
+x-env-init: &env-init
+  INITIAL_DATA: ${INITIAL_DATA:-false}
+  ADMIN_API_ID: ${ADMIN_API_ID:-admin}
+  ADMIN_API_KEY: ${ADMIN_API_KEY:-YW16ZWFsdXZhenVvdmhhbXZoYW11dmhhZXBydXZoYWVwdmhhb211aAo=}
+  ADMIN_API_MAIL: ${ADMIN_API_MAIL:-admin@geocaptcha.local}
+  KINGPINS_PATH: ${KINGPINS_PATH:-/home/node/app/kingpins.json}
+  CUSERS_PATH: ${CUSERS_PATH:-/home/node/app/cusers.json}
+x-env-demo: &env-demo
+  API_ENDPOINT: ${API_ENDPOINT:-http://127.0.0.1:3000/api/v1}
 
 services:
-  minio:
-    image: bitnami/minio:2024.8.29
-    container_name: geocaptcha_minio
-    restart: always 
+  garage:
+    build:
+      context: ./docker/garage/
+    image: geocaptcha-local-garage
+    container_name: geocaptcha_garage
+    restart: always
     environment:
-      << : [*env-global, *env-minio]
-    # ports:
-    #   - 9000:9000
-    #   - 9001:9001
+      <<: [*env-global, *env-garage]
+    ports:
+      - 3900:3900
+      - 3903:3903
     volumes:
-      - geocaptcha-minio:/bitnami/minio/data
+      - ./docker/garage/garage.toml:/etc/garage.toml
+      - geocaptcha-garage-metadata:/var/lib/garage/meta
+      - geocaptcha-garage-data:/var/lib/garage/data
     networks:
       - geocaptcha-dev
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://minio:9001"]
-
-
-  minio-init:
-    image: bitnami/minio:2024.8.29
-    container_name: geocaptcha_minio-init
-    restart: "no"
-    environment:
-      << : [*env-global, *env-minio]
-    networks:
-      - geocaptcha-dev
-    depends_on:
-      minio:
-        condition: service_healthy
-    volumes:
-      - ./docker/minio-init/:/minio-init/:rw
-    entrypoint: /bin/sh /minio-init/entrypoint.sh
+      test: ["CMD", "/garage", "status"]
 
   mongo:
-    image: mongodb/mongodb-community-server:7.0.3-ubi9
+    image: mongodb/mongodb-community-server:7.0.28-ubi9
     container_name: geocaptcha_mongo
     restart: always
     environment:
-      << : [*env-global, *env-mongo]
-    # ports:
-    #   - 27017:27017
+      <<: [*env-global, *env-mongo]
+    ports:
+      - 27017:27017
     volumes:
       - geocaptcha-mongo:/data/db
       - ./docker/mongo-init/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
@@ -107,18 +98,17 @@ services:
     ports:
       - 3000:3000
     environment:
-      << : [*env-global, *env-api]
-    depends_on:
-      minio-init:
-        condition: service_completed_successfully
-      mongo:
-        condition: service_healthy
+      <<: [*env-global, *env-api]
     tmpfs:
       - /home/node/app/static:mode=700,size=1M,uid=1000,gid=1000
+    depends_on:
+      garage:
+        condition: service_healthy
     networks:
       - geocaptcha-dev
     healthcheck:
-      test: ["CMD","wget","-Y","off","http://api:3000/api/v1/health","-q","-O","-"]
+      test:
+        [ "CMD","wget","-Y","off","http://api:3000/api/v1/health","-q","-O","-",]
       interval: 1m
       timeout: 5s
       retries: 3
@@ -130,8 +120,8 @@ services:
     container_name: geocaptcha_data-injection
     restart: "no"
     environment:
-      << : [*env-global, *env-mongo, *env-api, *env-init]
-      API_ENDPOINT: http://api:3000
+      <<: [*env-global, *env-mongo, *env-api, *env-init]
+      API_ENDPOINT: http://api:3000/api/v1
     depends_on:
       api:
         condition: service_healthy
@@ -140,12 +130,12 @@ services:
       - ./docker/data/cusers.json:/home/node/app/cusers.json
       - ./docker/data/kingpins.json:/home/node/app/kingpins.json
     entrypoint: /bin/sh /home/node/app/entrypoint.sh
-    command: ["node","src/jobs/jeu-test.js"]
+    command: ["node", "src/jobs/jeu-test.js"]
     networks:
       - geocaptcha-dev
 
   demo:
-    image: ghcr.io/ignf/geocaptchademo:v0.1.1
+    image: ghcr.io/ignf/geocaptchademo:latest
     container_name: geocaptcha_demo
     restart: always
     read_only: true
@@ -153,7 +143,7 @@ services:
       - /tmp
       - /usr/share/nginx/html:mode=755,uid=101,gid=101
     environment:
-      << : [*env-global, *env-demo ]
+      <<: [*env-global, *env-demo]
     ports:
       - 8080:8080
     networks:
@@ -161,8 +151,10 @@ services:
 
 networks:
   geocaptcha-dev:
-    
+
 volumes:
   geocaptcha-mongo:
-  geocaptcha-minio:
+  geocaptcha-garage-data:
+  geocaptcha-garage-metadata:
+  geocaptcha-garage-secrets:
   geocaptcha-demo:

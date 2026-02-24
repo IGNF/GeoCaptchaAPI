@@ -5,10 +5,6 @@ import http from 'http';
 import express from 'express';
 import { exit } from 'process';
 import cors from 'cors';
-import { readFileSync } from 'node:fs';
-import yaml from 'yaml';
-import swaggerUi from 'swagger-ui-express';
-import swaggerJSDoc from 'swagger-jsdoc';
 import compression from 'compression';
 import { Schema } from 'mongoose';
 
@@ -29,7 +25,7 @@ async function initGlobals() {
   /* Gestion des variables globales */
   oneglobals.setConfigFromEnv('LOG_LEVEL', 'log_level', 'optional', 'info');
   onelogs.setLogLevel(oneglobals.get('LOG_LEVEL'));
-
+  oneglobals.setConfigFromEnv('CONTAINER_MODE', 'container_mode', 'optional', 'both');
   oneglobals.setConfigFromEnv('S3_ENDPOINT', 'endpoint', 'optional', '127.0.0.1');
   oneglobals.setConfigFromEnv('S3_PORT', 'port', 'optional', 443);
   oneglobals.setConfigFromEnv('S3_USESSL', 'boolean', 'optional', true);
@@ -43,8 +39,7 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('MDB_DATABASE_USER', 'alphanumeric', 'optional', 'geocaptcha');
   oneglobals.setConfigFromEnv('MDB_DATABASE_PASSWORD', 'alphanumeric', 'mandatory');
   oneglobals.setConfigFromEnv('MDB_CLUSTER_CONNECTION', 'boolean', 'optional', false);
-  oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000');
-  oneglobals.setConfigFromEnv('API_STATIC_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1/');
+  oneglobals.setConfigFromEnv('API_ENDPOINT', 'url', 'optional', 'http://127.0.0.1:3000/api/v1');
   oneglobals.setConfigFromEnv('NODE_PORT', 'port', 'optional', 3000);
   oneglobals.setConfigFromEnv('TOKEN_LIFETIME', 'duration', 'optional', '1h');
   oneglobals.setConfigFromEnv('JWT_SECRET_KEY', 'encrypt', 'mandatory');
@@ -62,6 +57,7 @@ async function initGlobals() {
   oneglobals.setConfigGlobals('PUBLIC_ROUTES', [
     '^/lib.js',
     '^/captcha.js',
+    '^/captcha-polyfill.js',
     '^/challenge',
     '^/api-doc',
     '^/health',
@@ -123,18 +119,25 @@ function httpServerInit() {
   app.use(cors(corsOptions));
   app.use(compression());
   app.use(authMiddleware);
-  app.use(`${oneglobals.get('API_BASE_URL')}/health`, healthRoute);
-  app.use(`${oneglobals.get('API_BASE_URL')}/challenge`, challengeRoute);
-  // ADMIN API
-  app.use(`${oneglobals.get('API_BASE_URL')}/admin`, adminRouter);
-  setupAdminChallengesRoutes();
 
-  const swaggerSpec = generateSwagger();
-  app.use(`${oneglobals.get('API_BASE_URL')}/api-doc`, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+  if (oneglobals.get('CONTAINER_MODE') == 'api' || oneglobals.get('CONTAINER_MODE') == 'both') {
+    app.use(`${oneglobals.get('API_BASE_URL')}/health`, healthRoute);
+    app.use(`${oneglobals.get('API_BASE_URL')}/challenge`, challengeRoute);
+    // diffusion lib.js/captcha.js/captcha-polyfill.js
+    app.use(`${oneglobals.get('API_BASE_URL')}/lib.js`, express.static('static/lib.js'));
+    app.use(`${oneglobals.get('API_BASE_URL')}/captcha.js`, express.static('static/captcha.js'));
+    app.use(`${oneglobals.get('API_BASE_URL')}/captcha-polyfill.js`, express.static('static/captcha-polyfill.js'));
+  }
 
-  // diffusion lib.js/captcha.js
-  app.use(`${oneglobals.get('API_BASE_URL')}/lib.js`, express.static('static/lib.js'));
-  app.use(`${oneglobals.get('API_BASE_URL')}/captcha.js`, express.static('static/captcha.js'));
+  if (oneglobals.get('CONTAINER_MODE') == 'admin' || oneglobals.get('CONTAINER_MODE') == 'both') {
+    // ADMIN API
+    app.use(`${oneglobals.get('API_BASE_URL')}/admin`, adminRouter);
+    setupAdminChallengesRoutes();
+  }
+
+  if (oneglobals.get('CONTAINER_MODE') == 'doc' || oneglobals.get('CONTAINER_MODE') == 'both') {
+    app.use(`${oneglobals.get('API_BASE_URL')}/api-doc`, express.static('api-doc'));
+  }
 
   // redirection de la racine vers l'api
   app.all('/', (req, res) => {
@@ -142,7 +145,7 @@ function httpServerInit() {
     res.status(301).send();
   });
   app.use(`${oneglobals.get('API_BASE_URL')}`, (req, res) => {
-    res.json({ message: 'no root access to API. Doc at https://github.com/IGNF/GeocaptchaAPI' }).send();
+    res.json({ message: 'no root access to API. Doc at https://github.com/IGNF/GeocaptchaAPI' });
   });
 
   // interception des erreurs 404
@@ -171,41 +174,6 @@ function httpServerInit() {
   });
 }
 
-/* Gestion du swagger de doc */
-function generateSwagger() {
-  let swaggerDefinition = null;
-  try {
-    const data = readFileSync('./src/spec/openapi-definition.yaml', 'utf8');
-    swaggerDefinition = yaml.parse(data);
-    onelogs.msg('info', { msg: 'Open API initialized' });
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    exit(1);
-  }
-
-  const options = {
-    failOnErrors: false,
-    swaggerDefinition,
-    apis: [
-      './src/spec/tags.yaml', // TAGS
-      //'./src/middleware/auth.js', // security schema
-      './src/spec/http-standard-codes.yaml', // responses schemas
-      './src/spec/root-path.yaml', // librairies cliente JS
-      './src/routes/challengeRoute.js',
-      './src/routes/healthRoute.js',
-      './src/routes/cuserRoute.js',
-      './src/routes/sessionRoute.js',
-      './src/routes/AdminRoute.js',
-      './src/captchas/types/*.js',
-    ],
-  };
-
-  const swaggerSpec = swaggerJSDoc(options);
-  //onelogs.msg('debug', { SWAGGER_SPEC: `${util.inspect(swaggerSpec, { showHidden: true, depth: null })}` });
-  return swaggerSpec;
-}
-
 function mongoModelInit() {
   mdb.loadModel(
     oneglobals.get('COLLECTION_SESSIONS'),
@@ -223,6 +191,7 @@ function mongoModelInit() {
       referer: { type: String },
       visited: { type: Boolean, default: false },
       challengeId: { type: String, default: '' },
+      response: { type: Object },
     },
     { typeKey: 'type', timestamps: true },
   );
@@ -233,7 +202,7 @@ function mongoModelInit() {
       appId: { type: String, index: true, unique: true, required: true },
       apiKey: { type: String },
       role: { type: String, required: true },
-      referer: { type: String },
+      referer: { type: Schema.Types.Mixed },
       email: { type: String, index: true, unique: true, required: true },
     },
     { typeKey: 'type', timestamps: true },

@@ -4,28 +4,13 @@ import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import tokens from '../utils/tokens.js';
 import oneglobals from '../utils/oneglobals.js';
-import cleanReferer from '../utils/cleanreferer.js';
 import { Buffer } from 'buffer';
 import mdb from '../backend/mdb-gw.js';
+import cusers from '../backend/cusers.js';
 import { Challenge } from '../captchas/Challenge.js';
 import sessions from '../captchas/sessions.js';
 
 // TODO : swagger, ajouter dynamiquement les types dans l'enum de challenge
-/**
- * @swagger
- * components:
- *   schemas:
- *     ChallengeProposal:
- *       type: string
- *       format: byte
- *       description: base64 encoded proposal for challenge resolution
- *     ChallengeType:
- *       type: string
- *       enum:
- *         - kingpin
- *         - quiz
- */
-
 const challenge = express.Router();
 
 // middleware de debug
@@ -135,41 +120,6 @@ const challengeResourceSchema = {
   },
 };
 
-/**
- * @swagger
- * /challenge:
- *  get:
- *    tags:
- *      - CHALLENGE API
- *    summary: Get a new challenge
- *    description: Get a new challenge from [ Kingpin, Quiz ]
- *    parameters:
- *      - in: query
- *        name: type
- *        description: Type of challenge to return
- *        schema:
- *          $ref: "#/components/schemas/ChallengeType"
- *        required: true
- *    responses:
- *      200:
- *        description: challenge created
- *        content:
- *          application/json:
- *            schema:
- *              type: object
- *              properties:
- *                challengeId:
- *                  type: string
- *                  description: encrypted challenge token (A256CBC-HS512 algorithm)
- *            examples:
- *              challenge token:
- *                value:
- *                  challengeId: eyJhbGciOiJkaXIiLCJ.....
- *      400:
- *        $ref: "#/components/responses/400"
- *      500:
- *        $ref: "#/components/responses/500"
- */
 challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
   onelogs.msg('info', { function: 'challenge.get' });
   const result = {};
@@ -187,7 +137,7 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
   try {
     const { type } = matchedData(req, { locations: ['query'] });
     let { referer } = matchedData(req, { locations: ['headers'] });
-    referer = cleanReferer(referer);
+    referer = cusers.cleanReferer(referer);
 
     onelogs.msg('debug', { msg: `requesting challenge type ${type} from ${referer}` });
 
@@ -243,40 +193,6 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
   return true;
 });
 
-/**
- * @swagger
- * /challenge/{challengeId}:
- *   get:
- *     tags:
- *       - CHALLENGE API
- *     summary: Get resource challenge (WebP or JSON)
- *     parameters:
- *       - name: challengeId
- *         in: path
- *         description: The challenge ID
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: challenge resources
- *         content:
- *           image/webp:
- *             schema:
- *               type: string
- *               format: binary
- *               example: buffer of WebP sprite
- *           application/json:
- *             schema:
- *               properties:
- *                 question:
- *                   type: string
- *                   example: quel nombre est avant 458 ?
- *       400:
- *         $ref: "#/components/responses/400"
- *       500:
- *         $ref: "#/components/responses/500"
- */
 challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req, res) => {
   onelogs.msg('info', { function: 'challenge.get image' });
   const result = {};
@@ -293,7 +209,7 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
   try {
     const { challengeId } = matchedData(req, { locations: ['params'] });
     let { referer } = matchedData(req, { locations: ['headers'] });
-    referer = cleanReferer(referer);
+    referer = cusers.cleanReferer(referer);
 
     const payload = await tokens.readToken(challengeId);
     if (!payload) {
@@ -305,20 +221,20 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
 
     let session = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session);
     if (session === null) {
-      status = 404;
-      result.msg = 'no data available';
+      status = 400;
+      result.msg = 'Bad Request';
       onelogs.msg('error', { msg: `no session id ${payload.session} available` });
       return res.status(status).send(result);
     }
     if (session.referer !== referer) {
-      status = 404;
-      result.msg = 'no data available';
+      status = 400;
+      result.msg = 'Bad Request';
       onelogs.msg('error', { msg: `no matching for referer: ${session.referer} != ${referer}` });
       return res.status(status).send(result);
     }
     if (session.ip !== req.ip) {
-      status = 404;
-      result.msg = 'no data available';
+      status = 400;
+      result.msg = 'Bad Request';
       onelogs.msg('error', { msg: `no matching for IP: ${session.ip} != ${req.ip}` });
       return res.status(status).send(result);
     }
@@ -332,7 +248,7 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
     onelogs.msg('debug', { msg: `RessourceType : ${util.inspect(ressourcetype)}` });
 
     if (resource === null) {
-      status = 404;
+      status = 400;
       result.msg = 'no data available';
       onelogs.msg('error', { msg: result.msg });
     }
@@ -351,61 +267,6 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
   return res.status(status).send(result);
 });
 
-/**
- * @swagger
- * /challenge/{challengeId}/attempt:
- *   get:
- *     tags:
- *       - CHALLENGE API
- *     summary: Attempt to resolve a challenge
- *     description: Attempt to resolve a challenge
- *     parameters:
- *       - name: challengeId
- *         in: path
- *         description: The challenge ID
- *         required: true
- *         schema:
- *           type: string
- *       - name: value
- *         in: query
- *         description: the challenge response
- *         required: true
- *         schema:
- *           $ref: "#/components/schemas/ChallengeProposal"
- *     responses:
- *       200:
- *         description: Challenge result
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               required:
- *                 - result
- *               properties:
- *                 result:
- *                   type: boolean
- *             examples:
- *               sucessfull_attempt:
- *                 value:
- *                   result: true
- *                   msg: first attempt
- *               failed_attempt:
- *                 value:
- *                   result: false
- *                   msg: first attempt
- *               too_much_time:
- *                 value:
- *                   result: false
- *                   msg: deadline exceeded
- *               too_much_attempt:
- *                 value:
- *                   result: false
- *                   msg: too much attempts
- *       400:
- *         $ref: "#/components/responses/400"
- *       500:
- *         $ref: "#/components/responses/500"
- */
 challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), async (req, res) => {
   onelogs.msg('info', { function: 'challenge.attempt' });
   const result = {};
@@ -424,7 +285,7 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
     const { challengeId } = matchedData(req, { locations: ['params'] });
     const { value } = matchedData(req, { locations: ['query'] });
     let { referer } = matchedData(req, { locations: ['headers'] });
-    referer = cleanReferer(referer);
+    referer = cusers.cleanReferer(referer);
 
     const base64Buffer = Buffer.from(value, 'base64');
     const stringBase64Decoded = base64Buffer.toString();
@@ -469,13 +330,13 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
     }
 
     // vérification du challenge
-    const reponse = await Challenge.testChallenge(session.captcha.type, session.captcha.challenge, infos);
+    const isHuman = await Challenge.testChallenge(session.captcha.type, session.captcha.challenge, infos);
 
-    onelogs.msg('debug', { msg: `Ressource : ${util.inspect(reponse)}` });
+    onelogs.msg('debug', { msg: `Ressource : ${util.inspect(isHuman)}` });
 
     // Mise à jour session
 
-    const test = await sessions.update(payload.session, req.ip, referer, infos, reponse);
+    const test = await sessions.update(payload.session, req.ip, referer, infos, isHuman);
 
     onelogs.msg('debug', { msg: `challenge test : ${test}` });
 
@@ -509,100 +370,6 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
   return res.status(status).json(result);
 });
 
-/**
- * @swagger
- * /challenge/{challengeId}/validation:
- *   get:
- *     tags:
- *       - CHALLENGE API
- *     summary: Validate a challenge attempt
- *     description: Validate a challenge attempt
- *     security:
- *       - apiKey: []
- *         appId: []
- *     parameters:
- *       - name: challengeId
- *         in: path
- *         description: The challenge ID
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Challenge result
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               required:
- *                 - success
- *                 - captcha
- *                 - ip
- *                 - attempts
- *                 - available
- *                 - begin
- *                 - end
- *               properties:
- *                 success:
- *                   type: boolean
- *                   description: result of first session attempt (another ones are not saved)
- *                 captcha:
- *                   $ref: "#/components/schemas/ChallengeType"
- *                 ip:
- *                   type: string
- *                   format: ipv4
- *                   description: ip source of the last attempt
- *                 attempts:
- *                   type: number
- *                   description: number of attempts
- *                   format: int64
- *                   minimum: 0
- *                 available:
- *                   type: boolean
- *                   description: avaibility of current session, if false, something wrong has happened
- *                 begin:
- *                   type: string
- *                   description: beginning session timestamp
- *                   format: date-time
- *                 end:
- *                   type: string
- *                   description: end session timestamp
- *                   format: date-time
- *             examples:
- *               successfull challenge:
- *                 value:
- *                   success: true
- *                   captcha: kinpin
- *                   ip: 123.123.123.123
- *                   attempts: 1
- *                   available: false
- *                   begin: 2020-05-12T23:50:21.817Z
- *                   end: 2020-05-12T23:53:12.543Z
- *               challenge failed (bad response):
- *                 value:
- *                   success: false
- *                   captcha: kinpin
- *                   ip: 123.123.123.123
- *                   attempts: 1
- *                   available: false
- *                   begin: 2020-05-12T23:50:21.817Z
- *                   end: null
- *               challenge failed (attempts > 1):
- *                 value:
- *                   success: false
- *                   captcha: kinpin
- *                   ip: 123.123.123.123
- *                   attempts: 50
- *                   available: false
- *                   begin: 2020-05-12T23:50:21.817Z
- *                   end: null
- *       400:
- *         $ref: "#/components/responses/400"
- *       403:
- *         $ref: "#/components/responses/403"
- *       500:
- *         $ref: "#/components/responses/500"
- */
 challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema), async (req, res) => {
   onelogs.msg('info', { function: 'challenge.validation' });
   const result = {};
@@ -633,14 +400,14 @@ challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema)
 
     onelogs.msg('debug', { msg: `payload: ${util.inspect(payload)}` });
 
-    const appReferer = await mdb.findUser(appId).then((user) => {
+    const appReferer = await cusers.find(appId).then((user) => {
       onelogs.msg('debug', { msg: `user for referer: ${util.inspect(user)}` });
-      return cleanReferer(user.referer);
+      return user.referer;
     });
 
     const session = await sessions.read(payload.session);
 
-    if (session.referer !== appReferer) {
+    if (!appReferer.includes(session.referer)) {
       onelogs.msg('error', { msg: `different referers : ${session.referer} <> ${appReferer}` });
       result.result = false;
       result.msg = 'Application unknown';
