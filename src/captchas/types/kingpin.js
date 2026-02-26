@@ -8,6 +8,7 @@ import wmts from '../../geopf/wmts.js';
 import onelogs from '../../utils/onelogs.js';
 import mdb from '../../backend/mdb-gw.js';
 import s3GW from '../../backend/s3-gw.js';
+import { readFile } from 'fs/promises';
 
 import { Challenge } from '../Challenge.js';
 
@@ -241,40 +242,47 @@ export class Kingpin extends Challenge {
     let backendBuffer = null;
     let frontendBuffer = null;
 
-    try {
-      const backendPromise = s3GW.getObject(backendId);
-      const frontendPromise = s3GW.getObject(frontendId);
+    if (frontendId == 'fakeFrontendId') {
+      //TODO : parse buffer from files
+      backendBuffer = await readFile(oneglobals.get('FAKEMODEIMAGE_PATH') + 'fake-backend.png');
+      frontendBuffer = await readFile(oneglobals.get('FAKEMODEIMAGE_PATH') + 'fake-frontend.png');
+      onelogs.msg('debug', { msg: 'images extracted from fake files' });
+    }
+    else {
+      try {
+        const backendPromise = s3GW.getObject(backendId);
+        const frontendPromise = s3GW.getObject(frontendId);
 
-      const asyncs = await Promise.allSettled([backendPromise, frontendPromise]);
-      onelogs.msg('debug', { msg: 'Promise.allSettled passed' });
+        const asyncs = await Promise.allSettled([backendPromise, frontendPromise]);
+        onelogs.msg('debug', { msg: 'Promise.allSettled passed' });
 
-      {
-        const backendResult = asyncs[0];
-        if (backendResult.status === 'fulfilled') {
-          backendBuffer = backendResult.value;
+        {
+          const backendResult = asyncs[0];
+          if (backendResult.status === 'fulfilled') {
+            backendBuffer = backendResult.value;
+          }
+          else {
+            onelogs.msg('error', { msg: `no backend : ${backendResult.reason}` });
+            return null;
+          }
         }
-        else {
-          onelogs.msg('error', { msg: `no backend : ${backendResult.reason}` });
-          return null;
+        {
+          const frontendResult = asyncs[1];
+          if (frontendResult.status === 'fulfilled') {
+            frontendBuffer = frontendResult.value;
+          }
+          else {
+            onelogs.msg('error', { msg: `no frontend : ${frontendResult.reason}` });
+            return null;
+          }
         }
       }
-      {
-        const frontendResult = asyncs[1];
-        if (frontendResult.status === 'fulfilled') {
-          frontendBuffer = frontendResult.value;
-        }
-        else {
-          onelogs.msg('error', { msg: `no frontend : ${frontendResult.reason}` });
-          return null;
-        }
+      catch (err) {
+        onelogs.msg('error', { msg: `retrieving images error: ${err}` });
+        return null;
       }
+      onelogs.msg('debug', { msg: 'images extracted from S3' });
     }
-    catch (err) {
-      onelogs.msg('error', { msg: `retrieving images error: ${err}` });
-      return null;
-    }
-
-    onelogs.msg('debug', { msg: 'images extracted from S3' });
 
     try {
       // create full image (frontend on top of backend)

@@ -218,8 +218,36 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
       onelogs.msg('error', { msg: result.msg });
       return res.status(status).send(result);
     }
+    let session = {};
+    // gestion fakeMode
+    if (payload.session == oneglobals.getFakeModeConfig().fakeId) {
+      session = {
+        captcha: {
+          type: 'kingpin',
+          challenge: {
+            name: 'fake',
+            backendId: 'fakeBackendId',
+            frontendId: 'fakeFrontendId',
+            angle: oneglobals.getFakeModeConfig().angle,
+          },
+        },
+        _id: oneglobals.getFakeModeConfig().fakeId,
+        ip: req.ip,
+        success: false,
+        attempts: 0,
+        available: true,
+        begin: payload.time,
+        end: null,
+        referer: referer,
+        visited: false,
+        challengeId: challengeId,
+        response: null,
+      };
+    }
+    else {
+      session = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session);
+    }
 
-    let session = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session);
     if (session === null) {
       status = 400;
       result.msg = 'Bad Request';
@@ -303,16 +331,38 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
     onelogs.msg('debug', { msg: `payload: ${util.inspect(payload)}` });
 
     let session = null;
-    try {
+
+    // gestion fakeMode
+    if (payload.session == oneglobals.getFakeModeConfig().fakeId) {
+      session = {
+        captcha: {
+          type: 'kingpin',
+          challenge: {
+            name: 'fake',
+            backendId: 'fakeBackendId',
+            frontendId: 'fakeFrontendId',
+            angle: oneglobals.getFakeModeConfig().angle,
+          },
+        },
+        _id: oneglobals.getFakeModeConfig().fakeId,
+        ip: req.ip,
+        success: false,
+        attempts: 0,
+        available: true,
+        begin: payload.time,
+        end: null,
+        referer: referer,
+        visited: false,
+        challengeId: challengeId,
+        response: null,
+      };
+    }
+    else {
       session = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session);
       if (session === null) {
         onelogs.msg('error', { msg: `no session id ${payload.session} available` });
         return null;
       }
-    }
-    catch (err) {
-      onelogs.msg('error', err);
-      return null;
     }
 
     if (session.referer !== referer) {
@@ -335,8 +385,13 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
     onelogs.msg('debug', { msg: `Ressource : ${util.inspect(isHuman)}` });
 
     // Mise à jour session
-
-    const test = await sessions.update(payload.session, req.ip, referer, infos, isHuman);
+    let test = 0;
+    if (payload.session != oneglobals.getFakeModeConfig().fakeId) {
+      test = await sessions.update(payload.session, req.ip, referer, infos, isHuman);
+    }
+    else {
+      test = isHuman ? 1 : 0;
+    }
 
     onelogs.msg('debug', { msg: `challenge test : ${test}` });
 
@@ -400,23 +455,30 @@ challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema)
 
     onelogs.msg('debug', { msg: `payload: ${util.inspect(payload)}` });
 
-    const appReferer = await cusers.find(appId).then((user) => {
-      onelogs.msg('debug', { msg: `user for referer: ${util.inspect(user)}` });
-      return user.referer;
-    });
-
-    const session = await sessions.read(payload.session);
-
-    if (!appReferer.includes(session.referer)) {
-      onelogs.msg('error', { msg: `different referers : ${session.referer} <> ${appReferer}` });
-      result.result = false;
-      result.msg = 'Application unknown';
-      status = 400;
+    if (payload.session == oneglobals.getFakeModeConfig().fakeId) {
+      result.result = true;
+      result.msg = {};
+      status = 200;
     }
     else {
-      result.result = session.success;
-      result.msg = session;
-      status = 200;
+      const session = await sessions.read(payload.session);
+
+      const appReferer = await cusers.find(appId).then((user) => {
+        onelogs.msg('debug', { msg: `user for referer: ${util.inspect(user)}` });
+        return user.referer;
+      });
+
+      if (!appReferer.includes(session.referer)) {
+        onelogs.msg('error', { msg: `different referers : ${session.referer} <> ${appReferer}` });
+        result.result = false;
+        result.msg = 'Application unknown';
+        status = 400;
+      }
+      else {
+        result.result = session.success;
+        result.msg = session;
+        status = 200;
+      }
     }
   }
   catch (err) {

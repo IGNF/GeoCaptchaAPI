@@ -48,12 +48,8 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('NODE_ENV', 'node_env', 'optional', 'production');
   oneglobals.setConfigFromEnv('HTTPS_PROXY', 'url', 'optional', '');
   oneglobals.setConfigFromEnv('HONEYPOT', 'alphanumeric', 'optional', 'h');
-  oneglobals.setConfigFromEnv(
-    'FAKEMODECONFIG_PATH',
-    'file_path_json',
-    'optional',
-    '/home/node/app/fakeModeConfig.json',
-  );
+  oneglobals.setConfigFromEnv('FAKEMODECONFIG_PATH', 'file_path_json', 'optional', 'fakeModeConfig.json');
+  oneglobals.setConfigFromEnv('FAKEMODEIMAGE_PATH', 'path', 'optional', './static/');
   oneglobals.setConfigGlobals('API_BASE_URL', '/api/v1');
   oneglobals.setConfigGlobals('COLLECTION_SESSIONS', 'sessions');
   oneglobals.setConfigGlobals('COLLECTION_CUSERS', 'cusers');
@@ -239,6 +235,9 @@ async function FakeModeInit() {
     const fakeModeData = await readFile(oneglobals.get('FAKEMODECONFIG_PATH'), 'utf-8');
     const jsonData = JSON.parse(fakeModeData);
     oneglobals.setFakeModeConfig(jsonData);
+    onelogs.msg('debug', { msg: `${oneglobals.getFakeModeConfig()}` });
+
+    //List and load available fake challenges
   }
   catch (err) {
     onelogs.msg('error', { msg: `Erreur lors de la récupération de ${oneglobals.get('FAKEMODECONFIG_PATH')}` });
@@ -246,18 +245,32 @@ async function FakeModeInit() {
   }
 }
 
-async function checkDatabase() {
-  const status = await mdb.start();
+async function checkBackends() {
+  const statusDB = await mdb.start();
+  const statusS3 = await s3Gw.isBucket(oneglobals.get('S3_TILES_BUCKET'));
+  onelogs.msg('debug', { msg: `S3 status: ${statusS3}` });
+
+  let status = true;
+
+  try {
+    if (statusDB === null || statusDB == false || statusS3 === null || statusS3 == false) {
+      status = false;
+    }
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    status = false;
+  }
 
   if (status) {
     if (oneglobals.getFakeMode()) {
       oneglobals.setFakeModeOff();
-      onelogs.msg('info', { msg: 'DB available, Back to normal mode ' });
+      onelogs.msg('info', { msg: 'Backends available, Back to normal mode ' });
     }
   }
   else {
     if (!oneglobals.getFakeMode()) {
-      onelogs.msg('info', { msg: 'DB unavailable, switch to fake mode' });
+      onelogs.msg('info', { msg: 'DB or S3 unavailable, switch to fake mode' });
       oneglobals.setFakeModeOn();
     }
   }
@@ -270,12 +283,13 @@ JWTInit();
 
 // Les appels asynchrones peuvent être lancés en parallèle
 httpServerInit();
-mongoModelInit().then(checkDatabase());
 S3Init();
+await mongoModelInit();
 await FakeModeInit();
+checkBackends();
 
 // Lancer le check à intervalle régulier (toutes les 35 secondes)
 // eslint-disable-next-line no-undef
-setInterval(checkDatabase, 10000);
+setInterval(checkBackends, 10000);
 
 export default app;

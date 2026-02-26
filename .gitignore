@@ -131,3 +131,7 @@ credentials.json
 /target/
 **/.compose.yaml
 **/cusers.json
+
+# accès garage
+developpement/.s3cfg
+developpement/img/

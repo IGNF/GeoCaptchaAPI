@@ -94,8 +94,10 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
   else {
     const routePrivate = oneglobals.get('PRIVATE_ROUTES').find((elem) => route.search(elem) >= 0);
     if (routePrivate != null) {
-      //TODO: gérer le fakeMode sur les private routes
-
+      if (oneglobals.getFakeMode()) {
+        onelogs.msg('debug', { msg: 'Service en mode dégradé. Accès en fallback' });
+        return next();
+      }
       onelogs.msg('debug', { msg: `private route: ${route} match ${routePrivate}` });
       role = await getUserRole(appId, apiKey);
       onelogs.msg('debug', { msg: `user role: ${role}` });
