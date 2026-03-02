@@ -8,36 +8,9 @@ import wmts from '../../geopf/wmts.js';
 import onelogs from '../../utils/onelogs.js';
 import mdb from '../../backend/mdb-gw.js';
 import s3GW from '../../backend/s3-gw.js';
+import { findPage, kingpinPagingSchema } from '../../middlewares/paging.js';
 
 import { Challenge } from '../Challenge.js';
-
-const kingpinGetSchema = {
-  firstObject: {
-    notEmpty: {
-      errorMessage: 'no parameter firstObject',
-    },
-    escape: true,
-    isInt: {
-      options: {
-        min: 1,
-      },
-      errorMessage: 'parameter firstObject error',
-    },
-  },
-  nbObjects: {
-    notEmpty: {
-      errorMessage: 'no parameter nbObjects',
-    },
-    escape: true,
-    isInt: {
-      options: {
-        min: 1,
-        max: 20,
-      },
-      errorMessage: 'parameter nbObjects not in 1..20',
-    },
-  },
-};
 
 const kingpinSchemaName = {
   kingpinId: {
@@ -347,124 +320,61 @@ export class Kingpin extends Challenge {
       next();
     });
 
-    /**
-     * @swagger
-     * /admin/kingpin:
-     *   get:
-     *     tags:
-     *       - ADMIN API
-     *     summary: get all kingpin captchas pre-calculated
-     *     description: "get all pre-calculated challenges from captcha type : Kingpin"
-     *     security:
-     *       - apiKey: []
-     *         appId: []
-     *     parameters:
-     *       - in: query
-     *         name: firstObject
-     *         description: index of first object (1 indexed array)
-     *         required: true
-     *         schema:
-     *           type: integer
-     *           minimum: 0
-     *       - in: query
-     *         name: nbObjects
-     *         description: number of objects to retrieve
-     *         required: true
-     *         schema:
-     *           type: integer
-     *           minimum: 1
-     *           maximum: 20
-     *     responses:
-     *       200:
-     *         description: kingpins listing
-     *         content:
-     *           application/json:
-     *             schema:
-     *               type: object
-     *               properties:
-     *                 captcha:
-     *                   type: array
-     *                   items:
-     *                     $ref: "#/components/schemas/KingpinCaptcha"
-     *                 nbObjects:
-     *                   type: integer
-     *                   description: number of objects in listing
-     *                   example: 1
-     *       400:
-     *         $ref: "#/components/responses/400"
-     *       403:
-     *         $ref: "#/components/responses/403"
-     *       500:
-     *         $ref: "#/components/responses/500"
-     */
-    kingpinRoute.get('/', checkSchema(kingpinGetSchema), async (req, res) => {
+    kingpinRoute.get('/', checkSchema(kingpinPagingSchema), async (req, res) => {
       onelogs.msg('info', { function: 'kingpin.get' });
       let status;
-      const result = {};
+      let result = {};
+
+      onelogs.msg('debug', req);
 
       const validate = validationResult(req);
 
       if (!validate.isEmpty()) {
-        onelogs.msg('error', validate.array());
+        onelogs.msg('error', { msg: validate.array() });
         status = 400;
         result.msg = validate.array()[0].msg;
         res.status(status).send(result);
         return true;
       }
-      const { firstObject, nbObjects } = matchedData(req, {
+
+      let collection = oneglobals.get('COLLECTION_KINGPINS');
+
+      let { paginated, cursor, order, fields, nbObjects } = matchedData(req, {
         locations: ['query'],
       });
-      onelogs.msg('debug', { msg: `requesting kingpins from # ${firstObject} to ${nbObjects}` });
+
+      if (fields === undefined) {
+        fields = [
+          'name',
+          'tileCoord',
+          'tileMatrix',
+          'mode',
+          'backendId',
+          'frontendId',
+          'inactive',
+          'createdAt',
+          'updatedAt',
+        ];
+        onelogs.msg('debug', `fields undefined forcing to kingpin / ${fields}`);
+      }
 
       try {
-        result.kingpin = await mdb.findAll(oneglobals.get('COLLECTION_KINGPINS'), firstObject, nbObjects);
+        result = await findPage(collection, paginated, cursor, order, fields, nbObjects);
         status = 200;
-        if (result.kingpin === null) {
-          result.msg = 'no object';
-        }
-        else {
-          result.nbObjects = result.kingpin.length;
-        }
       }
       catch (err) {
         status = 500;
-        onelogs.msg('info', err);
+        onelogs.msg('error', err);
         result.msg = 'internal server error';
+        res.status(status).send(result);
+        return true;
       }
 
-      onelogs.msg('debug', { msg: `result kingpin.get: ${util.inspect(result)}` });
+      onelogs.msg('debug', { msg: 'result kingpin.get', result });
       res.status(status).send(result);
       return true;
     });
 
-    /**
-     * @swagger
-     * /admin/kingpin:
-     *   post:
-     *     tags:
-     *       - ADMIN API
-     *     summary: Add a new kingpin captcha
-     *     description: Add a new pre-calculated captcha of type Kingpin from TinderGeocaptcha
-     *     security:
-     *       - apiKey: []
-     *         appId: []
-     *     requestBody:
-     *       description: exported tinder Geocaptcha
-     *       required: true
-     *       content:
-     *         application/json:
-     *           schema:
-     *             $ref: "#/components/schemas/TinderKingpin"
-     *     responses:
-     *       201:
-     *         description: Successful added
-     *       400:
-     *         $ref: "#/components/responses/400"
-     *       403:
-     *         $ref: "#/components/responses/403"
-     *       500:
-     *         $ref: "#/components/responses/500"
-     */
     kingpinRoute.post('/', checkSchema(kingpinPostSchema), async (req, res) => {
       onelogs.msg('info', { function: 'kingpin/kingping POST' });
       let status = 500;
@@ -530,34 +440,6 @@ export class Kingpin extends Challenge {
       }
     });
 
-    /**
-     * @swagger
-     * /admin/kingpin/{kingpinId}:
-     *   get:
-     *     tags:
-     *       - ADMIN API
-     *     summary: get a pre-calculated kingpin captcha
-     *     description: get a pre-calculated kingpin captcha
-     *     security:
-     *       - apiKey: []
-     *         appId: []
-     *     parameters:
-     *       - name: kingpinId
-     *         in: path
-     *         required: true
-     *         description: The captcha name
-     *         schema:
-     *           type: string
-     *     responses:
-     *       200:
-     *         $ref: "#/components/schemas/KingpinCaptcha"
-     *       400:
-     *         $ref: "#/components/responses/400"
-     *       403:
-     *         $ref: "#/components/responses/403"
-     *       500:
-     *         $ref: "#/components/responses/500"
-     */
     kingpinRoute.get('/:kingpinId', checkSchema(kingpinSchemaName), async (req, res) => {
       onelogs.msg('info', { function: 'kingpin.get name' });
       let status;
@@ -601,34 +483,6 @@ export class Kingpin extends Challenge {
       return true;
     });
 
-    /**
-     * @swagger
-     * /admin/kingpin/{kingpinId}:
-     *   delete:
-     *     tags:
-     *       - ADMIN API
-     *     summary: Delete a pre-calculated captcha
-     *     description: Delete a pre-calculated captcha
-     *     security:
-     *       - apiKey: []
-     *         appId: []
-     *     parameters:
-     *       - name: kingpinId
-     *         in: path
-     *         required: true
-     *         description: The Id of the captcha to delete
-     *         schema:
-     *           type: string
-     *     responses:
-     *       204:
-     *         description: captcha deleted
-     *       400:
-     *         $ref: "#/components/responses/400"
-     *       403:
-     *         $ref: "#/components/responses/403"
-     *       500:
-     *         $ref: "#/components/responses/500"
-     */
     kingpinRoute.delete('/:kingpinId', checkSchema(kingpinSchemaName), async (req, res) => {
       onelogs.msg('info', { function: 'kingpin.delete name' });
       let status;
@@ -670,34 +524,6 @@ export class Kingpin extends Challenge {
       return res.status(status).send(result);
     });
 
-    /**
-     * @swagger
-     * /admin/kingpin/{kingpinId}/deactivate:
-     *   post:
-     *     tags:
-     *       - ADMIN API
-     *     summary: deactivate a kingpin captcha
-     *     description: deactivate a kingpin captcha
-     *     security:
-     *       - apiKey: []
-     *         appId: []
-     *     parameters:
-     *       - name: kingpinId
-     *         in: path
-     *         required: true
-     *         description: The captcha name
-     *         schema:
-     *           type: string
-     *     responses:
-     *       200:
-     *         description: captcha deactivated
-     *       400:
-     *         $ref: "#/components/responses/400"
-     *       403:
-     *         $ref: "#/components/responses/403"
-     *       500:
-     *         $ref: "#/components/responses/500"
-     */
     kingpinRoute.post('/:kingpinId/deactivate', checkSchema(kingpinSchemaName), async (req, res) => {
       onelogs.msg('info', { function: 'kingpin.deactivate name' });
       let status;
@@ -728,7 +554,7 @@ export class Kingpin extends Challenge {
         }
         else if (b === false) {
           status = 400;
-          result.msg = 'no doc available';
+          result.msg = 'no kingpin available';
         }
         else {
           status = 200;

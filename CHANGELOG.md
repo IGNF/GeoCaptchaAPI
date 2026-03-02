@@ -5,6 +5,20 @@ Tous les changement notables seront documentés dans ce fichier.
 Le format est basé sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
+## [0.3] - 2026-02
+
+### Changed
+
+- abandon de swagger-jsdoc et swagger-ui-express qui semblent abandonnés
+- création de la documentation /api-doc avec swagger-ui-dist et une fonction build dédiée (npm build api-doc)
+- remplace de Minio community edition par Garage HQ suite à l'arrêt de l'éditeur : https://cto-externe.fr/actualites-infrastructure/minio-migration-garage/
+- Mise à niveau du code source avec la documentation OpenAPI
+
+### Added
+
+- fonction de pagination sur les routes admin / cuser, session et kingin. La pagintation est basée sur le champ updatedAt présent sur toutes les collections MongoDB
+
+
 ## [0.2] - 2025-08-
 
 ### Breaking change

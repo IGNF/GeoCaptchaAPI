@@ -5,10 +5,6 @@ import http from 'http';
 import express from 'express';
 import { exit } from 'process';
 import cors from 'cors';
-import { readFileSync } from 'node:fs';
-import yaml from 'yaml';
-import swaggerUi from 'swagger-ui-express';
-import swaggerJSDoc from 'swagger-jsdoc';
 import compression from 'compression';
 import { Schema } from 'mongoose';
 
@@ -141,8 +137,7 @@ function httpServerInit() {
   }
 
   if (oneglobals.get('CONTAINER_MODE') == 'doc' || oneglobals.get('CONTAINER_MODE') == 'both') {
-    const swaggerSpec = generateSwagger();
-    app.use(`${oneglobals.get('API_BASE_URL')}/api-doc`, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+    app.use(`${oneglobals.get('API_BASE_URL')}/api-doc`, express.static('api-doc'));
   }
 
   // redirection de la racine vers l'api
@@ -178,41 +173,6 @@ function httpServerInit() {
     const bind = typeof addr === 'string' ? `pipe ${addr}` : `port ${addr.port}`;
     onelogs.msg('info', { msg: `Listening on ${bind}` });
   });
-}
-
-/* Gestion du swagger de doc */
-function generateSwagger() {
-  let swaggerDefinition = null;
-  try {
-    const data = readFileSync('./src/spec/openapi-definition.yaml', 'utf8');
-    swaggerDefinition = yaml.parse(data);
-    onelogs.msg('info', { msg: 'Open API initialized' });
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    exit(1);
-  }
-
-  const options = {
-    failOnErrors: false,
-    swaggerDefinition,
-    apis: [
-      './src/spec/tags.yaml', // TAGS
-      //'./src/middleware/auth.js', // security schema
-      './src/spec/http-standard-codes.yaml', // responses schemas
-      './src/spec/root-path.yaml', // librairies cliente JS
-      './src/routes/challengeRoute.js',
-      './src/routes/healthRoute.js',
-      './src/routes/cuserRoute.js',
-      './src/routes/sessionRoute.js',
-      './src/routes/AdminRoute.js',
-      './src/captchas/types/*.js',
-    ],
-  };
-
-  const swaggerSpec = swaggerJSDoc(options);
-  //onelogs.msg('debug', { SWAGGER_SPEC: `${util.inspect(swaggerSpec, { showHidden: true, depth: null })}` });
-  return swaggerSpec;
 }
 
 function mongoModelInit() {
