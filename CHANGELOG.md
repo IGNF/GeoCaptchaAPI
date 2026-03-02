@@ -16,8 +16,8 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Added
 
-- fonction de pagination sur les routes admin / cuser, session et kingin. La pagintation est basée sur le champ updatedAt présent sur toutes les collections MongoDB
-
+- fonction de pagination sur les routes admin / cuser, session et kingpin. La pagination est basée sur le champ updatedAt présent sur toutes les collections MongoDB
+- Une variable d'environnement **CONTAINER_MODE** permet de définir les routes à activer lors du démarrage de l'application ('admin','api','doc','both'). par défaut, toutes les routes sont actives.
 
 ## [0.2] - 2025-08-
 
