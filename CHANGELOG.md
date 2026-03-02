@@ -11,6 +11,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 - abandon de swagger-jsdoc et swagger-ui-express qui semblent abandonnés
 - création de la documentation /api-doc avec swagger-ui-dist et une fonction build dédiée (npm build api-doc)
+- Suppression de la déclaration du PORT dans l'image Docker
 
 ### Added
 
