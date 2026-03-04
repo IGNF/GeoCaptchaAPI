@@ -5,7 +5,7 @@ import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import cusers from '../backend/cusers.js';
 import token from '../utils/tokens.js';
-import { findPage, cuserPagingSchema } from '../middlewares/paging.js';
+import { findPage, pagingSchema } from '../middlewares/paging.js';
 import oneglobals from '../utils/oneglobals.js';
 
 const cuserRoute = express.Router();
@@ -133,6 +133,19 @@ const cuserIdSchema = {
   },
 };
 
+const cuserPagingSchema = {
+  ...pagingSchema,
+  fields: {
+    in: ['query'],
+    optional: true,
+    toArray: true,
+    escape: true,
+    isArray: { min: 1 },
+    isIn: { options: [['appId', 'email', 'referer', 'role', 'createdAt', 'updatedAt']] },
+    errorMessage: 'parameter fields error',
+  },
+};
+
 cuserRoute.get('/', checkSchema(cuserPagingSchema), async (req, res) => {
   onelogs.msg('info', { function: 'cuser.get' });
   let status;
@@ -156,13 +169,15 @@ cuserRoute.get('/', checkSchema(cuserPagingSchema), async (req, res) => {
     locations: ['query'],
   });
 
+  onelogs.msg('debug', `fields : ${fields}`);
+
   if (fields === undefined) {
-    fields = ['appId', 'role', 'referer', 'email', 'createdAt', 'updatedAt'];
+    fields = cuserPagingSchema.fields.isIn.options[0];
     onelogs.msg('debug', `fields undefined forcing to cuser / ${fields}`);
   }
 
   try {
-    result = await findPage(collection, paginated, cursor, order, fields, nbObjects);
+    result = await findPage('cuser', collection, paginated, cursor, order, fields, nbObjects);
     status = 200;
   }
   catch (err) {

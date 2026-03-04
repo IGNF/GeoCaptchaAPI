@@ -4,15 +4,9 @@ import { validationResult, checkSchema, matchedData } from 'express-validator';
 import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
 import oneglobals from '../utils/oneglobals.js';
-import { findPage, sessionPagingSchema } from '../middlewares/paging.js';
+import { findPage, pagingSchema } from '../middlewares/paging.js';
 
 const sessionRoute = express.Router();
-
-sessionRoute.use((req, res, next) => {
-  onelogs.msg('debug', req);
-
-  next();
-});
 
 const sessionIdSchema = {
   sessionId: {
@@ -24,6 +18,42 @@ const sessionIdSchema = {
     errorMessage: 'error parsing mongo ObjectID parameter',
   },
 };
+
+const sessionPagingSchema = {
+  ...pagingSchema,
+  fields: {
+    in: ['query'],
+    optional: true,
+    toArray: true,
+    escape: true,
+    isIn: {
+      options: [
+        [
+          'captcha',
+          'ip',
+          'success',
+          'attempts',
+          'available',
+          'begin',
+          'end',
+          'referer',
+          'visited',
+          'challengeId',
+          'response',
+          'createdAt',
+          'updatedAt',
+        ],
+      ],
+    },
+    isArray: { min: 1 },
+  },
+};
+
+sessionRoute.use((req, res, next) => {
+  onelogs.msg('debug', req);
+
+  next();
+});
 
 sessionRoute.get('/', checkSchema(sessionPagingSchema), async (req, res) => {
   onelogs.msg('info', { function: 'session.get' });
@@ -49,26 +79,12 @@ sessionRoute.get('/', checkSchema(sessionPagingSchema), async (req, res) => {
   });
 
   if (fields === undefined) {
-    fields = [
-      'captcha',
-      'ip',
-      'success',
-      'attempts',
-      'available',
-      'begin',
-      'end',
-      'referer',
-      'visited',
-      'challengeId',
-      'response',
-      'createdAt',
-      'updatedAt',
-    ];
+    fields = sessionPagingSchema.fields.isIn.options[0];
     onelogs.msg('debug', `fields undefined forcing to session / ${fields}`);
   }
 
   try {
-    result = await findPage(collection, paginated, cursor, order, fields, nbObjects);
+    result = await findPage('session', collection, paginated, cursor, order, fields, nbObjects);
     status = 200;
   }
   catch (err) {
