@@ -19,6 +19,11 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 - fonction de pagination sur les routes admin / cuser, session et kingpin. La pagination est basée sur le champ updatedAt présent sur toutes les collections MongoDB
 - Une variable d'environnement **CONTAINER_MODE** permet de définir les routes à activer lors du démarrage de l'application ('admin','api','doc','both'). par défaut, toutes les routes sont actives.
+  
+### Fixed
+
+- correction de la sauvegarde du nouveau hash de APIKEY sur la route /renew
+
 
 ## [0.2] - 2025-08-
 
