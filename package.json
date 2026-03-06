@@ -7,7 +7,7 @@
   "scripts": {
     "lint": "ESLINT_USE_FLAT_CONFIG=true npx eslint src test --format html -o ./qa/report-eslint.html",
     "stylelint": "npx stylelint --output-file qa/report-stylelint.txt ./src/ui/**/*.css",
-    "test": "LOG_LEVEL='silent' npx mocha ./test/tests.js",
+    "test": "LOG_LEVEL='silent' NODE_PORT=3615 npx mocha ./test/tests.js",
     "populates": "node src/jobs/populates.js",
     "coverage": "npx c8 --check-coverage true npm run test",
     "openapi": "npx validate-api ./src/spec/geocaptcha-openapi.yaml",
