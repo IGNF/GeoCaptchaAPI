@@ -102,7 +102,7 @@ async function findPage(route, collection, paginated, cursor, order, fields, nbO
     }
     result.nbObjects = result[collection].length;
 
-    result.allObjects = await mdb.count(collection);
+    result.nbTotalObjects = await mdb.count(collection);
   }
   catch (err) {
     onelogs.msg('info', err);
