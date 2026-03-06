@@ -136,28 +136,24 @@ async function update(infos) {
   }
 }
 
-async function renewApiKey(appId, apiKey) {
+async function renewApiKey(user, apiKey) {
   onelogs.msg('info', { function: 'cusers / renewApiKey' });
-  onelogs.msg('debug', appId, apiKey);
+  onelogs.msg('debug', user, apiKey);
 
-  const Model = await mdb.getModel(oneglobals.get('COLLECTION_CUSERS'));
-  if (Model === null) {
-    return null;
+  if (user === null) {
+    onelogs.msg('error', { msg: 'User do not exist' });
+    return false;
   }
-  try {
-    let user = await find(appId);
-    if (user === null) {
-      onelogs.msg('error', { msg: 'User do not exist' });
-      return false;
-    }
-    else {
+  else {
+    try {
+      onelogs.msg('debug', { msg: `Saving ${user.appId} apiKey, hash : ${apiKey}` });
       user['apiKey'] = apiKey;
       await user.save();
     }
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    return null;
+    catch (e) {
+      onelogs.msg('debug', e);
+      return false;
+    }
   }
 }
 
