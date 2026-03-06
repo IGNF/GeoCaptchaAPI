@@ -2,6 +2,10 @@ import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
 
+const MAX_OBJECT_PER_PAGE = 10000;
+const TIMESTAMP_MS_MIN = 915145200000;
+const TIMESTAMP_MS_MAX = 7258114800000;
+
 const pagingSchema = {
   paginated: {
     in: ['query'],
@@ -16,10 +20,10 @@ const pagingSchema = {
     escape: true,
     isInt: {
       options: {
-        min: 1735689600000,
-        max: 12524608000000,
+        min: TIMESTAMP_MS_MIN,
+        max: TIMESTAMP_MS_MAX,
       },
-      errorMessage: 'parameter cursor not in 1..10000',
+      errorMessage: 'parameter cursor not in TIMESTAMP_MS range',
     },
     errorMessage: 'parameter cursor error',
   },
@@ -33,56 +37,21 @@ const pagingSchema = {
   nbObjects: {
     in: ['query'],
     optional: true,
-    default: 10000,
+    default: 100,
     escape: true,
     isInt: {
       options: {
         min: 1,
-        max: 10000,
+        max: MAX_OBJECT_PER_PAGE,
       },
-      errorMessage: 'parameter nbObjects not in 1..10000',
+      errorMessage: `parameter nbObjects not in 1..${MAX_OBJECT_PER_PAGE}`,
     },
-  },
-};
-
-const cuserPagingSchema = {
-  ...pagingSchema,
-  fields: {
-    in: ['query'],
-    optional: true,
-    escape: true,
-    isArray: { min: 1 },
-    isIn: { options: [['appId', 'email', 'referer', 'role', 'createdAt', 'updatedAt']] },
-    errorMessage: 'parameter fields error',
-  },
-};
-
-const sessionPagingSchema = {
-  ...pagingSchema,
-  fields: {
-    in: ['query'],
-    optional: true,
-    escape: true,
-    isIn: { options: [['appId', 'email', 'referer', 'role', 'createdAt', 'updatedAt']] },
-    isArray: { min: 1 },
-  },
-};
-
-const kingpinPagingSchema = {
-  ...pagingSchema,
-  fields: {
-    in: ['query'],
-    optional: true,
-    escape: true,
-    isIn: { options: [['appId', 'email', 'referer', 'role', 'createdAt', 'updatedAt']] },
-    isArray: { min: 1 },
   },
 };
 
 // capture d'une demande de pagination
 // après le middleware auth
-// pour les pages cuser, session et kingpin
-async function findPage(collection, paginated, cursor, order, fields, nbObjects) {
+async function findPage(route, collection, paginated, cursor, order, fields, nbObjects) {
   onelogs.msg('info', { function: 'Paging collection' });
   let result = {};
 
@@ -114,12 +83,15 @@ async function findPage(collection, paginated, cursor, order, fields, nbObjects)
     onelogs.msg('debug', `cursor undefined forcing to ${cursor}`);
   }
 
-  if (nbObjects === undefined || nbObjects === null || nbObjects < 1 || nbObjects > 10000) {
-    nbObjects = 10000;
+  if (nbObjects === undefined || nbObjects === null || nbObjects < 1) {
+    nbObjects = pagingSchema.nbObjects.default;
+  }
+  else if (nbObjects > MAX_OBJECT_PER_PAGE) {
+    nbObjects = MAX_OBJECT_PER_PAGE;
   }
 
   onelogs.msg('debug', {
-    msg: `requesting ${collection} paginated: ${paginated}, cursor: ${cursor}, order: ${order}, fields: ${fields}, nbObjects: ${nbObjects}`,
+    msg: `requesting ${route} paginated: ${paginated}, cursor: ${cursor}, order: ${order}, fields: ${fields}, nbObjects: ${nbObjects}`,
   });
 
   try {
@@ -129,6 +101,8 @@ async function findPage(collection, paginated, cursor, order, fields, nbObjects)
       return null;
     }
     result.nbObjects = result[collection].length;
+
+    result.allObjects = await mdb.count(collection);
   }
   catch (err) {
     onelogs.msg('info', err);
@@ -156,7 +130,7 @@ async function findPage(collection, paginated, cursor, order, fields, nbObjects)
         }
         onelogs.msg('debug', { order, cursor, updatedAt: lastElement.updatedAt, newCursor });
 
-        let nextRequestString = `${oneglobals.get('API_ENDPOINT')}/admin/${collection}?paginated=true&`;
+        let nextRequestString = `${oneglobals.get('API_ENDPOINT')}/admin/${route}?paginated=true&`;
         nextRequestString += `cursor=${encodeURIComponent(newCursor)}&`;
         nextRequestString += `order=${encodeURIComponent(order)}&`;
         nextRequestString += `nbObjects=${encodeURIComponent(nbObjects)}`;
@@ -172,4 +146,4 @@ async function findPage(collection, paginated, cursor, order, fields, nbObjects)
   return result;
 }
 
-export { findPage, cuserPagingSchema, sessionPagingSchema, kingpinPagingSchema };
+export { findPage, pagingSchema };

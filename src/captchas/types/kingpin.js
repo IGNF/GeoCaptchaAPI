@@ -8,7 +8,7 @@ import wmts from '../../geopf/wmts.js';
 import onelogs from '../../utils/onelogs.js';
 import mdb from '../../backend/mdb-gw.js';
 import s3GW from '../../backend/s3-gw.js';
-import { findPage, kingpinPagingSchema } from '../../middlewares/paging.js';
+import { findPage, pagingSchema } from '../../middlewares/paging.js';
 
 import { Challenge } from '../Challenge.js';
 
@@ -115,6 +115,20 @@ const kingpinPostSchema = {
       errorMessage: 'ok availability : 0 or 1',
     },
     errorMessage: 'error parsing ok parameter',
+  },
+};
+
+const kingpinPagingSchema = {
+  ...pagingSchema,
+  fields: {
+    in: ['query'],
+    optional: true,
+    toArray: true,
+    escape: true,
+    isIn: {
+      options: [['name', 'tileCoord', 'tileMatrix', 'backendId', 'frontendId', 'inactive', 'createdAt', 'updatedAt']],
+    },
+    isArray: { min: 1 },
   },
 };
 
@@ -344,22 +358,12 @@ export class Kingpin extends Challenge {
       });
 
       if (fields === undefined) {
-        fields = [
-          'name',
-          'tileCoord',
-          'tileMatrix',
-          'mode',
-          'backendId',
-          'frontendId',
-          'inactive',
-          'createdAt',
-          'updatedAt',
-        ];
+        fields = kingpinPagingSchema.fields.isIn.options[0];
         onelogs.msg('debug', `fields undefined forcing to kingpin / ${fields}`);
       }
 
       try {
-        result = await findPage(collection, paginated, cursor, order, fields, nbObjects);
+        result = await findPage('kingpin', collection, paginated, cursor, order, fields, nbObjects);
         status = 200;
       }
       catch (err) {
@@ -376,7 +380,7 @@ export class Kingpin extends Challenge {
     });
 
     kingpinRoute.post('/', checkSchema(kingpinPostSchema), async (req, res) => {
-      onelogs.msg('info', { function: 'kingpin/kingping POST' });
+      onelogs.msg('info', { function: 'kingpin/kingpin POST' });
       let status = 500;
       const result = {};
       const infos = {};
