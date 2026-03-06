@@ -10,6 +10,8 @@ on:
     branches: ["dev", "hotfix/*"]
   pull_request:
     branches: ["dev"]
+  workflow_dispatch:
+    branches: ["*"]
 
 env:
   # Use docker.io for Docker Hub if empty
