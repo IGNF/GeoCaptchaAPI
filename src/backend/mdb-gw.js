@@ -3,6 +3,8 @@ import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 
+const TIMESTAMP_MS_MIN = 915145200000;
+const TIMESTAMP_MS_MAX = 7258114800000;
 let modeles = [];
 
 async function start() {
@@ -79,7 +81,7 @@ function loadModel(name, schema, options) {
   onelogs.msg('debug', { 'load Model': `${name} loaded` });
 }
 
-// List first objects
+// List some objects
 async function findAll(collection, firstObject, nbObjects) {
   onelogs.msg('info', { function: 'mdb-gw.findAll' });
   onelogs.msg('debug', { msg: `${collection} : requesting ${nbObjects} objects after ${firstObject} th` });
@@ -109,7 +111,7 @@ async function findAll(collection, firstObject, nbObjects) {
   return objs;
 }
 
-// List first objects
+// List all objects ! use carefully
 async function findAllNoRestriction(collection) {
   onelogs.msg('info', { function: 'mdb-gw.findAllNoRestriction' });
   onelogs.msg('debug', { msg: `iterating over ${collection}` });
@@ -140,8 +142,7 @@ async function findPage(collection, cursor, order, fields, nbObjects) {
   if (model === null) {
     return null;
   }
-
-  if (Number.isInteger(cursor) && cursor >= 1735689600000 && cursor <= 2524608000000) {
+  if (cursor && cursor >= TIMESTAMP_MS_MIN && cursor <= TIMESTAMP_MS_MAX) {
     if (order === 'olderFirst') {
       try {
         objs = await model
@@ -173,8 +174,8 @@ async function findPage(collection, cursor, order, fields, nbObjects) {
     }
   }
   else {
-    onelogs.msg('error', 'cursor is not a valid timestamp');
-    throw new Error('cursor is not a valid timestamp');
+    onelogs.msg('error', `cursor : ${cursor} is not a valid TIMESTAMP_MS`);
+    throw new Error(`cursor : ${cursor} is not a valid TIMESTAMP_MS`);
   }
 
   return objs;
@@ -409,6 +410,7 @@ async function deleteObjectsInInterval(collection, begin, end) {
   return result;
 }
 
+// ? 1000?
 async function getRandomObjects(collection, nbObjects) {
   onelogs.msg('info', { function: 'mdb-gw / getRandomObjects' });
   let objs = null;
@@ -446,6 +448,7 @@ async function getRandomObjects(collection, nbObjects) {
   return objs;
 }
 
+// Estimated Count of object
 async function count(collection) {
   onelogs.msg('info', { function: 'mdb-gw / count' });
   let nb = null;

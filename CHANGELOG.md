@@ -13,10 +13,16 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 - création de la documentation /api-doc avec swagger-ui-dist et une fonction build dédiée (npm build api-doc)
 - remplace de Minio community edition par Garage HQ suite à l'arrêt de l'éditeur : https://cto-externe.fr/actualites-infrastructure/minio-migration-garage/
 - Mise à niveau du code source avec la documentation OpenAPI
+- Suppression de la déclaration du PORT dans l'image Docker
 
 ### Added
 
-- fonction de pagination sur les routes admin / cuser, session et kingin. La pagintation est basée sur le champ updatedAt présent sur toutes les collections MongoDB
+- fonction de pagination sur les routes admin / cuser, session et kingpin. La pagination est basée sur le champ updatedAt présent sur toutes les collections MongoDB
+- Une variable d'environnement **CONTAINER_MODE** permet de définir les routes à activer lors du démarrage de l'application ('admin','api','doc','both'). par défaut, toutes les routes sont actives.
+  
+### Fixed
+
+- correction de la sauvegarde du nouveau hash de APIKEY sur la route /renew
 
 
 ## [0.2] - 2025-08-
