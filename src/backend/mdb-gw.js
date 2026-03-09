@@ -3,6 +3,8 @@ import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 
+const TIMESTAMP_MS_MIN = 915145200000;
+const TIMESTAMP_MS_MAX = 7258114800000;
 let modeles = [];
 
 async function start() {
@@ -77,7 +79,7 @@ function loadModel(name, schema, options) {
   onelogs.msg('debug', { 'load Model': `${name} loaded` });
 }
 
-// List first objects
+// List some objects
 async function findAll(collection, firstObject, nbObjects) {
   onelogs.msg('info', { function: 'mdb-gw.findAll' });
   onelogs.msg('debug', { msg: `${collection} : requesting ${nbObjects} objects after ${firstObject} th` });
@@ -107,7 +109,7 @@ async function findAll(collection, firstObject, nbObjects) {
   return objs;
 }
 
-// List first objects
+// List all objects ! use carefully
 async function findAllNoRestriction(collection) {
   onelogs.msg('info', { function: 'mdb-gw.findAllNoRestriction' });
   onelogs.msg('debug', { msg: `iterating over ${collection}` });
@@ -124,6 +126,54 @@ async function findAllNoRestriction(collection) {
   catch (e) {
     onelogs.msg('error', e);
     throw new Error(e);
+  }
+
+  return objs;
+}
+
+// List page documents
+async function findPage(collection, cursor, order, fields, nbObjects) {
+  onelogs.msg('info', { function: 'mdb-gw / findPage' });
+  let objs = [];
+
+  const model = await getModel(collection);
+  if (model === null) {
+    return null;
+  }
+  if (cursor && cursor >= TIMESTAMP_MS_MIN && cursor <= TIMESTAMP_MS_MAX) {
+    if (order === 'olderFirst') {
+      try {
+        objs = await model
+          .find({ updatedAt: { $gte: cursor } }, fields, {
+            limit: nbObjects,
+            hint: { $natural: 1 },
+          })
+          .sort({ updatedAt: 1 }); // -1 for descending, 1 for ascending;
+      }
+      catch (e) {
+        onelogs.msg('error', e);
+        throw new Error(e);
+      }
+    }
+    else {
+      // order === newerFirst
+      try {
+        objs = await model
+          .find({ updatedAt: { $lte: cursor } }, fields, {
+            limit: nbObjects,
+            hint: { $natural: -1 },
+          })
+          .sort({ updatedAt: -1 }); // -1 for descending, 1 for ascending;
+      }
+      catch (e) {
+        onelogs.msg('error', e);
+        throw new Error(e);
+      }
+    }
+  }
+  else {
+    onelogs.msg('error', `cursor : ${cursor} is not a valid TIMESTAMP_MS`);
+    throw new Error(`cursor : ${cursor} is not a valid TIMESTAMP_MS`);
   }
 
   return objs;
@@ -358,6 +408,7 @@ async function deleteObjectsInInterval(collection, begin, end) {
   return result;
 }
 
+// ? 1000?
 async function getRandomObjects(collection, nbObjects) {
   onelogs.msg('info', { function: 'mdb-gw / getRandomObjects' });
   let objs = null;
@@ -395,6 +446,7 @@ async function getRandomObjects(collection, nbObjects) {
   return objs;
 }
 
+// Estimated Count of object
 async function count(collection) {
   onelogs.msg('info', { function: 'mdb-gw / count' });
   let nb = null;
@@ -452,6 +504,7 @@ export default {
   loadModel,
   findAll,
   findAllNoRestriction,
+  findPage,
   getObject,
   findObjectByName,
   createObject,

@@ -7,7 +7,7 @@ Le dépôt github hébergeant le code le l'API étant privé, les images ne sont
 
 ## Configuration de docker
 
-À partir du dossier `developpement`, utilisez cette commande pour lancer la stack en générant le jeu de donnée initial :
+À partir du dossier `developpement`, utilisez cette commande pour lancer la stack en générant le jeu de donnée initial avec la configuration par défaut:
 
 => *Attention, la commande `docker-compose` est différente (ancienne version indépendante) et ne fonctionnera pas*.
 
@@ -71,28 +71,7 @@ docker compose down -v
 
 ## Travailler sur l'API Géocapcha
 
-Pour pouvoir travailler sur le code de l'API afin d'y apporter des modifications, il faut modifier légèrement la stack docker pour continuer d'utiliser les dépendances (minio / mongodb)
-
-Le première étape est donc de dé-commenter les expositions de ports des services mongo et minio dans le fichier `compose.yaml`, par exemple pour minio, dé-commentez les lignes 58 à 60.
-
-```yaml
-55    ...
-56    environment:
-57      << : [*env-global, *env-minio]
-58    # ports:
-59    #   - 9000:9000
-60    #   - 9001:9001
-61    volumes:
-62    ...
-```
-
-Faites de même pour le service mongo, puis relancer la stack.
-
-```bash
-docker compose up -d
- ```
-
-Les services minio et mongo sont maintenant accessibles via votre host : <http://127.0.0.1:9000> <http://127.0.0.1:27027>, ainsi que le dashboard d'administration de minio : <http://127.0.0.1:9001>, les accès sont ceux définis par les variables d'environnement du `compose.yaml` ou éventuellement du `.env` si vous les avez surchargées.
+Pour pouvoir travailler sur le code de l'API afin d'y apporter des modifications, les services S3 (garage) et mongoDB sont accessibles via votre host à partir des ports exposés: <http://127.0.0.1:3900> <http://127.0.0.1:27027>, ainsi que l'API d'administration de garage : <http://127.0.0.1:3903>, les accès sont ceux définis par les variables d'environnement du `compose.yaml` ou éventuellement du `.env` si vous les avez surchargées. <https://garagehq.deuxfleurs.fr/documentation/reference-manual/admin-api/> 
 
 Il faut ensuite arrêter le service API qui tourne dans le stack
 
@@ -100,7 +79,7 @@ Il faut ensuite arrêter le service API qui tourne dans le stack
 docker compose stop api
 ```
 
-Placez vous ensuite  à la racine du dépôt, il faut définir les variables d'environnement nécessaires à la partie développement de l'API.
+Depuis la racine du dépôt, il faut ensuite définir les variables d'environnement nécessaires à la partie développement de l'API.
 Si vous avez déjà surchargé des variables d'environnement pour la stack Docker via le fichier `.env`, il faut les répercuter au niveau de la racine, pour cela, on peut réaliser un lien symbolique afin d'éviter de dupliquer ce fichier :
 
 ```bash
@@ -120,7 +99,8 @@ MDB_CLUSTER_CONNECTION=false
 S3_ENDPOINT=127.0.0.1
 S3_PORT=9000
 S3_USESSL=false
-S3_TILES_KEY_SECRET=pAssw0rd
+S3_TILES_KEY_ID=***** # doivent correspondre à l'initialisation de garage (GKxxxxxxxxxxxx)
+S3_TILES_KEY_SECRET=***** # doivent correspondre à l'initialisation de garage (64 hex chars)
 # API
 LOG_LEVEL=debug
 NODE_ENV=development
@@ -128,6 +108,7 @@ JWT_SECRET_KEY=CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET
 # STATICS
 API_ENDPOINT=http://127.0.0.1:3000/api/v1
 ```
+
 NB : vous pouvez copier / coller le contenu du fichier env.default puis peupler les variables avec les bons secrets.
 
 Pour lancer l'API **Geocaptcha** en mode développement, il faut :
@@ -171,3 +152,12 @@ docker build --tag geocaptcha:local .
 Vous pouvez ensuite adapter le `compose.yaml` pour utiliser cette image dans les sections *api* et *data-injection*.
 
 **NB :** Toutes les variables d'environnement sont listées dans le fichier [configuration](./configuration.md).
+
+## Mode de production
+
+L'api est prévue pour être séparée par rôle en mode de production. Pour cela, préciser le rôle de chaque conteneur/pod grâce à la variable d'environnement **CONTENEUR_MODE** qui permet de n'activer que les routes nécessaires dans chaque mode :
+
+- **admin** : les routes `/admin/*` sont activée , mais pas les routes `/challenge/*` ni les routes `/api-doc/`
+- **api**   : seules les routes `/challenge/*` ainsi que les librairies  sont activées
+- **doc**   : seule la route de documentation swagger est activé
+- **both**  : par défaut, toutes les routes sont activées

@@ -1,0 +1,1199 @@
+openapi: "3.1.1"
+info:
+  title: Geocaptcha API
+  version: 0.1.0
+  description: Geographic based captcha API
+  license:
+    name: Licensed Under MIT
+    url: https://spdx.org/licenses/MIT.html
+  contact:
+    name: MARS
+    url: https://github.com/IGNF/GeocaptchaAPI
+    email: mars@ign.fr
+servers:
+  - url: http://127.0.0.1:3000/api/v1
+    description: Local service
+  - url: https://geocaptcha-api.mut-dev.ign.fr/api/v1
+    description: Development service
+  - url: https://qlf-geocaptcha.ign.fr/api/v1
+    description: Qualification service
+  - url: https://geocaptcha.ign.fr/api/v1
+    description: Production service
+tags:
+  - name: CHALLENGE API
+    description: Client API for GEO CAPTCHA
+  - name: STATUS API
+    description: health status for API, DB and Object storage services
+  - name: ADMIN API
+    description: GEO CAPTCHA Management API
+paths:
+  /challenge:
+    get:
+      tags:
+        - CHALLENGE API
+      summary: Get a new challenge
+      description: Get a new challenge from [ Kingpin, Quiz ]
+      operationId: getNewChallenge
+      parameters:
+        - in: query
+          name: type
+          description: Type of challenge to return
+          schema:
+            $ref: "#/components/schemas/ChallengeType"
+          required: true
+      responses:
+        "200":
+          description: challenge created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  challengeId:
+                    type: string
+                    description: encrypted challenge token (A256CBC-HS512 algorithm)
+              examples:
+                challenge token:
+                  value:
+                    challengeId: eyJhbGciOiJkaXIiLCJ.....
+        "400":
+          $ref: "#/components/responses/400"
+        "500":
+          $ref: "#/components/responses/500"
+  /challenge/{challengeId}:
+    get:
+      tags:
+        - CHALLENGE API
+      summary: Get resource challenge (WebP or JSON)
+      operationId: getChallengeResources
+      parameters:
+        - name: challengeId
+          in: path
+          description: The challenge ID
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: challenge resources
+          content:
+            image/webp:
+              schema:
+                type: string
+                format: binary
+                example: buffer of WebP sprite
+            application/json:
+              schema:
+                properties:
+                  question:
+                    type: string
+                    example: quel nombre est avant 458 ?
+        "400":
+          $ref: "#/components/responses/400"
+        "500":
+          $ref: "#/components/responses/500"
+  /challenge/{challengeId}/attempt:
+    get:
+      tags:
+        - CHALLENGE API
+      summary: Attempt to resolve a challenge
+      description: Attempt to resolve a challenge
+      operationId: attemptChallenge
+      parameters:
+        - name: challengeId
+          in: path
+          description: The challenge ID
+          required: true
+          schema:
+            type: string
+        - name: value
+          in: query
+          description: the challenge response
+          required: true
+          schema:
+            $ref: "#/components/schemas/ChallengeProposal"
+      responses:
+        "200":
+          description: Challenge result
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - result
+                properties:
+                  result:
+                    type: boolean
+              examples:
+                sucessfull_attempt:
+                  value:
+                    result: true
+                    msg: first attempt
+                failed_attempt:
+                  value:
+                    result: false
+                    msg: first attempt
+                too_much_time:
+                  value:
+                    result: false
+                    msg: deadline exceeded
+                too_much_attempt:
+                  value:
+                    result: false
+                    msg: too much attempts
+        "400":
+          $ref: "#/components/responses/400"
+        "500":
+          $ref: "#/components/responses/500"
+  /challenge/{challengeId}/validation:
+    get:
+      tags:
+        - CHALLENGE API
+      summary: Get validation status of a challenge
+      description: Get validation status of a challenge
+      operationId: validateChallenge
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - name: challengeId
+          in: path
+          description: The challenge ID
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Challenge result
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - captcha
+                  - ip
+                  - attempts
+                  - available
+                  - begin
+                  - end
+                properties:
+                  success:
+                    type: boolean
+                    description: result of first session attempt (another ones are not saved)
+                  captcha:
+                    $ref: "#/components/schemas/ChallengeType"
+                  ip:
+                    type: string
+                    format: ipv4
+                    description: ip source of the last attempt
+                  attempts:
+                    type: number
+                    description: number of attempts
+                    format: int64
+                    minimum: 0
+                  available:
+                    type: boolean
+                    description:
+                      avaibility of current session, if false, something wrong has
+                      happened
+                  begin:
+                    type: string
+                    description: beginning session timestamp
+                    format: date-time
+                  end:
+                    type: string
+                    description: end session timestamp
+                    format: date-time
+              examples:
+                successfull challenge:
+                  value:
+                    success: true
+                    captcha: kinpin
+                    ip: 123.123.123.123
+                    attempts: 1
+                    available: false
+                    begin: 2020-05-12T23:50:21.817Z
+                    end: 2020-05-12T23:53:12.543Z
+                challenge failed (bad response):
+                  value:
+                    success: false
+                    captcha: kinpin
+                    ip: 123.123.123.123
+                    attempts: 1
+                    available: false
+                    begin: 2020-05-12T23:50:21.817Z
+                    end: null
+                challenge failed (attempts > 1):
+                  value:
+                    success: false
+                    captcha: kinpin
+                    ip: 123.123.123.123
+                    attempts: 50
+                    available: false
+                    begin: 2020-05-12T23:50:21.817Z
+                    end: null
+        "400":
+          $ref: "#/components/responses/400"
+        "403":
+          $ref: "#/components/responses/403"
+        "500":
+          $ref: "#/components/responses/500"
+  /health:
+    get:
+      tags:
+        - STATUS API
+      summary: application status
+      description: "application status: Endpoint, database and objects storage"
+      operationId: getHealthStatus
+      responses:
+        "200":
+          description: Endpoint availability
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "500":
+          $ref: "#/components/responses/500"
+  /admin/cuser:
+    get:
+      tags:
+        - ADMIN API
+      summary: get all captcha users
+      description: get all captcha users
+      operationId: getCusers
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - in: query
+          name: paginated
+          description: pagination activated
+          required: false
+          schema:
+            type: boolean
+        - in: query
+          name: cursor
+          description: timestamp based cursor in ms
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 915145200000
+            maximum: 7258114800000
+        - in: query
+          name: order
+          description: pagination ordering rule
+          required: false
+          schema:
+            type: string
+            enum:
+              - olderFirst
+              - newerFirst
+        - in: query
+          name: nbObjects
+          description: number of objects to retrieve
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 10000
+        - in: query
+          name: nbTotalObjects
+          description: number total of objects in the collection
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 100000000000
+        - in: query
+          name: fields
+          required: false
+          explode: true
+          style: form
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        "200":
+          description: cusers listing
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cusers:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Cuser"
+                  nbObjects:
+                    type: integer
+                    description: number of objects in listing
+                    example: 1
+                  next:
+                    type: string
+                    nullable: true
+                    description: next page
+        "400":
+          $ref: "#/components/responses/400"
+        "403":
+          $ref: "#/components/responses/403"
+        "500":
+          $ref: "#/components/responses/500"
+    post:
+      tags:
+        - ADMIN API
+      summary: Add a captcha user
+      description: Add a captcha user
+      operationId: createCuser
+      security:
+        - apiKey: []
+          appId: []
+      requestBody:
+        description: captcha user information
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Cuser"
+      responses:
+        "201":
+          description: captcha user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cuser"
+              example:
+                _id: 6855886b7a576b5d4ab9fc85
+                appId: ApplicationClient1
+                apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
+                email: support@application-client1.eu
+                referer:
+                  - https://application-client1.eu/
+                role: private
+                createdAt: 2025-06-20T16:12:27.804Z
+                updatedAt: 2025-06-20T16:12:27.804Z
+        "400":
+          $ref: "#/components/responses/400"
+        "403":
+          $ref: "#/components/responses/403"
+        "500":
+          $ref: "#/components/responses/500"
+  /admin/cuser/{appId}:
+    get:
+      tags:
+        - ADMIN API
+      summary: get a captcha user
+      description: get a captcha user
+      operationId: getCuser
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - name: appId
+          in: path
+          required: true
+          description: The captcha use application ID (name)
+          schema:
+            type: string
+      responses:
+        "200":
+          description: captcha user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cuser:
+                    $ref: "#/components/schemas/Cuser"
+                    example:
+                      _id: 6855886b7a576b5d4ab9fc85
+                      appId: ApplicationClient1
+                      email: support@application-client1.eu
+                      referer:
+                        - https://application-client1.eu/
+                      role: private
+                      createdAt: 2025-06-20T16:12:27.804Z
+                      updatedAt: 2025-06-20T16:12:27.804Z
+                  msg:
+                    type: string
+                    example: cuser ApplicationClient1 found
+        "400":
+          $ref: "#/components/responses/400"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          description: no captcha user found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    example: user ApplicationClient1 not found
+        "500":
+          $ref: "#/components/responses/500"
+    put:
+      tags:
+        - ADMIN API
+      summary: update a captcha user
+      description: update a captcha user
+      operationId: updateCuser
+      security:
+        - apiKey: []
+          appId: []
+      requestBody:
+        description: captcha user information
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Cuser"
+      parameters:
+        - name: appId
+          in: path
+          required: true
+          description: The captcha user application Id (name)
+          schema:
+            type: string
+      responses:
+        "204":
+          description: captcha user updated
+        "400":
+          $ref: "#/components/responses/400"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          description: np captcha user found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    example: user ApplicationClient1 not found
+        "500":
+          $ref: "#/components/responses/500"
+    delete:
+      tags:
+        - ADMIN API
+      summary: Delete a captcha user
+      description: Delete a captcha user
+      operationId: deleteCuser
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - name: appId
+          in: path
+          required: true
+          description: The captcha user application Id (name)
+          schema:
+            type: string
+      responses:
+        "204":
+          description: captcha user deleted
+        "400":
+          $ref: "#/components/responses/400"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          description: no captcha user found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    example: user ApplicationClient1 not found
+        "500":
+          $ref: "#/components/responses/500"
+  /admin/cuser/{appId}/renew:
+    post:
+      tags:
+        - ADMIN API
+      summary: Renew the user access (apiKey)
+      description: Renew the user access (apiKey)
+      operationId: renewCuserApiKey
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - name: appId
+          in: path
+          required: true
+          description: The captcha user application Id (name)
+          schema:
+            type: string
+      responses:
+        "200":
+          description: captcha user renewed apiKey
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiKey"
+                example:
+                  apiKey: 6Javx8H43UNlH2h9tmHjiLb3Xoxi4s_IVs059dfKw96IlJolXffusdhnrDuxAlBTn6J9qsvQqZmQLw7o2P2VBA
+        "400":
+          $ref: "#/components/responses/400"
+        "403":
+          $ref: "#/components/responses/403"
+        "500":
+          $ref: "#/components/responses/500"
+  /admin/session:
+    get:
+      tags:
+        - ADMIN API
+      summary: get all sessions
+      description: get all sessions
+      operationId: getSessions
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - in: query
+          name: paginated
+          description: pagination activated
+          required: false
+          schema:
+            type: boolean
+        - in: query
+          name: cursor
+          description: timestamp based cursor in ms
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 915145200000
+            maximum: 7258114800000
+        - in: query
+          name: order
+          description: pagination ordering rule
+          required: false
+          schema:
+            type: string
+            enum:
+              - olderFirst
+              - newerFirst
+        - in: query
+          name: nbObjects
+          description: number of objects to retrieve
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10000
+        - in: query
+          name: nbTotalObjects
+          description: number total of objects in the collection
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 100000000000
+        - in: query
+          name: fields
+          required: false
+          explode: true
+          style: form
+          schema:
+            type: array
+            items:
+              type: string
+
+      responses:
+        "200":
+          description: sessions listing
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  captcha:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Session"
+                  nbObjects:
+                    type: integer
+                    description: number of objects in listing
+                    example: 1
+        "400":
+          $ref: "#/components/responses/400"
+        "403":
+          $ref: "#/components/responses/403"
+        "500":
+          $ref: "#/components/responses/500"
+  /admin/session/{sessionId}:
+    get:
+      tags:
+        - ADMIN API
+      summary: get the session informations
+      description: get the session informations
+      operationId: getSession
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          description: The session ID
+          schema:
+            type: string
+      responses:
+        "200":
+          description: session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+              example:
+                captcha:
+                  type: kingpin
+                  challenge:
+                    name: 570-02000
+                    backendId: 570-02000-backend.png
+                    frontendId: 570-02000-frontend.png
+                    angle: 31
+                ip: 192.168.200.1
+                success: true
+                attempts: 1
+                available: true
+                begin: 2024-11-11T18:20:20.244Z
+                end: 2020-05-12T23:53:12.543Z
+                visited: false
+                referer: 127.0.0.1:3000
+                challengeId: eyJhbGciOiJkaXIiLCJlb....
+                createdAt: 2025-06-20T16:18:52.909Z
+                updatedAt: 2025-06-20T16:18:56.919Z
+        "400":
+          $ref: "#/components/responses/400"
+        "403":
+          $ref: "#/components/responses/403"
+        "500":
+          $ref: "#/components/responses/500"
+    delete:
+      tags:
+        - ADMIN API
+      summary: Delete a session
+      description: Delete a session
+      operationId: deleteSession
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          description: the session ID
+          schema:
+            type: string
+      responses:
+        "204":
+          description: session deleted
+        "400":
+          $ref: "#/components/responses/400"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          description: no session found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    example: session < session ID > not found
+        "500":
+          $ref: "#/components/responses/500"
+  /admin/kingpin:
+    get:
+      tags:
+        - ADMIN API
+      summary: get all kingpin captchas pre-calculated
+      description: "get all pre-calculated challenges from captcha type : Kingpin"
+      operationId: getKingpinCaptchas
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - in: query
+          name: paginated
+          description: pagination activated
+          required: false
+          schema:
+            type: boolean
+        - in: query
+          name: cursor
+          description: timestamp based cursor in ms
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 915145200000
+            maximum: 7258114800000
+        - in: query
+          name: order
+          description: pagination ordering rule
+          required: false
+          schema:
+            type: string
+            enum:
+              - olderFirst
+              - newerFirst
+        - in: query
+          name: nbObjects
+          description: number of objects to retrieve
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10000
+        - in: query
+          name: nbTotalObjects
+          description: number total of objects in the collection
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 100000000000
+        - in: query
+          name: fields
+          required: false
+          explode: true
+          style: form
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        "200":
+          description: kingpins listing
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  captcha:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/KingpinCaptcha"
+                  nbObjects:
+                    type: integer
+                    description: number of objects in listing
+                    example: 1
+        "400":
+          $ref: "#/components/responses/400"
+        "403":
+          $ref: "#/components/responses/403"
+        "500":
+          $ref: "#/components/responses/500"
+    post:
+      tags:
+        - ADMIN API
+      summary: Add a new kingpin captcha
+      description: Add a new pre-calculated captcha of type Kingpin from TinderGeocaptcha
+      operationId: addKingpinCaptcha
+      security:
+        - apiKey: []
+          appId: []
+      requestBody:
+        description: exported tinder Geocaptcha
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TinderKingpin"
+      responses:
+        "201":
+          description: Successful added
+        "400":
+          $ref: "#/components/responses/400"
+        "403":
+          $ref: "#/components/responses/403"
+        "500":
+          $ref: "#/components/responses/500"
+  /admin/kingpin/{kingpinId}:
+    get:
+      tags:
+        - ADMIN API
+      summary: get a pre-calculated kingpin captcha
+      description: get a pre-calculated kingpin captcha
+      operationId: getKingpinCaptcha
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - name: kingpinId
+          in: path
+          required: true
+          description: The captcha name
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/schemas/KingpinCaptcha"
+        "400":
+          $ref: "#/components/responses/400"
+        "403":
+          $ref: "#/components/responses/403"
+        "500":
+          $ref: "#/components/responses/500"
+    delete:
+      tags:
+        - ADMIN API
+      summary: Delete a pre-calculated captcha
+      description: Delete a pre-calculated captcha
+      operationId: deleteKingpinCaptcha
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - name: kingpinId
+          in: path
+          required: true
+          description: The Id of the captcha to delete
+          schema:
+            type: string
+      responses:
+        "204":
+          description: captcha deleted
+        "400":
+          $ref: "#/components/responses/400"
+        "403":
+          $ref: "#/components/responses/403"
+        "500":
+          $ref: "#/components/responses/500"
+  /admin/kingpin/{kingpinId}/deactivate:
+    post:
+      tags:
+        - ADMIN API
+      summary: deactivate a kingpin captcha
+      description: deactivate a kingpin captcha
+      operationId: deactivateKingpinCaptcha
+      security:
+        - apiKey: []
+          appId: []
+      parameters:
+        - name: kingpinId
+          in: path
+          required: true
+          description: The captcha name
+          schema:
+            type: string
+      responses:
+        "200":
+          description: captcha deactivated
+        "400":
+          $ref: "#/components/responses/400"
+        "403":
+          $ref: "#/components/responses/403"
+        "500":
+          $ref: "#/components/responses/500"
+components:
+  securitySchemes:
+    appId:
+      type: apiKey
+      in: header
+      name: x-app-id
+    apiKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+  responses:
+    "400":
+      description: missing of malformed parameter
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              msg:
+                type: string
+                example: missing or malformed parameter
+    "403":
+      description: access forbidden
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              msg:
+                type: string
+                example: access forbidden
+    "404":
+      description: no data
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              msg:
+                type: string
+                example: no data
+    "500":
+      description: internal server error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              msg:
+                type: string
+                example: internal server error
+    ResponseError:
+      description: api error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              msg:
+                type: string
+  schemas:
+    ChallengeProposal:
+      type: string
+      format: byte
+      description: base64 encoded proposal for challenge resolution
+    ChallengeType:
+      type: string
+      enum:
+        - kingpin
+        - quiz
+    Health:
+      type: object
+      description: Endpoint API status
+      required:
+        - health
+        - db
+        - objects
+      properties:
+        health:
+          type: string
+          enum:
+            - OK
+            - KO
+          description: service status
+        db:
+          type: string
+          enum:
+            - OK
+            - KO
+          description: database status
+        objects:
+          type: string
+          enum:
+            - OK
+            - KO
+          description: Objects storage status
+      example:
+        health: OK
+        db: OK
+        objects: OK
+    Cuser:
+      type: object
+      required:
+        - appId
+        - email
+        - referer
+        - role
+      properties:
+        appId:
+          type: string
+          minimum: 5
+        apiKey:
+          type: string
+          minimum: 50
+        email:
+          type: string
+          format: email
+        referer:
+          type: array
+          items:
+            type: string
+            format: uri
+        role:
+          type: string
+          enum:
+            - private
+            - admin
+      example:
+        appId: ApplicationClient1
+        email: support@application-client1.eu
+        referer:
+          - https://application-client1.eu/
+          - https://autreapplication.fr
+        role: private
+    apiKey:
+      type: string
+    Session:
+      type: object
+      required:
+        - captcha
+        - ip
+        - success
+        - attempts
+        - available
+        - begin
+        - end
+        - visited
+        - referer
+        - challengeId
+      properties:
+        captcha:
+          type: object
+          required:
+            - type
+            - challenge
+          properties:
+            type:
+              type: string
+              $ref: "#/components/schemas/ChallengeType"
+            challenge:
+              type: string
+        ip:
+          type: string
+          format: ipv4
+          description: ip source
+        success:
+          type: boolean
+          description: result of first session attempt (another ones are not saved)
+        attempts:
+          type: number
+          description: number of attempts
+          format: int64
+          minimum: 0
+        available:
+          type: boolean
+          description: avaibility of current session, if false, something wrong has happened
+        begin:
+          type: string
+          description: session beginning timestamp
+          format: date-time
+        end:
+          type: string
+          description: session end timestamp
+          format: date-time
+        visited:
+          type: boolean
+          description: the session has been visited by application
+        referer:
+          type: string
+          format: uri
+        challengeId:
+          type: string
+          description: encrypted challenge token (A256CBC-HS512 algorithm)
+    KingpinCaptcha:
+      type: object
+      description: KIngpin capcha structure
+      required:
+        - name
+        - tileCoord
+        - tileMatrix
+        - mode
+        - backendId
+        - frontendId
+      properties:
+        name:
+          type: string
+          description: captcha Id
+        tileCoord:
+          type: object
+          required:
+            - x
+            - y
+          properties:
+            x:
+              type: number
+              format: integer
+              description: tile col in tile matrix set
+            y:
+              type: number
+              format: integer
+              description: tile row in tile matrix set
+        tileMatrix:
+          type: number
+          description: Tile matrix (1..21)
+          format: int64
+          minimum: 0
+          maximum: 21
+        mode:
+          type: string
+          enum:
+            - ortho
+            - scan
+          description: layers stack of the sprite
+        backendId:
+          type: string
+          description: image of backend layer
+        frontendId:
+          type: string
+          description: image of frontend layer
+      example:
+        tileCoord:
+          x: 66857
+          y: 44689
+        name: 570-02000
+        tileMatrix: 17
+        backendI: 570-02000-backend.png
+        frontendId: 570-02000-frontend.png
+        mode: scan
+    TinderKingpin:
+      type: object
+      description: Object exported from TinderGeoCaptcha
+      required:
+        - id
+        - zipcode
+        - x
+        - y
+        - z
+        - mode
+        - ok
+      properties:
+        id:
+          type: string
+          description: captcha Id
+          pattern: '^\d+$'
+        x:
+          type: number
+          description: Tile column
+          format: int64
+          minimum: 0
+        y:
+          type: number
+          description: Tile row
+          format: int64
+          minimum: 0
+        z:
+          type: number
+          description: Tile matrix (1..21)
+          format: int64
+          minimum: 0
+          maximum: 21
+        zipcode:
+          type: string
+          description: Zip code
+          pattern: '^\d{5}$'
+        mode:
+          type: string
+          enum: [ortho, scan]
+          description: layers stack of the sprite
+        ok:
+          type: string
+          enum:
+            - "0"
+            - "1"
+          description: "availability of the captcha (1: ok, 0: ko)"
+      example:
+        id: 570
+        x: 66857
+        y: 44689
+        z: 17
+        zipcode: 02000
+        mode: ortho
+        ok: 1

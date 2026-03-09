@@ -136,28 +136,24 @@ async function update(infos) {
   }
 }
 
-async function renewApiKey(appId, apiKey) {
+async function renewApiKey(user, apiKey) {
   onelogs.msg('info', { function: 'cusers / renewApiKey' });
-  onelogs.msg('debug', appId, apiKey);
+  onelogs.msg('debug', user, apiKey);
 
-  const Model = await mdb.getModel(oneglobals.get('COLLECTION_CUSERS'));
-  if (Model === null) {
-    return null;
+  if (user === null) {
+    onelogs.msg('error', { msg: 'User do not exist' });
+    return false;
   }
-  try {
-    let user = await find(appId);
-    if (user === null) {
-      onelogs.msg('error', { msg: 'User do not exist' });
-      return false;
-    }
-    else {
+  else {
+    try {
+      onelogs.msg('debug', { msg: `Saving ${user.appId} apiKey, hash : ${apiKey}` });
       user['apiKey'] = apiKey;
       await user.save();
     }
-  }
-  catch (err) {
-    onelogs.msg('error', err);
-    return null;
+    catch (e) {
+      onelogs.msg('debug', e);
+      return false;
+    }
   }
 }
 
@@ -242,23 +238,18 @@ async function remove(appId) {
   return result;
 }
 
-// List first objects
-async function findAll(firstObject, nbObjects) {
-  onelogs.msg('info', { function: 'cusers / findAll' });
+async function findPage(cursor, order, fields, nbObjects) {
+  onelogs.msg('info', { function: 'cusers / findPage' });
   let objs = [];
 
   try {
-    objs = await mdb.findAll(oneglobals.get('COLLECTION_CUSERS'), firstObject, nbObjects);
-    objs.map((user) => {
-      const plainUser = { ...user }['_doc']; // Pour pouvoir retirer un attribut mongoose
-      //remove apiKey from results
-      delete plainUser.apiKey;
-      // breaking change : referer passe de string à array
-      if (!Array.isArray(plainUser.referer)) {
-        plainUser.referer = [plainUser.referer];
-      }
-      return plainUser;
-    });
+    if (!Array.isArray(fields)) {
+      fields = ['appId', 'role', 'referer', 'email', 'createdAt', 'updatedAt'];
+    }
+    if ('apiKey' in fields) {
+      delete fields.apiKey;
+    }
+    return await mdb.findPage(oneglobals.get('COLLECTION_CUSERS'), cursor, order, fields, nbObjects);
   }
   catch (e) {
     onelogs.msg('error', e);
@@ -307,7 +298,7 @@ export default {
   renewApiKey,
   validateCredentials,
   find,
-  findAll,
+  findPage,
   remove,
   cleanReferer,
 };

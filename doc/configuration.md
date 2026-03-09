@@ -21,6 +21,7 @@ MDB_DATABASE_USER      | Utilisateur MongoDB                                    
 MDB_DATABASE_PASSWORD  | Mot de passe MongoDB                                                     | **définition obligatoire**
 MDB_CLUSTER_CONNECTION | utilisation du protocole **Mongo+srv://** , sinon **mongodb://**         | false
 LOG_LEVEL              | niveau des Logs : silent, error, warn, info, debug                       | info
+CONTAINER_MODE         | Mode de démarrage des conteneurs : api,admin,doc,both                    | both
 API_ENDPOINT           | URL d'accès externe à l'API                                              | http://127.0.0.1:3000/api/v1
 NODE_PORT              | Port d'accès à l'API                                                     | 3000
 TOKEN_LIFETIME         | Durée de vie d'un challenge                                              | 1h

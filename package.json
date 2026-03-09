@@ -7,18 +7,20 @@
   "scripts": {
     "lint": "ESLINT_USE_FLAT_CONFIG=true npx eslint src test --format html -o ./qa/report-eslint.html",
     "stylelint": "npx stylelint --output-file qa/report-stylelint.txt ./src/ui/**/*.css",
-    "test": "LOG_LEVEL='silent' npx mocha ./test/tests.js",
+    "test": "LOG_LEVEL='silent' NODE_PORT=3615 npx mocha ./test/tests.js",
     "populates": "node src/jobs/populates.js",
     "coverage": "npx c8 --check-coverage true npm run test",
-    "openapi": "npx validate-api ./src/spec/openapi.yaml",
+    "openapi": "npx validate-api ./src/spec/geocaptcha-openapi.yaml",
     "api-start": "node src/app.js",
+    "api-audit": "node --trace-gc src/app.js",
     "api-dev": "nodemon src/app.js | npx pino-pretty --single-line",
     "cy:open": "cypress open",
     "cy:run": "cypress run",
     "cy:run:headed": "cypress run --headed",
     "ui-build": "node src/ui/build.js",
     "ui-dev": "node src/ui/build.js --watch",
-    "oneSimulation": "npx gatling run"
+    "oneSimulation": "npx gatling run",
+    "api-doc": "node src/spec/build.js"
   },
   "author": "mars@ign.fr",
   "license": "MIT",
@@ -41,10 +43,7 @@
     "pino-http": "^10.4.0",
     "proj4": "^2.15.0",
     "sharp": "^0.34.3",
-    "swagger-jsdoc": "^6.2.8",
-    "swagger-ui-express": "^5.0.1",
-    "validator": "^13.12.0",
-    "yaml": "^2.7.0"
+    "validator": "^13.12.0"
   },
   "devDependencies": {
     "@chialab/esbuild-plugin-css-import": "^0.18.0",
@@ -80,6 +79,8 @@
     "stylelint-config-standard": "^39.0.0",
     "stylelint-prettier": "^5.0.0",
     "supertest": "^7.0.0",
-    "svgo": "^3.3.2"
+    "svgo": "^3.3.2",
+    "swagger-ui-dist": "^5.31.0",
+    "yaml": "^2.8.2"
   }
 }
