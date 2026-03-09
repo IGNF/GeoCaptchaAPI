@@ -1,0 +1,16 @@
+{ 
+  "fallbackId":"a589s6k9gll1d685sd86vq12",
+  "captchas":{
+    "kingpins": {
+      "images": [
+        {"front":"3126-11000-frontend.png","back":"3126-11000-backend.png"},
+        {"front":"4336-16000-frontend.png","back":"4336-16000-backend.png"},
+        {"front":"14957-50000-frontend.png","back":"14957-50000-backend.png"}
+      ],
+      "value":"76"
+    },
+    "quizz": {
+      "value":"89"
+    }
+  }
+}

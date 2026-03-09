@@ -48,8 +48,8 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('NODE_ENV', 'node_env', 'optional', 'production');
   oneglobals.setConfigFromEnv('HTTPS_PROXY', 'url', 'optional', '');
   oneglobals.setConfigFromEnv('HONEYPOT', 'alphanumeric', 'optional', 'h');
-  oneglobals.setConfigFromEnv('FAKEMODECONFIG_PATH', 'file_path_json', 'optional', 'fakeModeConfig.json');
-  oneglobals.setConfigFromEnv('FAKEMODEIMAGE_PATH', 'path', 'optional', './static/');
+  oneglobals.setConfigFromEnv('FALLBACKMODE_CONFIG_PATH', 'file_path_json', 'optional', 'fallbackModeConfig.json');
+  oneglobals.setConfigFromEnv('FALLBACKMODE_IMAGE_PATH', 'path', 'optional', './static/');
   oneglobals.setConfigGlobals('API_BASE_URL', '/api/v1');
   oneglobals.setConfigGlobals('COLLECTION_SESSIONS', 'sessions');
   oneglobals.setConfigGlobals('COLLECTION_CUSERS', 'cusers');
@@ -230,18 +230,18 @@ function S3Init() {
   s3Gw.init();
 }
 
-async function FakeModeInit() {
-  onelogs.msg('debug', { msg: `FakeModeInit` });
+async function FallbackModeInit() {
+  onelogs.msg('debug', { msg: `FallbackModeInit` });
   try {
-    const fakeModeData = await readFile(oneglobals.get('FAKEMODECONFIG_PATH'), 'utf-8');
-    const jsonData = JSON.parse(fakeModeData);
-    oneglobals.setFakeModeConfig(jsonData);
-    onelogs.msg('debug', { msg: `${oneglobals.getFakeModeConfig()}` });
+    const fallbackModeData = await readFile(oneglobals.get('FALLBACKMODE_CONFIG_PATH'), 'utf-8');
+    const jsonData = JSON.parse(fallbackModeData);
+    oneglobals.setFallbackModeConfig(jsonData);
+    onelogs.msg('debug', { msg: `${oneglobals.getFallbackModeConfig()}` });
 
-    //List and load available fake challenges
+    //List and load available fallback challenges
   }
   catch (err) {
-    onelogs.msg('error', { msg: `Erreur lors de la récupération de ${oneglobals.get('FAKEMODECONFIG_PATH')}` });
+    onelogs.msg('error', { msg: `Erreur lors de la récupération de ${oneglobals.get('FALLBACKMODE_CONFIG_PATH')}` });
     onelogs.msg('debug', { msg: `${err.message}` });
   }
 }
@@ -264,15 +264,15 @@ async function checkBackends() {
   }
 
   if (status) {
-    if (oneglobals.getFakeMode()) {
-      oneglobals.setFakeModeOff();
+    if (oneglobals.getFallbackMode()) {
+      oneglobals.setFallbackModeOff();
       onelogs.msg('info', { msg: 'Backends available, Back to normal mode ' });
     }
   }
   else {
-    if (!oneglobals.getFakeMode()) {
-      onelogs.msg('info', { msg: 'DB or S3 unavailable, switch to fake mode' });
-      oneglobals.setFakeModeOn();
+    if (!oneglobals.getFallbackMode()) {
+      onelogs.msg('info', { msg: 'DB or S3 unavailable, switch to fallback mode' });
+      oneglobals.setFallbackModeOn();
     }
   }
 }
@@ -286,7 +286,7 @@ JWTInit();
 httpServerInit();
 S3Init();
 await mongoModelInit();
-await FakeModeInit();
+await FallbackModeInit();
 checkBackends();
 
 // Lancer le check à intervalle régulier (toutes les 35 secondes)

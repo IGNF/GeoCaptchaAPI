@@ -43,11 +43,11 @@ async function create(type, ip, referer, challenge) {
     response: null,
   };
 
-  if (oneglobals.getFakeMode()) {
-    data.challengeId = 'fake';
-    data._id = oneglobals.getFakeModeConfig().fakeId;
+  if (oneglobals.getFallbackMode()) {
+    data.challengeId = 'fallback';
+    data._id = oneglobals.getFallbackModeConfig().fallbackId;
 
-    onelogs.msg('debug', { msg: `FAKE session  : ${util.inspect(data)}` });
+    onelogs.msg('debug', { msg: `FALLBACK session  : ${util.inspect(data)}` });
     return data;
   }
   let doc = null;

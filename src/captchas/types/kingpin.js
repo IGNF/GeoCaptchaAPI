@@ -159,12 +159,12 @@ export class Kingpin extends Challenge {
     onelogs.msg('info', { function: 'kingpin / mkChallenge' });
     let challenge = null;
 
-    if (oneglobals.getFakeMode()) {
+    if (oneglobals.getFallbackMode()) {
       challenge = {
-        name: 'fake',
-        backendId: 'fakeBackendId',
-        frontendId: 'fakeFrontendId',
-        angle: oneglobals.getFakeModeConfig().angle,
+        name: 'fallback',
+        backendId: 'fallbackBackendId',
+        frontendId: 'fallbackFrontendId',
+        angle: oneglobals.getFallbackModeConfig().value,
       };
       return challenge;
     }
@@ -229,11 +229,11 @@ export class Kingpin extends Challenge {
     let backendBuffer = null;
     let frontendBuffer = null;
 
-    if (frontendId == 'fakeFrontendId') {
+    if (frontendId == 'fallbackFrontendId') {
       //TODO : parse buffer from files
-      backendBuffer = await readFile(oneglobals.get('FAKEMODEIMAGE_PATH') + 'fake-backend.png');
-      frontendBuffer = await readFile(oneglobals.get('FAKEMODEIMAGE_PATH') + 'fake-frontend.png');
-      onelogs.msg('debug', { msg: 'images extracted from fake files' });
+      backendBuffer = await readFile(oneglobals.get('FALLBACKMODE_IMAGE_PATH') + 'fallback-backend.png');
+      frontendBuffer = await readFile(oneglobals.get('FALLBACKMODE_IMAGE_PATH') + 'fallback-frontend.png');
+      onelogs.msg('debug', { msg: 'images extracted from fallback files' });
     }
     else {
       try {

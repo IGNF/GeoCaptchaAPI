@@ -43,8 +43,8 @@ x-env-api: &env-api
   TOKEN_LIFETIME: ${TOKEN_LIFETIME:-5m}
   HONEYPOT: ${HONEYPOT:-h}
   JWT_SECRET_KEY: ${JWT_SECRET_KEY:-CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES}
-  FAKEMODECONFIG_PATH: ${FAKEMODECONFIG_PATH:-/home/node/app/fakeModeConfig.json}
-  FAKEMODEIMAGE_PATH: ${FAKEMODEIMAGE_PATH:-/home/node/app/img/}
+  FALLBACKMODE_CONFIG_PATH: ${FALLBACKMODE_CONFIG_PATH:-/home/node/app/fallbackModeConfig.json}
+  FALLBACKMODE_IMAGE_PATH: ${FALLBACKMODE_IMAGE_PATH:-/home/node/app/img/}
 x-env-init: &env-init
   INITIAL_DATA: ${INITIAL_DATA:-false}
   ADMIN_API_ID: ${ADMIN_API_ID:-admin}
@@ -104,9 +104,9 @@ services:
     tmpfs:
       - /home/node/app/static:mode=700,size=1M,uid=1000,gid=1000
     volumes:
-      - ./docker/data/fakeModeConfig.json:/home/node/app/fakeModeConfig.json
-      - ./docker/data/fake-backend.png:/home/node/app/img/fake-backend.png
-      - ./docker/data/fake-frontend.png:/home/node/app/img/fake-frontend.png
+      - ./docker/data/fallbackModeConfig.json:/home/node/app/fallbackModeConfig.json
+      - ./docker/data/fallback-backend.png:/home/node/app/img/fallback-backend.png
+      - ./docker/data/fallback-frontend.png:/home/node/app/img/fallback-frontend.png
     depends_on:
       garage:
         condition: service_healthy

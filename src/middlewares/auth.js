@@ -74,7 +74,7 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
 
   const routeAdmin = oneglobals.get('ADMIN_ROUTES').find((elem) => route.search(elem) >= 0);
   if (routeAdmin != null) {
-    if (oneglobals.getFakeMode()) {
+    if (oneglobals.getFallbackMode()) {
       return res.status(503).json({
         message: 'Service en mode dégradé. Accès authentifié temporairement indisponible.',
       });
@@ -94,7 +94,7 @@ authRoute.use(checkSchema(cUsersSchema), async (req, res, next) => {
   else {
     const routePrivate = oneglobals.get('PRIVATE_ROUTES').find((elem) => route.search(elem) >= 0);
     if (routePrivate != null) {
-      if (oneglobals.getFakeMode()) {
+      if (oneglobals.getFallbackMode()) {
         onelogs.msg('debug', { msg: 'Service en mode dégradé. Accès en fallback' });
         return next();
       }

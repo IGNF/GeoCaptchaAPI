@@ -167,7 +167,7 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
       onelogs.msg('error', { msg: 'tokens.generateToken error' });
     }
 
-    if (oneglobals.getFakeMode()) {
+    if (oneglobals.getFallbackMode()) {
       status = 200;
       result.challengeId = challengeId;
     }
@@ -219,19 +219,19 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
       return res.status(status).send(result);
     }
     let session = {};
-    // gestion fakeMode
-    if (payload.session == oneglobals.getFakeModeConfig().fakeId) {
+    // gestion fallbackMode
+    if (payload.session == oneglobals.getFallbackModeConfig().fallbackId) {
       session = {
         captcha: {
           type: 'kingpin',
           challenge: {
-            name: 'fake',
-            backendId: 'fakeBackendId',
-            frontendId: 'fakeFrontendId',
-            angle: oneglobals.getFakeModeConfig().angle,
+            name: 'fallback',
+            backendId: 'fallbackBackendId',
+            frontendId: 'fallbackFrontendId',
+            angle: oneglobals.getFallbackModeConfig().value,
           },
         },
-        _id: oneglobals.getFakeModeConfig().fakeId,
+        _id: oneglobals.getFallbackModeConfig().fallbackId,
         ip: req.ip,
         success: false,
         attempts: 0,
@@ -332,19 +332,19 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
 
     let session = null;
 
-    // gestion fakeMode
-    if (payload.session == oneglobals.getFakeModeConfig().fakeId) {
+    // gestion fallbackMode
+    if (payload.session == oneglobals.getFallbackModeConfig().fallbackId) {
       session = {
         captcha: {
           type: 'kingpin',
           challenge: {
-            name: 'fake',
-            backendId: 'fakeBackendId',
-            frontendId: 'fakeFrontendId',
-            angle: oneglobals.getFakeModeConfig().angle,
+            name: 'fallback',
+            backendId: 'fallbackBackendId',
+            frontendId: 'fallbackFrontendId',
+            angle: oneglobals.getFallbackModeConfig().angle,
           },
         },
-        _id: oneglobals.getFakeModeConfig().fakeId,
+        _id: oneglobals.getFallbackModeConfig().fallbackId,
         ip: req.ip,
         success: false,
         attempts: 0,
@@ -386,7 +386,7 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
 
     // Mise à jour session
     let test = 0;
-    if (payload.session != oneglobals.getFakeModeConfig().fakeId) {
+    if (payload.session != oneglobals.getFallbackModeConfig().fallbackId) {
       test = await sessions.update(payload.session, req.ip, referer, infos, isHuman);
     }
     else {
@@ -455,7 +455,7 @@ challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema)
 
     onelogs.msg('debug', { msg: `payload: ${util.inspect(payload)}` });
 
-    if (payload.session == oneglobals.getFakeModeConfig().fakeId) {
+    if (payload.session == oneglobals.getFallbackModeConfig().fallbackId) {
       result.result = true;
       result.msg = {};
       status = 200;
