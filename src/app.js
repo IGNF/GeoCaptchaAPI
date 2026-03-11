@@ -49,7 +49,7 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('HTTPS_PROXY', 'url', 'optional', '');
   oneglobals.setConfigFromEnv('HONEYPOT', 'alphanumeric', 'optional', 'h');
   oneglobals.setConfigFromEnv('FALLBACKMODE_CONFIG_PATH', 'file_path_json', 'optional', 'fallbackModeConfig.json');
-  oneglobals.setConfigFromEnv('FALLBACKMODE_IMAGE_PATH', 'path', 'optional', './static/');
+  oneglobals.setConfigFromEnv('FALLBACKMODE_IMAGE_PATH', 'path', 'optional', './static/images/');
   oneglobals.setConfigGlobals('API_BASE_URL', '/api/v1');
   oneglobals.setConfigGlobals('COLLECTION_SESSIONS', 'sessions');
   oneglobals.setConfigGlobals('COLLECTION_CUSERS', 'cusers');

@@ -218,20 +218,22 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
       onelogs.msg('error', { msg: result.msg });
       return res.status(status).send(result);
     }
+
+    onelogs.msg('debug', { payload: payload });
+
     let session = {};
     // gestion fallbackMode
-    if (payload.session == oneglobals.getFallbackModeConfig().fallbackId) {
+    if (Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
+      let challenge = await Challenge.getFallbackChallenge(
+        oneglobals.getFallbackModeConfig().captchas[payload.session].type,
+        payload.session,
+      );
       session = {
         captcha: {
-          type: 'kingpin',
-          challenge: {
-            name: 'fallback',
-            backendId: 'fallbackBackendId',
-            frontendId: 'fallbackFrontendId',
-            angle: oneglobals.getFallbackModeConfig().value,
-          },
+          type: oneglobals.getFallbackModeConfig().captchas[payload.session].type,
+          challenge: challenge,
         },
-        _id: oneglobals.getFallbackModeConfig().fallbackId,
+        _id: payload.session,
         ip: req.ip,
         success: false,
         attempts: 0,
@@ -333,18 +335,17 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
     let session = null;
 
     // gestion fallbackMode
-    if (payload.session == oneglobals.getFallbackModeConfig().fallbackId) {
+    if (Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
+      let challenge = await Challenge.getFallbackChallenge(
+        oneglobals.getFallbackModeConfig().captchas[payload.session].type,
+        payload.session,
+      );
       session = {
         captcha: {
-          type: 'kingpin',
-          challenge: {
-            name: 'fallback',
-            backendId: 'fallbackBackendId',
-            frontendId: 'fallbackFrontendId',
-            angle: oneglobals.getFallbackModeConfig().angle,
-          },
+          type: oneglobals.getFallbackModeConfig().captchas[payload.session].type,
+          challenge: challenge,
         },
-        _id: oneglobals.getFallbackModeConfig().fallbackId,
+        _id: payload.session,
         ip: req.ip,
         success: false,
         attempts: 0,
@@ -386,7 +387,7 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
 
     // Mise à jour session
     let test = 0;
-    if (payload.session != oneglobals.getFallbackModeConfig().fallbackId) {
+    if (!Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
       test = await sessions.update(payload.session, req.ip, referer, infos, isHuman);
     }
     else {
@@ -455,7 +456,7 @@ challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema)
 
     onelogs.msg('debug', { msg: `payload: ${util.inspect(payload)}` });
 
-    if (payload.session == oneglobals.getFallbackModeConfig().fallbackId) {
+    if (Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
       result.result = true;
       result.msg = {};
       status = 200;

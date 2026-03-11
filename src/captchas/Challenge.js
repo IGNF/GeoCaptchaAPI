@@ -18,6 +18,7 @@ export class Challenge {
       'makeChallenge',
       'testChallenge',
       'getChallengeType',
+      'getFallbackChallenge',
       'getRessource',
       'getRessourceType',
       'getRouter',
@@ -94,6 +95,19 @@ export class Challenge {
       return null;
     }
   }
+
+  static async getFallbackChallenge(type, sessionId) {
+    const challenges = await Challenge.getChallenges();
+    const challenge = challenges.find((c) => c.getChallengeType() === type);
+    if (challenge) {
+      return await challenge.getFallbackChallenge(sessionId);
+    }
+    else {
+      onelogs.msg('warn', { msg: `Challenge type "${type}" non trouvé.` });
+      return null;
+    }
+  }
+
   static async getRessource(type, challenge_data) {
     const challenges = await Challenge.getChallenges();
     const challenge = challenges.find((c) => c.getChallengeType() === type);

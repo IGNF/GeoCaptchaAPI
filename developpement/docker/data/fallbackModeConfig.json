@@ -1,16 +1,24 @@
-{ 
-  "fallbackId":"a589s6k9gll1d685sd86vq12",
-  "captchas":{
-    "kingpins": {
-      "images": [
-        {"front":"3126-11000-frontend.png","back":"3126-11000-backend.png"},
-        {"front":"4336-16000-frontend.png","back":"4336-16000-backend.png"},
-        {"front":"14957-50000-frontend.png","back":"14957-50000-backend.png"}
-      ],
-      "value":"76"
-    },
-    "quizz": {
-      "value":"89"
-    }
+{ "captchas":{
+  "a589s6k9gll1d685sd86vq12":{
+    "type":"kingpin",
+    "front":"3126-11000-frontend.png",
+    "back":"3126-11000-backend.png",
+    "value": "76"},
+  "5qsg9apo1v39azey2m8wf5bz":{
+    "type":"kingpin",
+    "front":"4336-16000-frontend.png",
+    "back":"4336-16000-backend.png",
+    "value":"87"},
+  "cxvn8erjerzg68fdqblkjnQ7":{
+    "type":"kingpin",
+    "front":"14957-50000-frontend.png",
+    "back":"14957-50000-backend.png",
+    "value":"236"},
+  "bze648qer68bq5klqvg687er":{
+    "type":"quiz",
+    "value":"89"},
+  "j78q95agr6qr43ww9zae51m3":{
+    "type":"quiz",
+    "value":"22"}
   }
 }

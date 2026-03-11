@@ -160,12 +160,21 @@ export class Kingpin extends Challenge {
     let challenge = null;
 
     if (oneglobals.getFallbackMode()) {
+      let captchas = Object.entries(oneglobals.getFallbackModeConfig().captchas).filter(
+        ([_, obj]) => obj.type === 'kingpin',
+      );
+      const [id, captcha] = captchas[Math.floor(Math.random() * captchas.length)];
+
+      onelogs.msg('debug', { msg: `Captcha ${id} : ${captcha}` });
+
       challenge = {
-        name: 'fallback',
-        backendId: 'fallbackBackendId',
-        frontendId: 'fallbackFrontendId',
-        angle: oneglobals.getFallbackModeConfig().value,
+        name: 'kingpinFallback',
+        id: id,
+        //angle: captcha.value,
       };
+      onelogs.msg('debug', {
+        msg: `New kingpinFallback challenge created`,
+      });
       return challenge;
     }
     try {
@@ -216,23 +225,34 @@ export class Kingpin extends Challenge {
     return true;
   }
 
+  async getFallbackChallenge(sessionId) {
+    return {
+      name: 'fallback',
+      backendId: oneglobals.getFallbackModeConfig().captchas[sessionId].back,
+      frontendId: oneglobals.getFallbackModeConfig().captchas[sessionId].front,
+      angle: oneglobals.getFallbackModeConfig().captchas[sessionId].value * 1,
+    };
+  }
+
   async getRessource(challenge) {
     onelogs.msg('info', { function: 'kingpin / getResource' });
 
-    const { frontendId, backendId, angle } = challenge;
+    const { name, frontendId, backendId, angle } = challenge;
 
     // clockwise angle
     const deg = (360 - parseInt(angle)) % 360;
 
-    onelogs.msg('debug', { msg: `type: kingpin, images: [${frontendId}, ${backendId}], angle (clockwise): ${deg}` });
+    onelogs.msg('debug', {
+      msg: `type: kingpin,name: ${name} images: [${frontendId}, ${backendId}], angle (clockwise): ${deg}`,
+    });
 
     let backendBuffer = null;
     let frontendBuffer = null;
 
-    if (frontendId == 'fallbackFrontendId') {
+    if (name == 'fallback') {
       //TODO : parse buffer from files
-      backendBuffer = await readFile(oneglobals.get('FALLBACKMODE_IMAGE_PATH') + 'fallback-backend.png');
-      frontendBuffer = await readFile(oneglobals.get('FALLBACKMODE_IMAGE_PATH') + 'fallback-frontend.png');
+      backendBuffer = await readFile(oneglobals.get('FALLBACKMODE_IMAGE_PATH') + backendId);
+      frontendBuffer = await readFile(oneglobals.get('FALLBACKMODE_IMAGE_PATH') + frontendId);
       onelogs.msg('debug', { msg: 'images extracted from fallback files' });
     }
     else {

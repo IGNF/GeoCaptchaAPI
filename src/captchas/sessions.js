@@ -45,7 +45,7 @@ async function create(type, ip, referer, challenge) {
 
   if (oneglobals.getFallbackMode()) {
     data.challengeId = 'fallback';
-    data._id = oneglobals.getFallbackModeConfig().fallbackId;
+    data._id = challenge.id;
 
     onelogs.msg('debug', { msg: `FALLBACK session  : ${util.inspect(data)}` });
     return data;
