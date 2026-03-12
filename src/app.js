@@ -48,8 +48,9 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('NODE_ENV', 'node_env', 'optional', 'production');
   oneglobals.setConfigFromEnv('HTTPS_PROXY', 'url', 'optional', '');
   oneglobals.setConfigFromEnv('HONEYPOT', 'alphanumeric', 'optional', 'h');
+  oneglobals.setConfigFromEnv('FALLBACKMODE', 'boolean', 'optional', false);
   oneglobals.setConfigFromEnv('FALLBACKMODE_CONFIG_PATH', 'file_path_json', 'optional', 'fallbackModeConfig.json');
-  oneglobals.setConfigFromEnv('FALLBACKMODE_IMAGE_PATH', 'path', 'optional', './static/images/');
+  oneglobals.setConfigFromEnv('FALLBACKMODE_IMAGE_PATH', 'path', 'optional', './images/');
   oneglobals.setConfigGlobals('API_BASE_URL', '/api/v1');
   oneglobals.setConfigGlobals('COLLECTION_SESSIONS', 'sessions');
   oneglobals.setConfigGlobals('COLLECTION_CUSERS', 'cusers');
@@ -286,11 +287,16 @@ JWTInit();
 httpServerInit();
 S3Init();
 await mongoModelInit();
-await FallbackModeInit();
-checkBackends();
 
-// Lancer le check à intervalle régulier (toutes les 35 secondes)
-// eslint-disable-next-line no-undef
-setInterval(checkBackends, 10000);
+if (oneglobals.get('FALLBACKMODE')) {
+  await FallbackModeInit();
+  checkBackends();
+  // Lancer le check à intervalle régulier (toutes les 35 secondes)
+  // eslint-disable-next-line no-undef
+  setInterval(checkBackends, 10000);
+}
+else {
+  oneglobals.setFallbackModeOff();
+}
 
 export default app;

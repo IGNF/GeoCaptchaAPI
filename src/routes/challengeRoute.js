@@ -223,7 +223,7 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
 
     let session = {};
     // gestion fallbackMode
-    if (Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
+    if (oneglobals.getFallbackMode() && Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
       let challenge = await Challenge.getFallbackChallenge(
         oneglobals.getFallbackModeConfig().captchas[payload.session].type,
         payload.session,
@@ -335,7 +335,7 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
     let session = null;
 
     // gestion fallbackMode
-    if (Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
+    if (oneglobals.getFallbackMode() && Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
       let challenge = await Challenge.getFallbackChallenge(
         oneglobals.getFallbackModeConfig().captchas[payload.session].type,
         payload.session,
@@ -387,11 +387,11 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
 
     // Mise à jour session
     let test = 0;
-    if (!Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
-      test = await sessions.update(payload.session, req.ip, referer, infos, isHuman);
+    if (oneglobals.getFallbackMode() && Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
+      test = isHuman ? 1 : 0;
     }
     else {
-      test = isHuman ? 1 : 0;
+      test = await sessions.update(payload.session, req.ip, referer, infos, isHuman);
     }
 
     onelogs.msg('debug', { msg: `challenge test : ${test}` });
@@ -456,7 +456,7 @@ challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema)
 
     onelogs.msg('debug', { msg: `payload: ${util.inspect(payload)}` });
 
-    if (Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
+    if (oneglobals.getFallbackMode() && Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
       result.result = true;
       result.msg = {};
       status = 200;
