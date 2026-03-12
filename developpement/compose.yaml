@@ -43,8 +43,9 @@ x-env-api: &env-api
   TOKEN_LIFETIME: ${TOKEN_LIFETIME:-5m}
   HONEYPOT: ${HONEYPOT:-h}
   JWT_SECRET_KEY: ${JWT_SECRET_KEY:-CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES}
+  FALLBACKMODE: ${FALLBACKMODE:-true}
   FALLBACKMODE_CONFIG_PATH: ${FALLBACKMODE_CONFIG_PATH:-/home/node/app/fallbackModeConfig.json}
-  FALLBACKMODE_IMAGE_PATH: ${FALLBACKMODE_IMAGE_PATH:-/home/node/app/img/}
+  FALLBACKMODE_IMAGE_PATH: ${FALLBACKMODE_IMAGE_PATH:-/home/node/app/images/}
 x-env-init: &env-init
   INITIAL_DATA: ${INITIAL_DATA:-false}
   ADMIN_API_ID: ${ADMIN_API_ID:-admin}
@@ -93,7 +94,9 @@ services:
       test: ["CMD", "curl", "-f", "http://mongo:27017"]
 
   api:
-    image: ghcr.io/ignf/geocaptchaapi:latest
+    build:
+      context: ../
+    image: geocaptcha-api
     container_name: geocaptcha_api
     restart: always
     read_only: true
@@ -105,8 +108,7 @@ services:
       - /home/node/app/static:mode=700,size=1M,uid=1000,gid=1000
     volumes:
       - ./docker/data/fallbackModeConfig.json:/home/node/app/fallbackModeConfig.json
-      - ./docker/data/fallback-backend.png:/home/node/app/img/fallback-backend.png
-      - ./docker/data/fallback-frontend.png:/home/node/app/img/fallback-frontend.png
+      - ./docker/data/images:/home/node/app/images/
     depends_on:
       garage:
         condition: service_healthy
