@@ -2,6 +2,7 @@ import sharp from 'sharp';
 import util from 'util';
 import express from 'express';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
+import path from 'path';
 
 import oneglobals from '../../utils/oneglobals.js';
 import wmts from '../../geopf/wmts.js';
@@ -251,8 +252,10 @@ export class Kingpin extends Challenge {
 
     if (name == 'fallback') {
       //TODO : parse buffer from files
-      backendBuffer = await readFile(oneglobals.get('FALLBACKMODE_IMAGE_PATH') + backendId);
-      frontendBuffer = await readFile(oneglobals.get('FALLBACKMODE_IMAGE_PATH') + frontendId);
+      const backendImagePath = path.join(oneglobals.get('FALLBACKMODE_IMAGE_PATH'), backendId);
+      backendBuffer = await readFile(backendImagePath);
+      const frontendImagePath = path.join(oneglobals.get('FALLBACKMODE_IMAGE_PATH'), frontendId);
+      frontendBuffer = await readFile(frontendImagePath);
       onelogs.msg('debug', { msg: 'images extracted from fallback files' });
     }
     else {
