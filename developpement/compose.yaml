@@ -60,7 +60,6 @@ services:
   garage:
     build:
       context: ./docker/garage/
-    image: geocaptcha-local-garage
     container_name: geocaptcha_garage
     restart: always
     environment:
