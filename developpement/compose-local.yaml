@@ -23,7 +23,7 @@ x-env-mongo: &env-mongo
 
 x-env-api: &env-api
   NODE_ENV: ${NODE_ENV:-production}
-  ADMIN_MODE: ${ADMIN_MODE:-both}
+  CONTAINER_MODE: ${CONTAINER_MODE:-both}
   LOG_LEVEL: ${LOG_LEVEL:-debug}
   S3_ENDPOINT: ${S3_ENDPOINT:-garage}
   S3_TILES_KEY_ID: ${S3_TILES_KEY_ID:-GK3515373e4c851ebaad366558}
