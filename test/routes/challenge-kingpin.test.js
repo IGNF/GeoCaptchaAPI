@@ -19,7 +19,8 @@ const FALSE_TOKEN_2 = 'abcde';
 const FALSE_TOKEN_3 =
   'eyJhbGciOiJkaXIiLCJlbabcdeJBMjU2Q0JDLUhTNTEyIn0..hPnCCdqYFn7rAZERTYUILQ.DUEi54e2NTKzJeOVxMeSOhJK88rWcNs-BaJEHqpnlVipMKhMQY460EemjrRhW17hY0dewiaF3lQ48MUxSFPom0LPSoJeB3K0nx8utAGNmgpsweCoKDrxDSZIg36H3odjUo6fjwnK41FabThsaT2J0A.tTQEQzGuclg9Z5EVO9KrX9Xm8rt_IC9SLG43M6lBxBA';
 
-const _challenge = {};
+let _challenge = {};
+let _session = { ...mdbFixtures.oneKingpinSession };
 
 const _application_user = {
   appId: 'app-test-kingpin',
@@ -40,23 +41,21 @@ function prepare_challenge(sandbox) {
   const stubCreateObject = sandbox.stub(mdb, 'createObject');
   stubCreateObject.callsFake(async () => {
     onelogs.msg('debug', { msg: 'calls fake mdb / createObject' });
-    return mdbFixtures.oneKingpinSession;
+    return _session;
   });
 
   // get current session
   const stubGetObject = sandbox.stub(mdb, 'getObject');
-  stubGetObject
-    .withArgs(oneglobals.get('COLLECTION_SESSIONS'), mdbFixtures.oneKingpinSession._id)
-    .callsFake(async () => {
-      onelogs.msg('debug', { msg: 'calls fake mdb / getObject' });
-      return mdbFixtures.oneKingpinSession;
-    });
+  stubGetObject.withArgs(oneglobals.get('COLLECTION_SESSIONS'), _session._id).callsFake(async () => {
+    onelogs.msg('debug', { msg: 'calls fake mdb / getObject' });
+    return _session;
+  });
 
   // update current session
   const stubPutObject = sandbox.stub(mdb, 'putObject');
-  stubPutObject.withArgs(oneglobals.get('COLLECTION_SESSIONS'), mdbFixtures.oneKingpinSession).callsFake(async () => {
+  stubPutObject.withArgs(oneglobals.get('COLLECTION_SESSIONS'), _session).callsFake(async () => {
     onelogs.msg('debug', { msg: 'calls fake mdb / putObject' });
-    return mdbFixtures.oneKingpinSession;
+    return _session;
   });
 
   // get images
@@ -72,56 +71,70 @@ function prepare_challenge(sandbox) {
   });
 }
 
+function prepare_attempt(sandbox) {
+  // get session
+  const stubGetObject = sandbox.stub(mdb, 'getObject');
+  stubGetObject.withArgs(oneglobals.get('COLLECTION_SESSIONS'), '5e1a0651741b255ddda996c4').callsFake(async () => {
+    return _session;
+  });
+
+  // update session
+  const stubPutObject = sandbox.stub(mdb, 'putObject');
+  stubPutObject.callsFake(async () => {
+    return _session;
+  });
+}
+
+async function prepare_payload() {
+  const payload = await tokens.readToken(_session.challengeId); // payload from encrypted token
+  const obj = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session); // session from db
+  const h = oneglobals.get('HONEYPOT');
+  const infos = {
+    angle: obj.captcha.challenge.angle,
+    [h]: '',
+  };
+  const stringJson = JSON.stringify(infos);
+  const stringBuffer = Buffer.from(stringJson);
+  _challenge.value = stringBuffer.toString('base64');
+}
+
+function prepare_validation(sandbox) {
+  // auth cuser
+  const stubValidateUserCredentials = sandbox.stub(cusers, 'validateCredentials');
+  stubValidateUserCredentials.withArgs(_application_user.appId, _application_user.apiKey).callsFake(async () => {
+    onelogs.msg('debug', { msg: 'calls fake mdb / validateUserCredentials' });
+    return 'private';
+  });
+
+  // get cuser profile
+  const stubFindUser = sandbox.stub(cusers, 'find');
+  stubFindUser.withArgs(_application_user.appId).callsFake(async () => {
+    onelogs.msg('debug', { msg: 'calls fake cusers / find' });
+    return _application_user;
+  });
+
+  // get session
+  const stubGetObject = sandbox.stub(mdb, 'getObject');
+  stubGetObject.withArgs('sessions', '5e1a0651741b255ddda996c4').callsFake(async () => {
+    onelogs.msg('debug', { msg: 'calls fake mdb / getObject with id 5e1a0651741b255ddda996c4' });
+    return _session;
+  });
+
+  // update session with boolean visited
+  const stubPutObject = sandbox.stub(mdb, 'putObject');
+  stubPutObject.withArgs('sessions', _session).callsFake(async () => {
+    onelogs.msg('debug', { msg: 'calls fake mdb / getObject with id 5e1a0651741b255ddda996c4' });
+    return _session;
+  });
+}
+
 describe('CHALLENGE / KINGPIN TEST SUITE', function () {
   context('GET one challenge', function () {
     let sandbox = null;
 
     before('stubbing', function () {
       sandbox = sinon.createSandbox();
-
-      // get kingpin challenge
-      const stubGetRandomObjects = sandbox.stub(mdb, 'getRandomObjects');
-      stubGetRandomObjects.withArgs(oneglobals.get('COLLECTION_KINGPINS'), 1).callsFake(async () => {
-        onelogs.msg('debug', { msg: 'calls fake mdb / getRandomObjects with kingpins, 1' });
-        return [mdbFixtures.listOfDocuments[0]];
-      });
-
-      // create new session
-      const stubCreateObject = sandbox.stub(mdb, 'createObject');
-      stubCreateObject.callsFake(async () => {
-        onelogs.msg('debug', { msg: 'calls fake mdb / createObject' });
-        return mdbFixtures.oneKingpinSession;
-      });
-
-      // get current session
-      const stubGetObject = sandbox.stub(mdb, 'getObject');
-      stubGetObject
-        .withArgs(oneglobals.get('COLLECTION_SESSIONS'), mdbFixtures.oneKingpinSession._id)
-        .callsFake(async () => {
-          onelogs.msg('debug', { msg: 'calls fake mdb / getObject' });
-          return mdbFixtures.oneKingpinSession;
-        });
-
-      // update current session
-      const stubPutObject = sandbox.stub(mdb, 'putObject');
-      stubPutObject
-        .withArgs(oneglobals.get('COLLECTION_SESSIONS'), mdbFixtures.oneKingpinSession)
-        .callsFake(async () => {
-          onelogs.msg('debug', { msg: 'calls fake mdb / putObject' });
-          return mdbFixtures.oneKingpinSession;
-        });
-
-      // get images
-      const stubGetImage = sandbox.stub(s3gw, 'getObject');
-      stubGetImage.withArgs(mdbFixtures.listOfDocuments[0].frontendId).callsFake(async () => {
-        onelogs.msg('debug', { msg: 'calls fake s3gw / getObject with args listOfDocuments[0].frontendId' });
-        return readFileSync(`./test/fixtures/${mdbFixtures.listOfDocuments[0].frontendId}`);
-      });
-
-      stubGetImage.withArgs(mdbFixtures.listOfDocuments[0].backendId).callsFake(async () => {
-        onelogs.msg('debug', { msg: 'calls fake s3gw / getObject with args listOfDocuments[0].backendId' });
-        return readFileSync(`./test/fixtures/${mdbFixtures.listOfDocuments[0].backendId}`);
-      });
+      prepare_challenge(sandbox);
     });
 
     it('with type kingpin, responds with challenge ID', async function () {
@@ -164,7 +177,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
     it('with available challenge ID, it responds with WebP sprite', async function () {
       const response = await api.endpoint
-        .get(`${api.base_path}/challenge/${mdbFixtures.oneKingpinSession.challengeId}`)
+        .get(`${api.base_path}/challenge/${_session.challengeId}`)
         .set('referer', 'https://app.net')
         .expect(200)
         .expect('Content-Type', /image\/webp/);
@@ -180,7 +193,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
     it('with available challenge ID, no referer, it responds code HTTP 400', async function () {
       await api.endpoint
-        .get(`${api.base_path}/challenge/${mdbFixtures.oneKingpinSession.challengeId}`)
+        .get(`${api.base_path}/challenge/${_session.challengeId}`)
         .expect(400)
         .expect('Content-Type', /application\/json/)
         .expect(/{"msg":".*"}/);
@@ -188,7 +201,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
     it('with available challenge ID, different referer, it responds code HTTP 400', async function () {
       await api.endpoint
-        .get(`${api.base_path}/challenge/${mdbFixtures.oneKingpinSession.challengeId}`)
+        .get(`${api.base_path}/challenge/${_session.challengeId}`)
         .set('referer', 'https://fake-app.net')
         .expect(400)
         .expect('Content-Type', /application\/json/)
@@ -243,34 +256,13 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
-
-      // get session
-      const stubGetObject = sandbox.stub(mdb, 'getObject');
-      stubGetObject.withArgs(oneglobals.get('COLLECTION_SESSIONS'), '5e1a0651741b255ddda996c4').callsFake(async () => {
-        return mdbFixtures.oneKingpinSession;
-      });
-
-      // update session
-      const stubPutObject = sandbox.stub(mdb, 'putObject');
-      stubPutObject.callsFake(async () => {
-        return mdbFixtures.oneKingpinSession;
-      });
-
-      const payload = await tokens.readToken(mdbFixtures.oneKingpinSession.challengeId); // payload from encrypted token
-      const obj = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session); // session from db
-      const h = oneglobals.get('HONEYPOT');
-      const infos = {
-        angle: obj.captcha.challenge.angle,
-        [h]: '',
-      };
-      const stringJson = JSON.stringify(infos);
-      const stringBuffer = Buffer.from(stringJson);
-      _challenge.value = stringBuffer.toString('base64');
+      prepare_attempt(sandbox);
+      await prepare_payload();
     });
 
-    it('with available challenge ID and available angle, it responds you are human ;-) at first try', async function () {
+    it('with available challenge ID and available angle, it responds is human ;-) at first try', async function () {
       await api.endpoint
-        .get(`${api.base_path}/challenge/${mdbFixtures.oneKingpinSession.challengeId}/attempt`)
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
         .set('referer', 'https://app.net')
         .query({ value: _challenge.value })
         .expect(200)
@@ -280,7 +272,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
     it('with available challenge ID and available angle, it responds not human at second try', async function () {
       await api.endpoint
-        .get(`${api.base_path}/challenge/${mdbFixtures.oneKingpinSession.challengeId}/attempt`)
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
         .query({ value: _challenge.value })
         .set('referer', 'https://app.net')
         .expect(200)
@@ -291,7 +283,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
     it('with available challenge ID and available angle, no referer, it responds code HTTP 400', async function () {
       await api.endpoint
-        .get(`${api.base_path}/challenge/${mdbFixtures.oneKingpinSession.challengeId}/attempt`)
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
         .query({ value: _challenge.value })
         .expect(400)
         .expect('Content-Type', /application\/json/)
@@ -300,7 +292,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
     it('with available challenge ID and available angle, different referer, it responds code HTTP 400', async function () {
       await api.endpoint
-        .get(`${api.base_path}/challenge/${mdbFixtures.oneKingpinSession.challengeId}/attempt`)
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
         .query({ value: _challenge.value })
         .set('referer', 'https://fake-app.net')
         .expect(400)
@@ -328,10 +320,10 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       // update session
       const stubPutObject = sandbox.stub(mdb, 'putObject');
       stubPutObject.callsFake(async () => {
-        return mdbFixtures.oneKingpinSession;
+        return _session;
       });
 
-      const payload = await tokens.readToken(mdbFixtures.oneKingpinSession.challengeId); // payload from encrypted token
+      const payload = await tokens.readToken(_session.challengeId); // payload from encrypted token
       const obj = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session); // session from db
       const h = oneglobals.get('HONEYPOT');
       const infos = {
@@ -345,7 +337,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
     it('with available challenge ID and available angle, different IP, it responds code HTTP 400', async function () {
       await api.endpoint
-        .get(`${api.base_path}/challenge/${mdbFixtures.oneKingpinSession.challengeId}/attempt`)
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
         .set('referer', 'https://app.net')
         .query({ value: _challenge.value })
         .expect(400)
@@ -363,39 +355,12 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
 
     before('init stubs', function () {
       sandbox = sinon.createSandbox();
-
-      // auth cuser
-      const stubValidateUserCredentials = sandbox.stub(cusers, 'validateCredentials');
-      stubValidateUserCredentials.withArgs(_application_user.appId, _application_user.apiKey).callsFake(async () => {
-        onelogs.msg('debug', { msg: 'calls fake mdb / validateUserCredentials' });
-        return 'private';
-      });
-
-      // get cuser profile
-      const stubFindUser = sandbox.stub(cusers, 'find');
-      stubFindUser.withArgs(_application_user.appId).callsFake(async () => {
-        onelogs.msg('debug', { msg: 'calls fake cusers / find' });
-        return _application_user;
-      });
-
-      // get session
-      const stubGetObject = sandbox.stub(mdb, 'getObject');
-      stubGetObject.withArgs('sessions', '5e1a0651741b255ddda996c4').callsFake(async () => {
-        onelogs.msg('debug', { msg: 'calls fake mdb / getObject with id 5e1a0651741b255ddda996c4' });
-        return mdbFixtures.oneKingpinSession;
-      });
-
-      // update session with boolean visited
-      const stubPutObject = sandbox.stub(mdb, 'putObject');
-      stubPutObject.withArgs('sessions', mdbFixtures.oneKingpinSession).callsFake(async () => {
-        onelogs.msg('debug', { msg: 'calls fake mdb / getObject with id 5e1a0651741b255ddda996c4' });
-        return mdbFixtures.oneKingpinSession;
-      });
+      prepare_validation(sandbox);
     });
 
     it('with available challenge ID, it responds a challenge status', async function () {
       await api.endpoint
-        .get(`${api.base_path}/challenge/${mdbFixtures.oneKingpinSession.challengeId}/validation`)
+        .get(`${api.base_path}/challenge/${_session.challengeId}/validation`)
         .set('x-app-id', _application_user.appId)
         .set('x-api-key', _application_user.apiKey)
         .set('referer', 'https://app.net')
@@ -409,6 +374,204 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     });
 
     after('restore stubbed', function () {
+      sandbox.restore();
+    });
+  });
+
+  context('TEST different payloads in challenge attempts', function () {
+    let sandbox = null;
+
+    it('with available payload, it responds is human', async function () {
+      let challengeSandbox = null;
+      challengeSandbox = sinon.createSandbox();
+      _challenge = {};
+      _session = { ...mdbFixtures.oneKingpinSession };
+      prepare_challenge(challengeSandbox);
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge`)
+        .set('referer', 'https://app.net')
+        .query({ type: 'kingpin' })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"challengeId":".*"/);
+
+      challengeSandbox.restore();
+
+      sandbox = sinon.createSandbox();
+      prepare_attempt(sandbox);
+      await prepare_payload();
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
+        .set('referer', 'https://app.net')
+        .query({ value: _challenge.value })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"result":true/);
+      sandbox.restore();
+    });
+
+    it('with payload and no angle, it responds not human', async function () {
+      let challengeSandbox = null;
+      challengeSandbox = sinon.createSandbox();
+      _challenge = {};
+      _session = { ...mdbFixtures.oneKingpinSession };
+      prepare_challenge(challengeSandbox);
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge`)
+        .set('referer', 'https://app.net')
+        .query({ type: 'kingpin' })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"challengeId":".*"/);
+
+      challengeSandbox.restore();
+
+      sandbox = sinon.createSandbox();
+      prepare_attempt(sandbox);
+
+      const h = oneglobals.get('HONEYPOT');
+      const infos = {
+        [h]: '',
+      };
+      const stringJson = JSON.stringify(infos);
+      const stringBuffer = Buffer.from(stringJson);
+      _challenge.value = stringBuffer.toString('base64');
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
+        .set('referer', 'https://app.net')
+        .query({ value: _challenge.value })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"result":false/)
+        .expect(/"msg":"not human"/);
+
+      sandbox.restore();
+    });
+
+    it('with payload and no honeypot, it responds not human', async function () {
+      let challengeSandbox = null;
+      challengeSandbox = sinon.createSandbox();
+      _challenge = {};
+      _session = { ...mdbFixtures.oneKingpinSession };
+      prepare_challenge(challengeSandbox);
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge`)
+        .set('referer', 'https://app.net')
+        .query({ type: 'kingpin' })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"challengeId":".*"/);
+
+      challengeSandbox.restore();
+
+      sandbox = sinon.createSandbox();
+      prepare_attempt(sandbox);
+
+      const payload = await tokens.readToken(_session.challengeId); // payload from encrypted token
+      const obj = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session); // session from db
+      const infos = {
+        angle: obj.captcha.challenge.angle,
+      };
+      const stringJson = JSON.stringify(infos);
+      const stringBuffer = Buffer.from(stringJson);
+      _challenge.value = stringBuffer.toString('base64');
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
+        .set('referer', 'https://app.net')
+        .query({ value: _challenge.value })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"result":false/)
+        .expect(/"msg":"not human"/);
+
+      sandbox.restore();
+    });
+
+    it('with angle in payload is string, it responds not human', async function () {
+      let challengeSandbox = null;
+      challengeSandbox = sinon.createSandbox();
+      _challenge = {};
+      _session = { ...mdbFixtures.oneKingpinSession };
+      prepare_challenge(challengeSandbox);
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge`)
+        .set('referer', 'https://app.net')
+        .query({ type: 'kingpin' })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"challengeId":".*"/);
+
+      challengeSandbox.restore();
+
+      sandbox = sinon.createSandbox();
+      prepare_attempt(sandbox);
+
+      const h = oneglobals.get('HONEYPOT');
+      const infos = {
+        angle: 'je ne suis pas un entier',
+        [h]: '',
+      };
+      const stringJson = JSON.stringify(infos);
+      const stringBuffer = Buffer.from(stringJson);
+      _challenge.value = stringBuffer.toString('base64');
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
+        .set('referer', 'https://app.net')
+        .query({ value: _challenge.value })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"result":false/)
+        .expect(/"msg":"not human"/);
+
+      sandbox.restore();
+    });
+
+    it('with angle in payload is emtpy string, it responds not human', async function () {
+      let challengeSandbox = null;
+      challengeSandbox = sinon.createSandbox();
+      _challenge = {};
+      _session = { ...mdbFixtures.oneKingpinSession };
+      prepare_challenge(challengeSandbox);
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge`)
+        .set('referer', 'https://app.net')
+        .query({ type: 'kingpin' })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"challengeId":".*"/);
+
+      challengeSandbox.restore();
+
+      sandbox = sinon.createSandbox();
+      prepare_attempt(sandbox);
+
+      const h = oneglobals.get('HONEYPOT');
+      const infos = {
+        angle: '',
+        [h]: '',
+      };
+      const stringJson = JSON.stringify(infos);
+      const stringBuffer = Buffer.from(stringJson);
+      _challenge.value = stringBuffer.toString('base64');
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
+        .set('referer', 'https://app.net')
+        .query({ value: _challenge.value })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"result":false/)
+        .expect(/"msg":"not human"/);
+
       sandbox.restore();
     });
   });
