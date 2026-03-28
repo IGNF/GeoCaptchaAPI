@@ -325,6 +325,12 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
 
     // vérification du challenge
     const isHuman = await Challenge.testChallenge(session.captcha.type, session.captcha.challenge, infos);
+    if (isHuman === null) {
+      result.msg = 'captcha type unavailable';
+      status = 400;
+      onelogs.msg('error', { msg: 'no data available' });
+      return res.status(status).send(result);
+    }
 
     onelogs.msg('debug', { msg: `Ressource : ${util.inspect(isHuman)}` });
 

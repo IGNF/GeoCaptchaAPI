@@ -188,7 +188,14 @@ export class Kingpin extends Challenge {
 
   async testChallenge(challenge, infos) {
     onelogs.msg('info', { function: 'kingpin / testChallenge' });
-    let { angle } = infos;
+    let angle = null;
+    if ('angle' in infos && Number.isInteger(infos.angle)) {
+      angle = infos.angle;
+    }
+    else {
+      onelogs.msg('error', { msg: 'no angle available in infos' });
+      return false;
+    }
 
     onelogs.msg('debug', { msg: `angle = ${angle}` });
 
