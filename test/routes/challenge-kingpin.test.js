@@ -86,8 +86,10 @@ function prepare_attempt(sandbox) {
 }
 
 async function prepare_payload() {
+  onelogs.msg('debug', { _challenge });
   const payload = await tokens.readToken(_session.challengeId); // payload from encrypted token
   const obj = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session); // session from db
+
   const h = oneglobals.get('HONEYPOT');
   const infos = {
     angle: obj.captcha.challenge.angle,
@@ -379,11 +381,8 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
   });
 
   context('TEST different payloads in challenge attempts', function () {
-    let sandbox = null;
-
-    it('with available payload, it responds is human', async function () {
-      let challengeSandbox = null;
-      challengeSandbox = sinon.createSandbox();
+    beforeEach(async function () {
+      const challengeSandbox = sinon.createSandbox();
       _challenge = {};
       _session = { ...mdbFixtures.oneKingpinSession };
       prepare_challenge(challengeSandbox);
@@ -397,8 +396,10 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         .expect(/"challengeId":".*"/);
 
       challengeSandbox.restore();
+    });
 
-      sandbox = sinon.createSandbox();
+    it('with available payload, it responds is human', async function () {
+      const sandbox = sinon.createSandbox();
       prepare_attempt(sandbox);
       await prepare_payload();
 
@@ -413,23 +414,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     });
 
     it('with payload and no angle, it responds not human', async function () {
-      let challengeSandbox = null;
-      challengeSandbox = sinon.createSandbox();
-      _challenge = {};
-      _session = { ...mdbFixtures.oneKingpinSession };
-      prepare_challenge(challengeSandbox);
-
-      await api.endpoint
-        .get(`${api.base_path}/challenge`)
-        .set('referer', 'https://app.net')
-        .query({ type: 'kingpin' })
-        .expect(200)
-        .expect('Content-Type', /application\/json/)
-        .expect(/"challengeId":".*"/);
-
-      challengeSandbox.restore();
-
-      sandbox = sinon.createSandbox();
+      const sandbox = sinon.createSandbox();
       prepare_attempt(sandbox);
 
       const h = oneglobals.get('HONEYPOT');
@@ -453,23 +438,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     });
 
     it('with payload and no honeypot, it responds not human', async function () {
-      let challengeSandbox = null;
-      challengeSandbox = sinon.createSandbox();
-      _challenge = {};
-      _session = { ...mdbFixtures.oneKingpinSession };
-      prepare_challenge(challengeSandbox);
-
-      await api.endpoint
-        .get(`${api.base_path}/challenge`)
-        .set('referer', 'https://app.net')
-        .query({ type: 'kingpin' })
-        .expect(200)
-        .expect('Content-Type', /application\/json/)
-        .expect(/"challengeId":".*"/);
-
-      challengeSandbox.restore();
-
-      sandbox = sinon.createSandbox();
+      const sandbox = sinon.createSandbox();
       prepare_attempt(sandbox);
 
       const payload = await tokens.readToken(_session.challengeId); // payload from encrypted token
@@ -494,23 +463,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     });
 
     it('with angle in payload is string, it responds not human', async function () {
-      let challengeSandbox = null;
-      challengeSandbox = sinon.createSandbox();
-      _challenge = {};
-      _session = { ...mdbFixtures.oneKingpinSession };
-      prepare_challenge(challengeSandbox);
-
-      await api.endpoint
-        .get(`${api.base_path}/challenge`)
-        .set('referer', 'https://app.net')
-        .query({ type: 'kingpin' })
-        .expect(200)
-        .expect('Content-Type', /application\/json/)
-        .expect(/"challengeId":".*"/);
-
-      challengeSandbox.restore();
-
-      sandbox = sinon.createSandbox();
+      const sandbox = sinon.createSandbox();
       prepare_attempt(sandbox);
 
       const h = oneglobals.get('HONEYPOT');
@@ -535,23 +488,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     });
 
     it('with angle in payload is emtpy string, it responds not human', async function () {
-      let challengeSandbox = null;
-      challengeSandbox = sinon.createSandbox();
-      _challenge = {};
-      _session = { ...mdbFixtures.oneKingpinSession };
-      prepare_challenge(challengeSandbox);
-
-      await api.endpoint
-        .get(`${api.base_path}/challenge`)
-        .set('referer', 'https://app.net')
-        .query({ type: 'kingpin' })
-        .expect(200)
-        .expect('Content-Type', /application\/json/)
-        .expect(/"challengeId":".*"/);
-
-      challengeSandbox.restore();
-
-      sandbox = sinon.createSandbox();
+      const sandbox = sinon.createSandbox();
       prepare_attempt(sandbox);
 
       const h = oneglobals.get('HONEYPOT');
