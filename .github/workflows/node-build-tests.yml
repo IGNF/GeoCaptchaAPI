@@ -18,7 +18,7 @@ jobs:
       matrix:
         # node-version: [14.x, 16.x, 18.x]
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
-        node-version: [22.x]
+        node-version: [22.x, 24.x]
 
     steps:
       - name: Git checkout
@@ -31,12 +31,12 @@ jobs:
           cache: "npm"
 
       - name: install dependencies
-        run: npm install
+        run: npm ci --ignore-scripts
 
       # tests fonctionnels
       - name: run tests
-        #run: npm run test
-        run: LOG_LEVEL='debug' npx mocha ./test/tests.js
+        run: npm run test
+        #run: LOG_LEVEL='debug' npx mocha ./test/tests.js
         env:
           S3_TILES_KEY_SECRET: pAssw0rd
           MDB_DATABASE_PASSWORD: pAssw0rd
