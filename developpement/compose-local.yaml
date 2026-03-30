@@ -57,7 +57,6 @@ services:
   garage:
     build:
       context: ./docker/garage/
-    image: geocaptcha-local-garage
     container_name: geocaptcha_garage
     restart: always
     environment:
@@ -93,7 +92,6 @@ services:
   api:
     build:
       context: ../
-    image: geocaptchaapi_beta:latest
     container_name: geocaptcha_api
     restart: always
     read_only: true
@@ -129,7 +127,6 @@ services:
   data-injection:
     build:
       context: ../
-    image: geocaptchaapi_beta:latest
     container_name: geocaptcha_data-injection
     restart: "no"
     environment:
