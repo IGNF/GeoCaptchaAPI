@@ -198,19 +198,17 @@ export class Kingpin extends Challenge {
     }
 
     onelogs.msg('debug', { msg: `angle = ${angle}` });
-
     angle %= 360;
     const ecart = Math.abs(angle - challenge.angle);
-    if (ecart > 2) {
-      onelogs.msg('error', { msg: 'kingpin placement error' });
-      onelogs.msg('stat', { type: 'kingpin', name: challenge.name, resultat: 'echec', ecart });
-      return false;
+
+    if (ecart <= 2) {
+      onelogs.msg('stat', { type: 'kingpin', name: challenge.name, resultat: 'reussite', ecart });
+      return true;
     }
     else {
-      onelogs.msg('stat', { type: 'kingpin', name: challenge.name, resultat: 'reussite', ecart });
+      onelogs.msg('stat', { type: 'kingpin', name: challenge.name, resultat: 'echec', ecart });
     }
-
-    return true;
+    return false;
   }
 
   async getRessource(challenge) {
