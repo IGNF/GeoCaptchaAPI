@@ -15,6 +15,8 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 - Mise à niveau du code source avec la documentation OpenAPI
 - Suppression de la déclaration du PORT dans l'image Docker
 - Documentation mise à jour suite aux derniers changements (CONTAINER_MODE et compose-local.yaml)
+- correction d'un bug qui faisait réussir un challenge sans proposer les bons paramètres (#379)
+- enrichissement des tests fonctionnels
 
 ### Added
 
