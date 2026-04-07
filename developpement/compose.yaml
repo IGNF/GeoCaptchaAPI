@@ -23,7 +23,7 @@ x-env-mongo: &env-mongo
 
 x-env-api: &env-api
   NODE_ENV: ${NODE_ENV:-production}
-  ADMIN_MODE: ${ADMIN_MODE:-both}
+  CONTAINER_MODE: ${CONTAINER_MODE:-both}
   LOG_LEVEL: ${LOG_LEVEL:-debug}
   S3_ENDPOINT: ${S3_ENDPOINT:-garage}
   S3_TILES_KEY_ID: ${S3_TILES_KEY_ID:-GK3515373e4c851ebaad366558}
@@ -57,14 +57,13 @@ services:
   garage:
     build:
       context: ./docker/garage/
-    image: geocaptcha-local-garage
     container_name: geocaptcha_garage
     restart: always
     environment:
       <<: [*env-global, *env-garage]
-    ports:
-      - 3900:3900
-      - 3903:3903
+    #ports:
+    #  - 3900:3900
+    #  - 3903:3903
     volumes:
       - ./docker/garage/garage.toml:/etc/garage.toml
       - geocaptcha-garage-metadata:/var/lib/garage/meta
@@ -80,8 +79,8 @@ services:
     restart: always
     environment:
       <<: [*env-global, *env-mongo]
-    ports:
-      - 27017:27017
+    #ports:
+    #  - 27017:27017
     volumes:
       - geocaptcha-mongo:/data/db
       - ./docker/mongo-init/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
@@ -108,7 +107,16 @@ services:
       - geocaptcha-dev
     healthcheck:
       test:
-        [ "CMD","wget","-Y","off","http://api:3000/api/v1/health","-q","-O","-",]
+        [
+          "CMD",
+          "wget",
+          "-Y",
+          "off",
+          "http://api:3000/api/v1/health",
+          "-q",
+          "-O",
+          "-",
+        ]
       interval: 1m
       timeout: 5s
       retries: 3

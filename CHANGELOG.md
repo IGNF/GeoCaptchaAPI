@@ -14,6 +14,9 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 - remplace de Minio community edition par Garage HQ suite à l'arrêt de l'éditeur : https://cto-externe.fr/actualites-infrastructure/minio-migration-garage/
 - Mise à niveau du code source avec la documentation OpenAPI
 - Suppression de la déclaration du PORT dans l'image Docker
+- Documentation mise à jour suite aux derniers changements (CONTAINER_MODE et compose-local.yaml)
+- correction d'un bug qui faisait réussir un challenge sans proposer les bons paramètres (#379)
+- enrichissement des tests fonctionnels
 
 ### Added
 

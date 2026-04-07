@@ -11,7 +11,8 @@ import mdbFixtures from '../fixtures/mdb_fixtures.js';
 
 import onelogs from '../../src/utils/onelogs.js';
 
-const _challenge = {};
+let _challenge = {};
+let _session = { ...mdbFixtures.oneQuizSession };
 
 const _application_user = {
   appId: 'app-test-captcha',
@@ -20,33 +21,66 @@ const _application_user = {
   referer: ['app.net', 'app.com'],
 };
 
+function prepare_challenge(sandbox) {
+  // create new session
+  const stubCreateObject = sandbox.stub(mdb, 'createObject');
+  stubCreateObject
+    //.withArgs(oneglobals.get('COLLECTION_SESSIONS'), mdbFixtures.oneQuizSession)
+    .callsFake(async () => {
+      onelogs.msg('debug', { msg: 'fake createObject / 5e1a0651741b255ddda996c4' });
+      return _session;
+    });
+
+  // get session
+  const stubGetObject = sandbox.stub(mdb, 'getObject');
+  stubGetObject.withArgs(oneglobals.get('COLLECTION_SESSIONS'), _session._id).callsFake(async () => {
+    onelogs.msg('debug', { msg: 'fake getObject / 5e1a0651741b255ddda996c4' });
+    return _session;
+  });
+
+  const stubPutObject = sandbox.stub(mdb, 'putObject');
+  stubPutObject.withArgs(oneglobals.get('COLLECTION_SESSIONS'), _session).callsFake(async () => {
+    onelogs.msg('debug', { msg: 'fake / putObject : 5e1a0651741b255ddda996c4' });
+    return _session;
+  });
+}
+
+function prepare_attempt(sandbox) {
+  // get session
+  const stubGetObject = sandbox.stub(mdb, 'getObject');
+  stubGetObject.withArgs(oneglobals.get('COLLECTION_SESSIONS'), '5e1a0651741b255ddda996c4').callsFake(async () => {
+    return _session;
+  });
+
+  // update session
+  const stubPutObject = sandbox.stub(mdb, 'putObject');
+  stubPutObject.callsFake(async () => {
+    return _session;
+  });
+}
+
+async function prepare_payload() {
+  onelogs.msg('debug', { _challenge });
+  const payload = await tokens.readToken(_session.challengeId); // payload from encrypted token
+  const obj = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session); // session from db
+
+  const h = oneglobals.get('HONEYPOT');
+  const infos = {
+    response: obj.captcha.challenge.response,
+    [h]: '',
+  };
+  const stringJson = JSON.stringify(infos);
+  const stringBuffer = Buffer.from(stringJson);
+  _challenge.value = stringBuffer.toString('base64');
+}
+
 describe('QUIZ CHALLENGE TEST SUITE', function () {
   context('GET one challenge', function () {
     let sandbox = null;
 
     before('stubbing', function () {
       sandbox = sinon.createSandbox();
-
-      // create new session
-      const stubCreateObject = sandbox.stub(mdb, 'createObject');
-      stubCreateObject
-        //.withArgs(oneglobals.get('COLLECTION_SESSIONS'), mdbFixtures.oneQuizSession)
-        .callsFake(async () => {
-          onelogs.msg('debug', { msg: 'fake createObject / 5e1a0651741b255ddda996c4' });
-          return mdbFixtures.oneQuizSession;
-        });
-
-      // get session
-      const stubGetObject = sandbox.stub(mdb, 'getObject');
-      stubGetObject.withArgs('sessions', '5e1a0651741b255ddda996c4').callsFake(async () => {
-        onelogs.msg('debug', { msg: 'fake getObject / 5e1a0651741b255ddda996c4' });
-        return mdbFixtures.oneQuizSession;
-      });
-      const stubPutObject = sandbox.stub(mdb, 'putObject');
-      stubPutObject.callsFake(async () => {
-        onelogs.msg('debug', { msg: 'fake / putObject : 5e1a0651741b255ddda996c4' });
-        return mdbFixtures.oneQuizSession;
-      });
+      prepare_challenge(sandbox);
     });
 
     it('with type quiz, it responds with challenge ID', async function () {
@@ -108,30 +142,8 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
 
     before('stubbing', async function () {
       sandbox = sinon.createSandbox();
-
-      // get session
-      const stubGetObject = sandbox.stub(mdb, 'getObject');
-      stubGetObject.withArgs('sessions', '5e1a0651741b255ddda996c4').callsFake(async () => {
-        return mdbFixtures.oneQuizSession;
-      });
-
-      // update session
-      const stubPutObject = sandbox.stub(mdb, 'putObject');
-      stubPutObject.callsFake(async () => {
-        return mdbFixtures.oneQuizSession;
-      });
-
-      const payload = await tokens.readToken(_challenge.id); // payload from encrypted token
-      const obj = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session); // session from db
-
-      const h = oneglobals.get('HONEYPOT');
-      const infos = {
-        response: obj.captcha.challenge.response,
-        [h]: '',
-      };
-      const stringJson = JSON.stringify(infos);
-      const stringBuffer = Buffer.from(stringJson);
-      _challenge.value = stringBuffer.toString('base64');
+      prepare_attempt(sandbox);
+      await prepare_payload();
     });
 
     it('with available challenge ID and available number, it responds you are human ;-) at first try', async function () {
@@ -200,13 +212,13 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
       // get session
       const stubGetObject = sandbox.stub(mdb, 'getObject');
       stubGetObject.withArgs('sessions', '5e1a0651741b255ddda996c4').callsFake(async () => {
-        return mdbFixtures.oneQuizSession;
+        return _session;
       });
 
       const stubPutObject = sandbox.stub(mdb, 'putObject');
       stubPutObject.callsFake(async () => {
         onelogs.msg('debug', { msg: 'fake / putObject : 5e1a0651741b255ddda996c4' });
-        return mdbFixtures.oneQuizSession;
+        return _session;
       });
     });
 
@@ -226,6 +238,168 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
     });
 
     after('restore stubbed', function () {
+      sandbox.restore();
+    });
+  });
+
+  context('TEST different payloads in challenge attempts', function () {
+    beforeEach(async function () {
+      const challengeSandbox = sinon.createSandbox();
+      _challenge = {};
+      _session = { ...mdbFixtures.oneQuizSession };
+      prepare_challenge(challengeSandbox);
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge`)
+        .query({ type: 'quiz' })
+        .set('referer', 'https://app.net')
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"challengeId":".*"/);
+
+      challengeSandbox.restore();
+    });
+
+    it('with available payload, it responds is human', async function () {
+      const sandbox = sinon.createSandbox();
+      prepare_attempt(sandbox);
+      await prepare_payload();
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
+        .set('referer', 'https://app.net')
+        .query({ value: _challenge.value })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"result":true/);
+
+      sandbox.restore();
+    });
+
+    it('with payload and no response, it responds not human', async function () {
+      const sandbox = sinon.createSandbox();
+      prepare_attempt(sandbox);
+
+      const h = oneglobals.get('HONEYPOT');
+      const infos = {
+        [h]: '',
+      };
+      const stringJson = JSON.stringify(infos);
+      const stringBuffer = Buffer.from(stringJson);
+      _challenge.value = stringBuffer.toString('base64');
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
+        .set('referer', 'https://app.net')
+        .query({ value: _challenge.value })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"result":false/)
+        .expect(/"msg":"not human"/);
+
+      sandbox.restore();
+    });
+
+    it('with payload and no honeypot, it responds not human', async function () {
+      const sandbox = sinon.createSandbox();
+      prepare_attempt(sandbox);
+
+      const payload = await tokens.readToken(_session.challengeId); // payload from encrypted token
+      const obj = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session); // session from db
+      const infos = {
+        response: obj.captcha.challenge.response,
+      };
+      const stringJson = JSON.stringify(infos);
+      const stringBuffer = Buffer.from(stringJson);
+      _challenge.value = stringBuffer.toString('base64');
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
+        .set('referer', 'https://app.net')
+        .query({ value: _challenge.value })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"result":false/)
+        .expect(/"msg":"not human"/);
+
+      sandbox.restore();
+    });
+
+    it('with payload and honeypot is not empty string, it responds not human', async function () {
+      const sandbox = sinon.createSandbox();
+      prepare_attempt(sandbox);
+
+      const payload = await tokens.readToken(_session.challengeId); // payload from encrypted token
+      const obj = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session); // session from db
+
+      const h = oneglobals.get('HONEYPOT');
+      const infos = {
+        response: obj.captcha.challenge.response,
+        [h]: 'not empty',
+      };
+      const stringJson = JSON.stringify(infos);
+      const stringBuffer = Buffer.from(stringJson);
+      _challenge.value = stringBuffer.toString('base64');
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
+        .set('referer', 'https://app.net')
+        .query({ value: _challenge.value })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"result":false/)
+        .expect(/"msg":"not human"/);
+
+      sandbox.restore();
+    });
+
+    it('with angle in payload is string, it responds not human', async function () {
+      const sandbox = sinon.createSandbox();
+      prepare_attempt(sandbox);
+
+      const h = oneglobals.get('HONEYPOT');
+      const infos = {
+        angle: 'je ne suis pas un entier',
+        [h]: '',
+      };
+      const stringJson = JSON.stringify(infos);
+      const stringBuffer = Buffer.from(stringJson);
+      _challenge.value = stringBuffer.toString('base64');
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
+        .set('referer', 'https://app.net')
+        .query({ value: _challenge.value })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"result":false/)
+        .expect(/"msg":"not human"/);
+
+      sandbox.restore();
+    });
+
+    it('with response in payload is emtpy string, it responds not human', async function () {
+      const sandbox = sinon.createSandbox();
+      prepare_attempt(sandbox);
+
+      const h = oneglobals.get('HONEYPOT');
+      const infos = {
+        response: '',
+        [h]: '',
+      };
+      const stringJson = JSON.stringify(infos);
+      const stringBuffer = Buffer.from(stringJson);
+      _challenge.value = stringBuffer.toString('base64');
+
+      await api.endpoint
+        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
+        .set('referer', 'https://app.net')
+        .query({ value: _challenge.value })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"result":false/)
+        .expect(/"msg":"not human"/);
+
       sandbox.restore();
     });
   });
