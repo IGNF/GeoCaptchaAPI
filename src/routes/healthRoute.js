@@ -16,6 +16,11 @@ health.get('/', async (req, res) => {
   let status = 200;
   const result = { health: 'OK' };
 
+  if (oneglobals.get('CONTAINER_MODE') == 'doc') {
+    onelogs.msg('debug', result);
+    res.status(status).send(result);
+    return true;
+  }
   // test connection
   try {
     const nb = await mdb.count(oneglobals.get('COLLECTION_SESSIONS'));

@@ -8,36 +8,9 @@ import wmts from '../../geopf/wmts.js';
 import onelogs from '../../utils/onelogs.js';
 import mdb from '../../backend/mdb-gw.js';
 import s3GW from '../../backend/s3-gw.js';
+import { findPage, pagingSchema } from '../../middlewares/paging.js';
 
 import { Challenge } from '../Challenge.js';
-
-const kingpinGetSchema = {
-  firstObject: {
-    notEmpty: {
-      errorMessage: 'no parameter firstObject',
-    },
-    escape: true,
-    isInt: {
-      options: {
-        min: 1,
-      },
-      errorMessage: 'parameter firstObject error',
-    },
-  },
-  nbObjects: {
-    notEmpty: {
-      errorMessage: 'no parameter nbObjects',
-    },
-    escape: true,
-    isInt: {
-      options: {
-        min: 1,
-        max: 20,
-      },
-      errorMessage: 'parameter nbObjects not in 1..20',
-    },
-  },
-};
 
 const kingpinSchemaName = {
   kingpinId: {
@@ -145,6 +118,20 @@ const kingpinPostSchema = {
   },
 };
 
+const kingpinPagingSchema = {
+  ...pagingSchema,
+  fields: {
+    in: ['query'],
+    optional: true,
+    toArray: true,
+    escape: true,
+    isIn: {
+      options: [['name', 'tileCoord', 'tileMatrix', 'backendId', 'frontendId', 'inactive', 'createdAt', 'updatedAt']],
+    },
+    isArray: { min: 1 },
+  },
+};
+
 export class Kingpin extends Challenge {
   getMongoModel() {
     return {
@@ -201,22 +188,27 @@ export class Kingpin extends Challenge {
 
   async testChallenge(challenge, infos) {
     onelogs.msg('info', { function: 'kingpin / testChallenge' });
-    let { angle } = infos;
-
-    onelogs.msg('debug', { msg: `angle = ${angle}` });
-
-    angle %= 360;
-    const ecart = Math.abs(angle - challenge.angle);
-    if (ecart > 2) {
-      onelogs.msg('error', { msg: 'kingpin placement error' });
-      onelogs.msg('stat', { type: 'kingpin', name: challenge.name, resultat: 'echec', ecart });
-      return false;
+    let angle = null;
+    if ('angle' in infos && Number.isInteger(infos.angle)) {
+      angle = infos.angle;
     }
     else {
-      onelogs.msg('stat', { type: 'kingpin', name: challenge.name, resultat: 'reussite', ecart });
+      onelogs.msg('error', { msg: 'no angle available in infos' });
+      return false;
     }
 
-    return true;
+    onelogs.msg('debug', { msg: `angle = ${angle}` });
+    angle %= 360;
+    const ecart = Math.abs(angle - challenge.angle);
+
+    if (ecart <= 2) {
+      onelogs.msg('stat', { type: 'kingpin', name: challenge.name, resultat: 'reussite', ecart });
+      return true;
+    }
+    else {
+      onelogs.msg('stat', { type: 'kingpin', name: challenge.name, resultat: 'echec', ecart });
+    }
+    return false;
   }
 
   async getRessource(challenge) {
@@ -347,48 +339,53 @@ export class Kingpin extends Challenge {
       next();
     });
 
-    kingpinRoute.get('/', checkSchema(kingpinGetSchema), async (req, res) => {
+    kingpinRoute.get('/', checkSchema(kingpinPagingSchema), async (req, res) => {
       onelogs.msg('info', { function: 'kingpin.get' });
       let status;
-      const result = {};
+      let result = {};
+
+      onelogs.msg('debug', req);
 
       const validate = validationResult(req);
 
       if (!validate.isEmpty()) {
-        onelogs.msg('error', validate.array());
+        onelogs.msg('error', { msg: validate.array() });
         status = 400;
         result.msg = validate.array()[0].msg;
         res.status(status).send(result);
         return true;
       }
-      const { firstObject, nbObjects } = matchedData(req, {
+
+      let collection = oneglobals.get('COLLECTION_KINGPINS');
+
+      let { paginated, cursor, order, fields, nbObjects } = matchedData(req, {
         locations: ['query'],
       });
-      onelogs.msg('debug', { msg: `requesting kingpins from # ${firstObject} to ${nbObjects}` });
+
+      if (fields === undefined) {
+        fields = kingpinPagingSchema.fields.isIn.options[0];
+        onelogs.msg('debug', `fields undefined forcing to kingpin / ${fields}`);
+      }
 
       try {
-        result.kingpin = await mdb.findAll(oneglobals.get('COLLECTION_KINGPINS'), firstObject, nbObjects);
+        result = await findPage('kingpin', collection, paginated, cursor, order, fields, nbObjects);
         status = 200;
-        if (result.kingpin === null) {
-          result.msg = 'no object';
-        }
-        else {
-          result.nbObjects = result.kingpin.length;
-        }
       }
       catch (err) {
         status = 500;
-        onelogs.msg('info', err);
+        onelogs.msg('error', err);
         result.msg = 'internal server error';
+        res.status(status).send(result);
+        return true;
       }
 
-      onelogs.msg('debug', { msg: `result kingpin.get: ${util.inspect(result)}` });
+      onelogs.msg('debug', { msg: 'result kingpin.get', result });
       res.status(status).send(result);
       return true;
     });
 
     kingpinRoute.post('/', checkSchema(kingpinPostSchema), async (req, res) => {
-      onelogs.msg('info', { function: 'kingpin/kingping POST' });
+      onelogs.msg('info', { function: 'kingpin/kingpin POST' });
       let status = 500;
       const result = {};
       const infos = {};
@@ -566,7 +563,7 @@ export class Kingpin extends Challenge {
         }
         else if (b === false) {
           status = 400;
-          result.msg = 'no doc available';
+          result.msg = 'no kingpin available';
         }
         else {
           status = 200;

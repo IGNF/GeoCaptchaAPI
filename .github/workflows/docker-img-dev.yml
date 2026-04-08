@@ -10,6 +10,7 @@ on:
     branches: ["dev", "hotfix/*"]
   pull_request:
     branches: ["dev"]
+  workflow_dispatch:
 
 env:
   # Use docker.io for Docker Hub if empty
@@ -69,20 +70,21 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       # Trigger dev end deploy on new beta image (except on PR)
-      - name: Call Gitlab API
-        if: github.event_name != 'pull_request'
-        env:
-          GITLAB_API_URL: ${{ secrets.GITLAB_URL}}
-          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
-        run: |
-          echo "Triggering Gitlab pipeline..."
-          response=$(curl -X POST \
-                --fail\
-                -F token=${GITLAB_TOKEN} \
-                -F ref=main \
-                "${GITLAB_API_URL}")
-          if [ "$response" -ne 201 ]; then
-            echo "GitLab pipeline trigger failed with status code $response."
-            exit 1
-          fi
-          echo "GitLab pipeline triggered successfully!"
+      # Désactivé par fermeture accès public UL-GPF
+      # - name: Call Gitlab API
+      #   if: github.event_name != 'pull_request'
+      #   env:
+      #     GITLAB_API_URL: ${{ secrets.GITLAB_URL}}
+      #     GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+      #   run: |
+      #     echo "Triggering Gitlab pipeline..."
+      #     response=$(curl -X POST \
+      #           --fail\
+      #           -F token=${GITLAB_TOKEN} \
+      #           -F ref=main \
+      #           "${GITLAB_API_URL}")
+      #     if [ "$response" -ne 201 ]; then
+      #       echo "GitLab pipeline trigger failed with status code $response."
+      #       exit 1
+      #     fi
+      #     echo "GitLab pipeline triggered successfully!"

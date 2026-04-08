@@ -1,47 +1,12 @@
 import express from 'express';
-import util from 'util';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
 
 import onelogs from '../utils/onelogs.js';
 import mdb from '../backend/mdb-gw.js';
 import oneglobals from '../utils/oneglobals.js';
-//import rs from '../jobs/sessions.js';
+import { findPage, pagingSchema } from '../middlewares/paging.js';
 
 const sessionRoute = express.Router();
-
-sessionRoute.use((req, res, next) => {
-  onelogs.msg('debug', req);
-
-  next();
-});
-
-const sessionGetSchema = {
-  firstObject: {
-    notEmpty: {
-      errorMessage: 'no parameter firstObject',
-    },
-    escape: true,
-    isInt: {
-      options: {
-        min: 1,
-      },
-      errorMessage: 'parameter firstObject error',
-    },
-  },
-  nbObjects: {
-    notEmpty: {
-      errorMessage: 'no parameter nbObjects',
-    },
-    escape: true,
-    isInt: {
-      options: {
-        min: 1,
-        max: 20,
-      },
-      errorMessage: 'parameter nbObjects not in 1..20',
-    },
-  },
-};
 
 const sessionIdSchema = {
   sessionId: {
@@ -54,10 +19,48 @@ const sessionIdSchema = {
   },
 };
 
-sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
+const sessionPagingSchema = {
+  ...pagingSchema,
+  fields: {
+    in: ['query'],
+    optional: true,
+    toArray: true,
+    escape: true,
+    isIn: {
+      options: [
+        [
+          'captcha',
+          'ip',
+          'success',
+          'attempts',
+          'available',
+          'begin',
+          'end',
+          'referer',
+          'visited',
+          'challengeId',
+          'response',
+          'createdAt',
+          'updatedAt',
+        ],
+      ],
+    },
+    isArray: { min: 1 },
+  },
+};
+
+sessionRoute.use((req, res, next) => {
+  onelogs.msg('debug', req);
+
+  next();
+});
+
+sessionRoute.get('/', checkSchema(sessionPagingSchema), async (req, res) => {
   onelogs.msg('info', { function: 'session.get' });
-  let status = 500;
-  const result = {};
+  let status;
+  let result = {};
+
+  onelogs.msg('debug', req);
 
   const validate = validationResult(req);
 
@@ -69,30 +72,30 @@ sessionRoute.get('/', checkSchema(sessionGetSchema), async (req, res) => {
     return true;
   }
 
-  const { firstObject, nbObjects } = matchedData(req, {
+  let collection = oneglobals.get('COLLECTION_SESSIONS');
+
+  let { paginated, cursor, order, fields, nbObjects } = matchedData(req, {
     locations: ['query'],
   });
-  onelogs.msg('debug', { msg: `requesting sessions from # ${firstObject} of ${nbObjects} objects` });
+
+  if (fields === undefined) {
+    fields = sessionPagingSchema.fields.isIn.options[0];
+    onelogs.msg('debug', `fields undefined forcing to session / ${fields}`);
+  }
 
   try {
-    result.sessions = await mdb.findAll(oneglobals.get('COLLECTION_SESSIONS'), firstObject, nbObjects);
+    result = await findPage('session', collection, paginated, cursor, order, fields, nbObjects);
     status = 200;
-    if (result.sessions === null || result.sessions === undefined) {
-      result.msg = 'no object';
-    }
-    else {
-      result.nbObjects = result.sessions.length;
-    }
   }
   catch (err) {
     status = 500;
     onelogs.msg('error', err);
     result.msg = 'internal server error';
+    return res.status(status).send(result);
   }
 
-  onelogs.msg('debug', { msg: `result sessions.get: ${util.inspect(result)}` });
-  res.status(status).send(result);
-  return true;
+  onelogs.msg('debug', { msg: 'result cusers.get', result });
+  return res.status(status).send(result);
 });
 
 sessionRoute.get('/:sessionId', checkSchema(sessionIdSchema), async (req, res) => {

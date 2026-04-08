@@ -5,36 +5,10 @@ import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import cusers from '../backend/cusers.js';
 import token from '../utils/tokens.js';
+import { findPage, pagingSchema } from '../middlewares/paging.js';
+import oneglobals from '../utils/oneglobals.js';
 
 const cuserRoute = express.Router();
-
-const cuserGetLimitsSchema = {
-  firstObject: {
-    in: ['query'],
-    optional: true,
-    default: 1,
-    escape: true,
-    isInt: {
-      options: {
-        min: 1,
-      },
-      errorMessage: 'parameter firstObject error',
-    },
-  },
-  nbObjects: {
-    in: ['query'],
-    optional: true,
-    default: 10,
-    escape: true,
-    isInt: {
-      options: {
-        min: 1,
-        max: 20,
-      },
-      errorMessage: 'parameter nbObjects not in 1..20',
-    },
-  },
-};
 
 const cuserPostSchema = {
   appId: {
@@ -159,10 +133,25 @@ const cuserIdSchema = {
   },
 };
 
-cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
-  onelogs.msg('info', { function: 'cuserRoute.get' });
-  let status = 500;
-  const result = {};
+const cuserPagingSchema = {
+  ...pagingSchema,
+  fields: {
+    in: ['query'],
+    optional: true,
+    toArray: true,
+    escape: true,
+    isArray: { min: 1 },
+    isIn: { options: [['appId', 'email', 'referer', 'role', 'createdAt', 'updatedAt']] },
+    errorMessage: 'parameter fields error',
+  },
+};
+
+cuserRoute.get('/', checkSchema(cuserPagingSchema), async (req, res) => {
+  onelogs.msg('info', { function: 'cuser.get' });
+  let status;
+  let result = {};
+
+  onelogs.msg('debug', req);
 
   const validate = validationResult(req);
 
@@ -174,36 +163,29 @@ cuserRoute.get('/', checkSchema(cuserGetLimitsSchema), async (req, res) => {
     return true;
   }
 
-  let { firstObject, nbObjects } = matchedData(req, {
+  let collection = oneglobals.get('COLLECTION_CUSERS');
+
+  let { paginated, cursor, order, fields, nbObjects } = matchedData(req, {
     locations: ['query'],
   });
 
-  if (!firstObject || firstObject == '') firstObject = 1;
-  if (!nbObjects || nbObjects == '') nbObjects = 10;
+  onelogs.msg('debug', `fields : ${fields}`);
 
-  onelogs.msg('debug', { msg: `requesting cusers from # ${firstObject} to ${nbObjects}` });
+  if (fields === undefined) {
+    fields = cuserPagingSchema.fields.isIn.options[0];
+    onelogs.msg('debug', `fields undefined forcing to cuser / ${fields}`);
+  }
 
   try {
-    result.cusers = await cusers.findAll(firstObject, nbObjects);
+    result = await findPage('cuser', collection, paginated, cursor, order, fields, nbObjects);
     status = 200;
-    if (result.cusers === null) {
-      result.msg = 'no object';
-    }
-    else {
-      result.cusers = result.cusers.map((user) => {
-        const plainUser = { ...user }['_doc'];
-        delete plainUser.apiKey;
-        delete plainUser.__v;
-        return plainUser;
-      });
-      // TODO: ce n'est pas satisfaisant car il faudrait pouvoir indiquer 10 sur 40 par exemple!
-      result.nbObjects = result.cusers.length;
-    }
   }
   catch (err) {
     status = 500;
-    onelogs.msg('info', err);
+    onelogs.msg('error', err);
     result.msg = 'internal server error';
+    res.status(status).send(result);
+    return true;
   }
 
   onelogs.msg('debug', { msg: 'result cusers.get', result });
@@ -374,9 +356,9 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
   }
 
   if (!hasAtLeastOne) {
-    onelogs.msg('error', { msg: 'no updated field in body', ...fields });
+    onelogs.msg('error', { msg: 'no update field in body', ...fields });
     status = 400;
-    result.msg = 'no updated field in body';
+    result.msg = 'missing of malformed parameter';
     res.status(status).json(result);
     return true;
   }
@@ -412,6 +394,7 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
         status = 204;
         result.cuser = plainUser;
         result.msg = `user ${appId} updated`;
+        onelogs.msg('debug', { msg: 'user updated', ...result });
         res.status(status).send(result);
         return true;
       }

@@ -1,4 +1,4 @@
-openapi: 3.0.3
+openapi: "3.1.1"
 info:
   title: Geocaptcha API
   version: 0.1.0
@@ -11,7 +11,7 @@ info:
     url: https://github.com/IGNF/GeocaptchaAPI
     email: mars@ign.fr
 servers:
-  - url: http://localhost:3000/api/v1
+  - url: http://127.0.0.1:3000/api/v1
     description: Local service
   - url: https://geocaptcha-api.mut-dev.ign.fr/api/v1
     description: Development service
@@ -19,85 +19,21 @@ servers:
     description: Qualification service
   - url: https://geocaptcha.ign.fr/api/v1
     description: Production service
+tags:
+  - name: CHALLENGE API
+    description: Client API for GEO CAPTCHA
+  - name: STATUS API
+    description: health status for API, DB and Object storage services
+  - name: ADMIN API
+    description: GEO CAPTCHA Management API
 paths:
-  /:
-    get:
-      tags:
-        - GEO CAPTCHA
-      summary: No access to ROOT of API
-      description: No access to ROOT of API
-      responses:
-        "200":
-          description: successful operation
-          content:
-            application/json:
-              examples:
-                geocaptcha root:
-                  message: no root access to API. Doc at https://github.com/IGNF/GeocaptchaAPI
-        "404":
-          description: not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/responses/ResponseError"
-              examples:
-                not found:
-                  value:
-                    msg: user guide not found
-        "500":
-          $ref: "#/components/responses/500"
-  /lib.js:
-    get:
-      tags:
-        - GEO CAPTCHA
-      summary: Get GeoCaptcha integration library
-      description: Get geocaptcha resources (JS client libs, CSS, HTML...)
-      responses:
-        "200":
-          description: successful operation
-          content:
-            text/javascript: null
-        "404":
-          description: not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/responses/ResponseError"
-              examples:
-                not found:
-                  value:
-                    msg: javascript client lib not found
-        "500":
-          $ref: "#/components/responses/500"
-  /captcha.js:
-    get:
-      tags:
-        - GEO CAPTCHA
-      summary: Get kingpin captcha library
-      description: Get kingpin captcha resources
-      responses:
-        "200":
-          description: successful operation
-          content:
-            text/javascript: null
-        "404":
-          description: not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/responses/ResponseError"
-              examples:
-                not found:
-                  value:
-                    msg: javascript captcha lib not found
-        "500":
-          $ref: "#/components/responses/500"
   /challenge:
     get:
       tags:
         - CHALLENGE API
       summary: Get a new challenge
       description: Get a new challenge from [ Kingpin, Quiz ]
+      operationId: getNewChallenge
       parameters:
         - in: query
           name: type
@@ -129,6 +65,7 @@ paths:
       tags:
         - CHALLENGE API
       summary: Get resource challenge (WebP or JSON)
+      operationId: getChallengeResources
       parameters:
         - name: challengeId
           in: path
@@ -161,6 +98,7 @@ paths:
         - CHALLENGE API
       summary: Attempt to resolve a challenge
       description: Attempt to resolve a challenge
+      operationId: attemptChallenge
       parameters:
         - name: challengeId
           in: path
@@ -213,6 +151,7 @@ paths:
         - CHALLENGE API
       summary: Get validation status of a challenge
       description: Get validation status of a challenge
+      operationId: validateChallenge
       security:
         - apiKey: []
           appId: []
@@ -255,7 +194,8 @@ paths:
                     minimum: 0
                   available:
                     type: boolean
-                    description: avaibility of current session, if false, something wrong has
+                    description:
+                      avaibility of current session, if false, something wrong has
                       happened
                   begin:
                     type: string
@@ -305,6 +245,7 @@ paths:
         - STATUS API
       summary: application status
       description: "application status: Endpoint, database and objects storage"
+      operationId: getHealthStatus
       responses:
         "200":
           description: Endpoint availability
@@ -320,25 +261,60 @@ paths:
         - ADMIN API
       summary: get all captcha users
       description: get all captcha users
+      operationId: getCusers
       security:
         - apiKey: []
           appId: []
       parameters:
         - in: query
-          name: firstObject
-          description: index of first object (1 indexed array)
-          required: true
+          name: paginated
+          description: pagination activated
+          required: false
+          schema:
+            type: boolean
+        - in: query
+          name: cursor
+          description: timestamp based cursor in ms
+          required: false
           schema:
             type: integer
-            minimum: 0
+            format: int64
+            minimum: 915145200000
+            maximum: 7258114800000
+        - in: query
+          name: order
+          description: pagination ordering rule
+          required: false
+          schema:
+            type: string
+            enum:
+              - olderFirst
+              - newerFirst
         - in: query
           name: nbObjects
           description: number of objects to retrieve
-          required: true
+          required: false
           schema:
             type: integer
-            minimum: 1
-            maximum: 20
+            minimum: 0
+            maximum: 10000
+        - in: query
+          name: nbTotalObjects
+          description: number total of objects in the collection
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 100000000000
+        - in: query
+          name: fields
+          required: false
+          explode: true
+          style: form
+          schema:
+            type: array
+            items:
+              type: string
       responses:
         "200":
           description: cusers listing
@@ -355,6 +331,10 @@ paths:
                     type: integer
                     description: number of objects in listing
                     example: 1
+                  next:
+                    type: string
+                    nullable: true
+                    description: next page
         "400":
           $ref: "#/components/responses/400"
         "403":
@@ -366,6 +346,7 @@ paths:
         - ADMIN API
       summary: Add a captcha user
       description: Add a captcha user
+      operationId: createCuser
       security:
         - apiKey: []
           appId: []
@@ -405,6 +386,7 @@ paths:
         - ADMIN API
       summary: get a captcha user
       description: get a captcha user
+      operationId: getCuser
       security:
         - apiKey: []
           appId: []
@@ -458,6 +440,7 @@ paths:
         - ADMIN API
       summary: update a captcha user
       description: update a captcha user
+      operationId: updateCuser
       security:
         - apiKey: []
           appId: []
@@ -477,26 +460,7 @@ paths:
             type: string
       responses:
         "204":
-          description: captcha user
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  cuser:
-                    $ref: "#/components/schemas/Cuser"
-                    example:
-                      _id: 6855886b7a576b5d4ab9fc85
-                      appId: ApplicationClient1
-                      email: support@application-client1.eu
-                      referer:
-                        - https://application-client1.eu/
-                      role: private
-                      createdAt: 2025-06-20T16:12:27.804Z
-                      updatedAt: 2025-06-20T16:12:27.804Z
-                  msg:
-                    type: string
-                    example: cuser ApplicationClient1 found
+          description: captcha user updated
         "400":
           $ref: "#/components/responses/400"
         "403":
@@ -518,6 +482,7 @@ paths:
         - ADMIN API
       summary: Delete a captcha user
       description: Delete a captcha user
+      operationId: deleteCuser
       security:
         - apiKey: []
           appId: []
@@ -553,6 +518,7 @@ paths:
         - ADMIN API
       summary: Renew the user access (apiKey)
       description: Renew the user access (apiKey)
+      operationId: renewCuserApiKey
       security:
         - apiKey: []
           appId: []
@@ -584,25 +550,61 @@ paths:
         - ADMIN API
       summary: get all sessions
       description: get all sessions
+      operationId: getSessions
       security:
         - apiKey: []
           appId: []
       parameters:
         - in: query
-          name: firstObject
-          description: index of first object (1 indexed array)
-          required: true
+          name: paginated
+          description: pagination activated
+          required: false
+          schema:
+            type: boolean
+        - in: query
+          name: cursor
+          description: timestamp based cursor in ms
+          required: false
           schema:
             type: integer
-            minimum: 0
+            format: int64
+            minimum: 915145200000
+            maximum: 7258114800000
+        - in: query
+          name: order
+          description: pagination ordering rule
+          required: false
+          schema:
+            type: string
+            enum:
+              - olderFirst
+              - newerFirst
         - in: query
           name: nbObjects
           description: number of objects to retrieve
-          required: true
+          required: false
           schema:
             type: integer
             minimum: 1
-            maximum: 20
+            maximum: 10000
+        - in: query
+          name: nbTotalObjects
+          description: number total of objects in the collection
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 100000000000
+        - in: query
+          name: fields
+          required: false
+          explode: true
+          style: form
+          schema:
+            type: array
+            items:
+              type: string
+
       responses:
         "200":
           description: sessions listing
@@ -631,6 +633,7 @@ paths:
         - ADMIN API
       summary: get the session informations
       description: get the session informations
+      operationId: getSession
       security:
         - apiKey: []
           appId: []
@@ -678,6 +681,7 @@ paths:
         - ADMIN API
       summary: Delete a session
       description: Delete a session
+      operationId: deleteSession
       security:
         - apiKey: []
           appId: []
@@ -713,25 +717,60 @@ paths:
         - ADMIN API
       summary: get all kingpin captchas pre-calculated
       description: "get all pre-calculated challenges from captcha type : Kingpin"
+      operationId: getKingpinCaptchas
       security:
         - apiKey: []
           appId: []
       parameters:
         - in: query
-          name: firstObject
-          description: index of first object (1 indexed array)
-          required: true
+          name: paginated
+          description: pagination activated
+          required: false
+          schema:
+            type: boolean
+        - in: query
+          name: cursor
+          description: timestamp based cursor in ms
+          required: false
           schema:
             type: integer
-            minimum: 0
+            format: int64
+            minimum: 915145200000
+            maximum: 7258114800000
+        - in: query
+          name: order
+          description: pagination ordering rule
+          required: false
+          schema:
+            type: string
+            enum:
+              - olderFirst
+              - newerFirst
         - in: query
           name: nbObjects
           description: number of objects to retrieve
-          required: true
+          required: false
           schema:
             type: integer
             minimum: 1
-            maximum: 20
+            maximum: 10000
+        - in: query
+          name: nbTotalObjects
+          description: number total of objects in the collection
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 100000000000
+        - in: query
+          name: fields
+          required: false
+          explode: true
+          style: form
+          schema:
+            type: array
+            items:
+              type: string
       responses:
         "200":
           description: kingpins listing
@@ -759,6 +798,7 @@ paths:
         - ADMIN API
       summary: Add a new kingpin captcha
       description: Add a new pre-calculated captcha of type Kingpin from TinderGeocaptcha
+      operationId: addKingpinCaptcha
       security:
         - apiKey: []
           appId: []
@@ -784,6 +824,7 @@ paths:
         - ADMIN API
       summary: get a pre-calculated kingpin captcha
       description: get a pre-calculated kingpin captcha
+      operationId: getKingpinCaptcha
       security:
         - apiKey: []
           appId: []
@@ -808,6 +849,7 @@ paths:
         - ADMIN API
       summary: Delete a pre-calculated captcha
       description: Delete a pre-calculated captcha
+      operationId: deleteKingpinCaptcha
       security:
         - apiKey: []
           appId: []
@@ -833,6 +875,7 @@ paths:
         - ADMIN API
       summary: deactivate a kingpin captcha
       description: deactivate a kingpin captcha
+      operationId: deactivateKingpinCaptcha
       security:
         - apiKey: []
           appId: []
@@ -1045,12 +1088,112 @@ components:
         challengeId:
           type: string
           description: encrypted challenge token (A256CBC-HS512 algorithm)
-tags:
-  - name: GEO CAPTCHA
-    description: JS Client library
-  - name: CHALLENGE API
-    description: Client API for GEO CAPTCHA
-  - name: STATUS API
-    description: health status for API, DB and Object storage services
-  - name: ADMIN API
-    description: GEO CAPTCHA Management API
+    KingpinCaptcha:
+      type: object
+      description: KIngpin capcha structure
+      required:
+        - name
+        - tileCoord
+        - tileMatrix
+        - mode
+        - backendId
+        - frontendId
+      properties:
+        name:
+          type: string
+          description: captcha Id
+        tileCoord:
+          type: object
+          required:
+            - x
+            - y
+          properties:
+            x:
+              type: number
+              format: integer
+              description: tile col in tile matrix set
+            y:
+              type: number
+              format: integer
+              description: tile row in tile matrix set
+        tileMatrix:
+          type: number
+          description: Tile matrix (1..21)
+          format: int64
+          minimum: 0
+          maximum: 21
+        mode:
+          type: string
+          enum:
+            - ortho
+            - scan
+          description: layers stack of the sprite
+        backendId:
+          type: string
+          description: image of backend layer
+        frontendId:
+          type: string
+          description: image of frontend layer
+      example:
+        tileCoord:
+          x: 66857
+          y: 44689
+        name: 570-02000
+        tileMatrix: 17
+        backendI: 570-02000-backend.png
+        frontendId: 570-02000-frontend.png
+        mode: scan
+    TinderKingpin:
+      type: object
+      description: Object exported from TinderGeoCaptcha
+      required:
+        - id
+        - zipcode
+        - x
+        - y
+        - z
+        - mode
+        - ok
+      properties:
+        id:
+          type: string
+          description: captcha Id
+          pattern: '^\d+$'
+        x:
+          type: number
+          description: Tile column
+          format: int64
+          minimum: 0
+        y:
+          type: number
+          description: Tile row
+          format: int64
+          minimum: 0
+        z:
+          type: number
+          description: Tile matrix (1..21)
+          format: int64
+          minimum: 0
+          maximum: 21
+        zipcode:
+          type: string
+          description: Zip code
+          pattern: '^\d{5}$'
+        mode:
+          type: string
+          enum: [ortho, scan]
+          description: layers stack of the sprite
+        ok:
+          type: string
+          enum:
+            - "0"
+            - "1"
+          description: "availability of the captcha (1: ok, 0: ko)"
+      example:
+        id: 570
+        x: 66857
+        y: 44689
+        z: 17
+        zipcode: 02000
+        mode: ortho
+        ok: 1
