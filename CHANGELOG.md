@@ -9,6 +9,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
+- les images du challenge ne sont plus dessinées dans un canvas, mais utilisées en Blob URL (fix #342)
 
 ### Added
 
@@ -16,6 +17,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 ### Fixed
 
 - correction du calcul de cursor dans la pagination des routes admin pour cuser, session et kingpin
+- meilleure détection du webp (fix #362)
 
 ## [0.3] - 2026-02
 
