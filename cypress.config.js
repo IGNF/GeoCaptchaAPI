@@ -20,4 +20,14 @@ export default defineConfig({
       return config;
     },
   },
+  screenshotsFolder: 'cypress/results/mochawesome-report/assets',
+  reporter: 'mochawesome',
+  reporterOptions: {
+    reportDir: 'cypress/mochawesome',
+    overwrite: true,
+    html: true,
+    json: false,
+    embeddedScreenshots: true,
+    reportFilename: 'report_[name]',
+  },
 });
