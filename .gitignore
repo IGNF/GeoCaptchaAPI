@@ -114,6 +114,7 @@ dist
 /cypress/screenshots
 /cypress/videos
 /cypress/downloads
+cypress/mochawesome/
 
 # statics for ui
 /static/

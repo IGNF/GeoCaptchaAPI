@@ -5,6 +5,10 @@ Tous les changement notables seront documentés dans ce fichier.
 Le format est basé sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
+## [0.4] - 2026-06
+
+- ajout du mode fallback pour distribuer des challenges pré-conçus en cas de perte de connexion BDD/S3
+
 ## [0.3] - 2026-02
 
 ### Changed
