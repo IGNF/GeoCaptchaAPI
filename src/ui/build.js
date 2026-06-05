@@ -38,6 +38,8 @@ const cssAsStringPlugin = {
 // API URLs
 
 const API_ENDPOINT = process.env.API_ENDPOINT == undefined ? '$API_ENDPOINT' : process.env.API_ENDPOINT;
+const CYPRESS_SHADOW_DOM =
+  process.env.CYPRESS_SHADOW_DOM == undefined ? '$CYPRESS_SHADOW_DOM' : process.env.CYPRESS_SHADOW_DOM;
 
 // build options
 let opts = {
@@ -47,6 +49,7 @@ let opts = {
   outdir: './static',
   define: {
     API_ENDPOINT: JSON.stringify(API_ENDPOINT),
+    CYPRESS_SHADOW_DOM: JSON.stringify(CYPRESS_SHADOW_DOM),
   },
 };
 
