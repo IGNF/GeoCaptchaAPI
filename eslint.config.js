@@ -21,34 +21,25 @@ export default defineConfig([
     },
   },
   {
-    files: ['**/*.cjs'],
-    languageOptions: {
-      sourceType: 'commonjs',
-      globals: {
-        console: 'true',
-      },
-    },
-    linterOptions: {
-      noInlineConfig: true,
-      reportUnusedDisableDirectives: 'error',
-      reportUnusedInlineConfigs: 'error',
-    },
-  },
-  {
-    files: ['dev/images/mongo-init/**/*.js', 'dev/utils/**/*.js'],
-    languageOptions: {
-      sourceType: 'commonjs',
-      globals: {
-        console: 'true',
-      },
-    },
-  },
-  {
     files: ['src/ui/**/*.js'],
     languageOptions: {
       sourceType: 'module',
       globals: {
         ...globals.browser,
+      },
+    },
+    linterOptions: {
+      noInlineConfig: false,
+      reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error',
+    },
+  },
+  {
+    files: ['cypress/**/*.js'],
+    languageOptions: {
+      sourceType: 'module',
+      globals: {
+        cy: true,
       },
     },
     linterOptions: {

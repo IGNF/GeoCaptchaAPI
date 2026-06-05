@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Simple - Tests GéoCaptcha</title>
+</head>
+<body>
+	<h1>Simple</h1>
+	<form action="#" id="form">
+		<input type="text">
+		<button data-geocaptcha="onSubmit">OK</button>
+	</form>
+	<script src="http://127.0.0.1:3000/api/v1/lib.js"></script>
+	<script>
+		function onSubmit() {
+			let p = document.createElement('p');
+			p.id = 'result';
+			document.body.append(p);
+		}
+	</script>
+</body>
+</html>

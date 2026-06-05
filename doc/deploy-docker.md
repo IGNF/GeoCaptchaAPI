@@ -1,9 +1,8 @@
 # Tester l'application en local
 
 Un docker-compose initialise tous les conteneurs nécessaires et peuple la base de données et le stockage S3 avec le jeu test initial.
-Le compose est configuré pour fonctionner sur le réseau interne IGN (utilisation du proxy), à adapter en cas d'utilisation sur un autre environnement.
 
-Le dépôt github hébergeant le code le l'API étant privé, les images ne sont pas encore disponible publiquement sur le registry <ghcr.io> , pour pouvoir utiliser les images geocaptcha, il faut se connecter au préalable au registry github avec un **P**ersonal**A**ccess**T**oken github , méthode [ici](https://docs.github.com/fr/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
+Le dépôt github hébergeant le code le l'API est privé, les images ne sont pas encore disponibles publiquement sur le registry <ghcr.io>. Pour pouvoir utiliser les images geocaptcha, il faut se connecter au préalable au registry github avec un **P**ersonal**A**ccess**T**oken github , méthode [ici](https://docs.github.com/fr/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
 
 ## Configuration de docker
 
@@ -45,8 +44,10 @@ Lorsque la stack tourne, vous pouvez visualiser les logs de l'ensemble des conte
 docker compose logs -f
  ```
 
-Si vous rencontrez des erreurs lors de la génération de la stack, il faudra peut-être adapter la configuration à votre environnement (Proxy d'entreprise , etc...) .
+Si vous rencontrez des erreurs lors de la génération de la stack, il faudra peut-être adapter la configuration à votre environnement (Proxy d'entreprise , etc...).
+
 Pour cela, créez un fichier '.env', puis adaptez son contenu en fonction de vos besoins en y ajoutant les variables d'environnement que vous voulez modifier.
+
 La description de l'ensemble des variables d'environnements utilisées et disponible ici : <developpeur/Configuration.md> , par exemple :
 
 ```bash
@@ -71,9 +72,17 @@ docker compose down -v
 
 ## Travailler sur l'API Géocapcha
 
-Pour pouvoir travailler sur le code de l'API afin d'y apporter des modifications, les services S3 (garage) et mongoDB sont accessibles via votre host à partir des ports exposés: <http://127.0.0.1:3900> <http://127.0.0.1:27027>, ainsi que l'API d'administration de garage : <http://127.0.0.1:3903>, les accès sont ceux définis par les variables d'environnement du `compose.yaml` ou éventuellement du `.env` si vous les avez surchargées. <https://garagehq.deuxfleurs.fr/documentation/reference-manual/admin-api/> 
+Pour pouvoir travailler sur le code de l'API afin d'y apporter des modifications, le fichier compose-local.yaml est proposé avec les services S3 (garage) et mongoDB accessibles via votre host.
 
-Il faut ensuite arrêter le service API qui tourne dans le stack
+Les ports exposés :
+
+- service S3 Garage : http://127.0.0.1:3900
+- API Administration Garage : http://127.0.0.1:3903 (cf. <https://garagehq.deuxfleurs.fr/documentation/reference-manual/admin-api/> )
+- MongoDB : http://127.0.0.1:27027
+
+Les accès sont ceux définis par les variables d'environnement du `compose-local.yaml` ou éventuellement du `.env` si vous les avez surchargées. 
+
+Il faut ensuite arrêter le service API qui tourne dans la stack
 
 ```bash
 docker compose stop api
@@ -86,30 +95,13 @@ Si vous avez déjà surchargé des variables d'environnement pour la stack Docke
 ln -s ./developpement/.env .env
 ```
 
-Si vous n'aviez pas surchargé ce fichier, Créez un nouveau fichier `.env` 👍
-Dans ce fichier `.env` il faut maintenant indiquer que les services dépendances sont disponible sur votre hôte, et indiquer à minima toutes les variables non facultatives afin de correspondre à celle déclarées dans le fichier `compose.yaml`, et éventuellement celles que vous avez modifiées dans le `compose.yaml`, comme par exemple ce qui serait spécifique à votre environnement (ce qui touche au PROXY particulièrement).
+Si vous n'aviez pas surchargé ce fichier, Créez un nouveau fichier `.env` en partant du fichier exemple env.default
 
-```bash
-# Mongodb
-MDB_DATABASE_SERVER=127.0.0.1
-MDB_DATABASE_NAME=geocaptcha
-MDB_DATABASE_PASSWORD=pAssw0rd
-MDB_CLUSTER_CONNECTION=false
-# S3
-S3_ENDPOINT=127.0.0.1
-S3_PORT=9000
-S3_USESSL=false
-S3_TILES_KEY_ID=***** # doivent correspondre à l'initialisation de garage (GKxxxxxxxxxxxx)
-S3_TILES_KEY_SECRET=***** # doivent correspondre à l'initialisation de garage (64 hex chars)
-# API
-LOG_LEVEL=debug
-NODE_ENV=development
-JWT_SECRET_KEY=CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES
-# STATICS
-API_ENDPOINT=http://127.0.0.1:3000/api/v1
-```
+Dans ce fichier `.env` il faut maintenant indiquer que les pré-requis sont disponible sur votre hôte et indiquer à minima toutes les variables non facultatives afin de correspondre à celle déclarées dans le fichier `compose-local.yaml`
 
-NB : vous pouvez copier / coller le contenu du fichier env.default puis peupler les variables avec les bons secrets.
+Pensez à répercuter les modifications faites sur `compose-local.yaml` dans le fichier .env, comme par exemple ce qui serait spécifique à votre environnement (ce qui touche au PROXY particulièrement).
+
+**NB : vous pouvez copier / coller le contenu du fichier env.default puis peupler les variables avec les bons secrets.**
 
 Pour lancer l'API **Geocaptcha** en mode développement, il faut :
 
@@ -123,7 +115,7 @@ Pour lancer l'API **Geocaptcha** en mode développement, il faut :
 ```bash
 ## BUILD phase
 
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | bash # This downloads nvm
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.4/install.sh | bash # This downloads nvm
 
 export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" # This loads nvm
@@ -135,6 +127,8 @@ npm install # This installs dependencies
 ## RUN phase
 
 npm run ui-build # This builds static part of Géocaptcha
+
+npm run api-doc # builds swagger API dashboard
 
 npm run api-dev # This runs Géocpatcha API  
 ```
@@ -155,9 +149,9 @@ Vous pouvez ensuite adapter le `compose.yaml` pour utiliser cette image dans les
 
 ## Mode de production
 
-L'api est prévue pour être séparée par rôle en mode de production. Pour cela, préciser le rôle de chaque conteneur/pod grâce à la variable d'environnement **CONTENEUR_MODE** qui permet de n'activer que les routes nécessaires dans chaque mode :
+L'api est prévue pour être séparée par rôle en mode de production. Pour cela, préciser le rôle de chaque conteneur/pod grâce à la variable d'environnement **CONTAINER_MODE** qui permet de n'activer que les routes nécessaires dans chaque mode :
 
 - **admin** : les routes `/admin/*` sont activée , mais pas les routes `/challenge/*` ni les routes `/api-doc/`
 - **api**   : seules les routes `/challenge/*` ainsi que les librairies  sont activées
-- **doc**   : seule la route de documentation swagger est activé
+- **doc**   : seule la route de documentation swagger est activée
 - **both**  : par défaut, toutes les routes sont activées

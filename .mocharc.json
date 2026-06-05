@@ -5,7 +5,13 @@
   "extension": ["js", "cjs", "mjs"],
   "package": "./package.json",
   "reporter": "mochawesome",
-  "reporter-options": ["reportDir=./qa/mocha"],
+  "reporter-option": [
+    "reportDir=./qa/mocha",
+    "overwrite=true",
+    "html=true",
+    "json=false",
+    "reportFilename=report_mocha"
+  ],
   "slow": "100",
   "timeout": "20000",
   "ui": "bdd",
