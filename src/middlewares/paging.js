@@ -121,7 +121,16 @@ async function findPage(route, collection, paginated, cursor, order, fields, nbO
         result.next = null;
       }
       else {
-        let newCursor = Date.parse(lastElement.updatedAt);
+        let t = lastElement.updatedAt;
+        if (t instanceof Date) {
+          t = t.toISOString();
+        }
+        else {
+          onelogs.msg('error', { msg: 'mongo field updatedAt is not a Date object', lastElement });
+          return null;
+        }
+        let newCursor = Date.parse(t);
+
         if (order === 'newerFirst') {
           newCursor -= 1;
         }
