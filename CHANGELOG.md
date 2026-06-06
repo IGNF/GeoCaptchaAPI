@@ -5,6 +5,18 @@ Tous les changement notables seront documentés dans ce fichier.
 Le format est basé sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
+## [0.4] - 2026-XX
+
+### Changed
+
+
+### Added
+
+  
+### Fixed
+
+- correction du calcul de cursor dans la pagination des routes admin pour cuser, session et kingpin
+
 ## [0.3] - 2026-02
 
 ### Changed
