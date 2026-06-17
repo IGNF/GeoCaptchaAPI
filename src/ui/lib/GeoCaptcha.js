@@ -102,13 +102,21 @@ class GeoCaptcha {
     this.launch(opts);
   }
 
-  onCloseDialog(evt) {
+  onCancelDialog(evt) {
     evt.preventDefault();
 
     // prevent close dialog
     if (!this.preventCloseDialog) {
       this.dialog.classList.remove('open');
-      this.dialog.ontransitionend = () => {
+      // if cancel callback specified by user
+      let opts = this.opts;
+      if (opts?.cancel) {
+        // async execute (in case fn is failing)
+        setTimeout(() => {
+          opts.cancel();
+        }, 0);
+      }
+      this.dialog.ontransitionend = (e) => {
         this.dialog.close();
       };
     }
@@ -135,7 +143,7 @@ class GeoCaptcha {
 
     // add events
     // when cancel (esc key)
-    this.dialog.addEventListener('cancel', (evt) => this.onCloseDialog(evt));
+    this.dialog.addEventListener('cancel', (evt) => this.onCancelDialog(evt));
     // when closed
     this.dialog.addEventListener('close', () => {
       document.body.removeChild(dialogShadowElement);
@@ -159,7 +167,7 @@ class GeoCaptcha {
       autofocus: true,
       'aria-label': TXTS.closeButton,
     });
-    buttonClose.addEventListener('click', (evt) => this.onCloseDialog(evt));
+    buttonClose.addEventListener('click', (evt) => this.onCancelDialog(evt));
 
     let escText = html('span', ['button-close-esc'], {}, TXTS.closeButton);
     buttonClose.appendChild(escText);

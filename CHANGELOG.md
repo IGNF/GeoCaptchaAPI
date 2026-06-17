@@ -12,6 +12,8 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+- ajout d'un callback `cancel` sur la fermeture du GéoCaptcha (#381)
+
   
 ### Fixed
 
