@@ -15,6 +15,10 @@
 		<input type="text">
 		<button>OK</button>
 	</form>
+	<form action="#" id="form_cancel">
+		<input type="text">
+		<button>OK</button>
+	</form>
 	<script src="http://127.0.0.1:3000/api/v1/lib.js"></script>
 	<script>
 		form.onsubmit = (evt) => {
@@ -32,6 +36,17 @@
 			evt.preventDefault();
 			geoCaptcha.launch({
 				form: form_with_form,
+			});
+		}
+		form_cancel.onsubmit = (evt) => {
+			evt.preventDefault();
+			geoCaptcha.launch({
+				cancel() {
+					let p = document.createElement('p');
+					p.id = 'cancel';
+					p.innerText = 'cancelled';
+					document.body.append(p);
+				}
 			});
 		}
 	</script>
