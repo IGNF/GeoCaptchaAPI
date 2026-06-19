@@ -147,4 +147,15 @@ describe('Advanced integration', function () {
       .invoke('val')
       .should('match', /^eyJhbGciOi/);
   });
+
+  it('should call cancel function if specified', function () {
+    cy.get('#form_cancel button').click();
+    // close geocaptcha
+    cy.get('.button-close').click();
+    // dialog should be removed
+    cy.get('dialog').should('not.exist');
+
+    // cancel element should exist (cancel callback is called)
+    cy.get('#cancel').should('exist');
+  });
 });

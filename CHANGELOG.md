@@ -14,6 +14,8 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Added
 
+- ajout d'un callback `cancel` sur la fermeture du GéoCaptcha (#381)
+
 - ajout du mode fallback pour distribuer des challenges pré-conçus en cas de perte de connexion BDD/S3
   
 ### Fixed
