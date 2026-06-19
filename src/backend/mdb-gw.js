@@ -37,6 +37,7 @@ function init() {
       'MDB_DATABASE_PORT',
     )}/${oneglobals.get('MDB_DATABASE_NAME')}`;
     optionsMongo = {
+      serverSelectionTimeoutMS: 2000,
       auth: {
         username: oneglobals.get('MDB_DATABASE_USER'),
         password: oneglobals.get('MDB_DATABASE_PASSWORD'),
@@ -47,6 +48,7 @@ function init() {
     onelogs.msg('debug', 'Mongo  mongodb+srv connection');
     uriMongo = `mongodb+srv://${oneglobals.get('MDB_DATABASE_SERVER')}/${oneglobals.get('MDB_DATABASE_NAME')}`;
     optionsMongo = {
+      serverSelectionTimeoutMS: 2000,
       auth: {
         username: oneglobals.get('MDB_DATABASE_USER'),
         password: oneglobals.get('MDB_DATABASE_PASSWORD'),

@@ -15,7 +15,7 @@ export default defineConfig([
       sourceType: 'module',
     },
     linterOptions: {
-      noInlineConfig: true,
+      //noInlineConfig: true,
       reportUnusedDisableDirectives: 'error',
       reportUnusedInlineConfigs: 'error',
     },

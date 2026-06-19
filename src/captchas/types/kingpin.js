@@ -2,6 +2,7 @@ import sharp from 'sharp';
 import util from 'util';
 import express from 'express';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
+import path from 'path';
 
 import oneglobals from '../../utils/oneglobals.js';
 import wmts from '../../geopf/wmts.js';
@@ -9,6 +10,7 @@ import onelogs from '../../utils/onelogs.js';
 import mdb from '../../backend/mdb-gw.js';
 import s3GW from '../../backend/s3-gw.js';
 import { findPage, pagingSchema } from '../../middlewares/paging.js';
+import { readFile } from 'fs/promises';
 
 import { Challenge } from '../Challenge.js';
 
@@ -158,6 +160,24 @@ export class Kingpin extends Challenge {
     onelogs.msg('info', { function: 'kingpin / mkChallenge' });
     let challenge = null;
 
+    if (oneglobals.getFallbackMode()) {
+      let captchas = Object.entries(oneglobals.getFallbackModeConfig().captchas).filter(
+        ([_, obj]) => obj.type === 'kingpin',
+      );
+      const [id, captcha] = captchas[Math.floor(Math.random() * captchas.length)];
+
+      onelogs.msg('debug', { msg: `Captcha ${id} : ${captcha}` });
+
+      challenge = {
+        name: 'kingpinFallback',
+        id: id,
+        //angle: captcha.value,
+      };
+      onelogs.msg('debug', {
+        msg: `New kingpinFallback challenge created`,
+      });
+      return challenge;
+    }
     try {
       const objs = await mdb.getRandomObjects('kingpin', 1);
       if (!Array.isArray(objs) || objs.length !== 1) {
@@ -211,53 +231,73 @@ export class Kingpin extends Challenge {
     return false;
   }
 
+  async getFallbackChallenge(sessionId) {
+    return {
+      name: 'fallback',
+      backendId: oneglobals.getFallbackModeConfig().captchas[sessionId].back,
+      frontendId: oneglobals.getFallbackModeConfig().captchas[sessionId].front,
+      angle: oneglobals.getFallbackModeConfig().captchas[sessionId].value * 1,
+    };
+  }
+
   async getRessource(challenge) {
     onelogs.msg('info', { function: 'kingpin / getResource' });
 
-    const { frontendId, backendId, angle } = challenge;
+    const { name, frontendId, backendId, angle } = challenge;
 
     // clockwise angle
     const deg = (360 - parseInt(angle)) % 360;
 
-    onelogs.msg('debug', { msg: `type: kingpin, images: [${frontendId}, ${backendId}], angle (clockwise): ${deg}` });
+    onelogs.msg('debug', {
+      msg: `type: kingpin,name: ${name} images: [${frontendId}, ${backendId}], angle (clockwise): ${deg}`,
+    });
 
     let backendBuffer = null;
     let frontendBuffer = null;
 
-    try {
-      const backendPromise = s3GW.getObject(backendId);
-      const frontendPromise = s3GW.getObject(frontendId);
+    if (name == 'fallback') {
+      //TODO : parse buffer from files
+      const backendImagePath = path.join(oneglobals.get('FALLBACKMODE_IMAGE_PATH'), backendId);
+      backendBuffer = await readFile(backendImagePath);
+      const frontendImagePath = path.join(oneglobals.get('FALLBACKMODE_IMAGE_PATH'), frontendId);
+      frontendBuffer = await readFile(frontendImagePath);
+      onelogs.msg('debug', { msg: 'images extracted from fallback files' });
+    }
+    else {
+      try {
+        const backendPromise = s3GW.getObject(backendId);
+        const frontendPromise = s3GW.getObject(frontendId);
 
-      const asyncs = await Promise.allSettled([backendPromise, frontendPromise]);
-      onelogs.msg('debug', { msg: 'Promise.allSettled passed' });
+        const asyncs = await Promise.allSettled([backendPromise, frontendPromise]);
+        onelogs.msg('debug', { msg: 'Promise.allSettled passed' });
 
-      {
-        const backendResult = asyncs[0];
-        if (backendResult.status === 'fulfilled') {
-          backendBuffer = backendResult.value;
+        {
+          const backendResult = asyncs[0];
+          if (backendResult.status === 'fulfilled') {
+            backendBuffer = backendResult.value;
+          }
+          else {
+            onelogs.msg('error', { msg: `no backend : ${backendResult.reason}` });
+            return null;
+          }
         }
-        else {
-          onelogs.msg('error', { msg: `no backend : ${backendResult.reason}` });
-          return null;
+        {
+          const frontendResult = asyncs[1];
+          if (frontendResult.status === 'fulfilled') {
+            frontendBuffer = frontendResult.value;
+          }
+          else {
+            onelogs.msg('error', { msg: `no frontend : ${frontendResult.reason}` });
+            return null;
+          }
         }
       }
-      {
-        const frontendResult = asyncs[1];
-        if (frontendResult.status === 'fulfilled') {
-          frontendBuffer = frontendResult.value;
-        }
-        else {
-          onelogs.msg('error', { msg: `no frontend : ${frontendResult.reason}` });
-          return null;
-        }
+      catch (err) {
+        onelogs.msg('error', { msg: `retrieving images error: ${err}` });
+        return null;
       }
+      onelogs.msg('debug', { msg: 'images extracted from S3' });
     }
-    catch (err) {
-      onelogs.msg('error', { msg: `retrieving images error: ${err}` });
-      return null;
-    }
-
-    onelogs.msg('debug', { msg: 'images extracted from S3' });
 
     try {
       // create full image (frontend on top of backend)
