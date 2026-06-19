@@ -1,3 +1,4 @@
+/* eslint-disable no-useless-escape */
 import process from 'process';
 import dotenv from 'dotenv';
 import validator from 'validator';
@@ -6,6 +7,8 @@ import onelogs from './onelogs.js';
 dotenv.config();
 
 const _config = {};
+let _fallbackMode = false;
+let _fallbackConfig = {};
 
 function parse_env_var(param, type, state, default_value) {
   onelogs.msg('info', { function: 'parse_env_var', param, type, state });
@@ -104,13 +107,13 @@ function parse_env_var(param, type, state, default_value) {
         break;
 
       case 'path':
-        if (validator.matches(paramValue, /^\/[\w/]+/)) {
+        if (validator.matches(paramValue, /^[.]?\/[\w\/]+/)) {
           b = true;
         }
         break;
 
       case 'file_path_json':
-        if (validator.matches(paramValue, /^[.]?\/[\w/]+\.json$/)) {
+        if (validator.matches(paramValue, /^[.]?\/[\w\/]+\.json$/)) {
           b = true;
         }
         break;
@@ -208,4 +211,32 @@ function freezeConfig() {
   Object.freeze(_config);
 }
 
-export default { get, setConfigFromEnv, setConfigGlobals, freezeConfig };
+function getFallbackMode() {
+  return _fallbackMode;
+}
+
+function setFallbackModeOn() {
+  _fallbackMode = true;
+}
+function setFallbackModeOff() {
+  _fallbackMode = false;
+}
+
+function getFallbackModeConfig() {
+  return _fallbackConfig;
+}
+function setFallbackModeConfig(conf) {
+  _fallbackConfig = conf;
+}
+
+export default {
+  get,
+  setConfigFromEnv,
+  setConfigGlobals,
+  freezeConfig,
+  getFallbackMode,
+  setFallbackModeOn,
+  setFallbackModeOff,
+  getFallbackModeConfig,
+  setFallbackModeConfig,
+};

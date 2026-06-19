@@ -1,7 +1,7 @@
 # Environnement global
 x-env-global: &env-global
-  NO_PROXY: "garage,mongo,api,${NO_PROXY:-}"
-  no_proxy: "garage,mongo,api,${no_proxy:-}"
+  NO_PROXY: "garage,mongo,api,toxiproxy,${NO_PROXY:-}"
+  no_proxy: "garage,mongo,api,toxiproxy,${no_proxy:-}"
 
 x-env-garage: &env-garage
   GARAGE_ADMIN_PORT: ${GARAGE_ADMIN_PORT:-3903}
@@ -24,6 +24,7 @@ x-env-mongo: &env-mongo
 x-env-api: &env-api
   NODE_ENV: ${NODE_ENV:-production}
   CONTAINER_MODE: ${CONTAINER_MODE:-both}
+  CONTAINER_MODE: ${CONTAINER_MODE:-both}
   LOG_LEVEL: ${LOG_LEVEL:-debug}
   S3_ENDPOINT: ${S3_ENDPOINT:-garage}
   S3_TILES_KEY_ID: ${S3_TILES_KEY_ID:-GK3515373e4c851ebaad366558}
@@ -43,6 +44,9 @@ x-env-api: &env-api
   TOKEN_LIFETIME: ${TOKEN_LIFETIME:-5m}
   HONEYPOT: ${HONEYPOT:-h}
   JWT_SECRET_KEY: ${JWT_SECRET_KEY:-CLEALPHANUMERIQUEENTRE64ET256CARACTERESCLEALPHANUMERIQUEENTRE64ET256CARACTERES}
+  FALLBACKMODE: ${FALLBACKMODE:-true}
+  FALLBACKMODE_CONFIG_PATH: ${FALLBACKMODE_CONFIG_PATH:-/home/node/app/fallbackModeConfig.json}
+  FALLBACKMODE_IMAGE_PATH: ${FALLBACKMODE_IMAGE_PATH:-/home/node/app/images/}
 x-env-init: &env-init
   INITIAL_DATA: ${INITIAL_DATA:-false}
   ADMIN_API_ID: ${ADMIN_API_ID:-admin}
@@ -89,35 +93,88 @@ services:
     healthcheck:
       test: ["CMD", "curl", "-f", "http://mongo:27017"]
 
-  api:
+  toxiproxy:
+    image: shopify/toxiproxy
+    container_name: toxiproxy
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - geocaptcha-dev
+    ports:
+      - "8474:8474"      # API HTTP de toxiproxy
+      - "8666:8666"      # Port proxy vers mongo pour l'APP_1
+      - "8777:8777"      # Port proxy vers mongo pour l'APP_2
+  
+  front:
+    image: nginx:alpine
+    container_name: front
+    networks:
+      - geocaptcha-dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api_1
+
+  api_1:
+    build:
+      context: ../
+    #image: geocaptcha-api
+    #container_name: geocaptcha_api
+    restart: always
+    read_only: true
+    # ports:
+    #   - 3000:3000
+    environment:
+      <<: [*env-global, *env-api]
+      MDB_DATABASE_SERVER: toxiproxy
+      MDB_DATABASE_PORT: 8666
+    tmpfs:
+      - /home/node/app/static:mode=700,size=1M,uid=1000,gid=1000
+    volumes:
+      - ./docker/data/fallbackModeConfig.json:/home/node/app/fallbackModeConfig.json
+      - ./docker/data/images:/home/node/app/images/
+    # depends_on:
+    #    garage:
+    #      condition: service_healthy
+    networks:
+      - geocaptcha-dev
+    healthcheck:
+      test:
+        [ "CMD","wget","-Y","off","http://api_1:3000/api/v1/health","-q","-O","-",]
+      interval: 1m
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+      start_interval: 2s
+
+  api_2:
     build:
       context: ../
     container_name: geocaptcha_api
     restart: always
     read_only: true
-    ports:
-      - 3000:3000
+    # ports:
+    #   - 3000:3000
     environment:
       <<: [*env-global, *env-api]
+      MDB_DATABASE_SERVER: toxiproxy
+      MDB_DATABASE_PORT: 8777
     tmpfs:
       - /home/node/app/static:mode=700,size=1M,uid=1000,gid=1000
-    depends_on:
-      garage:
-        condition: service_healthy
+    volumes:
+      - ./docker/data/fallbackModeConfig.json:/home/node/app/fallbackModeConfig.json
+      - ./docker/data/images:/home/node/app/images/
+    # depends_on:
+    #    garage:
+    #      condition: service_healthy
     networks:
       - geocaptcha-dev
     healthcheck:
       test:
-        [
-          "CMD",
-          "wget",
-          "-Y",
-          "off",
-          "http://api:3000/api/v1/health",
-          "-q",
-          "-O",
-          "-",
-        ]
+        [ "CMD","wget","-Y","off","http://api_2:3000/api/v1/health","-q","-O","-",]
       interval: 1m
       timeout: 5s
       retries: 3
@@ -133,7 +190,7 @@ services:
       <<: [*env-global, *env-mongo, *env-api, *env-init]
       API_ENDPOINT: http://api:3000/api/v1
     depends_on:
-      api:
+      api_1:
         condition: service_healthy
     volumes:
       - ./docker/api-init/entrypoint.sh:/home/node/app/entrypoint.sh

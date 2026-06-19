@@ -167,14 +167,20 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
       onelogs.msg('error', { msg: 'tokens.generateToken error' });
     }
 
-    const doc = await sessions.add_challenge(currSession._id.toString(), challengeId);
-    if (doc === null) {
-      status = 500;
-      result.msg = 'internal server error';
+    if (oneglobals.getFallbackMode()) {
+      status = 200;
+      result.challengeId = challengeId;
     }
     else {
-      status = 200;
-      result.challengeId = doc.challengeId;
+      const doc = await sessions.add_challenge(currSession._id.toString(), challengeId);
+      if (doc === null) {
+        status = 500;
+        result.msg = 'internal server error';
+      }
+      else {
+        status = 200;
+        result.challengeId = doc.challengeId;
+      }
     }
   }
   catch (err) {
@@ -188,7 +194,7 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
 });
 
 challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req, res) => {
-  onelogs.msg('info', { function: 'challenge.get image' });
+  onelogs.msg('info', { function: 'challenge.get ressource' });
   const result = {};
   let status = 500;
 
@@ -213,7 +219,37 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
       return res.status(status).send(result);
     }
 
-    let session = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session);
+    onelogs.msg('debug', { payload: payload });
+
+    let session = {};
+    // gestion fallbackMode
+    if (oneglobals.get('FALLBACKMODE') && Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
+      let challenge = await Challenge.getFallbackChallenge(
+        oneglobals.getFallbackModeConfig().captchas[payload.session].type,
+        payload.session,
+      );
+      session = {
+        captcha: {
+          type: oneglobals.getFallbackModeConfig().captchas[payload.session].type,
+          challenge: challenge,
+        },
+        _id: payload.session,
+        ip: req.ip,
+        success: false,
+        attempts: 0,
+        available: true,
+        begin: payload.time,
+        end: null,
+        referer: referer,
+        visited: false,
+        challengeId: challengeId,
+        response: null,
+      };
+    }
+    else {
+      session = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session);
+    }
+
     if (session === null) {
       status = 400;
       result.msg = 'Bad Request';
@@ -297,16 +333,37 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
     onelogs.msg('debug', { msg: `payload: ${util.inspect(payload)}` });
 
     let session = null;
-    try {
+
+    // gestion fallbackMode
+    if (oneglobals.get('FALLBACKMODE') && Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
+      let challenge = await Challenge.getFallbackChallenge(
+        oneglobals.getFallbackModeConfig().captchas[payload.session].type,
+        payload.session,
+      );
+      session = {
+        captcha: {
+          type: oneglobals.getFallbackModeConfig().captchas[payload.session].type,
+          challenge: challenge,
+        },
+        _id: payload.session,
+        ip: req.ip,
+        success: false,
+        attempts: 0,
+        available: true,
+        begin: payload.time,
+        end: null,
+        referer: referer,
+        visited: false,
+        challengeId: challengeId,
+        response: null,
+      };
+    }
+    else {
       session = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session);
       if (session === null) {
         onelogs.msg('error', { msg: `no session id ${payload.session} available` });
         return null;
       }
-    }
-    catch (err) {
-      onelogs.msg('error', err);
-      return null;
     }
 
     if (session.referer !== referer) {
@@ -335,8 +392,13 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
     onelogs.msg('debug', { msg: `Ressource : ${util.inspect(isHuman)}` });
 
     // Mise à jour session
-
-    const test = await sessions.update(payload.session, req.ip, referer, infos, isHuman);
+    let test = 0;
+    if (oneglobals.get('FALLBACKMODE') && Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
+      test = isHuman ? 1 : 0;
+    }
+    else {
+      test = await sessions.update(payload.session, req.ip, referer, infos, isHuman);
+    }
 
     onelogs.msg('debug', { msg: `challenge test : ${test}` });
 
@@ -400,23 +462,30 @@ challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema)
 
     onelogs.msg('debug', { msg: `payload: ${util.inspect(payload)}` });
 
-    const appReferer = await cusers.find(appId).then((user) => {
-      onelogs.msg('debug', { msg: `user for referer: ${util.inspect(user)}` });
-      return user.referer;
-    });
-
-    const session = await sessions.read(payload.session);
-
-    if (!appReferer.includes(session.referer)) {
-      onelogs.msg('error', { msg: `different referers : ${session.referer} <> ${appReferer}` });
-      result.result = false;
-      result.msg = 'Application unknown';
-      status = 400;
+    if (oneglobals.get('FALLBACKMODE') && Object.hasOwn(oneglobals.getFallbackModeConfig().captchas, payload.session)) {
+      result.result = true;
+      result.msg = {};
+      status = 200;
     }
     else {
-      result.result = session.success;
-      result.msg = session;
-      status = 200;
+      const session = await sessions.read(payload.session);
+
+      const appReferer = await cusers.find(appId).then((user) => {
+        onelogs.msg('debug', { msg: `user for referer: ${util.inspect(user)}` });
+        return user.referer;
+      });
+
+      if (!appReferer.includes(session.referer)) {
+        onelogs.msg('error', { msg: `different referers : ${session.referer} <> ${appReferer}` });
+        result.result = false;
+        result.msg = 'Application unknown';
+        status = 400;
+      }
+      else {
+        result.result = session.success;
+        result.msg = session;
+        status = 200;
+      }
     }
   }
   catch (err) {

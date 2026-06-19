@@ -3,6 +3,7 @@ import onelogs from '../utils/onelogs.js';
 import { Challenge } from '../captchas/Challenge.js';
 import sessionRoute from './sessionRoute.js';
 import cuserRoute from './cuserRoute.js';
+//import oneglobals from '../utils/oneglobals.js';
 
 const adminRouter = express.Router();
 
