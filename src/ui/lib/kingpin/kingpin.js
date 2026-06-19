@@ -53,15 +53,18 @@ function create(image, dialog) {
   captcha.appendChild(layer2);
 
   // set image as background
-  // first, convert image to data-url (no more http request)
-  let canvas = document.createElement('canvas');
-  canvas.width = image.width;
-  canvas.height = image.height;
-  canvas.getContext('2d').drawImage(image, 0, 0);
-  let dataUrl = canvas.toDataURL();
-  // set backgrounds
-  layer1.style.backgroundImage = `url(${dataUrl})`;
-  cropped.style.backgroundImage = `url(${dataUrl})`;
+  // first, create blob URL (no more http request)
+  let url = URL.createObjectURL(image);
+  // we use Image, so we can revoke URL when loaded
+  let img = new Image();
+  img.onload = () => {
+    // set backgrounds
+    layer1.style.backgroundImage = `url(${url})`;
+    cropped.style.backgroundImage = `url(${url})`;
+    // revoke after 100ms (it's a precaution and Cypress needs it)
+    setTimeout(() => URL.revokeObjectURL(url), 100);
+  };
+  img.src = url;
 
   // build interaction
   let startAngle = 0;

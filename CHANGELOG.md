@@ -7,7 +7,19 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ## [0.4] - 2026-06
 
+
+### Changed
+
+- les images du challenge ne sont plus dessinées dans un canvas, mais utilisées en Blob URL (fix #342)
+
+### Added
+
 - ajout du mode fallback pour distribuer des challenges pré-conçus en cas de perte de connexion BDD/S3
+  
+### Fixed
+
+- correction du calcul de cursor dans la pagination des routes admin pour cuser, session et kingpin
+- meilleure détection du webp (fix #362)
 
 ## [0.3] - 2026-02
 

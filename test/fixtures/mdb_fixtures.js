@@ -9,8 +9,8 @@ const listOfDocuments = [
     backendId: '10725-37000-backend.png',
     frontendId: '10725-37000-frontend.png',
     inactive: false,
-    createdAt: '2024-12-01T10:59:47.951Z',
-    updatedAt: '2024-12-01T10:59:47.951Z',
+    createdAt: new Date('2024-12-01T10:59:47.951Z'),
+    updatedAt: new Date('2024-12-01T10:59:47.951Z'),
   },
   {
     tileCoord: {
@@ -22,8 +22,8 @@ const listOfDocuments = [
     backendId: '814-03000-backend.png',
     frontendId: '814-03000-frontend.png',
     inactive: false,
-    createdAt: '2024-12-01T10:59:47.951Z',
-    updatedAt: '2024-12-01T10:59:47.951Z',
+    createdAt: new Date('2024-12-01T10:59:47.951Z'),
+    updatedAt: new Date('2024-12-01T10:59:47.951Z'),
   },
   {
     tileCoord: {
@@ -35,8 +35,8 @@ const listOfDocuments = [
     backendId: '962-04000-backend.png',
     frontendId: '962-04000-frontend.png',
     inactive: false,
-    createdAt: '2024-12-01T10:59:47.951Z',
-    updatedAt: '2024-12-01T10:59:47.951Z',
+    createdAt: new Date('2024-12-01T10:59:47.951Z'),
+    updatedAt: new Date('2024-12-01T10:59:47.951Z'),
   },
 ];
 
@@ -67,8 +67,8 @@ const orderedKingpinSessions = [
     referer: 'app.net',
     challengeId:
       'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..bPpIgZOdVEBCfAOzYByI4g.3ptAlCr9aRwUbTRgXljqXkQk4nFQZa_zDV68MVe1XnPgBTszk0JMrl8z18iORdIKur683M6Vn2fPe_jgOWk2ng.8mDVgphTL-945HU4--RqKfR_-UMni65U3FnZ5q7Khgo',
-    createdAt: '2024-12-01T10:59:47.951Z',
-    updatedAt: '2024-12-01T10:59:47.951Z',
+    createdAt: new Date('2024-12-01T10:59:47.951Z'),
+    updatedAt: new Date('2024-12-01T10:59:47.951Z'),
   },
   {
     _id: '5e2a0651741b255ddda996c4',
@@ -96,8 +96,8 @@ const orderedKingpinSessions = [
     referer: 'app.net',
     challengeId:
       'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..bPpIgZOdVEBCfAOzYByI4g.3ptAlCr9aRwUbTRgXljqXkQk4nFQZa_zDV68MVe1XnPgBTszk0JMrl8z18iORdIKur683M6Vn2fPe_jgOWk2ng.8mDVgphTL-945HU4--RqKfR_-UMni65U3FnZ5q7Khgo',
-    createdAt: '2024-12-01T10:59:47.951Z',
-    updatedAt: '2024-12-02T10:59:47.951Z',
+    createdAt: new Date('2024-12-01T10:59:47.951Z'),
+    updatedAt: new Date('2024-12-02T10:59:47.951Z'),
   },
   {
     _id: '5e3a0651741b255ddda996c4',
@@ -125,8 +125,8 @@ const orderedKingpinSessions = [
     referer: 'app.net',
     challengeId:
       'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..bPpIgZOdVEBCfAOzYByI4g.3ptAlCr9aRwUbTRgXljqXkQk4nFQZa_zDV68MVe1XnPgBTszk0JMrl8z18iORdIKur683M6Vn2fPe_jgOWk2ng.8mDVgphTL-945HU4--RqKfR_-UMni65U3FnZ5q7Khgo',
-    createdAt: '2024-12-01T10:59:47.951Z',
-    updatedAt: '2024-12-02T22:59:47.951Z',
+    createdAt: new Date('2024-12-01T10:59:47.951Z'),
+    updatedAt: new Date('2024-12-02T22:59:47.951Z'),
   },
   {
     _id: '5e4a0651741b255ddda996c4',
@@ -154,8 +154,8 @@ const orderedKingpinSessions = [
     referer: 'app.net',
     challengeId:
       'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..bPpIgZOdVEBCfAOzYByI4g.3ptAlCr9aRwUbTRgXljqXkQk4nFQZa_zDV68MVe1XnPgBTszk0JMrl8z18iORdIKur683M6Vn2fPe_jgOWk2ng.8mDVgphTL-945HU4--RqKfR_-UMni65U3FnZ5q7Khgo',
-    createdAt: '2024-12-01T10:59:47.951Z',
-    updatedAt: '2024-12-03T10:59:47.951Z',
+    createdAt: new Date('2024-12-01T10:59:47.951Z'),
+    updatedAt: new Date('2024-12-03T10:59:47.951Z'),
   },
   {
     _id: '5e5a0651741b255ddda996c4',
@@ -183,8 +183,8 @@ const orderedKingpinSessions = [
     referer: 'app.net',
     challengeId:
       'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..bPpIgZOdVEBCfAOzYByI4g.3ptAlCr9aRwUbTRgXljqXkQk4nFQZa_zDV68MVe1XnPgBTszk0JMrl8z18iORdIKur683M6Vn2fPe_jgOWk2ng.8mDVgphTL-945HU4--RqKfR_-UMni65U3FnZ5q7Khgo',
-    createdAt: '2024-12-01T10:59:47.951Z',
-    updatedAt: '2024-12-03T11:59:47.951Z',
+    createdAt: new Date('2024-12-01T10:59:47.951Z'),
+    updatedAt: new Date('2024-12-03T11:59:47.951Z'),
   },
   {
     _id: '5e6a0651741b255ddda996c4',
@@ -212,8 +212,8 @@ const orderedKingpinSessions = [
     referer: 'app.net',
     challengeId:
       'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..bPpIgZOdVEBCfAOzYByI4g.3ptAlCr9aRwUbTRgXljqXkQk4nFQZa_zDV68MVe1XnPgBTszk0JMrl8z18iORdIKur683M6Vn2fPe_jgOWk2ng.8mDVgphTL-945HU4--RqKfR_-UMni65U3FnZ5q7Khgo',
-    createdAt: '2024-12-01T10:59:47.951Z',
-    updatedAt: '2024-12-03T11:59:55.000Z',
+    createdAt: new Date('2024-12-01T10:59:47.951Z'),
+    updatedAt: new Date('2024-12-03T11:59:55.000Z'),
   },
 ];
 
@@ -243,8 +243,8 @@ const oneKingpinSession = {
   referer: 'app.net',
   challengeId:
     'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..bPpIgZOdVEBCfAOzYByI4g.3ptAlCr9aRwUbTRgXljqXkQk4nFQZa_zDV68MVe1XnPgBTszk0JMrl8z18iORdIKur683M6Vn2fPe_jgOWk2ng.8mDVgphTL-945HU4--RqKfR_-UMni65U3FnZ5q7Khgo',
-  createdAt: '2024-12-01T10:59:47.951Z',
-  updatedAt: '2024-12-01T10:59:47.951Z',
+  createdAt: new Date('2024-12-01T10:59:47.951Z'),
+  updatedAt: new Date('2024-12-01T10:59:47.951Z'),
 };
 
 const oneKingpinSessionWithBadIP = {
