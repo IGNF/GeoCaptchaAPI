@@ -17,7 +17,7 @@ WORKDIR /home/node/app
 COPY package.json package-lock.json ./
 COPY src src/
 COPY --from=builder  /app/static static-tpl/
-RUN mv static-tpl/lib.js static-tpl/lib.js.tpl && mv static-tpl/captcha.js static-tpl/captcha.js.tpl && mv static-tpl/captcha-polyfill.js static-tpl/captcha-polyfill.js.tpl && chown -R node:node static*
+RUN mv static-tpl/lib.js static-tpl/lib.js.tpl && mv static-tpl/captcha.js static-tpl/captcha.js.tpl && mv static-tpl/captcha-polyfill.js static-tpl/captcha-polyfill.js.tpl && mv static-tpl/captcha-dsfr.js static-tpl/captcha-dsfr.js.tpl && mv static-tpl/captcha-dsfr-polyfill.js static-tpl/captcha-dsfr-polyfill.js.tpl && chown -R node:node static*
 COPY --from=builder  /app/api-doc api-doc
 RUN npm ci --omit=dev --ignore-scripts
 

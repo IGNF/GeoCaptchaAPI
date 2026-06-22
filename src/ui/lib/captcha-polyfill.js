@@ -1,5 +1,5 @@
 import GeoCaptcha from './GeoCaptcha.js';
-import dialogPolyfill from 'dialog-polyfill';
+import polyfill from 'dialog-polyfill';
 import css from './captcha-polyfill.css';
 
-new GeoCaptcha(css, dialogPolyfill);
+new GeoCaptcha({ css, polyfill });

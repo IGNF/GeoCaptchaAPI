@@ -121,6 +121,11 @@ function create(image, dialog) {
   grab.classList.add('grab');
   layer2.appendChild(grab);
 
+  // add icon to grab
+  let grabIcon = document.createElement('div');
+  grabIcon.classList.add('grab-icon');
+  grab.appendChild(grabIcon);
+
   // events
   layer2.addEventListener('pointerdown', startEvents);
 

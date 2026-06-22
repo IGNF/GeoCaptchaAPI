@@ -3,7 +3,24 @@ import path from 'path';
 import chokidar from 'chokidar';
 import * as esbuild from 'esbuild';
 import process from 'process';
+import { PurgeCSS } from 'purgecss';
 import 'dotenv/config';
+
+async function purgeBuiltCss(cssText) {
+  const purgeResult = await new PurgeCSS().purge({
+    content: ['./src/ui/lib/**/*.{js,html}', './cypress/html/**/*.html'],
+    css: [{ raw: cssText }],
+    defaultExtractor(content) {
+      return content.match(/[A-Za-z0-9-_:/]+/g) || [];
+    },
+  });
+
+  if (!purgeResult[0]) {
+    return cssText;
+  }
+
+  return purgeResult[0].css;
+}
 
 // modified "esbuild-css-as-string" plugin
 const cssAsStringPlugin = {
@@ -22,12 +39,27 @@ const cssAsStringPlugin = {
         bundle: initialOptions.bundle || null,
         minify: initialOptions.minify || null,
         target: initialOptions.target || [],
+        outdir: initialOptions.outdir || './static',
+        loader: {
+          '.svg': 'base64',
+        },
         write: false,
       };
 
-      return build.esbuild.build(opts).then((result) => {
+      return build.esbuild.build(opts).then(async (result) => {
+        for (let outputFile of result.outputFiles) {
+          if (!outputFile.path.endsWith('.css')) {
+            fs.mkdirSync(path.dirname(outputFile.path), { recursive: true });
+            fs.writeFileSync(outputFile.path, outputFile.contents);
+          }
+        }
+
+        let cssFile = result.outputFiles.find((outputFile) => outputFile.path.endsWith('.css'));
+
+        const cssText = await purgeBuiltCss(cssFile.text);
+
         return {
-          contents: `export default ${JSON.stringify(result.outputFiles[0].text)}`,
+          contents: `export default ${JSON.stringify(cssText)}`,
           loader: 'js',
         };
       });
@@ -55,7 +87,13 @@ let opts = {
 
 let libOpts = {
   ...opts,
-  entryPoints: ['./src/ui/lib/lib.js', './src/ui/lib/captcha.js', './src/ui/lib/captcha-polyfill.js'],
+  entryPoints: [
+    './src/ui/lib/lib.js',
+    './src/ui/lib/captcha.js',
+    './src/ui/lib/captcha-polyfill.js',
+    './src/ui/lib/captcha-dsfr.js',
+    './src/ui/lib/captcha-dsfr-polyfill.js',
+  ],
   plugins: [cssAsStringPlugin],
   logLevel: 'info',
 };

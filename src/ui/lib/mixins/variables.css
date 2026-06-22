@@ -32,14 +32,15 @@
   --color-black-75: rgb(var(--color-black-values) / 75%);
   --color-lightgray: #e5e5e5;
 
+  /* color indeterminate */
+  --color-indeterminate: rgb(200 200 200);
+
   /* color valid */
   --color-valid: hsl(var(--color-secondary-values));
-  --color-valid-95: hsl(var(--color-secondary-values) / 95%);
   --color-valid-text: hsl(var(--color-secondary-text-values));
 
   /* color invalid */
   --color-invalid: hsl(var(--color-invalid-values));
-  --color-invalid-95: hsl(var(--color-invalid-values) / 95%);
   --color-invalid-text: hsl(var(--color-invalid-text-values));
   --color-invalid-dark: hsl(var(--color-invalid-dark-values));
 }
