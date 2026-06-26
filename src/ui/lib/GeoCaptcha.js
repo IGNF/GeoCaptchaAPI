@@ -123,7 +123,7 @@ class GeoCaptcha {
           opts.cancel();
         }, 0);
       }
-      this.dialog.ontransitionend = (e) => {
+      this.dialog.ontransitionend = () => {
         this.dialog.close();
       };
     }
