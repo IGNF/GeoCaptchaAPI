@@ -159,3 +159,21 @@ describe('Advanced integration', function () {
     cy.get('#cancel').should('exist');
   });
 });
+
+describe('DSFR integration', function () {
+  beforeEach(function () {
+    cy.visit('/dsfr.html');
+  });
+
+  it('should load dsfr version', function () {
+    cy.get('#form button').click();
+    cy.get('dialog').should('exist');
+    cy.get('.geocaptcha-wrapper').should('have.attr', 'data-fr-theme').and('equal', 'light');
+  });
+
+  it('should inherit theme from hosted website', function () {
+    cy.get('#buttonThemeDark').click();
+    cy.get('#form button').click();
+    cy.get('.geocaptcha-wrapper').should('have.attr', 'data-fr-theme').and('equal', 'dark');
+  });
+});

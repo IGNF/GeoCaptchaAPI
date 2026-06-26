@@ -60,7 +60,9 @@ async function initGlobals() {
   oneglobals.setConfigGlobals('PUBLIC_ROUTES', [
     '^/lib.js',
     '^/captcha.js',
+    '^/captcha-dsfr.js',
     '^/captcha-polyfill.js',
+    '^/captcha-dsfr-polyfill.js',
     '^/challenge',
     '^/api-doc',
     '^/health',
@@ -127,10 +129,11 @@ function httpServerInit() {
 
   if (oneglobals.get('CONTAINER_MODE') == 'api' || oneglobals.get('CONTAINER_MODE') == 'both') {
     app.use(`${oneglobals.get('API_BASE_URL')}/challenge`, challengeRoute);
-    // diffusion lib.js/captcha.js/captcha-polyfill.js
-    app.use(`${oneglobals.get('API_BASE_URL')}/lib.js`, express.static('static/lib.js'));
-    app.use(`${oneglobals.get('API_BASE_URL')}/captcha.js`, express.static('static/captcha.js'));
-    app.use(`${oneglobals.get('API_BASE_URL')}/captcha-polyfill.js`, express.static('static/captcha-polyfill.js'));
+    // diffusion statics
+    const staticFiles = ['lib.js', 'captcha.js', 'captcha-dsfr.js', 'captcha-polyfill.js', 'captcha-dsfr-polyfill.js'];
+    staticFiles.forEach((file) => {
+      app.use(`${oneglobals.get('API_BASE_URL')}/${file}`, express.static(`static/${file}`));
+    });
   }
 
   if (oneglobals.get('CONTAINER_MODE') == 'admin' || oneglobals.get('CONTAINER_MODE') == 'both') {

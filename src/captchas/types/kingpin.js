@@ -162,6 +162,7 @@ export class Kingpin extends Challenge {
 
     if (oneglobals.getFallbackMode()) {
       let captchas = Object.entries(oneglobals.getFallbackModeConfig().captchas).filter(
+        // eslint-disable-next-line no-unused-vars
         ([_, obj]) => obj.type === 'kingpin',
       );
       const [id, captcha] = captchas[Math.floor(Math.random() * captchas.length)];

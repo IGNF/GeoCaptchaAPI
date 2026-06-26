@@ -6,6 +6,7 @@ import util from 'util';
 import oneglobals from '../utils/oneglobals.js';
 import onelogs from '../utils/onelogs.js';
 
+// eslint-disable-next-line no-undef
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function init() {

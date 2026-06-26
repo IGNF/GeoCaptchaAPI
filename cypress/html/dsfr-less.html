@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" data-fr-scheme="light">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>DSFR Less - Tests GéoCaptcha</title>
+</head>
+
+<body>
+	<h1>DSFR Less</h1>
+	<button id="buttonThemeDark">Theme dark</button>
+	<button id="buttonThemeLight">Theme light</button>
+	<div class="fr-container">
+		<form action="#" id="form">
+			<div class="fr-input-group">
+				<label class="fr-label" for="text-input">
+					Libellé champ de saisie
+					<span class="fr-hint-text">Texte de description additionnel</span>
+				</label>
+				<input class="fr-input" id="text-input" type="text">
+			</div>
+			<button class="fr-btn" data-geocaptcha="onSubmit">OK</button>
+		</form>
+	</div>
+	<script src="http://127.0.0.1:3000/api/v1/lib.js?dsfr=true"></script>
+	<script>
+		function onSubmit() {
+			let p = document.createElement('p');
+			p.id = 'result';
+			document.body.append(p);
+		}
+		buttonThemeDark.onclick = () => {
+			document.documentElement.setAttribute('data-fr-theme', 'dark');
+		};
+		buttonThemeLight.onclick = () => {
+			document.documentElement.setAttribute('data-fr-theme', 'light');
+		};
+	</script>
+</body>
+
+</html>

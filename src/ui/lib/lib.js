@@ -10,7 +10,16 @@ window.geoCaptcha = {
   },
 };
 
-let filename = `captcha${window.HTMLDialogElement === undefined ? '-polyfill' : ''}.js`;
+// dsfr ?
+let dsfr = null;
+if (document.currentScript && URLSearchParams) {
+  let currentScript = document.currentScript;
+  let url = new URL(currentScript.src);
+  let params = new URLSearchParams(url.search);
+  dsfr = params.get('dsfr');
+}
+
+let filename = `captcha${dsfr ? '-dsfr' : ''}${window.HTMLDialogElement === undefined ? '-polyfill' : ''}.js`;
 
 // load JS
 let script = document.createElement('script');
