@@ -46,7 +46,7 @@ button:focus-visible {
 }
 
 button:focus:not(:focus-visible) {
-  /*  outline-style: none; */
+  outline-style: none;
 }
 
 [class^="fr-icon-"]::before,
