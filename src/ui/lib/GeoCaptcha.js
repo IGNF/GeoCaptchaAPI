@@ -561,6 +561,18 @@ class GeoCaptcha {
     let errorContext = html('p', ['error-context']);
     error.appendChild(errorContext);
 
+    // close verification (can be open if error occurs when verif is started)
+    let verification = this.dialog.querySelector('.verification');
+    let verificationText = this.dialog.querySelector('.verification-text');
+    if (verification) {
+      verification.classList.remove('verification-open', 'verification-valid', 'verification-invalid');
+      verification.removeAttribute('role');
+    }
+    if (verificationText) {
+      verificationText.innerText = '';
+      verificationText.classList.remove('fr-icon-checkbox-circle-fill', 'fr-icon-close-circle-fill');
+    }
+
     // build error text/context (based on actual error)
     let errorTitleText = ERRORS.network;
     let errorContextText = err;

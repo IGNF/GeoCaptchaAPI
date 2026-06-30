@@ -26,6 +26,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 ### Fixed
 
 - correction de la sauvegarde du nouveau hash de APIKEY sur la route /renew
+- correction bug sur Header Ubika : X-Original-Forwarded-For
 
 
 ## [0.2] - 2025-08-

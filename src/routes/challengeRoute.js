@@ -142,7 +142,7 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
     onelogs.msg('debug', { msg: `requesting challenge type ${type} from ${referer}` });
 
     let challenge = await Challenge.makeChallenge(type);
-    let currSession = await sessions.create(type, req.ip, referer, challenge);
+    let currSession = await sessions.create(type, req.realIp, referer, challenge);
 
     if (!currSession) {
       throw new Error('no challenge available');
@@ -226,10 +226,10 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
       onelogs.msg('error', { msg: `no matching for referer: ${session.referer} != ${referer}` });
       return res.status(status).send(result);
     }
-    if (session.ip !== req.ip) {
+    if (session.ip !== req.realIp) {
       status = 400;
       result.msg = 'Bad Request';
-      onelogs.msg('error', { msg: `no matching for IP: ${session.ip} != ${req.ip}` });
+      onelogs.msg('error', { msg: `no matching for IP: ${session.ip} != ${req.realIp}` });
       return res.status(status).send(result);
     }
 
@@ -316,10 +316,10 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
       return res.status(status).send(result);
     }
 
-    if (session.ip !== req.ip) {
+    if (session.ip !== req.realIp) {
       result.msg = 'no data available';
       status = 400;
-      onelogs.msg('error', { msg: `no matching for IP: ${session.ip} != ${req.ip}` });
+      onelogs.msg('error', { msg: `no matching for IP: ${session.ip} != ${req.realIp}` });
       return res.status(status).send(result);
     }
 
@@ -336,7 +336,7 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
 
     // Mise à jour session
 
-    const test = await sessions.update(payload.session, req.ip, referer, infos, isHuman);
+    const test = await sessions.update(payload.session, req.realIp, referer, infos, isHuman);
 
     onelogs.msg('debug', { msg: `challenge test : ${test}` });
 
