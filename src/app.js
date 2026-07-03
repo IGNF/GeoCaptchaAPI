@@ -116,6 +116,10 @@ function httpServerInit() {
   };
 
   app.enable('trust proxy');
+  app.use((req, res, next) => {
+    req.realIp = req.headers['x-original-forwarded-for'] || req.ip;
+    next();
+  });
   app.use(onelogs.expressLogger);
   app.use(express.json());
   app.use(express.urlencoded({ extended: false }));
