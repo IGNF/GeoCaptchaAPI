@@ -10,6 +10,7 @@ async function purgeBuiltCss(cssText) {
   const purgeResult = await new PurgeCSS().purge({
     content: ['./src/ui/lib/**/*.{js,html}', './cypress/html/**/*.html'],
     css: [{ raw: cssText }],
+    dynamicAttributes: ['data-fr-theme'], // conserver l’attribut data-fr-theme pour le thème DSFR
     defaultExtractor(content) {
       return content.match(/[A-Za-z0-9-_:/]+/g) || [];
     },
