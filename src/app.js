@@ -18,6 +18,7 @@ import { adminRouter, setupAdminChallengesRoutes } from './routes/adminRoute.js'
 import mdb from './backend/mdb-gw.js';
 import { Challenge } from './captchas/Challenge.js';
 import s3Gw from './backend/s3-gw.js';
+import { readFile } from 'fs/promises';
 
 const app = express();
 
@@ -47,7 +48,9 @@ async function initGlobals() {
   oneglobals.setConfigFromEnv('NODE_ENV', 'node_env', 'optional', 'production');
   oneglobals.setConfigFromEnv('HTTPS_PROXY', 'url', 'optional', '');
   oneglobals.setConfigFromEnv('HONEYPOT', 'alphanumeric', 'optional', 'h');
-
+  oneglobals.setConfigFromEnv('FALLBACKMODE', 'boolean', 'optional', false);
+  oneglobals.setConfigFromEnv('FALLBACKMODE_CONFIG_PATH', 'file_path_json', 'optional', 'fallbackModeConfig.json');
+  oneglobals.setConfigFromEnv('FALLBACKMODE_IMAGE_PATH', 'path', 'optional', './images/');
   oneglobals.setConfigGlobals('API_BASE_URL', '/api/v1');
   oneglobals.setConfigGlobals('COLLECTION_SESSIONS', 'sessions');
   oneglobals.setConfigGlobals('COLLECTION_CUSERS', 'cusers');
@@ -215,22 +218,68 @@ function mongoModelInit() {
 
   // et des types de challenges
 
-  Challenge.getChallenges()
-    .then((challenges) => {
-      onelogs.msg('debug', { msg: `challenges chargés : ${challenges.length}` });
-      // Crée un tableau de promesses à partir de loadModel
-      const loadModelPromises = challenges.map((challenge) =>
-        mdb.loadModel(challenge.getChallengeType(), challenge.getMongoModel(), challenge.getMongoOption()),
-      );
+  return Challenge.getChallenges().then((challenges) => {
+    onelogs.msg('debug', { msg: `challenges chargés : ${challenges.length}` });
+    // Crée un tableau de promesses à partir de loadModel
+    const loadModelPromises = challenges.map((challenge) =>
+      mdb.loadModel(challenge.getChallengeType(), challenge.getMongoModel(), challenge.getMongoOption()),
+    );
 
-      // Attend que toutes les promesses soient résolues
-      return Promise.all(loadModelPromises);
-    })
-    .then(mdb.start());
+    // Attend que toutes les promesses soient résolues
+    return Promise.all(loadModelPromises);
+  });
+  //.then(mdb.start());
 }
 
 function S3Init() {
   s3Gw.init();
+}
+
+async function FallbackModeInit() {
+  onelogs.msg('debug', { msg: `FallbackModeInit` });
+  try {
+    const fallbackModeData = await readFile(oneglobals.get('FALLBACKMODE_CONFIG_PATH'), 'utf-8');
+    const jsonData = JSON.parse(fallbackModeData);
+    oneglobals.setFallbackModeConfig(jsonData);
+    onelogs.msg('debug', { msg: `${oneglobals.getFallbackModeConfig()}` });
+
+    //List and load available fallback challenges
+  }
+  catch (err) {
+    onelogs.msg('error', { msg: `Erreur lors de la récupération de ${oneglobals.get('FALLBACKMODE_CONFIG_PATH')}` });
+    onelogs.msg('debug', { msg: `${err.message}` });
+  }
+}
+
+async function checkBackends() {
+  const statusDB = await mdb.start();
+  const statusS3 = await s3Gw.isBucket(oneglobals.get('S3_TILES_BUCKET'));
+  onelogs.msg('debug', { msg: `S3 status: ${statusS3}` });
+
+  let status = true;
+
+  try {
+    if (statusDB === null || statusDB == false || statusS3 === null || statusS3 == false) {
+      status = false;
+    }
+  }
+  catch (err) {
+    onelogs.msg('error', err);
+    status = false;
+  }
+
+  if (status) {
+    if (oneglobals.getFallbackMode()) {
+      oneglobals.setFallbackModeOff();
+      onelogs.msg('info', { msg: 'Backends available, Back to normal mode ' });
+    }
+  }
+  else {
+    if (!oneglobals.getFallbackMode()) {
+      onelogs.msg('info', { msg: 'DB or S3 unavailable, switch to fallback mode' });
+      oneglobals.setFallbackModeOn();
+    }
+  }
 }
 
 /* Main application */
@@ -240,7 +289,18 @@ JWTInit();
 
 // Les appels asynchrones peuvent être lancés en parallèle
 httpServerInit();
-mongoModelInit();
 S3Init();
+await mongoModelInit();
+
+if (oneglobals.get('FALLBACKMODE')) {
+  await FallbackModeInit();
+  checkBackends();
+  // Lancer le check à intervalle régulier (toutes les 35 secondes)
+  // eslint-disable-next-line no-undef
+  setInterval(checkBackends, 10000);
+}
+else {
+  oneglobals.setFallbackModeOff();
+}
 
 export default app;

@@ -18,8 +18,8 @@ const testUser = {
   referer: ['https://app.net/'],
   role: 'private',
   apiKey: 'hashed-key', // In DB, it's hashed
-  createdAt: '2025-08-17T15:07:28.061Z',
-  updatedAt: '2025-08-17T15:07:28.061Z',
+  createdAt: new Date('2025-08-17T15:07:28.061Z'),
+  updatedAt: new Date('2025-08-17T15:07:28.061Z'),
 };
 
 // Mongoose returns objects with a `_doc` property containing the data.

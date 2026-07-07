@@ -1,4 +1,4 @@
-/* global API_ENDPOINT */
+/* global API_ENDPOINT CYPRESS_SHADOW_DOM */
 
 import { kingpin } from './kingpin/kingpin';
 import { a11y } from './a11y/a11y';
@@ -6,6 +6,7 @@ import honeypot from './mixins/honeypot';
 import html from './mixins/html';
 import inert from './mixins/inert';
 import trapFocus from './mixins/trap-focus';
+import { supportsWebP } from './mixins/supports';
 
 const ERRORS = {
   network: 'Erreur de réseau',
@@ -53,14 +54,19 @@ class GeoCaptcha {
     // overwrite global launch
     geoCaptcha.launch = this.launch.bind(this);
 
-    // run awaiting launches
-    for (let captcha of geoCaptcha.captchas) {
-      geoCaptcha.launch(captcha);
-    }
+    // detect webp support
+    supportsWebP().then((isWebpSupported) => {
+      this.isWebpSupported = isWebpSupported;
 
-    // find «automatic» geocaptchas, and init them
-    let buttons = document.querySelectorAll(`[data-geocaptcha]`);
-    buttons.forEach(this.initialize.bind(this));
+      // then init GeoCaptchas
+      // run awaiting launches
+      for (let captcha of geoCaptcha.captchas) {
+        geoCaptcha.launch(captcha);
+      }
+      // find «automatic» geocaptchas, and init them
+      let buttons = document.querySelectorAll(`[data-geocaptcha]`);
+      buttons.forEach(this.initialize.bind(this));
+    });
   }
 
   launch(opts = {}) {
@@ -102,13 +108,21 @@ class GeoCaptcha {
     this.launch(opts);
   }
 
-  onCloseDialog(evt) {
+  onCancelDialog(evt) {
     evt.preventDefault();
 
     // prevent close dialog
     if (!this.preventCloseDialog) {
       this.dialog.classList.remove('open');
-      this.dialog.ontransitionend = () => {
+      // if cancel callback specified by user
+      let opts = this.opts;
+      if (opts?.cancel) {
+        // async execute (in case fn is failing)
+        setTimeout(() => {
+          opts.cancel();
+        }, 0);
+      }
+      this.dialog.ontransitionend = (e) => {
         this.dialog.close();
       };
     }
@@ -119,7 +133,7 @@ class GeoCaptcha {
     let dialogShadowElement = html('div');
     document.body.appendChild(dialogShadowElement);
 
-    let shadowRootMode = this.polyfill ? 'open' : 'closed';
+    let shadowRootMode = this.polyfill || (CYPRESS_SHADOW_DOM && CYPRESS_SHADOW_DOM === 'true') ? 'open' : 'closed';
     let dialogShadow = dialogShadowElement.attachShadow({ mode: shadowRootMode });
 
     // add styles
@@ -135,7 +149,7 @@ class GeoCaptcha {
 
     // add events
     // when cancel (esc key)
-    this.dialog.addEventListener('cancel', (evt) => this.onCloseDialog(evt));
+    this.dialog.addEventListener('cancel', (evt) => this.onCancelDialog(evt));
     // when closed
     this.dialog.addEventListener('close', () => {
       document.body.removeChild(dialogShadowElement);
@@ -159,7 +173,7 @@ class GeoCaptcha {
       autofocus: true,
       'aria-label': TXTS.closeButton,
     });
-    buttonClose.addEventListener('click', (evt) => this.onCloseDialog(evt));
+    buttonClose.addEventListener('click', (evt) => this.onCancelDialog(evt));
 
     let escText = html('span', ['button-close-esc'], {}, TXTS.closeButton);
     buttonClose.appendChild(escText);
@@ -438,11 +452,8 @@ class GeoCaptcha {
     title.innerText = captchaType.title;
 
     // if type is not quiz and webp not supported = do not load image, but fail right now
-    if (
-      challengeType !== 'quiz' &&
-      document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === -1
-    ) {
-      this.onImageError(new Event('fake-error'));
+    if (challengeType !== 'quiz' && !this.isWebpSupported) {
+      this.onError(new Event('fake-error'));
     }
     else {
       // fetch data
@@ -450,18 +461,10 @@ class GeoCaptcha {
         // get token
         this.captchaToken = data.challengeId;
         // fetch resource based on captcha type (text for quiz, images for kingpin)
-        if (challengeType === 'quiz') {
-          this.fetchAPI(`${API_CHALLENGE}/${this.captchaToken}`).then((response) =>
-            this.onResponse(response, forceFocus),
-          );
-        }
-        else if (challengeType === 'kingpin') {
-          let image = new Image();
-          image.crossOrigin = 'anonymous';
-          image.src = `${API_CHALLENGE}/${this.captchaToken}`;
-          image.onload = () => this.onResponse(image, forceFocus);
-          image.onerror = (err) => this.onImageError(err);
-        }
+        let resourceType = challengeType === 'quiz' ? 'json' : 'blob';
+        this.fetchAPI(`${API_CHALLENGE}/${this.captchaToken}`, resourceType).then((response) =>
+          this.onResponse(response, forceFocus),
+        );
       });
     }
   }
@@ -545,12 +548,7 @@ class GeoCaptcha {
   }
 
   onError(err) {
-    // err:
-    // instanceof Error (Network error with fetch)
-    // instanceof Response (Network OK, but status >= 400)
-    // instanceof Event (image error)
-
-    // error
+    // error element
     let error = html('div', ['error'], { role: 'alert' });
 
     // error title
@@ -560,6 +558,10 @@ class GeoCaptcha {
     // error context
     let errorContext = html('p', ['error-context']);
     error.appendChild(errorContext);
+
+    let captcha = this.dialog.querySelector('.captcha');
+    captcha.innerText = '';
+    captcha.appendChild(error);
 
     // close verification (can be open if error occurs when verif is started)
     let verification = this.dialog.querySelector('.verification');
@@ -573,10 +575,16 @@ class GeoCaptcha {
       verificationText.classList.remove('fr-icon-checkbox-circle-fill', 'fr-icon-close-circle-fill');
     }
 
+    // err:
+    // instanceof Error (Network error with fetch)
+    // instanceof Response (Network OK, but status >= 400)
+    // instanceof Event (image error)
+
     // build error text/context (based on actual error)
     let errorTitleText = ERRORS.network;
     let errorContextText = err;
 
+    // response status >= 400
     if (err instanceof Response) {
       if (err.status >= 400) {
         errorTitleText = ERRORS.network400;
@@ -584,34 +592,26 @@ class GeoCaptcha {
       if (err.status >= 500) {
         errorTitleText = ERRORS.network500;
       }
+      // get specific message
+      err.json().then((json) => {
+        errorContext.innerText = `Error ${err.status}: ${json.msg}`;
+      });
     }
 
     // image error
     if (err instanceof Event) {
       errorTitleText = ERRORS.networkImage;
       errorContextText = '';
+
+      this.onImageError();
     }
 
     errorTitle.innerText = errorTitleText;
     errorContext.innerText = errorContextText;
-
-    // get specific message
-    if (err instanceof Response) {
-      err.json().then((json) => {
-        errorContext.innerText = `Error ${err.status}: ${json.msg}`;
-      });
-    }
-
-    let captcha = this.dialog.querySelector('.captcha');
-    captcha.innerText = '';
-    captcha.appendChild(error);
   }
 
-  onImageError(err) {
-    // deal error first
-    this.onError(err);
-
-    // then suggest user to use quiz
+  onImageError() {
+    // suggest user to use quiz
     let linkA11y = html(
       'button',
       ['button', 'button-variant'],
@@ -633,7 +633,7 @@ class GeoCaptcha {
     this.dialog.querySelector('.error').appendChild(linkA11y);
   }
 
-  fetchAPI(url) {
+  fetchAPI(url, mode = 'json') {
     return fetch(url)
       .then((response) => {
         if (response?.ok) {
@@ -644,7 +644,12 @@ class GeoCaptcha {
         }
       })
       .then((response) => {
-        return response.json();
+        if (mode === 'json') {
+          return response.json();
+        }
+        if (mode === 'blob') {
+          return response.blob();
+        }
       })
       .catch((err) => {
         this.onError(err);
