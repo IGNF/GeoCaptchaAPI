@@ -38,9 +38,10 @@ const CHALLENGE_TYPE = 'kingpin';
 let geoCaptcha = window.geoCaptcha || null;
 
 class GeoCaptcha {
-  constructor(css = '', polyfill = false) {
-    this.css = css;
-    this.polyfill = polyfill;
+  constructor(options = {}) {
+    this.css = options.css || '';
+    this.polyfill = options.polyfill || false;
+    this.dsfr = options.dsfr || false;
 
     this.askForA11y = false;
     this.preventCloseDialog = false;
@@ -122,7 +123,7 @@ class GeoCaptcha {
           opts.cancel();
         }, 0);
       }
-      this.dialog.ontransitionend = (e) => {
+      this.dialog.ontransitionend = () => {
         this.dialog.close();
       };
     }
@@ -143,6 +144,7 @@ class GeoCaptcha {
 
     // the dialog
     this.dialog = html('dialog', ['geocaptcha'], {
+      id: 'geocaptcha-modal',
       'aria-label': TXTS.dialogLabel,
     });
     dialogShadow.appendChild(this.dialog);
@@ -159,16 +161,22 @@ class GeoCaptcha {
     let dialogWrapper = html('div', ['geocaptcha-wrapper']);
     this.dialog.appendChild(dialogWrapper);
 
+    // if dsfr, add theme
+    if (this.dsfr) {
+      let theme = document.documentElement.getAttribute('data-fr-theme') || 'light';
+      dialogWrapper.setAttribute('data-fr-theme', theme);
+    }
+
     // add header (brand + close button)
     let dialogHeader = html('div', ['header']);
     dialogWrapper.appendChild(dialogHeader);
 
     // add brand
-    let brand = html('p', ['brand'], {}, TXTS.brandText);
+    let brand = html('p', ['brand', 'fr-text--xs'], {}, TXTS.brandText);
     dialogHeader.appendChild(brand);
 
     // add close button
-    let buttonClose = html('button', ['button', 'button-close'], {
+    let buttonClose = html('button', ['button', 'button-close', 'fr-btn', 'fr-btn--sm', 'fr-btn--close'], {
       type: 'button',
       autofocus: true,
       'aria-label': TXTS.closeButton,
@@ -178,8 +186,10 @@ class GeoCaptcha {
     let escText = html('span', ['button-close-esc'], {}, TXTS.closeButton);
     buttonClose.appendChild(escText);
 
-    let closeIcon = html('span', ['button-close-icon']);
-    buttonClose.appendChild(closeIcon);
+    if (!this.dsfr) {
+      let closeIcon = html('span', ['button-close-icon']);
+      buttonClose.appendChild(closeIcon);
+    }
 
     dialogHeader.appendChild(buttonClose);
 
@@ -195,7 +205,7 @@ class GeoCaptcha {
 
     let linkA11y = html(
       'button',
-      ['button', 'button-variant', 'button-a11y'],
+      ['button', 'button-variant', 'button-a11y', 'fr-btn', 'fr-btn--tertiary-no-outline', 'fr-btn--sm', 'fr-text--xs'],
       {
         type: 'button',
       },
@@ -248,7 +258,7 @@ class GeoCaptcha {
     // add reload button
     let buttonReload = html(
       'button',
-      ['button', 'button-icon', 'button-reload'],
+      ['button', 'button-icon', 'button-reload', 'fr-btn', 'fr-btn--tertiary-no-outline', 'fr-icon-refresh-line'],
       {
         type: 'button',
         title: TXTS.reloadButton,
@@ -265,7 +275,7 @@ class GeoCaptcha {
     // this is a submit button
     let buttonVerify = html(
       'button',
-      ['button', 'button-verify'],
+      ['button', 'button-verify', 'fr-btn', 'fr-btn--primary'],
       {
         role: 'button',
         'aria-disabled': true,
@@ -351,9 +361,12 @@ class GeoCaptcha {
 
     if (result) {
       verification.setAttribute('role', 'status');
-      verificationText.innerText = TXTS.validationSuccess;
       verification.classList.add('verification-valid');
       verification.classList.remove('verification-invalid');
+
+      verificationText.innerText = TXTS.validationSuccess;
+      verificationText.classList.add('fr-icon-checkbox-circle-fill');
+      verificationText.classList.remove('fr-icon-close-circle-fill');
 
       this.dialog.ontransitionend = (evt) => {
         if (this.dialog === evt.target) {
@@ -379,16 +392,19 @@ class GeoCaptcha {
       this.preventCloseDialog = false;
 
       verification.setAttribute('role', 'alert');
-      verificationText.innerText = TXTS.validationFail;
       verification.classList.add('verification-invalid');
       verification.classList.remove('verification-valid');
+
+      verificationText.innerText = TXTS.validationFail;
+      verificationText.classList.add('fr-icon-close-circle-fill');
+      verificationText.classList.remove('fr-icon-checkbox-circle-fill');
 
       // create button to retry captcha
       let buttonContainer = html('div', ['button-container']);
 
       let buttonRetry = html(
         'button',
-        ['button', 'button-invalid'],
+        ['button', 'button-invalid', 'fr-btn'],
         {
           type: 'button',
           title: TXTS.retryButton,
@@ -399,8 +415,9 @@ class GeoCaptcha {
         // when user click
         // close verification
         verification.classList.remove('verification-open');
-        verificationText.innerText = '';
         verification.classList.remove('verification-invalid');
+        verificationText.innerText = '';
+        verificationText.classList.remove('fr-icon-checkbox-circle-fill', 'fr-icon-close-circle-fill');
 
         // create specific captcha
         this.createCaptchaByType(true);

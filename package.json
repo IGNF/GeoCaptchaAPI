@@ -29,6 +29,7 @@
   "author": "mars@ign.fr",
   "license": "MIT",
   "dependencies": {
+    "@gouvfr/dsfr": "^1.14.4",
     "bcrypt": "^6.0.0",
     "compression": "^1.8.0",
     "cors": "^2.8.5",
@@ -80,6 +81,7 @@
     "prettier": "^3.2.5",
     "prettier-plugin-brace-style": "^0.8.1",
     "prismjs": "^1.29.0",
+    "purgecss": "^7.0.2",
     "sinon": "^21.0.0",
     "start-server-and-test": "^2.1.2",
     "stylelint": "^16.5.0",

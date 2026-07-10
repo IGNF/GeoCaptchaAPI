@@ -13,17 +13,19 @@ function create(response) {
 
   // add container
   let container = document.createElement('div');
-  container.classList.add('container');
+  container.classList.add('container', 'fr-input-group');
   captcha.appendChild(container);
 
   // add question
   let questionLabel = document.createElement('label');
+  questionLabel.classList.add('fr-label');
   questionLabel.innerText = response.question;
   questionLabel.htmlFor = 'question';
   container.appendChild(questionLabel);
 
   // add input
   a11y.input = document.createElement('input');
+  a11y.input.classList.add('fr-input');
   a11y.input.id = 'question';
   a11y.input.type = 'text';
   a11y.input.setAttribute('required', true);

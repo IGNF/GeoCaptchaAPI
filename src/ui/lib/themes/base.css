@@ -1,0 +1,232 @@
+@import url("../mixins/variables.css");
+@import url("../kingpin/kingpin.css");
+@import url("../a11y/a11y.css");
+
+.geocaptcha {
+  position: fixed;
+  inset: 0;
+  overflow: visible;
+  margin: auto;
+  padding: 0;
+  width: 340px;
+  min-width: 240px;
+  border: none;
+  background: none;
+  box-shadow:
+    inset 0 100vmax var(--color-primary-0),
+    0 0 0 100vmax var(--color-primary-0);
+
+  @media (width <= 380px) {
+    & {
+      margin: auto auto 0;
+      max-width: 100vw;
+      width: 100vw;
+    }
+  }
+
+  /* close */
+  transition: box-shadow 250ms;
+
+  &.open {
+    /* open */
+    transition-duration: 250ms;
+    box-shadow:
+      inset 0 100vmax var(--color-primary-80),
+      0 0 0 100vmax var(--color-primary-80);
+  }
+
+  &::backdrop {
+    background: none;
+  }
+
+  /* polyfill */
+  & + .backdrop {
+    background: none;
+  }
+
+  &.start-events {
+    user-select: none;
+  }
+}
+
+.geocaptcha-wrapper {
+  /* break the cascade from outside */
+  all: initial;
+
+  /* but allow specific overrides (wcag 1.4.12) */
+  &,
+  & * {
+    letter-spacing: inherit;
+    word-spacing: inherit;
+    line-height: inherit;
+  }
+
+  box-sizing: border-box;
+  font-family:
+    system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  display: flex;
+  flex-direction: column;
+  transform: translateY(20px);
+  opacity: 0;
+
+  /* close */
+  transition: transform, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
+
+  .geocaptcha.open & {
+    transform: translateY(0);
+    opacity: 1;
+
+    /* open */
+    transition: transform, opacity;
+    transition-duration: 250ms;
+  }
+
+  .geocaptcha.valid & {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 1ms !important;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-inner {
+  z-index: 1;
+  padding: 20px;
+}
+
+.header {
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.geocaptcha .autofocus {
+  outline: none;
+}
+
+.geocaptcha .brand {
+  margin: 0;
+  font-size: 0.8em;
+}
+
+.title {
+  font-weight: bold;
+  text-align: center;
+
+  /* si texte sur plusieurs lignes */
+  text-wrap: balance;
+}
+
+.captcha {
+  position: relative;
+  min-height: 200px;
+  box-shadow: 0 0 0 1px;
+  background: var(--color-lightgray);
+}
+
+.loader {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: solid 5px gray;
+  border-top-color: transparent;
+  animation: spin 750ms infinite linear;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.a11y-switcher {
+  display: flex;
+  justify-content: center;
+  order: 1;
+  text-align: center;
+  font-size: 0.7em;
+  padding: calc(0.5em + 2px) 0 0.5em;
+  margin: 0;
+}
+
+.error {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  height: 200px;
+
+  .error-title {
+    font-size: 0.85em;
+    font-weight: bold;
+    margin: 0;
+  }
+
+  .error-context {
+    font-size: 0.6em;
+    font-style: italic;
+    margin: 0;
+  }
+}
+
+.verification {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+.verification-open {
+  background-color: var(--color-indeterminate);
+  pointer-events: all;
+}
+
+.verification-text {
+  position: relative;
+  font-weight: bold;
+}
+
+.verification-valid,
+.verification-invalid {
+  transition: background-color 350ms;
+}
+
+.verification-valid {
+  background: var(--color-valid);
+  color: var(--color-valid-text);
+}
+
+.verification-invalid {
+  background: var(--color-invalid);
+  color: var(--color-invalid-text);
+}
+
+.button-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1em;
+
+  :only-child {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

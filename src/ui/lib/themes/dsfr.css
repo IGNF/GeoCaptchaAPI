@@ -1,0 +1,366 @@
+@import url("@gouvfr/dsfr/dist/component/button/button.css");
+
+/* ¯¯¯¯¯¯¯¯¯ *\
+  CORE
+\* ˍˍˍˍˍˍˍˍˍ */
+
+.fr-text--xs {
+  font-size: 0.75rem !important;
+  line-height: 1.25rem !important;
+  margin: var(--text-spacing);
+}
+
+/* ¯¯¯¯¯¯¯¯¯ *\
+  BUTTON
+\* ˍˍˍˍˍˍˍˍˍ */
+
+button {
+  appearance: none;
+  border: none;
+  margin: 0;
+  color: inherit;
+  background-color: transparent;
+  font-family: inherit;
+  font-size: inherit;
+
+  --hover-tint: var(--hover);
+  --active-tint: var(--active);
+
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  color: var(--text-disabled-grey);
+}
+
+button:focus {
+  outline-offset: 2px;
+  outline: #0a76f6 solid 2px;
+}
+
+button:focus-visible {
+  outline-style: solid;
+}
+
+button:focus:not(:focus-visible) {
+  outline-style: none;
+}
+
+[class^="fr-icon-"]::before,
+[class^="fr-icon-"]::after,
+[class*=" fr-icon-"]::before,
+[class*=" fr-icon-"]::after {
+  flex: 0 0 auto;
+  display: inline-block;
+  vertical-align: calc((0.75em - var(--icon-size)) * 0.5);
+  background-color: currentcolor;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  mask-size: 100% 100%;
+
+  --icon-size: 1.5rem;
+}
+
+[class^="fr-icon-"]::before,
+[class*=" fr-icon-"]::before {
+  content: "";
+}
+
+@media (-ms-high-contrast: active), (forced-colors: active) {
+  button {
+    color: buttontext;
+  }
+
+  button:disabled {
+    color: graytext;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --brighten: -1;
+  }
+
+  button:not(:disabled):hover {
+    background-color: var(--hover-tint);
+  }
+
+  button:not(:disabled):active {
+    background-color: var(--active-tint);
+  }
+}
+
+@media (-ms-high-contrast: active) and (-ms-high-contrast: active),
+  (-ms-high-contrast: active) and (forced-colors: active),
+  (forced-colors: active) and (-ms-high-contrast: active),
+  (forced-colors: active) and (forced-colors: active) {
+  [class^="fr-icon-"]::before,
+  [class^="fr-icon-"]::after,
+  [class*=" fr-icon-"]::before,
+  [class*=" fr-icon-"]::after {
+    forced-color-adjust: none;
+    background-color: canvastext;
+  }
+
+  button[class^="fr-icon-"]:not([disabled])::before,
+  button[class^="fr-icon-"]:not([disabled])::after,
+  button[class*=" fr-icon-"]:not([disabled])::before,
+  button[class*=" fr-icon-"]:not([disabled])::after {
+    background-color: buttontext;
+  }
+
+  a[href][class^="fr-icon-"]::before,
+  a[href][class^="fr-icon-"]::after,
+  a[href][class*=" fr-icon-"]::before,
+  a[href][class*=" fr-icon-"]::after {
+    background-color: linktext;
+  }
+
+  button[class^="fr-icon-"]:disabled::before,
+  button[class^="fr-icon-"]:disabled::after,
+  button[class*=" fr-icon-"]:disabled::before,
+  button[class*=" fr-icon-"]:disabled::after {
+    background-color: graytext;
+  }
+}
+
+/* ¯¯¯¯¯¯¯¯¯ *\
+  ICONS
+\* ˍˍˍˍˍˍˍˍˍ */
+
+.fr-icon-refresh-line::before,
+.fr-icon-refresh-line::after {
+  mask-image: url("@gouvfr/dsfr/dist/icons/system/refresh-line.svg");
+}
+
+.fr-icon-checkbox-circle-fill::before,
+.fr-icon-checkbox-circle-fill::after {
+  mask-image: url("@gouvfr/dsfr/dist/icons/system/checkbox-circle-fill.svg");
+}
+
+.fr-icon-close-circle-fill::before,
+.fr-icon-close-circle-fill::after {
+  mask-image: url("@gouvfr/dsfr/dist/icons/system/close-circle-fill.svg");
+}
+
+/* ¯¯¯¯¯¯¯¯¯ *\
+  FORM
+\* ˍˍˍˍˍˍˍˍˍ */
+
+input {
+  appearance: none;
+  font-family: Marianne, arial, sans-serif;
+  text-rendering: optimizelegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
+  border-radius: 0;
+  border: 0;
+  background-color: transparent;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  color: var(--text-disabled-grey);
+}
+
+input:focus,
+[tabindex]:focus {
+  outline-offset: 2px;
+  outline: #0a76f6 solid 2px;
+}
+
+input:focus:not(:focus-visible),
+[tabindex]:focus:not(:focus-visible) {
+  outline-style: none;
+}
+
+input:focus-visible [tabindex]:focus-visible {
+  outline-style: solid;
+}
+
+@media (-ms-high-contrast: active), (forced-colors: active) {
+  input {
+    border: 1px solid;
+  }
+}
+
+.fr-input {
+  display: block;
+  width: 100%;
+  border-radius: 0.25rem 0.25rem 0 0;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  padding: 0.5rem 1rem;
+  color: var(--text-default-grey);
+  background-color: var(--background-contrast-grey) !important;
+
+  --idle: transparent;
+  --hover: var(--background-contrast-grey-hover);
+  --active: var(--background-contrast-grey-active);
+
+  box-shadow: inset 0 -2px 0 0 var(--border-plain-grey);
+}
+
+.fr-input:not(textarea) {
+  max-height: 2.5rem;
+}
+
+.fr-input::placeholder {
+  opacity: 1;
+  font-style: italic;
+  color: var(--text-mention-grey);
+}
+
+.fr-input:disabled {
+  color: var(--text-disabled-grey);
+  box-shadow: inset 0 -2px 0 0 var(--border-disabled-grey);
+}
+
+.fr-input-group {
+  position: relative;
+}
+
+.fr-label {
+  display: block;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  color: var(--text-label-grey);
+}
+
+.fr-label + .fr-input {
+  margin-top: 0.5rem;
+}
+
+/* ¯¯¯¯¯¯¯¯¯ *\
+  GeoCaptcha
+\* ˍˍˍˍˍˍˍˍˍ */
+
+.geocaptcha-wrapper {
+  /* dsfr: variables */
+  --text-default-grey: #3a3a3a;
+  --text-default-error: #ce0500;
+  --text-mention-grey: #666;
+  --text-label-grey: #161616;
+  --text-disabled-grey: #929292;
+  --text-action-high-blue-france: #000091;
+  --text-inverted-blue-france: #f5f5f5;
+  --background-default-grey: #fff;
+  --background-default-grey-hover: #f6f6f6;
+  --background-default-grey-active: #ededed;
+  --background-alt-grey: #f6f6f6;
+  --background-contrast-grey: #eee;
+  --background-contrast-grey-hover: #d2d2d2;
+  --background-contrast-grey-active: #c1c1c1;
+  --background-contrast-warning: #ffe9e6;
+  --background-contrast-success: #b8fec9;
+  --background-action-high-blue-france: #000091;
+  --background-action-high-blue-france-hover: #1212ff;
+  --background-action-high-blue-france-active: #2323ff;
+  --background-action-high-success: #18753c;
+  --border-plain-grey: #3a3a3a;
+  --border-disabled-grey: #e5e5e5;
+
+  /* dsfr styles */
+  font-family: Marianne, arial, sans-serif;
+  color: var(--text-default-grey);
+
+  --hover: var(--background-default-grey-hover);
+  --active: var(--background-default-grey-active);
+
+  /* geocaptcha: variables */
+  --color-primary: var(--background-action-high-blue-france);
+  --color-valid: var(--background-contrast-success);
+  --color-valid-text: var(--background-action-high-success);
+  --color-invalid: var(--background-contrast-warning);
+  --color-invalid-text: var(--text-default-error);
+  --color-indeterminate: var(--background-alt-grey);
+  --color-focus: #0a76f6;
+  --focus-outline:
+    0 0 0 2px var(--background-default-grey), 0 0 0 4px var(--color-focus),
+    0 0 0 6px var(--background-default-grey) !important;
+
+  .fr-input {
+    display: initial;
+  }
+}
+
+.geocaptcha-wrapper[data-fr-theme="dark"] {
+  /* dsfr: variables */
+  --text-default-grey: #cecece;
+  --text-default-error: #ff5655;
+  --text-mention-grey: #929292;
+  --text-label-grey: #fff;
+  --text-disabled-grey: #666;
+  --text-action-high-blue-france: #8585f6;
+  --text-inverted-blue-france: #000091;
+  --background-default-grey: #161616;
+  --background-default-grey-hover: #343434;
+  --background-default-grey-active: #474747;
+  --background-alt-grey: #1e1e1e;
+  --background-contrast-grey: #242424;
+  --background-contrast-grey-hover: #474747;
+  --background-contrast-grey-active: #5b5b5b;
+  --background-contrast-warning: #361e19;
+  --background-contrast-success: #19271d;
+  --background-action-high-blue-france: #8585f6;
+  --background-action-high-blue-france-hover: #b1b1f9;
+  --background-action-high-blue-france-active: #c6c6fb;
+  --background-action-high-success: #27a658;
+  --border-plain-grey: #cecece;
+  --border-disabled-grey: #2a2a2a;
+}
+
+.header {
+  background: var(--background-default-grey);
+  padding: 10px;
+}
+
+.geocaptcha .brand {
+  margin: 0;
+  margin-left: 10px;
+  font-size: 0.8em;
+  color: var(--text-mention-grey);
+}
+
+.card {
+  position: relative;
+  background: var(--background-default-grey);
+}
+
+.card-inner {
+  padding: 0 20px 20px;
+}
+
+.button-variant {
+  color: var(--text-label-grey);
+}
+
+.a11y-switcher {
+  background: var(--background-contrast-grey);
+}
+
+.captcha {
+  background: var(--background-contrast-grey-hover);
+}
+
+.captcha-kingpin .grab {
+  box-shadow: 0 0 0 2px var(--background-default-grey);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30'%3E%3Cpath d='m5,10h10M5,15h10M5,20h10' stroke='var(--background-default-grey)' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+.start-events .captcha-kingpin .grab,
+.captcha-kingpin .grab:hover {
+  background-color: var(--background-action-high-blue-france-hover);
+  box-shadow: 0 0 0 2px var(--background-default-grey);
+}
+
+.captcha-kingpin .grab-icon {
+  background: var(--background-default-grey);
+}
