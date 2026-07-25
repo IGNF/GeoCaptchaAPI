@@ -61,7 +61,7 @@ const challengeAttemptSchema = {
   },
   value: {
     escape: true,
-    optional: true,
+    optional: false,
     isBase64: true,
   },
   referer: {
