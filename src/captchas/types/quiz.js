@@ -134,7 +134,7 @@ export class Quiz extends Challenge {
   }
 
   getRessourceType() {
-    return 'text/json';
+    return 'application/json';
   }
 
   getRouter() {
