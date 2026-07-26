@@ -111,7 +111,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
         .set('referer', 'https://app.net')
         .expect(200)
         //.expect('Content-Type', /application\/json/)
-        .expect('Content-Type', /text\/json/)
+        .expect('Content-Type', /application\/json/)
         .expect(/"question":".*"/);
     });
 
