@@ -234,7 +234,7 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
           challenge: challenge,
         },
         _id: payload.session,
-        ip: req.ip,
+        ip: req.realIp,
         success: false,
         attempts: 0,
         available: true,
@@ -346,7 +346,7 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
           challenge: challenge,
         },
         _id: payload.session,
-        ip: req.ip,
+        ip: req.realIp,
         success: false,
         attempts: 0,
         available: true,
@@ -397,7 +397,7 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
       test = isHuman ? 1 : 0;
     }
     else {
-      test = await sessions.update(payload.session, req.ip, referer, infos, isHuman);
+      test = await sessions.update(payload.session, req.realIp, referer, infos, isHuman);
     }
 
     onelogs.msg('debug', { msg: `challenge test : ${test}` });
