@@ -1,0 +1,128 @@
+{
+  "cusers": [
+    {
+      "appId": "demonstrateur",
+      "apiKey": "motDePasseDemoAChanger",
+      "role": "private",
+      "email": "demo@geocaptcha.local",
+      "referer": ["http://127.0.0.1:3000/", "http://localhost:3000/"]
+    },
+    {
+      "appId": "appTest",
+      "apiKey": "motDePasseTestAChanger",
+      "role": "private",
+      "email": "test@geocaptcha.local",
+      "referer": ["http://127.0.0.1:8888/"]
+    }
+  ],
+  "kingpin": [
+    {
+      "name": "570-02000",
+      "tileCoord": { "x": 66857, "y": 44689 },
+      "tileMatrix": 17,
+      "mode": { "type": "ortho" },
+      "backendId": "570-02000-backend.png",
+      "frontendId": "570-02000-frontend.png",
+      "inactive": false
+    },
+    {
+      "name": "2222-08000",
+      "tileCoord": { "x": 16817, "y": 11148 },
+      "tileMatrix": 15,
+      "mode": { "type": "scan" },
+      "backendId": "2222-08000-backend.png",
+      "frontendId": "2222-08000-frontend.png",
+      "inactive": false
+    },
+    {
+      "name": "3126-11000",
+      "tileCoord": { "x": 16600, "y": 12012 },
+      "tileMatrix": 15,
+      "mode": { "type": "scan" },
+      "backendId": "3126-11000-backend.png",
+      "frontendId": "3126-11000-frontend.png",
+      "inactive": false
+    }
+  ],
+  "quiz": [
+    {
+      "name": "quiz-001",
+      "question": "Quel est le nombre juste avant 43 ?",
+      "response": "42"
+    },
+    {
+      "name": "quiz-002",
+      "question": "Quel est le nombre entre 6 et 8 ?",
+      "response": "7"
+    },
+    {
+      "name": "quiz-003",
+      "question": "Quel est le nombre juste après 99 ?",
+      "response": "100"
+    }
+  ],
+  "sessions": [
+    {
+      "captcha": {
+        "type": "kingpin",
+        "challenge": {
+          "name": "570-02000",
+          "backendId": "570-02000-backend.png",
+          "frontendId": "570-02000-frontend.png",
+          "angle": 135
+        }
+      },
+      "ip": "127.0.0.1",
+      "success": false,
+      "attempts": 0,
+      "available": true,
+      "begin": "2025-01-01T10:00:00.000Z",
+      "end": null,
+      "referer": "http://127.0.0.1:3000/",
+      "visited": false,
+      "challengeId": "",
+      "response": null
+    },
+    {
+      "captcha": {
+        "type": "kingpin",
+        "challenge": {
+          "name": "570-02000",
+          "backendId": "570-02000-backend.png",
+          "frontendId": "570-02000-frontend.png",
+          "angle": 200
+        }
+      },
+      "ip": "127.0.0.1",
+      "success": true,
+      "attempts": 1,
+      "available": false,
+      "begin": "2025-01-02T09:00:00.000Z",
+      "end": "2025-01-02T09:00:45.000Z",
+      "referer": "http://127.0.0.1:3000/",
+      "visited": true,
+      "challengeId": "",
+      "response": { "angle": 201 }
+    },
+    {
+      "captcha": {
+        "type": "quiz",
+        "challenge": {
+          "name": "quiz-001",
+          "question": "Quel est le nombre juste avant 43 ?",
+          "response": 42
+        }
+      },
+      "ip": "127.0.0.1",
+      "success": false,
+      "attempts": 2,
+      "available": false,
+      "begin": "2025-01-03T14:00:00.000Z",
+      "end": "2025-01-03T14:01:10.000Z",
+      "referer": "http://127.0.0.1:8888/",
+      "visited": false,
+      "challengeId": "",
+      "response": { "response": 99 }
+    }
+  ]
+}

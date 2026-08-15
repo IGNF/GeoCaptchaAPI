@@ -64,9 +64,9 @@ services:
     restart: always
     environment:
       <<: [*env-global, *env-garage]
-    #ports:
-    #  - 3900:3900
-    #  - 3903:3903
+    ports:
+     - 3900:3900
+     - 3903:3903
     volumes:
       - ./docker/garage/garage.toml:/etc/garage.toml
       - geocaptcha-garage-metadata:/var/lib/garage/meta
@@ -82,8 +82,8 @@ services:
     restart: always
     environment:
       <<: [*env-global, *env-mongo]
-    #ports:
-    #  - 27017:27017
+    ports:
+      - 27017:27017
     volumes:
       - geocaptcha-mongo:/data/db
       - ./docker/mongo-init/challenges-init.js:/docker-entrypoint-initdb.d/challenges-init.js
