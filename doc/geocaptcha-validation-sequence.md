@@ -128,6 +128,8 @@ sequenceDiagram
 
 ## Points d'integration a retenir
 
-- Le header referer est obligatoire sur les routes de challenge.
-- Le endpoint validation est une route privee et exige x-app-id + x-api-key (hors fallback mode).
-- La verification finale cote applicatif doit utiliser /challenge/{token}/validation, pas uniquement le retour de /attempt.
+- Le header `referer` est obligatoire sur les routes de challenge.
+- Le endpoint `validation` est une route privee et exige `x-app-id` + `x-api-key` (hors fallback mode).
+- La verification finale cote applicatif doit utiliser `/challenge/{token}/validation`, pas uniquement le retour de `/attempt`.
+- `/attempt` est utilisé par le front javascript (sur le navigateur de l'utilisateur) pour valider le captcha. Il est possible à un utilisateur de modifier le code Javascript pour réussir toujours `/attempt`
+- `/validation` est exécuté côté backend (sur nos serveurs) pour vérifier que le client a effectivement réussi ou s'il tente un hack

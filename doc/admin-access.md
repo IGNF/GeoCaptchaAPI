@@ -14,12 +14,12 @@ cp src/jobs/initiate.env .env
 
 Variables obligatoires à renseigner :
 
-variable          | description
-------------------|-------------------------------------------------------------
+variable                | description
+------------------------|-------------------------------------------------------------
 `MDB_DATABASE_PASSWORD` | Mot de passe MongoDB
-`ADMIN_API_ID`    | Identifiant du compte admin (ex. `admin`)
-`ADMIN_API_KEY`   | Mot de passe du compte admin, **encodé en base64**
-`ADMIN_API_MAIL`  | Email de contact du compte admin
+`ADMIN_API_ID`          | Identifiant du compte admin (ex. `admin`)
+`ADMIN_API_KEY`         | Mot de passe du compte admin, **encodé en base64**
+`ADMIN_API_MAIL`        | Email de contact du compte admin
 
 > Pour encoder une valeur en base64 : `echo -n "monMotDePasse" | base64`
 
@@ -33,7 +33,7 @@ node src/jobs/initiate.js
 
 Toutes les requêtes vers `/api/v1/admin/*` doivent comporter deux en-têtes HTTP :
 
-```
+```ini
 x-app-id: <appId>
 x-api-key: <apiKey en clair>
 ```
@@ -41,10 +41,14 @@ x-api-key: <apiKey en clair>
 Exemple avec curl :
 
 ```bash
-curl -H "x-app-id: admin" \
+curl -X GET \
+     -H "x-app-id: admin" \
      -H "x-api-key: monMotDePasse" \
      http://localhost:3000/api/v1/admin/cuser
 ```
+
+💡 **certificat auto-signé**
+> il arrive sur un environnement de test que nous utilisions des certificats TLS non signée (c'est à dire non reconnus par notre système d'exploitation Windows ou Linux), il faut donc utiliser dans ce cas le paramètre `-k` pour que curl accepte de lancer la requête
 
 ## Créer d'autres comptes via l'API
 
@@ -64,6 +68,8 @@ curl -X POST http://localhost:3000/api/v1/admin/cuser \
 ```
 
 La réponse contient l'`apiKey` générée — à conserver, elle n'est pas récupérable ensuite.
+
+💡 En cas de perte de cette clef, il reste possible de regénérer une nouvelle clef via un appel `POST /admin/cuser/{appId}/renew`
 
 ## Rôles
 
