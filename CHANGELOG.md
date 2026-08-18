@@ -5,6 +5,13 @@ Tous les changement notables seront documentés dans ce fichier.
 Le format est basé sur [Keep a Changelog](http://keepachangelog.com/)
 et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+
+### Added
+
+- Ajout de documentation
+- Ajout de scripts d'initialisation (seed) pour MongoDB et S3
+
 ## [0.5] - 2026-XX
 
 ### Changed
