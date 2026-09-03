@@ -15,14 +15,18 @@ Ce projet est actuellement en phase **BETA**.
 Il peut contenir des bugs et est susceptible de changer. N’hésitez pas à contribuer et à remonter les problèmes rencontrés !
 
 ## Table des matières
-1. [Fonctionnalités principales](#fonctionnalités-principales)
-2. [Défis disponibles](#défis-disponibles)
-3. [Utilisation](#utilisation)
-4. [Déploiement](#déploiement)
-5. [Technologies Utilisées](#technologies-utilisées)
-6. [Contribuer](#contribuer)
-7. [Licence](#licence)
-8. [Contact](#contact)
+- [GéoCaptcha](#géocaptcha)
+  - [Description](#description)
+  - [🚀 Statut du projet : BETA](#-statut-du-projet--beta)
+  - [Table des matières](#table-des-matières)
+  - [Fonctionnalités principales](#fonctionnalités-principales)
+  - [Défis disponibles](#défis-disponibles)
+  - [Utilisation](#utilisation)
+  - [Déploiement](#déploiement)
+  - [Technologies Utilisées](#technologies-utilisées)
+  - [Contribuer](#contribuer)
+  - [Licence](#licence)
+  - [Contact](#contact)
 
 ## Fonctionnalités principales
 
@@ -47,6 +51,8 @@ Nous travaillons notamment sur de nouveaux défis capables de détecter et contr
 Consultez la page [démo](https://geocaptcha.ign.fr/api/v1/) pour avoir des exemples d'utilisation. Vous y trouverez notamment des tutoriels d'intégration du CAPTCHA côté client et back-end.
 
 Vous pouvez également consulter la documentation [Guide_utilisateur.md](./doc/user-guide.md) pour plus de détails sur l'intégration de GéoCaptcha dans vos projets.
+
+Pour une intégration directe par HTTP, consultez le [guide de l'API CHALLENGE](./doc/challenge-api.md).
 
 Une documentation [swagger](https://geocaptcha.ign.fr/api/v1/api-doc) de l'API est disponible. 
 
