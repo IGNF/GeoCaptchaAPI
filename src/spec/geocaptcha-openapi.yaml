@@ -905,14 +905,15 @@ paths:
                   kingpin:
                     $ref: "#/components/schemas/KingpinCaptcha"
               example:
-                tileCoord:
-                  x: 66857
-                  y: 44689
-                name: 570-02000
-                tileMatrix: 17
-                backendId: 570-02000-backend.png
-                frontendId: 570-02000-frontend.png
-                mode: scan
+                kingpin:
+                  tileCoord:
+                    x: 66857
+                    y: 44689
+                  name: 570-02000
+                  tileMatrix: 17
+                  backendId: 570-02000-backend.png
+                  frontendId: 570-02000-frontend.png
+                  mode: scan
         "400":
           $ref: "#/components/responses/400"
         "403":
