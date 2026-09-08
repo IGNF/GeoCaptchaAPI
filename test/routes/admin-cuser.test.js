@@ -149,7 +149,7 @@ describe('CUSER ADMIN API TEST SUITE', function () {
   });
 
   context('PUT /admin/cuser/:appId', function () {
-    it('should update a user and return 204', async function () {
+    it('should update a user and return 200', async function () {
       const updates = { email: 'new.support@app.net' };
       const findStub = sandbox.stub(cusers, 'find').withArgs('AppNet').resolves(testUser);
       const updateStub = sandbox.stub(cusers, 'update').resolves({ _doc: { ...testUser, ...updates } });
@@ -159,7 +159,7 @@ describe('CUSER ADMIN API TEST SUITE', function () {
         .set('x-app-id', adminUser.appId)
         .set('x-api-key', adminUser.apiKey)
         .send(updates)
-        .expect(204);
+        .expect(200);
 
       sinon.assert.calledOnce(findStub);
       sinon.assert.calledOnce(updateStub);
