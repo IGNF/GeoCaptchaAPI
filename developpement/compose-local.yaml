@@ -90,7 +90,7 @@ services:
     networks:
       - geocaptcha-dev
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://mongo:27017"]
+      test: ["CMD-SHELL", "mongosh --quiet -u $MONGODB_INITDB_ROOT_USERNAME -p $MONGODB_INITDB_ROOT_PASSWORD --authenticationDatabase admin --eval \"db.adminCommand({ ping: 1 })\" localhost:27017/admin > /dev/null"]
 
   api:
     build:
