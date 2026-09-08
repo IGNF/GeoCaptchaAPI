@@ -9,7 +9,7 @@ Cycle de vie d'une session
 |---|---|---|---|
 | _id | Identifiant technique MongoDB | ObjectID généré par MongoDB |
 | captcha.type | Type de captcha (string) | kingpin ou quiz |
-| captcha.challenge | Donnees du challenge (objet) | informations du kinpin ou du quiz |
+| captcha.challenge | Donnees du challenge (objet) | informations du kingpin ou du quiz |
 | ip | IP source (string) | ip source du client obtenue par le header X-FORWARDED-FOR |
 | success | Statut booleen de reussite | false |
 | attempts | Nombre d'essais (number) | 0 |
