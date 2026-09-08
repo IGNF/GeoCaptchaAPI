@@ -391,7 +391,7 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
         const plainUser = { ...updatedUser }['_doc']; // Pour pouvoir retirer un attribut mongoose
         delete plainUser.apiKey;
         delete plainUser.__v;
-        status = 204;
+        status = 200;
         result.cuser = plainUser;
         result.msg = `user ${appId} updated`;
         onelogs.msg('debug', { msg: 'user updated', ...result });
