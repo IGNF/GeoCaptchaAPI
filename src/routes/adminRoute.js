@@ -10,6 +10,16 @@ const adminRouter = express.Router();
 adminRouter.use('/session', sessionRoute);
 adminRouter.use('/cuser', cuserRoute);
 
+/**
+ * Sets up the administrative routes provided by all registered challenges.
+ *
+ * Loads all available challenge implementation and mounts each challenge's router under its
+ * corresponding challenge type. Challenges that do not provide a valid Express router are skipped
+ * and logged as warnings.
+ *
+ * @async
+ * @returns {Promise<void>} Resolves when all available challenge routers have been mounted.
+ */
 async function setupAdminChallengesRoutes() {
   const challenges = await Challenge.getChallenges();
 

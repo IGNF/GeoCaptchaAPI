@@ -135,6 +135,11 @@ const kingpinPagingSchema = {
 };
 
 export class Kingpin extends Challenge {
+  /**
+   * Returns the MongoDB schema definition for Kingpin challenges.
+   *
+   * @returns {object} Mongoose schema definition used to store Kingpin challenges.
+   */
   getMongoModel() {
     return {
       name: { type: String, required: true, index: true, unique: true },
@@ -152,10 +157,26 @@ export class Kingpin extends Challenge {
     };
   }
 
+  /**
+   * Returns the MongoDB configuration options for Kingpin challenges.
+   *
+   * @returns {{typeKey: string, timestamps: boolean}} MongoBD model options.
+   */
   getMongoOption() {
     return { typeKey: 'type', timestamps: true };
   }
 
+  /**
+   * Creates a new Kingpin challenge.
+   *
+   * In fallback mode, selects a configured fallback Kingpin captcha. Otherwise, selects a random
+   * active Kingpin from MongoDB and assigns it to a random rotation angle between 20 and 340
+   * degrees.
+   *
+   * @async
+   * @returns {Promise<object>|null} The generated Kingpin challenge, or `null` if no challenge can
+   * be created.
+   */
   async makeChallenge() {
     onelogs.msg('info', { function: 'kingpin / mkChallenge' });
     let challenge = null;
@@ -207,6 +228,14 @@ export class Kingpin extends Challenge {
     return challenge;
   }
 
+  /**
+   * Tests a submitted angle with the expected challenge angle. The challenge is considered
+   * successful when the absolute difference between the two angles is at most 2 degrees.
+   * @param {object} challenge - Kingpin challenge containing the expected angle.
+   * @param {object} infos - Submitted challenge information containing the answer angle.
+   * @returns {Promise<boolean>} `true` if the submitted angle is within the accepted tolerance,
+   * otherwise `false`.
+   */
   async testChallenge(challenge, infos) {
     onelogs.msg('info', { function: 'kingpin / testChallenge' });
     let angle = null;
@@ -232,6 +261,16 @@ export class Kingpin extends Challenge {
     return false;
   }
 
+  /**
+   * Returns a Kingpin challenge from the fallback configuration.
+   *
+   * Uses the session identifier to retrieve the configured fallback captcha and constructs a
+   * challenge from its backend image, frontend image, and rotation value.
+   *
+   * @async
+   * @param {string} sessionId - Identifier of the fallback captcha configuration.
+   * @returns {Promise<object>} The configured fallback Kingpin challenge.
+   */
   async getFallbackChallenge(sessionId) {
     return {
       name: 'fallback',
@@ -241,6 +280,18 @@ export class Kingpin extends Challenge {
     };
   }
 
+  /**
+   * Generates the WebP image for a Kingpin challenge.
+   *
+   * Retrieves the backend and frontend images from either the fallback image directory or s3,
+   * rotates and resizes the frontend image according to the challenge angle, then composites it
+   * over the backend image.
+   *
+   * @async
+   * @param {object} challenge - Kingpin challenge containing image identifiers and angle.
+   * @returns {Promise<Buffer<ArrayBufferLike>|null>} The generated WebP image buffer, or `null` if
+   * the source images cannot be retrieved or image processing fails.
+   */
   async getRessource(challenge) {
     onelogs.msg('info', { function: 'kingpin / getResource' });
 
@@ -365,13 +416,32 @@ export class Kingpin extends Challenge {
     }
   }
 
+  /**
+   * Returns the type identifier of this challenge implementation.
+   *
+   * @returns {string} The challenge type, `kingpin`.
+   */
   getChallengeType() {
     return 'kingpin';
   }
+
+  /**
+   * Returns the MIME type of the generated Kingpin challenge resource.
+   *
+   * @returns {string} The resource MIME type, `image/webp`.
+   */
   getRessourceType() {
     return 'image/webp';
   }
 
+  /**
+   * Creates the Express router for the Kingpin challenge API.
+   *
+   * Registers routes for listing, creating/updating, retrieving, deleting and deactivating Kingpin
+   * challenges. Request parameters are validated using `express-validator`.
+   *
+   * @returns {Router} Configured Express router for Kingpin endpoints.
+   */
   getRouter() {
     const kingpinRoute = express.Router();
 
@@ -625,6 +695,14 @@ export class Kingpin extends Challenge {
     return kingpinRoute;
   }
 
+  /**
+   * Initializes global configuration values required by the Kingpin challenge.
+   *
+   * Configures the MongoDB collection, WMTS imagery layers, tile size, and dimensions of generated
+   * Kingpin images.
+   *
+   * @returns {void}
+   */
   initGlobals() {
     oneglobals.setConfigGlobals('COLLECTION_KINGPINS', 'kingpin');
     oneglobals.setConfigGlobals('LAYER_ORTHO', 'ORTHOIMAGERY.ORTHOPHOTOS');
@@ -637,6 +715,20 @@ export class Kingpin extends Challenge {
   }
 }
 
+/**
+ * Creates the base backend and frontend images for a Kingpin challenge.
+ *
+ * Retrieves the required WMTS tiles according to the requested tile coordinates, title matrix, and
+ * display mode. The three backend titles are combined and cropped to the configured Kingpin
+ * dimensions, while the frontend tile is cropped enlarged, sharpened, and masked into a circular image.
+ *
+ * @async
+ * @param {Array<number|string>} tileCoord - Title coordinates as `[x, y]`.
+ * @param {number|string} tileMatrix - WTMS tile matrix identifier.
+ * @param {string} mode - Imagery mode determining the backend and frontend layers.
+ * @returns {Promise<[Buffer, Buffer]|null>} A tuple containing the backend and frontend image
+ * buffers, or `null` if images retrieval or composition fails.
+ */
 async function mkBaseImage(tileCoord, tileMatrix, mode) {
   onelogs.msg('info', { function: 'kingpin / mkBaseImage' });
 
@@ -838,6 +930,22 @@ async function mkBaseImage(tileCoord, tileMatrix, mode) {
   }
 }
 
+/**
+ * Generates and stores a Kingpin captcha.
+ *
+ * Creates the backend and frontend images from the supplied tile information, stores both images
+ * in S3, and stores the corresponding Kingpin document in MongoDB.
+ *
+ * @async
+ * @param {object} infos - Kingpin information used to generate and store the captcha.
+ * @param {string} infos.name - Unique name of the Kingpin captcha.
+ * @param {{x: number|string, y: number|string}} infos.tileCoord - Tile coordinates.
+ * @param {number|string} infos.tileMatrix - WMTS tile matrix identifier.
+ * @param {string} infos.mode - Imagery mode used to generate the captcha.
+ * @returns {Promise<null|boolean>} `true` when the captcha is successfully stored, `false` when
+ * tje input or image generation is invalid, or `null` when storing the images or database document
+ * fails.
+ */
 async function addCaptcha(infos) {
   onelogs.msg('info', { function: 'kingpin / addCaptcha' });
 
@@ -891,7 +999,7 @@ async function addCaptcha(infos) {
     return null;
   }
 
-  // store kingpin kingpin
+  // store kingpin
   try {
     const doc = await mdb.putObject('kingpin', infos);
     if (doc === null) {
