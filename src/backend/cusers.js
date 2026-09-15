@@ -243,13 +243,11 @@ async function findPage(cursor, order, fields, nbObjects) {
   let objs = [];
 
   try {
-    if (!Array.isArray(fields)) {
-      fields = ['appId', 'role', 'referer', 'email', 'createdAt', 'updatedAt'];
-    }
-    if ('apiKey' in fields) {
-      delete fields.apiKey;
-    }
-    return await mdb.findPage(oneglobals.get('COLLECTION_CUSERS'), cursor, order, fields, nbObjects);
+    const requestedFields = Array.isArray(fields)
+      ? fields
+      : ['appId', 'role', 'referer', 'email', 'createdAt', 'updatedAt'];
+    const safeFields = requestedFields.filter((field) => field !== 'apiKey');
+    return await mdb.findPage(oneglobals.get('COLLECTION_CUSERS'), cursor, order, safeFields, nbObjects);
   }
   catch (e) {
     onelogs.msg('error', e);
