@@ -43,33 +43,42 @@ export class Challenge {
 
     // Sinon, on lance le chargement et on le mémorise
     Challenge._challengeLoadingPromise = (async () => {
-      onelogs.msg('debug', { msg: 'Chargement des types de challenges' });
+      try {
+        onelogs.msg('debug', { msg: 'Chargement des types de challenges' });
 
-      const challenges_files = fs.readdirSync('./src/captchas/types').filter((file) => file.endsWith('.js'));
+        const challenges_files = fs.readdirSync('./src/captchas/types').filter((file) => file.endsWith('.js'));
+        const loaded = [];
 
-      for (const challenge_file of challenges_files) {
-        const chemin = path.join('./types', challenge_file);
-        onelogs.msg('debug', { msg: `Chargement du fichier ${chemin}` });
+        for (const challenge_file of challenges_files) {
+          const chemin = path.join('./types', challenge_file);
+          onelogs.msg('debug', { msg: `Chargement du fichier ${chemin}` });
 
-        const module = await import('./' + chemin);
-        onelogs.msg('debug', { msg: `description du module :  ${util.inspect(module)}` });
+          const module = await import('./' + chemin);
+          onelogs.msg('debug', { msg: `description du module :  ${util.inspect(module)}` });
 
-        const ClassExportee = Object.values(module)[0];
-        const captchaType = new ClassExportee();
+          const ClassExportee = Object.values(module)[0];
+          const captchaType = new ClassExportee();
 
-        if (!(captchaType instanceof Challenge)) {
-          onelogs.msg('error', { msg: `${challenge_file} n'étend pas correctement la classe Challenge.` });
-          exit(1);
+          if (!(captchaType instanceof Challenge)) {
+            onelogs.msg('error', { msg: `${challenge_file} n'étend pas correctement la classe Challenge.` });
+            exit(1);
+          }
+          else {
+            onelogs.msg('info', { msg: `${challenge_file} correctement chargé.` });
+            loaded.push(captchaType);
+          }
         }
-        else {
-          onelogs.msg('info', { msg: `${challenge_file} correctement chargé.` });
-          Challenge.challenges.push(captchaType);
-        }
+
+        Challenge.challenges = loaded;
+        onelogs.msg('info', { msg: `Liste des challenges chargée.` });
+
+        return Challenge.challenges;
       }
-
-      onelogs.msg('info', { msg: `Liste des challenges chargée.` });
-
-      return Challenge.challenges;
+      catch (e) {
+        onelogs.msg('error', { msg: e });
+        Challenge._challengeLoadingPromise = null;
+        throw e;
+      }
     })();
 
     // On retourne la promesse de chargement
