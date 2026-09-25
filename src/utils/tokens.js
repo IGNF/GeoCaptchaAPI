@@ -18,7 +18,8 @@ let encryptSecret = null;
  * @returns {void}
  */
 function setSecret(s) {
-  encryptSecret = Uint8Array.from(s.substring(0, 64));
+  // Uint8Array.from(string) coerce chaque caractère via ToNumber (lettres => 0) : on encode en UTF-8 à la place
+  encryptSecret = new TextEncoder().encode(s.substring(0, 64));
 }
 
 /**
