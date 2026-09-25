@@ -22,6 +22,29 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+## [0.4.3] - 2026-09-25
+
+### Fixed
+
+- autorisation de `localhost` comme FQDN
+
+## [0.4.2] - 2026-08-07
+
+### Fixed
+
+- correction du calcul de `realIp` sur l'ensemble du projet
+
+## [0.4.1] - 2026-07-10
+
+### Changed
+
+- ajout du mode DSFR
+- amélioration de la configuration PurgeCSS pour le thème sombre
+
+### Fixed
+
+- suppression du contour au focus dans le thème sombre
+
 ## [0.4] - 2026-06
 
 
@@ -39,6 +62,12 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 - correction du calcul de cursor dans la pagination des routes admin pour cuser, session et kingpin
 - meilleure détection du webp (fix #362)
+
+## [0.3.2] - 2026-06-30
+
+### Fixed
+
+- amélioration de la gestion des erreurs sur l'API
 
 ## [0.3] - 2026-02
 

@@ -1,108 +1,94 @@
-# Guide de Contribution
+# Guide de contribution
 
-Merci de votre intérêt pour contribuer au projet GéoCaptcha ! Avant de commencer, veuillez prendre un moment pour lire les instructions ci-dessous afin de comprendre comment vous pouvez contribuer efficacement.
+Merci de votre intérêt pour le projet GéoCaptcha. Les contributions sont les bienvenues, à condition de rester cohérentes avec l'architecture du projet et ses conventions.
 
 ## Table des matières
 
-1. [Code de conduite](#code-de-conduite)
-2. [Comment contribuer](#comment-contribuer)
-   - [Signaler un bug ou suggérer une fonctionnalité](#signaler-un-bug-ou-suggérer-une-fonctionnalité)
-   - [Améliorer la documentation](#améliorer-la-documentation)
-3. [Processus de développement](#processus-de-développement)
-   - [Forker le dépôt](#forker-le-dépôt)
-   - [Travailler sur une branche dédiée](#travailler-sur-une-branche-dédiée)
-   - [Proposer une Pull Request (PR)](#proposer-une-pull-request-pr)
-   - [Ecrire des tests][#ecrire-des-tests]
-4. [Style de code](#style-de-code)
-5. [Tests et vérifications](#tests-et-vérifications)
-6. [Communiquer avec nous](#communiquer-avec-nous)
+- [Signaler un bug ou proposer une évolution](#signaler-un-bug-ou-proposer-une-évolution)
+- [Améliorer la documentation](#améliorer-la-documentation)
+- [Processus de développement](#processus-de-développement)
+	- [Forker le dépôt](#forker-le-dépôt)
+	- [Développer et vérifier](#développer-et-vérifier)
+	- [Proposer une pull request](#proposer-une-pull-request)
+- [Style de code](#style-de-code)
+- [Tests et vérifications](#tests-et-vérifications)
+- [Communiquer avec nous](#communiquer-avec-nous)
 
----
+## Signaler un bug ou proposer une évolution
 
-## Code de conduite
+- Suivez la procédure décrite dans [doc/conventions/issues.md](doc/conventions/issues.md)
+- Vérifiez qu'un ticket similaire n'existe pas déjà
+- Décrivez clairement le contexte, les étapes de reproduction et le résultat attendu
 
+## Améliorer la documentation
 
-Veuillez être respectueux et inclusif dans toutes vos interactions avec la communauté. 
-
----
-
-## Comment contribuer
-
-### Signaler un bug ou suggérer une fonctionnalité
-
-Veuillez suivre la procédure décrite ici : [gestion des issues](doc/conventions/issues.md)
-
-
-### Améliorer la documentation
-
-La documentation est cruciale ! Si vous repérez une erreur ou si vous pouvez clarifier une partie du projet, vous êtes invités à soumettre une pull request (PR) pour corriger ou améliorer la documentation.
-
----
+Si vous repérez une erreur, une imprécision ou une absence dans la documentation, vous pouvez ouvrir une issue ou proposer directement une pull request.
 
 ## Processus de développement
 
 ### Forker le dépôt
 
-1. Forkez le dépôt officiel en cliquant sur le bouton "Fork".
-2. Clonez votre fork localement :
+1. Forkez le dépôt puis clonez votre fork localement.
+2. Créez une branche dédiée à votre travail :
 
 ```bash
-git clone https://github.com/[votre-utilisateur]/[nom-du-projet].git
-cd [nom-du-projet]
-```
-
-## Travailler sur une branche dédiée
-
-Créez une nouvelle branche dédiée à votre contribution. Utilisez un nom de branche explicite : 
-
-```bash
+git clone https://github.com/[votre-utilisateur]/GeoCaptchaAPI.git
+cd GeoCaptchaAPI
 git checkout -b feature/nom-de-la-fonctionnalite
 ```
 
-## Proposer une Pull Request (PR)
+### Développer et vérifier
 
-Une fois vos changements terminés et après avoir executer le linter :
-
-1. Assurez-vous que le projet est bien à jour avec la branche principale :
+Avant d'ouvrir une pull request, installez les dépendances puis lancez les vérifications utiles :
 
 ```bash
-git fetch origin
-git merge origin/main
+npm install
+npm run lint
+npm run stylelint
+npm run test
+npm run coverage
+npm run openapi
 ```
 
-2. Poussez votre branche vers votre dépôt forké :
+Ajoutez ou adaptez les tests pour toute nouvelle fonctionnalité ou correction de bug.
+
+La documentation générée par le projet peut aussi être vérifiée avec :
 
 ```bash
-git push origin feature/nom-de-la-fonctionnalité
+npm run api-doc
 ```
 
-3. Ouvrez une pull request (PR) vers le dépôt principal, en décrivant clairement :
-- Les changements effectués
-- Les raisons de ces changements
-- Comment tester ces changements (si applicable).
+### Proposer une pull request
 
-Merci de suivre le [format des Pull Requests](.github/pull_request_template.md) existantes pour uniformiser les contributions.
+1. Synchronisez votre branche avec `main` si nécessaire.
+2. Poussez vos changements vers votre fork.
 
+```bash
+git push origin feature/nom-de-la-fonctionnalite
+```
 
-# Style de code
+3. Ouvrez une pull request vers la branche `main` du dépôt principal.
+4. Décrivez dans la PR :
+	- les changements effectués
+	- les raisons de ces changements
+	- la manière de tester ces changements
 
-Pour garantir une qualité de code cohérente suivre les conventions définies dans le [fichier de style](doc/conventions/styles.md)
+Merci de suivre le [modèle de pull request](.github/pull_request_template.md) pour uniformiser les contributions.
 
-# Tests et vérifications
+## Style de code
 
-Avant de soumettre une PR, 3 vérifications doivent être réalisées sans erreur :
+Le style de code à suivre est résumé dans [CODING.md](CODING.md) et dans [doc/conventions/styles.md](doc/conventions/styles.md).
 
-- [tests automatiques](./doc/conventions/automatic-tests.md), basés sur Mocha / Chai 
-- [tests manuels complémentaires](./doc/conventions/manuals-tests.md) aux tests automatiques
-- analyse syntaxique (ESLint avec la configuration spécifique esling.cinfig.js du dépôt)
+## Tests et vérifications
 
-Vous pouvez ajouter des tests pour toute nouvelle fonctionnalité ou correction de bug.
+Avant de soumettre une PR, vérifiez au minimum :
 
-Enfin, un guide pour évaluer les performances de la solution est proposé afin d'évaluer les capacités de votre propre installation de l'API : [guide performance](./doc/performance.md)
+- les tests automatiques décrits dans [doc/conventions/automatic-tests.md](doc/conventions/automatic-tests.md)
+- les tests manuels décrits dans [doc/conventions/manuals-tests.md](doc/conventions/manuals-tests.md)
+- le guide de performance du projet dans [doc/performance.md](doc/performance.md)
+- l'analyse ESLint du dépôt
 
+## Communiquer avec nous
 
-# Communiquer avec nous
-
-Si vous avez des questions, des doutes, ou besoin d'aide, n'hésitez pas à nous contacter via :
- - **Issues GitHub**: Pour les discussions liées au projet et aux bugs.
- - **Email**: geocaptcha@ign.fr
+- Issues GitHub pour les discussions liées au projet et aux bugs
+- Courriel du projet : `geocaptcha@ign.fr`
