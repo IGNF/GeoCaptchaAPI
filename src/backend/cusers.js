@@ -5,13 +5,34 @@ import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import token from '../utils/tokens.js';
 
+/**
+ * Validates and creates a new user in the Cusers collection.
+ *
+ * Validates the user's application ID, email address, referer URLs, and role before creating the
+ * user. Referer URLs are normalized using `cleanReferer()`.
+ *
+ * A user with the same `appId` cannot be created twice.
+ *
+ * @async
+ * @param {object} infos - User information used to create the document.
+ * @param {string} infos.appId - Unique application identifier, with a minimum length of 5
+ * characters.
+ * @param {string} infos.email - User email address.
+ * @param {string[]} infos.referer - List of allowed referer URLs.
+ * @param {string} infos.role - User role, which must be a configured private or admin role.
+ * @param {string} hashedKey - Hashed API key associated with the user.
+ * @returns {Promise<object|boolean|null>} The newly created user, `false` if the user already
+ * exists, or `null` if the creation fails.
+ * @throws {Error} When required user information is missing or invalid, or when the Cuser model is
+ * unavailable.
+ */
 async function create(infos, hashedKey) {
   onelogs.msg('info', { function: 'cusers / create' });
   onelogs.msg('debug', infos);
 
   if (infos.appId === undefined) {
-    onelogs.msg('error', { msg: 'no appId avalaible' });
-    throw new Error('cusers / create /  no appId avalaible');
+    onelogs.msg('error', { msg: 'no appId available' });
+    throw new Error('cusers / create /  no appId available');
   }
 
   if (!validator.isLength(infos.appId, { min: 5 })) {
@@ -77,13 +98,28 @@ async function create(infos, hashedKey) {
   }
 }
 
+/**
+ * Validates and updates an existing user in the Cusers collection.
+ *
+ * Validates the user's application ID, email address, referer URLs, and role
+ * before updating the user. Referer URLs are normalized using `cleanReferer()`.
+ *
+ * @async
+ * @param {object} infos - User information used to update the document.
+ * @param {string} infos.appId - Application identifier of the user to update.
+ * @param {string} infos.email - User email address.
+ * @param {string[]} infos.referer - List of allowed referer URLs.
+ * @param {string} infos.role - User role, which must be  a configured private or admin role.
+ * @returns {Promise<object|null>} The updated user, or `null` when the user does not exist or the
+ * update fails.
+ */
 async function update(infos) {
   onelogs.msg('info', { function: 'cusers / update' });
   onelogs.msg('debug', infos);
 
   if (infos.appId === undefined) {
-    onelogs.msg('error', { msg: 'no appId avalaible' });
-    throw new Error('cusers / update /  no appId avalaible');
+    onelogs.msg('error', { msg: 'no appId available' });
+    throw new Error('cusers / update /  no appId available');
   }
 
   if (infos.email === undefined || !validator.isEmail(infos.email)) {
@@ -136,6 +172,15 @@ async function update(infos) {
   }
 }
 
+/**
+ * Replaces and saves the API key of an existing user.
+ *
+ * @async
+ * @param {object|null} user - Mongoose user document whose API key should be renewed.
+ * @param {string} apiKey - New API key to assign to the user.
+ * @returns {Promise<boolean|undefined>} `false` when the user is missing or saving fails, or
+ * `undefined` when the API key is successfully saved.
+ */
 async function renewApiKey(user, apiKey) {
   onelogs.msg('info', { function: 'cusers / renewApiKey' });
   onelogs.msg('debug', user, apiKey);
@@ -157,6 +202,19 @@ async function renewApiKey(user, apiKey) {
   }
 }
 
+/**
+ * Validates a user's credentials using their application ID and API key.
+ *
+ * Looks up the user by `appId` and verifies the supplied API key against the key stored for that
+ * user. When the credential are valid, the user role is returned.
+ *
+ * @async
+ * @param {string} appId - Application identifier used to find the user.
+ * @param {string} apiKey - API key to validate.
+ * @returns {Promise<string|null>} The user's role when the credentials are valid, or `null` when
+ * the credentials are invalid, the user cannot be found, the model is unavailable, or validation
+ * fails.
+ */
 async function validateCredentials(appId, apiKey) {
   onelogs.msg('info', { function: 'cusers / findUserCredentials' });
   let obj = null;
@@ -184,6 +242,16 @@ async function validateCredentials(appId, apiKey) {
   }
 }
 
+/**
+ * Retrieves a user from the Cuser collection by application ID.
+ *
+ * Searches for a single user whose `appId` matches the provided value.
+ *
+ * @async
+ * @param {string} appId - Application identifier used to find the user.
+ * @returns {Promise<object|null>} The matching user document, or `null` when the user is not
+ * found, the model is unavailable, or the query fails.
+ */
 async function find(appId) {
   onelogs.msg('info', { function: 'cusers / findUser' });
   let obj = null;
@@ -209,6 +277,14 @@ async function find(appId) {
   return obj;
 }
 
+/**
+ * Deletes a user from the Cuser collection by application ID.
+ *
+ * @async
+ * @param {string} appId - Application identifier of the user to delete.
+ * @returns {Promise<boolean|null>} `true` when a user is successfully deleted, `false` when no
+ * matching user is found or the deletion fails, or `null` when the Cusers model is unavailable.
+ */
 async function remove(appId) {
   onelogs.msg('info', { function: 'cusers / deleteUser' });
   let result = false;
@@ -238,6 +314,19 @@ async function remove(appId) {
   return result;
 }
 
+/**
+ * Retrieves paginated list of users from the Cusers collection.
+ *
+ * Uses the MongoDB gateway pagination mechanism with an `updatedAt` timestamp cursor.
+ * When no field list is provided, a default set of non-sensitive user fields is returned.
+ *
+ * @async
+ * @param {number} cursor - Timestamp in milliseconds used as the pagination  cursor.
+ * @param {'olderFirst'|'newerFirst'} order - Pagination direction.
+ * @param {string[]} fields - Fields to include in the returned documents.
+ * @param {number} nbObjects - Maximum number of users to return.
+ * @returns {Promise<Array<object>>} A page of users, or an empty array when the query fails.
+ */
 async function findPage(cursor, order, fields, nbObjects) {
   onelogs.msg('info', { function: 'cusers / findPage' });
   let objs = [];
@@ -258,6 +347,15 @@ async function findPage(cursor, order, fields, nbObjects) {
   return objs;
 }
 
+/**
+ * Normalizes a referer URL by extracting its fully qualified domain name and optional port.
+ *
+ * Adds the `http://` scheme when the referer does not already specify an HTTP or HTTPS scheme.
+ * Paths, query parameters, fragments, and other URL components are removed from the returned value.
+ * @param {string} referer - Referer URL to normalize.
+ * @returns {string} The normalized FQDN with its optional port, or an empty string when the
+ * referer is missing or does not match the expected URL format.
+ */
 function cleanReferer(referer) {
   onelogs.msg('info', { function: 'referer / cleanReferer' });
 

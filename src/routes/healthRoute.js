@@ -11,6 +11,23 @@ health.use((req, res, next) => {
   next();
 });
 
+/**
+ * Checks the health of te service and its external dependencies.
+ *
+ * Returns the basic service health and, when not running in documentation container mode, checks
+ * connectivity to the MongoDB sessions collection and availability of the configured S3 tiles
+ * bucket.
+ *
+ * The route always responds with HTTP 200; dependency failures are reported through the `db` and
+ * `objects` fields of the response.
+ *
+ * @route GET /
+ * @async
+ * @param {import('express').Request} req - Express request used to perform the health check.
+ * @param {import('express').Response} res - Express response used to return the service health
+ * status.
+ * @returns {Promise<boolean>} Resolves to `true` after the HTTP response has been sent.
+ */
 health.get('/', async (req, res) => {
   onelogs.msg('info', { function: 'health.get' });
   let status = 200;

@@ -55,6 +55,24 @@ sessionRoute.use((req, res, next) => {
   next();
 });
 
+/**
+ * Retrieves a paginated list of sessions.
+ *
+ * Validates the pagination and field-selection query parameters, retrieves sessions from the
+ * configured sessions collection, and applies the requested pagination, cursor, ordering, and
+ * field selection.
+ *
+ * When no fields are specified, all fields allowed by the session paging schema are returned.
+ *
+ * @route GET /
+ * @async
+ * @param {import('express').Request} req - Express request containing pagination, ordering,
+ * cursor, and field-selection parameters in the query string.
+ * @param {import('express').Response} res - Express response used to return the paginated sessions
+ * or an error.
+ * @returns {Promise<import('express').Response|boolean>} Returns the Express response after
+ * sending the result, or `true` after a validation error response.
+ */
 sessionRoute.get('/', checkSchema(sessionPagingSchema), async (req, res) => {
   onelogs.msg('info', { function: 'session.get' });
   let status;
@@ -98,6 +116,21 @@ sessionRoute.get('/', checkSchema(sessionPagingSchema), async (req, res) => {
   return res.status(status).send(result);
 });
 
+/**
+ * Retrieves a session by its identifier.
+ *
+ * Validates the session identifier and retrieves the corresponding session document from the
+ * configured MongoDB sessions collection.
+ *
+ * @route GET /:sessionId
+ * @async
+ * @param {import('express').Request} req - Express request containing the session identifier in
+ * the route parameters.
+ * @param {import('express').Response} res - Express response used to return the session or an
+ * error.
+ * @returns {Promise<import('express').Response|boolean>} Returns the Express response after
+ * sending the result, or `true` after a validation error response.
+ */
 sessionRoute.get('/:sessionId', checkSchema(sessionIdSchema), async (req, res) => {
   onelogs.msg('info', { function: 'session.get sessionId' });
   let status = 500;
@@ -138,6 +171,21 @@ sessionRoute.get('/:sessionId', checkSchema(sessionIdSchema), async (req, res) =
   return res.status(status).send(result);
 });
 
+/**
+ * Deletes a session by its identifier.
+ *
+ * Validates the session identifier, removes the corresponding session from the configured MongoDB
+ * sessions collection, and reports whether the session was deleted or found.
+ *
+ * @route DELETE /:sessionId
+ * @async
+ * @param {import('express').Request} req - Express request containing the session identifier in
+ * the route parameters.
+ * @param {import('express').Response} res - Express response used to return the deletion result or
+ * an error.
+ * @returns {Promise<import('express').Response|boolean>} Returns the Express response after
+ * sending the result, or `true` after an error response has been sent.
+ */
 sessionRoute.delete('/:sessionId', checkSchema(sessionIdSchema), async (req, res) => {
   onelogs.msg('info', { function: 'sessionRoute.delete sessionId' });
   let status = 500;

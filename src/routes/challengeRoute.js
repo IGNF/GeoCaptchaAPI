@@ -120,6 +120,20 @@ const challengeResourceSchema = {
   },
 };
 
+/**
+ * Creates a new challenge session and returns its challenge token.
+ *
+ * Validates the requested challenge type and referer, creates a challenge and session, generates a
+ * signed and encrypted challenge token, and associates the token with the session when not running
+ * in fallback mode.
+ *
+ * @route GET /
+ * @param {import('express').Request} req - Express request containing the challenge type in the
+ * query string and the referer in the request headers.
+ * @param {import('express').Response} res - Express response used to return the generated
+ * challenge identifier or an error.
+ * @returns {Promise<boolean>} Resolves to `true` after the HTTP response has been sent.
+ */
 challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
   onelogs.msg('info', { function: 'challenge.get' });
   const result = {};
@@ -193,6 +207,20 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
   return true;
 });
 
+/**
+ * Retrieves the resource associated with a challenge.
+ *
+ * Validates and decrypts the challenge token, retrieves the corresponding session, verifies the
+ * request referer and IP address against the session, and obtains the challenge resource and its
+ * content type from the challenge implementation.
+ *
+ * @route GET /:challengeId
+ * @param {import('express').Request} req - Express request containing the challenge token in the
+ * route parameters and the referer in the request headers.
+ * @param {import('express').Response} res - Express response used to return the challenge resource
+ * or an error.
+ * @returns {Promise<import('express').Response>} Returns the Express response containing the challenge resource or an error.
+ */
 challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req, res) => {
   onelogs.msg('info', { function: 'challenge.get ressource' });
   const result = {};
@@ -297,6 +325,24 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
   return res.status(status).send(result);
 });
 
+/**
+ * Tests a submitted solution against a challenge.
+ *
+ * Validates the challenge token, decodes the Base64-encoded challenge response, retrieves the
+ * associated session, verifies the request referer and IP address, and delegates the answer
+ * verification to the challenge implementation.
+ *
+ * The session is updated with the result when running outside fallback mode.
+ *
+ * @route GET /:challengeId/attempt
+ * @param {import('express').Request} req - Express request containing the challenge token in the
+ * route parameters, the Base64-encoded response in the query string, and the referer in the
+ * request headers.
+ * @param {import('express').Response} res - Express response used to return the challenge
+ * verification result or an error.
+ * @returns {Promise<import('express').Response>} Returns the Express response containing the
+ * verification result.
+ */
 challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), async (req, res) => {
   onelogs.msg('info', { function: 'challenge.attempt' });
   const result = {};
@@ -432,6 +478,22 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
   return res.status(status).json(result);
 });
 
+/**
+ * Validates the completion state of a challenge session.
+ *
+ * Validates and decrypts the challenge token, identifies the associated session, verifies that the
+ * session referer belongs to the requesting application, and returns the session success state.
+ *
+ * In fallback mode, the challenge is considered valid immediately.
+ *
+ * @route GET /:challengeId/validation
+ * @param {import('express').Request} req - Express request containing the challenge token in the
+ * route parameters and the requesting application identifier in the `x-app-id` header.
+ * @param {import('express').Response} res - Express response used to return the challenge
+ * validation result or an error.
+ * @returns {Promise<import('express').Response>} Returns the Express response containing the
+ * challenge validation result.
+ */
 challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema), async (req, res) => {
   onelogs.msg('info', { function: 'challenge.validation' });
   const result = {};
