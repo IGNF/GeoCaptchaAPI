@@ -4,11 +4,21 @@ import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import mdb from '../backend/mdb-gw.js';
 
-// create new session
-// ip : origin
-// type : type of captcha
-// referer : referer of client application
-// challenge : challenge linked to this session
+/**
+ * Creates a new captcha session.
+ *
+ * Builds the initial session state from the captcha type, client information, and associated
+ * challenge. In fallback mode, the session is stored directly without being persisted to MongoDB.
+ * Otherwise, the session is tared in the configured sessions collection.
+ *
+ * @async
+ * @param {string} type - Captcha challenge type.
+ * @param {string} ip - Origin IP address of the client.
+ * @param {string} referer - Referer of the client application.
+ * @param {object|null} challenge - Challenge associated with the session.
+ * @returns {Promise<object|null>} The created session, or `null` if the challenge is missing or
+ * the session cannot be created.
+ */
 async function create(type, ip, referer, challenge) {
   onelogs.msg('info', { function: 'Session / create' });
   onelogs.msg('debug', { msg: `session creation : ${type} from ${ip}` });
@@ -68,8 +78,15 @@ async function create(type, ip, referer, challenge) {
   return doc;
 }
 
-// true : honeypot field is not available or is available but not empty (anormal behavior)
-// false : honeypot field is available and empty (normal behavior)
+/**
+ * Checks whether the configured honeypot field indicates suspicious activity.
+ *
+ * A honeypot is considered inactive when the configured field exists in the submitted information
+ * and contains an empty string. A missing or non-empty field is considered an activated honeypot.
+ *
+ * @param {object} infos - Request parameters submitted by the client.
+ * @returns {boolean} `true` if the honeypot is activated, otherwise `false`.
+ */
 function honeypot_activated(infos) {
   onelogs.msg('info', { function: 'function sessions / honeypot_activated' });
 
@@ -83,6 +100,17 @@ function honeypot_activated(infos) {
   }
 }
 
+/**
+ * Associates a challenge with an existing captcha session.
+ *
+ * Retrieves the session identified by `sessionId`, updates its `challengeId`, and persists the
+ * modified session in MongoDB.
+ *
+ * @param {string} sessionId - Identifier of the captcha session.
+ * @param {string} challengeId - Identifier of the challenge to associate.
+ * @returns {Promise<Object|null>} The result of the session update, or `null` if te session cannot
+ * be retrieved or updated.
+ */
 async function add_challenge(sessionId, challengeId) {
   onelogs.msg('info', { function: 'session / add_challenge' });
   let result = null;
@@ -113,17 +141,25 @@ async function add_challenge(sessionId, challengeId) {
   return result;
 }
 
-// update session with attempt
-// id => challenge session id
-// ip => origin ip
-// referer => referer of client application
-// infos => parameters of request
-// available passe à false : une seule réponse est acceptée pour un challenge / session
-// returns :
-//   0 => attempt failure
-//   1 => attempt success
-//   N => number of attempts (N) > 1
-//   null => error in attempt control
+/**
+ * Updates a captcha session with a response attempt.
+ *
+ * Records the submitted response and increments the session attempt counter.
+ * On the first attempt, the session is marked unavailable, client information is updated, and the
+ * honeypot status is evaluated before determining whether the session succeeds. Subsequent
+ * attempts are rejected as excessive attempts and return the current attempt count.
+ *
+ * @async
+ * @param {string} id - Captcha session identifier.
+ * @param {string} ip - Origin IP address of the client.
+ * @param {string} referer - Referer of the client application.
+ * @param {object} infos - Parameters submitted by the client.
+ * @param {boolean|number} isHuman - Indicates whether the request is considered human before the
+ * honeypot check.
+ * @returns {Promise<number|null>} `0` for an unsuccessful first attempt, `1` for a successful
+ * first attempt, a value greater than `1` for subsequent attempts, or `null` if the session cannot
+ * be retrieved or updated.
+ */
 async function update(id, ip, referer, infos, isHuman) {
   onelogs.msg('info', { function: 'session / update' });
 
@@ -186,8 +222,17 @@ async function update(id, ip, referer, infos, isHuman) {
   return isHuman;
 }
 
-// return public fields to client
-// marked as Visited !
+/**
+ * Reads the public information of a captcha session.
+ *
+ * Retrieves the session, extracts the field intended for the client, marks these session as
+ * visited, and persists that state change.
+ *
+ * @async
+ * @param {string} id - Captcha session identifier.
+ * @returns {Promise<object|null>} The public session information, or `null` id the session cannot
+ * be retrieved or marked as visited.
+ */
 async function read(id) {
   onelogs.msg('info', { function: 'session / read' });
 

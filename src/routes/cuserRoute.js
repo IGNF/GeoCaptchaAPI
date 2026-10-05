@@ -21,7 +21,7 @@ const cuserPostSchema = {
     },
     matches: {
       options: [/^[\w-_]+$/],
-      errorMessage: 'parameter id inconsistant',
+      errorMessage: 'parameter id inconsistent',
     },
     errorMessage: 'error parsing id parameter',
   },
@@ -72,7 +72,7 @@ const cuserPutSchema = {
     },
     matches: {
       options: [/^[\w-_]+$/],
-      errorMessage: 'parameter id inconsistant',
+      errorMessage: 'parameter id inconsistent',
     },
     errorMessage: 'error parsing id parameter',
   },
@@ -127,7 +127,7 @@ const cuserIdSchema = {
     },
     matches: {
       options: [/^[\w-_]+$/],
-      errorMessage: 'parameter id inconsistant',
+      errorMessage: 'parameter id inconsistent',
     },
     errorMessage: 'error parsing id parameter',
   },
@@ -146,6 +146,21 @@ const cuserPagingSchema = {
   },
 };
 
+/**
+ * Retrieves a paginated list of cusers.
+ *
+ * Validates the query parameters, applies the requested pagination and field selection, and
+ * retrieves the users through the cuser database gateway. When no fields are specified, the
+ * default fields defined by the paging schema are used.
+ *
+ * @route GET /
+ * @async
+ * @param {import('express').Request} req - Express request containing the pagination parameters in
+ * the query string.
+ * @param {import('express').Response} res - Express response used to return the list of cuser or
+ * an error.
+ * @returns {Promise<boolean>} Resolves to `true` after the HTTP response has been sent.
+ */
 cuserRoute.get('/', checkSchema(cuserPagingSchema), async (req, res) => {
   onelogs.msg('info', { function: 'cuser.get' });
   let status;
@@ -193,6 +208,23 @@ cuserRoute.get('/', checkSchema(cuserPagingSchema), async (req, res) => {
   return true;
 });
 
+/**
+ * Creates a new cuser and generates its API key.
+ *
+ * Validates the user information, checks that the application identifier does not already exist,
+ * generates a new API key and its hash, and creates the user through the cuser service.
+ *
+ * The generated plaintext API key is returned to the client only when the user is successfully
+ * created.
+ *
+ * @route POST /
+ * @async
+ * @param {import('express').Request} req - Express request containing the cuser information in the
+ * request body.
+ * @param {import('express').Response} res - Express response used to return the created cuser or
+ * an error.
+ * @returns {Promise<boolean>} Resolves to `true` after the HTTP response has been sent.
+ */
 cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
   onelogs.msg('info', { function: 'cuserRoute.post' });
   let status = 500;
@@ -217,7 +249,7 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
   const existingUser = await cusers.find(appId);
   if (existingUser != null) {
     status = 400;
-    result.msg = `user ${appId} allready Exists`;
+    result.msg = `user ${appId} already Exists`;
     res.status(status).send(result);
     return true;
   }
@@ -257,6 +289,20 @@ cuserRoute.post('/', checkSchema(cuserPostSchema), async (req, res) => {
   }
 });
 
+/**
+ * Retrieves a cuser by its application identifier.
+ *
+ * Validates the application identifier, retrieves the corresponding user, and removes the API key
+ * and Mongoose version field before returning the user information
+ *
+ * @route Get /:appId
+ * @async
+ * @param {import('express').Request} req - Express request containing the cuser information in the
+ * request body.
+ * @param {import('express').Response} res - Express response used to return the created cuser or
+ * an error.
+ * @returns {Promise<boolean>} Resolves to `true` after the HTTP response has been sent.
+ */
 cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
   onelogs.msg('info', { function: 'cuserRoute.get appId' });
   let status = 500;
@@ -305,6 +351,23 @@ cuserRoute.get('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
   }
 });
 
+/**
+ * Updates an existing cuser.
+ *
+ * Validates the application identifier and update fields, restricts updates to the allowed user
+ * properties, retrieves the existing user, and persists the modifier user through the cuser
+ * service.
+ *
+ * The API key cannot be modified through this route.
+ *
+ * @route PUT /:appId
+ * @async
+ * @param {import('express').Request} req - Express request containing the cuser information in the
+ * request body.
+ * @param {import('express').Response} res - Express response used to return the created cuser or
+ * an error.
+ * @returns {Promise<boolean>} Resolves to `true` after the HTTP response has been sent.
+ */
 cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
   onelogs.msg('info', { function: 'cuserRoute.put appId' });
   let status = 500;
@@ -409,6 +472,20 @@ cuserRoute.put('/:appId', checkSchema(cuserPutSchema), async (req, res) => {
   }
 });
 
+/**
+ * Deletes a cuser by its application identifier.
+ *
+ * Validates the application identifier, prevents deletion of the special `admin` user, and removes
+ * the requested cuser through the cuser service.
+ *
+ * @route DELETE /:appId
+ * @async
+ * @param {import('express').Request} req - Express request containing the cuser information in the
+ * request body.
+ * @param {import('express').Response} res - Express response used to return the created cuser or
+ * an error.
+ * @returns {Promise<boolean>} Resolves to `true` after the HTTP response has been sent.
+ */
 cuserRoute.delete('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
   onelogs.msg('info', { function: 'cuserRoute.delete cuser' });
   let status = 500;
@@ -465,6 +542,23 @@ cuserRoute.delete('/:appId', checkSchema(cuserIdSchema), async (req, res) => {
   return res.status(status).send(result);
 });
 
+/**
+ * Reviews the API key of an existing cuser.
+ *
+ * Validates the application identifier, prevents renewing the API key of the requesting
+ * application, generates a new API key and its hash, and stores the new ey through the cuser
+ * service.
+ *
+ * The newly generated plaintext API is returned to the caller when the renewal succeeds.
+ *
+ * @route POST /:appId/renew
+ * @async
+ * @param {import('express').Request} req - Express request containing the cuser information in the
+ * request body.
+ * @param {import('express').Response} res - Express response used to return the created cuser or
+ * an error.
+ * @returns {Promise<boolean>} Resolves to `true` after the HTTP response has been sent.
+ */
 cuserRoute.post('/:appId/renew', checkSchema(cuserIdSchema), async (req, res) => {
   onelogs.msg('info', { function: 'cuserRoute.post.renew' });
   let status = 500;

@@ -82,7 +82,7 @@ describe('CUSER ADMIN API TEST SUITE', function () {
         .set('x-api-key', adminUser.apiKey)
         .send(newUserData)
         .expect(400)
-        .expect(/"msg":"user AppNet allready Exists"/);
+        .expect(/"msg":"user AppNet already Exists"/);
     });
 
     it('should return 400 for invalid data', async function () {
