@@ -277,4 +277,23 @@ async function read(id) {
   return data;
 }
 
-export default { create, update, read, add_challenge };
+// binds a session to an application (first validator wins)
+// returns : the session if now owned by appId (idempotent), null if owned by another app or not found
+// errors are not caught : the route's try/catch turns them into 500
+async function bind(id, appId) {
+  onelogs.msg('info', { function: 'session / bind' });
+
+  const Model = await mdb.getModel(oneglobals.get('COLLECTION_SESSIONS'));
+  if (Model === null) {
+    throw new Error('session / bind / no sessions model available');
+  }
+
+  return Model.findOneAndUpdate(
+    { _id: id, $or: [{ appId: null }, { appId }] },
+    { $set: { appId } },
+    { new: true }
+  );
+
+}
+
+export default { create, update, read, add_challenge, bind };
