@@ -188,6 +188,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
     });
 
     it('with an empty referer, it is treated as absent', async function () {
+      // prettier-ignore
       await api.endpoint
         .get(`${api.base_path}/challenge`)
         .set('referer', '')

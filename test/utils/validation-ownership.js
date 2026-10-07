@@ -31,10 +31,14 @@ const validate = (appId, apiKey) => {
   return req;
 };
 
-const attemptValue = (session) =>
-  Buffer.from(
-    JSON.stringify({ angle: session.captcha.challenge.angle, [oneglobals.get('HONEYPOT')]: ''}),
-  ).toString('base64');
+const attemptValue = (session) => {
+  const payload = {
+    angle: session.captcha.challenge.angle,
+    [oneglobals.get('HONEYPOT')]: '',
+  };
+
+  return Buffer.from(JSON.stringify(payload)).toString('base64');
+};
 
 describe('CHALLENGE / OWNERSHIP AND OPTIONAL REFER TEST SUITE', function () {
   before('generate a valid challenge token', async function () {

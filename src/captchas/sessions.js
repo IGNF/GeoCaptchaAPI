@@ -304,12 +304,16 @@ async function bind(id, appId) {
     throw new Error('session / bind / no sessions model available');
   }
 
-  return Model.findOneAndUpdate(
-    { _id: id, $or: [{ appId: null }, { appId }] },
-    { $set: { appId } },
-    { new: true }
-  );
+  const filter = {
+    _id: id,
+    $or: [{ appId: null }, { appId }],
+  };
 
+  const update = {
+    $set: { appId },
+  };
+
+  return Model.findOneAndUpdate(filter, update, { new: true });
 }
 
 export default { create, update, read, add_challenge, bind };
