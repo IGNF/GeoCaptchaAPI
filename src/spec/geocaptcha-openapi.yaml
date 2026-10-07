@@ -147,8 +147,7 @@ paths:
       summary: Get validation status of a challenge
       description: >-
         Get validation status of a challenge. The first application to call this route for a
-        session becomes its owner; any other application then gets a 400. The session referer,
-        when it has one, must be registered for the calling application.
+        session becomes its owner; any other application then gets a 400.
       operationId: validateChallenge
       security:
         - apiKey: []
@@ -974,11 +973,7 @@ components:
       in: header
       name: referer
       required: false
-      description: >-
-        URL of the calling application. Optional. When present it is normalized to host[:port]
-        and stored on the session. Later requests for the same challenge (resource, attempt)
-        must match what was sent at creation, including its absence, otherwise they get a 400.
-        Browsers set this header themselves; it cannot be overridden from JavaScript.
+      description: URL of the calling application, used to associate requests with the session.
       schema:
         type: string
         format: uri
@@ -1045,13 +1040,7 @@ components:
     ChallengeProposal:
       type: string
       pattern: '^[A-Za-z0-9+/]+={0,2}$'
-      description: >-
-        Base64-encoded JSON object with the proposal. For kingpin, {"angle": <integer>, "h": ""}
-        where angle is the clockwise rotation (in degrees) that restores the image, accepted
-        within 2 degrees, and "h" is the honeypot field (name set by the HONEYPOT setting,
-        default h), which must be an empty string or the attempt is treated as a bot.
-        A session accepts a single attempt.
-      example: eyJhbmdsZSI6MjE1LCJoIjoiIn0=
+      description: Base64-encoded JSON object containing the challenge proposal.
     ChallengeType:
       type: string
       enum:

@@ -37,7 +37,7 @@ async function create(type, ip, referer, challenge) {
     },
     // source ip (socket or x-forward if behind a reverse proxy)
     ip,
-    // client has send a good response on first attempt
+    // client has sent a good response on first attempt
     success: false,
     // number of attempts
     attempts: 0,
@@ -252,6 +252,7 @@ async function read(id) {
   const data = {
     type: doc.captcha.type,
     ip: doc.ip,
+    appId: doc.appId ?? null,
     success: doc.success,
     attempts: doc.attempts,
     available: doc.available,
@@ -277,9 +278,24 @@ async function read(id) {
   return data;
 }
 
-// binds a session to an application (first validator wins)
-// returns : the session if now owned by appId (idempotent), null if owned by another app or not found
-// errors are not caught : the route's try/catch turns them into 500
+/**
+ * Bind a captcha session to an application.
+ *
+ * Assigns the session `appId` only when the session is currently unbound or is already bound to
+ * the same application. This makes the operation idempotent and ensures that the first application
+ * to bind the session retains ownership.
+ *
+ * If the session does not exist or is already bound to another application, no document is
+ * returned. Errors from the model lookup or database operation are intentionally not caught so
+ * that the caller can handle them.
+ *
+ * @async
+ * @param {string} id - Captcha session identifier.
+ * @param {string} appId - Identifier of the application to bind to the session.
+ * @returns {Promise<object|null>} The bound session, or `null` if the session does not exist or is
+ * already bound to another application.
+ * @throws {Error} If the sessions model cannot be retrieved or the database operation fails.
+ */
 async function bind(id, appId) {
   onelogs.msg('info', { function: 'session / bind' });
 

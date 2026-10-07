@@ -8,6 +8,7 @@ import tokens from '../../src/utils/tokens.js';
 import mdb from '../../src/backend/mdb-gw.js';
 import cusers from '../../src/backend/cusers.js';
 import mdbFixtures from '../fixtures/mdb_fixtures.js';
+import sessions from '../../src/captchas/sessions.js';
 
 import onelogs from '../../src/utils/onelogs.js';
 
@@ -218,6 +219,12 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
       const stubPutObject = sandbox.stub(mdb, 'putObject');
       stubPutObject.callsFake(async () => {
         onelogs.msg('debug', { msg: 'fake / putObject : 5e1a0651741b255ddda996c4' });
+        return _session;
+      });
+
+      const stubBind = sandbox.stub(sessions, 'bind');
+      stubBind.callsFake(async () => {
+        onelogs.msg('debug', { msg: 'calls fake / bind session' });
         return _session;
       });
     });
