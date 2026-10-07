@@ -11,16 +11,17 @@ import s3gw from '../../src/backend/s3-gw.js';
 import sessions from '../../src/captchas/sessions.js';
 import oneglobals from '../../src/utils/oneglobals.js';
 import mdbFixtures from '../fixtures/mdb_fixtures.js';
+import tokens from '../../src/utils/tokens.js';
 
 // id encoded in the challengeId of mdbFictures.oneKingpinSession
 const SESSION_ID = '5e1a0651741b255ddda996c4';
-const TOKEN = mdbFixtures.oneKingpinSession.challengeId;
+let TOKEN = null;
 
 const APPS = {
   'app-validation-1': { apiKey: 'key1'.repeat(9), referer: ['app.net', 'app.com'] },
   'app-validation-2': { apiKey: 'key2'.repeat(9), referer: ['app.net'] },
   'app-other': { apiKey: 'key3'.repeat(9), referer: ['other.net'] },
-}
+};
 const [APP1, APP2, APP_OTHER] = Object.keys(APPS);
 
 const validate = (appId, apiKey) => {
@@ -36,6 +37,13 @@ const attemptValue = (session) =>
   ).toString('base64');
 
 describe('CHALLENGE / OWNERSHIP AND OPTIONAL REFER TEST SUITE', function () {
+  before('generate a valid challenge token', async function () {
+    TOKEN = await tokens.generateToken(
+      { time: new Date().toISOString(), type: 'challenge', session: SESSION_ID },
+      '1h',
+    );
+  });
+
   context('VALIDATION: application ownership', function () {
     let sandbox = null;
     let session = null;
@@ -60,7 +68,7 @@ describe('CHALLENGE / OWNERSHIP AND OPTIONAL REFER TEST SUITE', function () {
       sandbox.stub(cusers, 'find').callsFake(async (id) => (APPS[id] ? { appId: id, ...APPS[id] } : null));
 
       // in-memory version of the "first validator wins" rule
-      bindStub = sandbox.stub(session, 'bind').callsFake(async (id, appId) => {
+      bindStub = sandbox.stub(sessions, 'bind').callsFake(async (id, appId) => {
         if (session.appId && session.appId !== appId) return null;
         session.appId = appId;
         return session;
@@ -71,7 +79,7 @@ describe('CHALLENGE / OWNERSHIP AND OPTIONAL REFER TEST SUITE', function () {
       sandbox.restore();
     });
 
-    it('the first validating apllication becomes the owner of the session', async function () {
+    it('the first validating application becomes the owner of the session', async function () {
       await validate(APP1, APPS[APP1].apiKey)
         .expect(200)
         .expect(/"result":true/)
@@ -79,6 +87,21 @@ describe('CHALLENGE / OWNERSHIP AND OPTIONAL REFER TEST SUITE', function () {
 
       assert.ok(bindStub.calledOnceWithExactly(SESSION_ID, APP1));
       assert.equal(session.appId, APP1);
+    });
+
+    it('the validation response includes the owner, on the very first call', async function () {
+      const res = await validate(APP1, APPS[APP1].apiKey).expect(200);
+      assert.equal(res.body.msg.appId, APP1);
+    });
+
+    it('read exposes appId, and null when the session has none', async function () {
+      const doc = { ...mdbFixtures.oneKingpinSession, appId: 'app-validation-1' };
+      mdb.getObject.resolves(doc);
+      mdb.putObject.resolves(doc);
+      assert.equal((await sessions.read(SESSION_ID)).appId, 'app-validation-1');
+
+      delete doc.appId;
+      assert.equal((await sessions.read(SESSION_ID)).appId, null);
     });
 
     it('the owner can validate the same session again', async function () {
@@ -112,17 +135,17 @@ describe('CHALLENGE / OWNERSHIP AND OPTIONAL REFER TEST SUITE', function () {
       await validate(APP_OTHER, APPS[APP_OTHER].apiKey)
         .expect(200)
         .expect(/"result":true/);
-      await validate(APP1, APP1[APP1].apiKey)
+      await validate(APP1, APPS[APP1].apiKey)
         .expect(400)
         .expect(/"msg":"Application unknown"/);
     });
 
     it('with an unknown session, it returns a code HTTP 400', async function () {
-      mdb.getObject.resolve(null);
+      mdb.getObject.resolves(null);
 
       await validate(APP1, APPS[APP1].apiKey)
         .expect(400)
-        .expect(/"msg":"Bad request"/);
+        .expect(/"msg":"Bad Request"/);
       assert.equal(bindStub.called, false);
     });
 

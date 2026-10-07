@@ -383,7 +383,7 @@ function cleanReferer(referer) {
 
     onelogs.msg('debug', { msg: `referer return : ${fqdn} : ${port}` });
 
-    return fqdn + '' + (port ? ':' + port : '');
+    return fqdn + '' + (port ? ':' + port : '').toLowerCase();
   }
   else {
     return '';

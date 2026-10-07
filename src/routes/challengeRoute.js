@@ -551,7 +551,7 @@ challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema)
       }
 
       result.result = session.success;
-      result.msg = session;
+      result.msg = { ...session, appId: owned.appId };
       status = 200;
     }
   }
