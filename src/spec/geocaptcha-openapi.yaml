@@ -129,13 +129,13 @@ paths:
                     type: boolean
                   msg:
                     type: string
-                examples:
-                  successful_attempt:
-                    value: { result: true, msg: is human }
-                  failed_attempt:
-                    value: { result: false, msg: not human }
-                  too_much_attempt:
-                    value: { result: false, msg: too much attempts }
+              examples:
+                successful_attempt:
+                  value: { result: true, msg: is human }
+                failed_attempt:
+                  value: { result: false, msg: not human }
+                too_much_attempt:
+                  value: { result: false, msg: too much attempts }
         "400":
           $ref: "#/components/responses/400"
         "500":
@@ -147,7 +147,8 @@ paths:
       summary: Get validation status of a challenge
       description: >-
         Get validation status of a challenge. The first application to call this route for a
-        session becomes its owner; any other application then gets a 400.
+        session becomes its owner; any other application then gets a 400. The session referer,
+        when it has one, must be registered for the calling application.
       operationId: validateChallenge
       security:
         - apiKey: []
@@ -199,6 +200,7 @@ paths:
                       end: 2020-05-12T23:53:12.543Z
                       visited: false
                       referer: app.example.org
+                      appId: ApplicationClient1
                       challengeId: eyJhbGciOiJkaXIiLCJlb....
                 fallback mode challenge:
                   value:

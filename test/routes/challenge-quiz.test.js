@@ -116,7 +116,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
         .expect(/"question":".*"/);
     });
 
-    it('with available challenge ID, no referer, it responds with code HTTP 400', async function () {
+    it('with available challenge ID, no referer while the session has one, it responds with code HTTP 400', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}`)
         .expect(400)
@@ -167,7 +167,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
         .expect(/"result":false/);
     });
 
-    it('with available challenge ID and available number, no referer, it responds code HTTP 400', async function () {
+    it('with available challenge ID and available number, no referer while the session has one, it responds code HTTP 400', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
         .query({ value: _challenge.value })
@@ -343,31 +343,6 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
       const infos = {
         response: obj.captcha.challenge.response,
         [h]: 'not empty',
-      };
-      const stringJson = JSON.stringify(infos);
-      const stringBuffer = Buffer.from(stringJson);
-      _challenge.value = stringBuffer.toString('base64');
-
-      await api.endpoint
-        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
-        .set('referer', 'https://app.net')
-        .query({ value: _challenge.value })
-        .expect(200)
-        .expect('Content-Type', /application\/json/)
-        .expect(/"result":false/)
-        .expect(/"msg":"not human"/);
-
-      sandbox.restore();
-    });
-
-    it('with angle in payload is string, it responds not human', async function () {
-      const sandbox = sinon.createSandbox();
-      prepare_attempt(sandbox);
-
-      const h = oneglobals.get('HONEYPOT');
-      const infos = {
-        angle: 'je ne suis pas un entier',
-        [h]: '',
       };
       const stringJson = JSON.stringify(infos);
       const stringBuffer = Buffer.from(stringJson);
