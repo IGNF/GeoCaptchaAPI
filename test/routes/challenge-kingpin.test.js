@@ -224,7 +224,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       }
     });
 
-    it('with available challenge ID, no referer, it responds code HTTP 400', async function () {
+    it('with available challenge ID, no referer while the session has one, it responds code HTTP 400', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_session.challengeId}`)
         .expect(400)
@@ -314,7 +314,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         .expect(/"msg":"too much attempts"/);
     });
 
-    it('with available challenge ID and available angle, no referer, it responds code HTTP 400', async function () {
+    it('with available challenge ID and available angle, no referer while the session has one, it responds code HTTP 400', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
         .query({ value: _challenge.value })

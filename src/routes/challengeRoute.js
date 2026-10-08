@@ -474,8 +474,9 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
 /**
  * Validates the completion state of a challenge session.
  *
- * Validates and decrypts the challenge token, identifies the associated session, verifies that the
- * session referer belongs to the requesting application, and returns the session success state.
+ * Validates and decrypts the challenge token, identifies the associated session, verifies the
+ * session referer (only when the session has one) against the application's registered referers,
+ * then binds the session to the application. The first validating application owns it.
  *
  * In fallback mode, the challenge is considered valid immediately.
  *

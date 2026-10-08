@@ -353,7 +353,7 @@ async function findPage(cursor, order, fields, nbObjects) {
  * Adds the `http://` scheme when the referer does not already specify an HTTP or HTTPS scheme.
  * Paths, query parameters, fragments, and other URL components are removed from the returned value.
  * @param {string} referer - Referer URL to normalize.
- * @returns {string} The normalized FQDN with its optional port, or an empty string when the
+ * @returns {string} The normalized, lowercased, FQDN with its optional port, or an empty string when the
  * referer is missing or does not match the expected URL format.
  */
 function cleanReferer(referer) {
@@ -383,7 +383,7 @@ function cleanReferer(referer) {
 
     onelogs.msg('debug', { msg: `referer return : ${fqdn} : ${port}` });
 
-    return fqdn + '' + (port ? ':' + port : '').toLowerCase();
+    return (fqdn + '' + (port ? ':' + port : '')).toLowerCase();
   }
   else {
     return '';
