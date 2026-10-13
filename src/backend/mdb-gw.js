@@ -5,7 +5,7 @@ import oneglobals from '../utils/oneglobals.js';
 
 const TIMESTAMP_MS_MIN = 915145200000;
 const TIMESTAMP_MS_MAX = 7258114800000;
-let modeles = [];
+let modeles = new Map();
 
 /**
  * Establishes a connection to MongoDB if one is not already active.
@@ -95,8 +95,8 @@ async function getModel(collection) {
 
   await start();
 
-  if (collection in modeles) {
-    return modeles[collection];
+  if (modeles.has(collection)) {
+    return modeles.get(collection);
   }
   else {
     onelogs.msg('error', { msg: `no collection : ${collection}` });
@@ -115,7 +115,7 @@ async function getModel(collection) {
 function loadModel(name, schema, options) {
   const mongooseSchema = new mongoose.Schema(schema, options);
 
-  modeles[name] = mongoose.model(name, mongooseSchema);
+  modeles.set(name, mongoose.model(name, mongooseSchema));
   onelogs.msg('debug', { 'load Model': `${name} loaded` });
 }
 
