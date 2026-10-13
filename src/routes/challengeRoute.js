@@ -21,6 +21,14 @@ challenge.use((req, res, next) => {
 
 const challengesTypes = await Challenge.getChallengesTypes();
 
+// falsy permet d'accepter un referer existant mais vide.
+const optionalReferer = {
+  in: ['headers'],
+  optional: { options: { values: 'falsy' } },
+  isURL: true,
+  errorMessage: 'error parsing referer parameter',
+};
+
 const getChallengeSchema = {
   type: {
     escape: true,
@@ -32,13 +40,7 @@ const getChallengeSchema = {
     },
     errorMessage: 'error parsing type parameter',
   },
-  referer: {
-    notEmpty: {
-      errorMessage: 'no referer',
-    },
-    isURL: true,
-    errorMessage: 'error parsing referer parameter',
-  },
+  referer: optionalReferer,
 };
 
 const challengeAttemptSchema = {
@@ -60,17 +62,10 @@ const challengeAttemptSchema = {
     errorMessage: 'error parsing token parameter',
   },
   value: {
-    escape: true,
     optional: false,
     isBase64: true,
   },
-  referer: {
-    notEmpty: {
-      errorMessage: 'no referer',
-    },
-    isURL: true,
-    errorMessage: 'error parsing referer parameter',
-  },
+  referer: optionalReferer,
 };
 
 const challengeValidationSchema = {
@@ -111,13 +106,12 @@ const challengeResourceSchema = {
     },
     errorMessage: 'error parsing token parameter',
   },
-  referer: {
-    notEmpty: {
-      errorMessage: 'no referer',
-    },
-    isURL: true,
-    errorMessage: 'error parsing referer parameter',
-  },
+  referer: optionalReferer,
+};
+
+const getReferer = (req) => {
+  const { referer } = matchedData(req, { locations: ['headers'] });
+  return (referer && cusers.cleanReferer(referer)) || null;
 };
 
 /**
@@ -150,8 +144,7 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
   }
   try {
     const { type } = matchedData(req, { locations: ['query'] });
-    let { referer } = matchedData(req, { locations: ['headers'] });
-    referer = cusers.cleanReferer(referer);
+    const referer = getReferer(req);
 
     onelogs.msg('debug', { msg: `requesting challenge type ${type} from ${referer}` });
 
@@ -179,6 +172,7 @@ challenge.get('/', checkSchema(getChallengeSchema), async (req, res) => {
       status = 500;
       result.msg = 'no tokenization available';
       onelogs.msg('error', { msg: 'tokens.generateToken error' });
+      return res.status(status).send(result);
     }
 
     if (oneglobals.getFallbackMode()) {
@@ -236,8 +230,7 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
   }
   try {
     const { challengeId } = matchedData(req, { locations: ['params'] });
-    let { referer } = matchedData(req, { locations: ['headers'] });
-    referer = cusers.cleanReferer(referer);
+    const referer = getReferer(req);
 
     const payload = await tokens.readToken(challengeId);
     if (!payload) {
@@ -284,7 +277,7 @@ challenge.get('/:challengeId', checkSchema(challengeResourceSchema), async (req,
       onelogs.msg('error', { msg: `no session id ${payload.session} available` });
       return res.status(status).send(result);
     }
-    if (session.referer !== referer) {
+    if ((session.referer || null) !== referer) {
       status = 400;
       result.msg = 'Bad Request';
       onelogs.msg('error', { msg: `no matching for referer: ${session.referer} != ${referer}` });
@@ -360,8 +353,7 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
   try {
     const { challengeId } = matchedData(req, { locations: ['params'] });
     const { value } = matchedData(req, { locations: ['query'] });
-    let { referer } = matchedData(req, { locations: ['headers'] });
-    referer = cusers.cleanReferer(referer);
+    const referer = getReferer(req);
 
     const base64Buffer = Buffer.from(value, 'base64');
     const stringBase64Decoded = base64Buffer.toString();
@@ -408,11 +400,13 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
       session = await mdb.getObject(oneglobals.get('COLLECTION_SESSIONS'), payload.session);
       if (session === null) {
         onelogs.msg('error', { msg: `no session id ${payload.session} available` });
-        return null;
+        status = 400;
+        result.msg = 'Bad Request';
+        return res.status(status).send(result);
       }
     }
 
-    if (session.referer !== referer) {
+    if ((session.referer || null) !== referer) {
       result.msg = 'no data available';
       status = 400;
       onelogs.msg('error', { msg: `no matching for referer: ${session.referer} != ${referer}` });
@@ -481,8 +475,9 @@ challenge.get('/:challengeId/attempt', checkSchema(challengeAttemptSchema), asyn
 /**
  * Validates the completion state of a challenge session.
  *
- * Validates and decrypts the challenge token, identifies the associated session, verifies that the
- * session referer belongs to the requesting application, and returns the session success state.
+ * Validates and decrypts the challenge token, identifies the associated session, verifies the
+ * session referer (only when the session has one) against the application's registered referers,
+ * then binds the session to the application. The first validating application owns it.
  *
  * In fallback mode, the challenge is considered valid immediately.
  *
@@ -531,23 +526,35 @@ challenge.get('/:challengeId/validation', checkSchema(challengeValidationSchema)
     }
     else {
       const session = await sessions.read(payload.session);
+      const user = appId ? await cusers.find(appId) : null;
 
-      const appReferer = await cusers.find(appId).then((user) => {
-        onelogs.msg('debug', { msg: `user for referer: ${util.inspect(user)}` });
-        return user.referer;
-      });
+      if (!session || !user) {
+        result.result = false;
+        result.msg = 'Bad Request';
+        return res.status(400).json(result);
+      }
 
-      if (!appReferer.includes(session.referer)) {
-        onelogs.msg('error', { msg: `different referers : ${session.referer} <> ${appReferer}` });
+      // referer: only enforced when the session has one
+      const sessionReferer = session.referer || null;
+      if (sessionReferer !== null && !user.referer.includes(sessionReferer)) {
+        onelogs.msg('error', { msg: `different referers : ${sessionReferer} <> ${user.referer}` });
         result.result = false;
         result.msg = 'Application unknown';
-        status = 400;
+        return res.status(400).json(result);
       }
-      else {
-        result.result = session.success;
-        result.msg = session;
-        status = 200;
+
+      // ownership: the first application to validate claims the session
+      const owned = await sessions.bind(payload.session, appId);
+      if (owned === null) {
+        onelogs.msg('error', { msg: `session ${payload.session} already bound to another application, not ${appId}` });
+        result.result = false;
+        result.msg = 'Application unknown';
+        return res.status(400).json(result);
       }
+
+      result.result = session.success;
+      result.msg = { ...session, appId: owned.appId };
+      status = 200;
     }
   }
   catch (err) {

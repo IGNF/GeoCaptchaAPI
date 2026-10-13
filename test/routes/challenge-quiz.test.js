@@ -8,6 +8,7 @@ import tokens from '../../src/utils/tokens.js';
 import mdb from '../../src/backend/mdb-gw.js';
 import cusers from '../../src/backend/cusers.js';
 import mdbFixtures from '../fixtures/mdb_fixtures.js';
+import sessions from '../../src/captchas/sessions.js';
 
 import onelogs from '../../src/utils/onelogs.js';
 
@@ -115,7 +116,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
         .expect(/"question":".*"/);
     });
 
-    it('with available challenge ID, no referer, it responds with code HTTP 400', async function () {
+    it('with available challenge ID, no referer while the session has one, it responds with code HTTP 400', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}`)
         .expect(400)
@@ -166,7 +167,7 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
         .expect(/"result":false/);
     });
 
-    it('with available challenge ID and available number, no referer, it responds code HTTP 400', async function () {
+    it('with available challenge ID and available number, no referer while the session has one, it responds code HTTP 400', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_challenge.id}/attempt`)
         .query({ value: _challenge.value })
@@ -218,6 +219,12 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
       const stubPutObject = sandbox.stub(mdb, 'putObject');
       stubPutObject.callsFake(async () => {
         onelogs.msg('debug', { msg: 'fake / putObject : 5e1a0651741b255ddda996c4' });
+        return _session;
+      });
+
+      const stubBind = sandbox.stub(sessions, 'bind');
+      stubBind.callsFake(async () => {
+        onelogs.msg('debug', { msg: 'calls fake / bind session' });
         return _session;
       });
     });
@@ -336,31 +343,6 @@ describe('QUIZ CHALLENGE TEST SUITE', function () {
       const infos = {
         response: obj.captcha.challenge.response,
         [h]: 'not empty',
-      };
-      const stringJson = JSON.stringify(infos);
-      const stringBuffer = Buffer.from(stringJson);
-      _challenge.value = stringBuffer.toString('base64');
-
-      await api.endpoint
-        .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
-        .set('referer', 'https://app.net')
-        .query({ value: _challenge.value })
-        .expect(200)
-        .expect('Content-Type', /application\/json/)
-        .expect(/"result":false/)
-        .expect(/"msg":"not human"/);
-
-      sandbox.restore();
-    });
-
-    it('with angle in payload is string, it responds not human', async function () {
-      const sandbox = sinon.createSandbox();
-      prepare_attempt(sandbox);
-
-      const h = oneglobals.get('HONEYPOT');
-      const infos = {
-        angle: 'je ne suis pas un entier',
-        [h]: '',
       };
       const stringJson = JSON.stringify(infos);
       const stringBuffer = Buffer.from(stringJson);

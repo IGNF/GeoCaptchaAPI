@@ -4,6 +4,7 @@ import { Buffer } from 'node:buffer';
 import sharp from 'sharp';
 import { readFileSync } from 'node:fs';
 import sinon from 'sinon';
+import assert from 'node:assert/strict';
 
 import mdb from '../../src/backend/mdb-gw.js';
 import cusers from '../../src/backend/cusers.js';
@@ -12,6 +13,7 @@ import oneglobals from '../../src/utils/oneglobals.js';
 import onelogs from '../../src/utils/onelogs.js';
 import tokens from '../../src/utils/tokens.js';
 import mdbFixtures from '../fixtures/mdb_fixtures.js';
+import sessions from '../../src/captchas/sessions.js';
 
 const FALSE_TOKEN_1 =
   'eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIn0..hPnCCdqYFn7rAZERTYUILQ.DUEi54e2NTKzJeOVxMeSOhJK88rWcNs-BaJEHqpnlVipMKhMQY460EemjrRhW17hY0dewiaF3lQ48MUxSFPom0LPSoJeB3K0nx8utAGNmgpsweCoKDrxDSZIg36H3odjUo6fjwnK41FabThsaT2J0A.tTQEQzGuclg9Z5EVO9KrX9Xm8rt_IC9SLG43M6lBxBA';
@@ -128,6 +130,12 @@ function prepare_validation(sandbox) {
     onelogs.msg('debug', { msg: 'calls fake mdb / getObject with id 5e1a0651741b255ddda996c4' });
     return _session;
   });
+
+  // ownership binding
+  sandbox.stub(sessions, 'bind').callsFake(async () => {
+    onelogs.msg('debug', { msg: 'calls fake mdb / bind session' });
+    return _session;
+  });
 }
 
 describe('CHALLENGE / KINGPIN TEST SUITE', function () {
@@ -168,9 +176,32 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         .expect(/{"msg":".*"}/);
     });
 
-    it('with no referer, it returns a code HTTP 400', async function () {
+    it('with no referer, it creates a challenge and stores a null referer', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge`)
+        .query({ type: 'kingpin' })
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+        .expect(/"challengeId":".*"/);
+
+      assert.equal(mdb.createObject.lastCall.args[1].referer, null);
+    });
+
+    it('with an empty referer, it is treated as absent', async function () {
+      // prettier-ignore
+      await api.endpoint
+        .get(`${api.base_path}/challenge`)
+        .set('referer', '')
+        .query({ type: 'kingpin' })
+        .expect(200);
+
+      assert.equal(mdb.createObject.lastCall.args[1].referer, null);
+    });
+
+    it('with a malformed referer, it returns a code HTTP 400', async function () {
+      await api.endpoint
+        .get(`${api.base_path}/challenge`)
+        .set('referer', 'not a url')
         .query({ type: 'kingpin' })
         .expect(400)
         .expect('Content-Type', /application\/json/)
@@ -193,7 +224,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
       }
     });
 
-    it('with available challenge ID, no referer, it responds code HTTP 400', async function () {
+    it('with available challenge ID, no referer while the session has one, it responds code HTTP 400', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_session.challengeId}`)
         .expect(400)
@@ -283,7 +314,7 @@ describe('CHALLENGE / KINGPIN TEST SUITE', function () {
         .expect(/"msg":"too much attempts"/);
     });
 
-    it('with available challenge ID and available angle, no referer, it responds code HTTP 400', async function () {
+    it('with available challenge ID and available angle, no referer while the session has one, it responds code HTTP 400', async function () {
       await api.endpoint
         .get(`${api.base_path}/challenge/${_session.challengeId}/attempt`)
         .query({ value: _challenge.value })

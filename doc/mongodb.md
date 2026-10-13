@@ -50,6 +50,7 @@ Champ          | Type          | Défaut     | Description
 `begin`        | Date          | `Date.now` | Horodatage de création de la session
 `end`          | Date          | `null`     | Horodatage de clôture de la session
 `referer`      | String        | —          | URL de l'application cliente ayant initié la session
+`appId`        | String        | `null`     | Identifiant de l'application (premier à valider le GeoCaptcha)
 `visited`      | Boolean       | `false`    | Indique si la session a été consultée (validation côté serveur applicatif)
 `challengeId`  | String        | `''`       | Identifiant du challenge (renseigné en mode fallback)
 `response`     | Object        | —          | Réponse soumise par le client

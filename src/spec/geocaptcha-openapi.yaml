@@ -41,13 +41,7 @@ paths:
           schema:
             $ref: "#/components/schemas/ChallengeType"
           required: true
-        - in: header
-          name: referer
-          description: Origin application URL
-          schema:
-            type: string
-            format: uri
-          required: true
+        - $ref: "#/components/parameters/Referer"
       responses:
         "200":
           description: challenge created
@@ -80,13 +74,7 @@ paths:
           required: true
           schema:
             type: string
-        - in: header
-          name: referer
-          description: Origin application URL
-          schema:
-            type: string
-            format: uri
-          required: true
+        - $ref: "#/components/parameters/Referer"
       responses:
         "200":
           description: challenge resources
@@ -126,13 +114,7 @@ paths:
           required: true
           schema:
             $ref: "#/components/schemas/ChallengeProposal"
-        - in: header
-          name: referer
-          description: Origin application URL
-          schema:
-            type: string
-            format: uri
-          required: true
+        - $ref: "#/components/parameters/Referer"
       responses:
         "200":
           description: Challenge result
@@ -145,23 +127,15 @@ paths:
                 properties:
                   result:
                     type: boolean
+                  msg:
+                    type: string
               examples:
-                sucessfull_attempt:
-                  value:
-                    result: true
-                    msg: first attempt
+                successful_attempt:
+                  value: { result: true, msg: is human }
                 failed_attempt:
-                  value:
-                    result: false
-                    msg: first attempt
-                too_much_time:
-                  value:
-                    result: false
-                    msg: deadline exceeded
+                  value: { result: false, msg: not human }
                 too_much_attempt:
-                  value:
-                    result: false
-                    msg: too much attempts
+                  value: { result: false, msg: too much attempts }
         "400":
           $ref: "#/components/responses/400"
         "500":
@@ -171,7 +145,10 @@ paths:
       tags:
         - CHALLENGE API
       summary: Get validation status of a challenge
-      description: Get validation status of a challenge
+      description: >-
+        Get validation status of a challenge. The first application to call this route for a
+        session becomes its owner; any other application then gets a 400. The session referer,
+        when it has one, must be registered for the calling application.
       operationId: validateChallenge
       security:
         - apiKey: []
@@ -223,13 +200,34 @@ paths:
                       end: 2020-05-12T23:53:12.543Z
                       visited: false
                       referer: app.example.org
+                      appId: ApplicationClient1
                       challengeId: eyJhbGciOiJkaXIiLCJlb....
                 fallback mode challenge:
                   value:
                     result: true
                     msg: {}
         "400":
-          $ref: "#/components/responses/400"
+          description: >-
+            malformed token, unknown session or application, referer not registered for the
+            application, or session already bound to another application
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: boolean
+                  msg:
+                    type: string
+              examples:
+                application_unknown:
+                  value:
+                    result: false
+                    msg: Application unknown
+                bad_request:
+                  value:
+                    result: false
+                    msg: Bad Request
         "403":
           $ref: "#/components/responses/403"
         "500":
@@ -972,6 +970,15 @@ paths:
         "500":
           $ref: "#/components/responses/500"
 components:
+  parameters:
+    Referer:
+      in: header
+      name: referer
+      required: false
+      description: URL of the calling application, used to associate requests with the session.
+      schema:
+        type: string
+        format: uri
   securitySchemes:
     appId:
       type: apiKey
@@ -1034,8 +1041,8 @@ components:
   schemas:
     ChallengeProposal:
       type: string
-      format: byte
-      description: base64 encoded proposal for challenge resolution
+      pattern: '^[A-Za-z0-9+/]+={0,2}$'
+      description: Base64-encoded JSON object containing the challenge proposal.
     ChallengeType:
       type: string
       enum:
@@ -1157,8 +1164,11 @@ components:
           type: boolean
           description: the session has been visited by application
         referer:
-          type: string
-          format: uri
+          type: [ string, "null" ]
+          description: referer of the client application as stored (host[:port]), null if none was sent
+        appId:
+          type: [ string, "null" ]
+          description: application that validated the session, null until the first call to /validation
         challengeId:
           type: string
           description: encrypted challenge token (A256CBC-HS512 algorithm)
