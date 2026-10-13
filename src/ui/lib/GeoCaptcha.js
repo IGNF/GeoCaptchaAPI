@@ -580,6 +580,18 @@ class GeoCaptcha {
     captcha.innerText = '';
     captcha.appendChild(error);
 
+    // close verification (can be open if error occurs when verif is started)
+    let verification = this.dialog.querySelector('.verification');
+    let verificationText = this.dialog.querySelector('.verification-text');
+    if (verification) {
+      verification.classList.remove('verification-open', 'verification-valid', 'verification-invalid');
+      verification.removeAttribute('role');
+    }
+    if (verificationText) {
+      verificationText.innerText = '';
+      verificationText.classList.remove('fr-icon-checkbox-circle-fill', 'fr-icon-close-circle-fill');
+    }
+
     // err:
     // instanceof Error (Network error with fetch)
     // instanceof Response (Network OK, but status >= 400)
@@ -589,7 +601,7 @@ class GeoCaptcha {
     let errorTitleText = ERRORS.network;
     let errorContextText = err;
 
-    // reponse status >= 400
+    // response status >= 400
     if (err instanceof Response) {
       if (err.status >= 400) {
         errorTitleText = ERRORS.network400;

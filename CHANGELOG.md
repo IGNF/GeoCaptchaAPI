@@ -28,6 +28,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 ### Changed
 
 - les images du challenge ne sont plus dessinées dans un canvas, mais utilisées en Blob URL (fix #342)
+- autorisation de localhost comme fqdn
 
 ### Added
 
@@ -61,6 +62,7 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 ### Fixed
 
 - correction de la sauvegarde du nouveau hash de APIKEY sur la route /renew
+- correction bug sur Header Ubika : X-Original-Forwarded-For
 
 
 ## [0.2] - 2025-08-

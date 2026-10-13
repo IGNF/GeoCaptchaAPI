@@ -47,7 +47,11 @@ function parse_env_var(param, type, state, default_value) {
         }
         break;
       case 'endpoint':
-        if (validator.isIP(paramValue) || validator.isFQDN(paramValue, { require_tld: false })) {
+        if (
+          validator.isIP(paramValue) ||
+          validator.isFQDN(paramValue, { require_tld: false }) ||
+          paramValue === 'localhost'
+        ) {
           b = true;
         }
         break;
