@@ -1,7 +1,7 @@
 import express from 'express';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
+import validator from 'validator';
 import util from 'util';
-
 import onelogs from '../utils/onelogs.js';
 import cusers from '../backend/cusers.js';
 import token from '../utils/tokens.js';
@@ -9,6 +9,20 @@ import { findPage, pagingSchema } from '../middlewares/paging.js';
 import oneglobals from '../utils/oneglobals.js';
 
 const cuserRoute = express.Router();
+
+const optionalReferer = {
+  in: ['body'],
+  isLength: { options: { max: 256 } },
+  custom: {
+    options: (value) => {
+      // vérifie si c'est une URL ou si localhost ou si ""
+      const isLocalhost = /^(https?:\/\/)?localhost(:\d+)?(\/[^\s]*)?$/i.test(value);
+      const isempty = value === '';
+      return isempty || isLocalhost || validator.isURL(value);
+    },
+  },
+  errorMessage: 'error parsing referer parameter',
+};
 
 const cuserPostSchema = {
   appId: {
@@ -30,15 +44,7 @@ const cuserPostSchema = {
     isArray: true,
     errorMessage: 'referer is not an array',
   },
-  'referer.*': {
-    in: ['body'],
-    isLength: { options: { max: 256 } },
-    notEmpty: {
-      errorMessage: 'no referer parameter',
-    },
-    isURL: true,
-    errorMessage: 'error parsing referer parameter',
-  },
+  'referer.*': optionalReferer,
   role: {
     in: ['body'],
     escape: true,
@@ -82,16 +88,7 @@ const cuserPutSchema = {
     isArray: true,
     errorMessage: 'referer is not an array',
   },
-  'referer.*': {
-    optional: true,
-    in: ['body'],
-    isLength: { options: { max: 256 } },
-    notEmpty: {
-      errorMessage: 'no referer parameter',
-    },
-    isURL: true,
-    errorMessage: 'error parsing referer parameter',
-  },
+  'referer.*': optionalReferer,
   role: {
     optional: true,
     in: ['body'],
