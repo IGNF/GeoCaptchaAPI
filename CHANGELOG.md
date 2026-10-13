@@ -22,6 +22,12 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+## [0.4.4] - 2026-10-13
+
+- mise à jour documentation
+- fix bug #427 # 429 #433
+- Ajout fonctionalité de "Referer" optionel et ajout appId dans la session
+
 ## [0.4.3] - 2026-09-25
 
 ### Fixed
