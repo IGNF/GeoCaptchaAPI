@@ -51,8 +51,8 @@ async function create(infos, hashedKey) {
   }
   else {
     for (const currentReferer of infos.referer) {
-      if (!validator.isURL(currentReferer)) {
-        onelogs.msg('error', { msg: 'referer not URL compliant', referer: infos.referer });
+      if (!validateReferer(currentReferer)) {
+        onelogs.msg('error', { msg: 'referer not URL compliant', referer: currentReferer });
         throw new Error('cusers / create / referer not URL compliant');
       }
       const CleanedReferer = cleanReferer(currentReferer);
@@ -133,8 +133,8 @@ async function update(infos) {
   }
   else {
     for (const currentReferer of infos.referer) {
-      if (!validator.isURL(currentReferer)) {
-        onelogs.msg('error', { msg: 'referer not URL compliant', referer: infos.referer });
+      if (!validateReferer(currentReferer)) {
+        onelogs.msg('error', { msg: 'referer not URL compliant', referer: currentReferer });
         throw new Error('cusers / update / referer not URL compliant');
       }
       const CleanedReferer = cleanReferer(currentReferer);
@@ -388,6 +388,19 @@ function cleanReferer(referer) {
   }
 }
 
+/**
+ * Check for valid referer
+ *
+ * @param {string} value - the referer string to validate
+ * @returns {boolean} `true` when the referer is valid
+ */
+function validateReferer(value) {
+  // vérifie si c'est une URL ou si localhost ou si ""
+  const isLocalhost = /^(https?:\/\/)?localhost(:\d+)?(\/[^\s]*)?$/i.test(value);
+  const isempty = value === '';
+  return isempty || isLocalhost || validator.isURL(value);
+}
+
 export default {
   create,
   update,
@@ -397,4 +410,5 @@ export default {
   findPage,
   remove,
   cleanReferer,
+  validateReferer,
 };
