@@ -1,5 +1,6 @@
 import express from 'express';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
+import validator from 'validator';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import tokens from '../utils/tokens.js';
@@ -21,11 +22,18 @@ challenge.use((req, res, next) => {
 
 const challengesTypes = await Challenge.getChallengesTypes();
 
-// falsy permet d'accepter un referer existant mais vide.
 const optionalReferer = {
   in: ['headers'],
+  // falsy permet d'accepter un referer existant mais vide.
   optional: { options: { values: 'falsy' } },
-  isURL: true,
+  custom: {
+    options: (value) => {
+      // vérifie si c'est une URL ou si localhost
+      const isLocalhost = /^https?:\/\/localhost(?::\d{1,5})?(?:[/?#]|$)/i.test(value);
+
+      return isLocalhost || validator.isURL(value);
+    },
+  },
   errorMessage: 'error parsing referer parameter',
 };
 
