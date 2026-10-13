@@ -21,6 +21,7 @@ challenge.use((req, res, next) => {
 
 const challengesTypes = await Challenge.getChallengesTypes();
 
+// falsy permet d'accepter un referer existant mais vide.
 const optionalReferer = {
   in: ['headers'],
   optional: { options: { values: 'falsy' } },
