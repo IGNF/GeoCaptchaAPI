@@ -1,5 +1,6 @@
 import express from 'express';
 import { validationResult, checkSchema, matchedData } from 'express-validator';
+import validator from 'validator';
 import util from 'util';
 import onelogs from '../utils/onelogs.js';
 import tokens from '../utils/tokens.js';
@@ -25,7 +26,14 @@ const challengesTypes = await Challenge.getChallengesTypes();
 const optionalReferer = {
   in: ['headers'],
   optional: { options: { values: 'falsy' } },
-  isURL: true,
+  custom: {
+    options: (value) => {
+      // vérifie si c'est une URL ou si localhost ou si ""
+      const isLocalhost = /^(https?:\/\/)?localhost(:\d+)?(\/[^\s]*)?$/i.test(value);
+      const isempty = value === '';
+      return isempty || isLocalhost || validator.isURL(value);
+    },
+  },
   errorMessage: 'error parsing referer parameter',
 };
 
