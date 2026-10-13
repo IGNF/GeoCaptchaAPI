@@ -39,6 +39,7 @@ const sessionPagingSchema = {
           'referer',
           'visited',
           'challengeId',
+          'appId',
           'response',
           'createdAt',
           'updatedAt',
