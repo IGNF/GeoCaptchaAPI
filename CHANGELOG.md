@@ -22,6 +22,11 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
+## [0.4.5] - 2026-10-23
+
+- Mise à jour Node.js (CVE-2026-111497)
+- Mise à jour de sécurité des packages
+
 ## [0.4.4] - 2026-10-13
 
 - mise à jour documentation
