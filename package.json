@@ -4,6 +4,11 @@
   "description": "cartographic based captcha",
   "type": "module",
   "main": "src/app.js",
+  "allowScripts":{
+    "bcrypt":true,
+    "sharp":true,
+    "esbuild":true
+  },
   "scripts": {
     "lint": "ESLINT_USE_FLAT_CONFIG=true npx eslint src test --format html -o ./qa/report-eslint.html",
     "stylelint": "npx stylelint --output-file qa/report-stylelint.txt ./src/ui/**/*.css",
