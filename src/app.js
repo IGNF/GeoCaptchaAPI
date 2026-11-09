@@ -126,7 +126,7 @@ function httpServerInit() {
   app.use(express.json());
   app.use(express.urlencoded({ extended: false }));
   app.use(cors(corsOptions));
-  app.use(compression());
+  app.use(compression({ threshold: 0, algorithm: 'gzip' })); // Force gzip
   app.use(authMiddleware);
 
   app.use(`${oneglobals.get('API_BASE_URL')}/health`, healthRoute);
