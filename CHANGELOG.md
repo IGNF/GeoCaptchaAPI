@@ -9,7 +9,15 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
+## [0.4.6] - 2026-11-10
+
+### Security
+
 - compression HTTP : toutes les réponses sont désormais compressées (`threshold: 0`) et la configuration cherche à forcer gzip à la place de brotli (#452)
+
+### Documentation
+
+- Changelog : mise à jour du CHNAGELOG.md (#453)
 
 ## [0.4.5] - 2026-10-23
 
