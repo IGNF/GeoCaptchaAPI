@@ -299,8 +299,7 @@ await mongoModelInit();
 if (oneglobals.get('FALLBACKMODE')) {
   await FallbackModeInit();
   checkBackends();
-  // Lancer le check à intervalle régulier (toutes les 35 secondes)
-  // eslint-disable-next-line no-undef
+  // Lancer le check à intervalle régulier (toutes les 10 secondes)
   setInterval(checkBackends, 10000);
 }
 else {
