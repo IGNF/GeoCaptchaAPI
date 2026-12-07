@@ -11,7 +11,7 @@ import mdb from '../backend/mdb-gw.js';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import tokens from '../utils/tokens.js';
-import { Schema } from 'mongoose';
+import { cusersDefinition, SCHEMA_OPTIONS } from '../backend/schemas.js';
 
 function globalsInit() {
   /* Gestion des variables globales */
@@ -36,17 +36,7 @@ async function mongoModelInit() {
   /* Initialisation des modèles communs MongoDB */
   await mdb.start();
 
-  mdb.loadModel(
-    oneglobals.get('COLLECTION_CUSERS'),
-    {
-      appId: { type: String, index: true, unique: true, required: true },
-      apiKey: { type: String },
-      role: { type: String, required: true },
-      referer: { type: Schema.Types.Mixed },
-      email: { type: String, index: true, unique: true, required: true },
-    },
-    { typeKey: 'type', timestamps: true },
-  );
+  mdb.loadModel(oneglobals.get('COLLECTION_CUSERS'), cusersDefinition, SCHEMA_OPTIONS);
 }
 
 async function init() {

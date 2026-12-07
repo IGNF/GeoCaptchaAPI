@@ -17,9 +17,9 @@
 
 import process from 'process';
 import { readFileSync } from 'fs';
-import { Schema } from 'mongoose';
 
 import mdb from '../backend/mdb-gw.js';
+import { sessionsDefinition, cusersDefinition, SCHEMA_OPTIONS } from '../backend/schemas.js';
 import onelogs from '../utils/onelogs.js';
 import oneglobals from '../utils/oneglobals.js';
 import tokens from '../utils/tokens.js';
@@ -58,38 +58,9 @@ function globalsInit() {
 async function modelsInit() {
   await mdb.start();
 
-  mdb.loadModel(
-    oneglobals.get('COLLECTION_CUSERS'),
-    {
-      appId: { type: String, index: true, unique: true, required: true },
-      apiKey: { type: String },
-      role: { type: String, required: true },
-      referer: { type: Schema.Types.Mixed },
-      email: { type: String, index: true, unique: true, required: true },
-    },
-    { typeKey: 'type', timestamps: true },
-  );
+  mdb.loadModel(oneglobals.get('COLLECTION_CUSERS'), cusersDefinition, SCHEMA_OPTIONS);
 
-  mdb.loadModel(
-    oneglobals.get('COLLECTION_SESSIONS'),
-    {
-      captcha: {
-        type: { type: String, enum: ['kingpin', 'quiz'] },
-        challenge: Schema.Types.Mixed,
-      },
-      ip: String,
-      success: { type: Boolean, default: false },
-      attempts: { type: Number, default: 0 },
-      available: { type: Boolean, default: true },
-      begin: { type: Date, default: Date.now },
-      end: { type: Date, default: null },
-      referer: { type: String },
-      visited: { type: Boolean, default: false },
-      challengeId: { type: String, default: '' },
-      response: { type: Object },
-    },
-    { typeKey: 'type', timestamps: true },
-  );
+  mdb.loadModel(oneglobals.get('COLLECTION_SESSIONS'), sessionsDefinition, SCHEMA_OPTIONS);
 
   mdb.loadModel(
     oneglobals.get('COLLECTION_KINGPIN'),

@@ -6,7 +6,6 @@ import express from 'express';
 import { exit } from 'process';
 import cors from 'cors';
 import compression from 'compression';
-import { Schema } from 'mongoose';
 
 import onelogs from './utils/onelogs.js';
 import oneglobals from './utils/oneglobals.js';
@@ -16,6 +15,7 @@ import healthRoute from './routes/healthRoute.js';
 import challengeRoute from './routes/challengeRoute.js';
 import { adminRouter, setupAdminChallengesRoutes } from './routes/adminRoute.js';
 import mdb from './backend/mdb-gw.js';
+import { sessionsDefinition, cusersDefinition, SCHEMA_OPTIONS } from './backend/schemas.js';
 import { Challenge } from './captchas/Challenge.js';
 import s3Gw from './backend/s3-gw.js';
 import { readFile } from 'fs/promises';
@@ -186,39 +186,9 @@ function httpServerInit() {
 }
 
 function mongoModelInit() {
-  mdb.loadModel(
-    oneglobals.get('COLLECTION_SESSIONS'),
-    {
-      captcha: {
-        type: { type: String, enum: ['kingpin', 'quiz'] },
-        challenge: Schema.Types.Mixed,
-      },
-      ip: String,
-      success: { type: Boolean, default: false },
-      attempts: { type: Number, default: 0 },
-      available: { type: Boolean, default: true },
-      begin: { type: Date, default: Date.now },
-      end: { type: Date, default: null },
-      referer: { type: String, default: null },
-      appId: { type: String, default: null },
-      visited: { type: Boolean, default: false },
-      challengeId: { type: String, default: '' },
-      response: { type: Object },
-    },
-    { typeKey: 'type', timestamps: true },
-  );
+  mdb.loadModel(oneglobals.get('COLLECTION_SESSIONS'), sessionsDefinition, SCHEMA_OPTIONS);
 
-  mdb.loadModel(
-    oneglobals.get('COLLECTION_CUSERS'),
-    {
-      appId: { type: String, index: true, unique: true, required: true },
-      apiKey: { type: String },
-      role: { type: String, required: true },
-      referer: { type: Schema.Types.Mixed },
-      email: { type: String, index: true, unique: true, required: true },
-    },
-    { typeKey: 'type', timestamps: true },
-  );
+  mdb.loadModel(oneglobals.get('COLLECTION_CUSERS'), cusersDefinition, SCHEMA_OPTIONS);
 
   // et des types de challenges
 
