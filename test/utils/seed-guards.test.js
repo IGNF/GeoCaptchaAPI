@@ -73,13 +73,7 @@ describe('SEED GUARDS TEST SUITE', function () {
 
   describe('parseCli', function () {
     it('should parse options and reject bad values', function () {
-      const plan = parseCli([
-        '--scenario', 'empty',
-        '--sessions', '5',
-        '--cusers', '2',
-        '--seed', '7',
-        '--yes'
-      ]);
+      const plan = parseCli(['--scenario', 'empty', '--sessions', '5', '--cusers', '2', '--seed', '7', '--yes']);
       assert.deepEqual(plan, {
         scenario: 'empty',
         sessions: 5,
