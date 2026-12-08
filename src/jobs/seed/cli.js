@@ -35,7 +35,11 @@ function toCount(name, value, fallback) {
   if (!/^\d+$/.test(value)) {
     throw new Error(`--${name} doit être un entier positif ou nul`);
   }
-  return Number(value);
+  const count = Number(value);
+  if (!Number.isSafeInteger(count)) {
+    throw new Error(`--${name} doit être un entier inférieur ou égal à ${Number.MAX_SAFE_INTEGER}`);
+  }
+  return count;
 }
 
 /**
@@ -76,7 +80,8 @@ function formatPlan(target, plan) {
 async function defaultConfirm(question, { input, output }) {
   const rl = readline.createInterface({ input, output });
   try {
-    return await rl.question(question);
+    const closed = new Promise((resolve) => rl.once('close', () => resolve('')));
+    return await Promise.race([rl.question(question), closed]);
   }
   finally {
     rl.close();

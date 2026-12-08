@@ -84,6 +84,8 @@ describe('SEED GUARDS TEST SUITE', function () {
       });
       assert.throws(() => parseCli(['--scenario', 'x']), /scénario/);
       assert.throws(() => parseCli(['--sessions', '-1']));
+      assert.throws(() => parseCli(['--seed', '9007199254740993']), /inférieur/);
+      assert.throws(() => parseCli(['--cusers', '9'.repeat(400)]), /inférieur/);
     });
   });
 
