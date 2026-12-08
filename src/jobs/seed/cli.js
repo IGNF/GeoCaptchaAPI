@@ -80,8 +80,13 @@ function formatPlan(target, plan) {
 async function defaultConfirm(question, { input, output }) {
   const rl = readline.createInterface({ input, output });
   try {
-    const closed = new Promise((resolve) => rl.once('close', () => resolve('')));
-    return await Promise.race([rl.question(question), closed]);
+    const answer = new Promise((resolve) => {
+      rl.once('line', resolve);
+      rl.once('close', () => resolve(''));
+    });
+    rl.setPrompt(question);
+    rl.prompt();
+    return await answer;
   }
   finally {
     rl.close();
