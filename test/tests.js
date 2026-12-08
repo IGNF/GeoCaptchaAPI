@@ -5,3 +5,4 @@ import './routes/admin-cuser.test.js';
 import './routes/admin-session.test.js';
 import './routes/admin-kingpin.test.js';
 import './utils/validation-ownership.js';
+import './utils/seed-guards.test.js';
