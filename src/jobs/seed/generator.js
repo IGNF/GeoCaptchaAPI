@@ -113,7 +113,7 @@ function buildVisit(rng, index, config, kingpins, endDate) {
  */
 export function generate({ seed, scenario = 'nominal', volumes, kingpins = [], endDate, config = {} }) {
   const base = mergeConfig(DEFAULT_CONFIG, config);
-  if (!(scenario in base.scenarios)) {
+  if (!Object.prototype.hasOwnProperty.call(base.scenarios, scenario)) {
     throw new Error(`scénario inconnu "${scenario}" (${Object.keys(base.scenarios).join(', ')})`);
   }
   const { sessions: scenarioSessions, ...overrides } = base.scenarios[scenario];
