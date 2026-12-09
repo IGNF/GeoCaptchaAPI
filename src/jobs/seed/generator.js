@@ -123,6 +123,9 @@ export function generate({ seed, scenario = 'nominal', volumes, kingpins = [], e
     throw new Error("endDate est obligatoire (la date courante n'est jamais implicite)");
   }
   const end = new Date(endDate).getTime();
+  if (!Number.isFinite(end)) {
+    throw new Error('endDate doit être une date valide');
+  }
   const count = scenarioSessions ?? volumes.sessions;
   if (count > 0 && effective.kingpinShare > 0 && kingpins.length === 0) {
     throw new Error('aucun kingpin fourni alors que des sessions kingpin sont demandées');
