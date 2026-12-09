@@ -64,7 +64,7 @@ function buildChallenge(rng, type, kingpins) {
       angle: rng.int(MIN_ANGLE, MAX_ANGLE),
     };
   }
-  return { response: rng.int(0, QUIZ_MAX) };
+  return { response: rng.int(2, QUIZ_MAX - 1) };
 }
 
 function buildAttempt(rng, type, challenge, profile, honeypotFilled) {
