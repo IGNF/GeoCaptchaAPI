@@ -9,6 +9,18 @@ et le versionnement se base sur [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
+## [0.4.8] - 2026-12-21
+
+### Security
+
+- Mise à jour Node.js : reconstruction de l'image Docker sur l'image de base `node:lts-alpine` à jour, sans modification du code
+
+## [0.4.7] - 2026-11-12
+
+### Security
+
+- Correctifs de sécurité (CVE) : reconstruction de l'image Docker sur l'image de base `node:lts-alpine` à jour, sans modification du code (même commit que la 0.4.6)
+
 ## [0.4.6] - 2026-11-10
 
 ### Security
